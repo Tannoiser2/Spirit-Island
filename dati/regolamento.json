@@ -54,7 +54,7 @@
   {
    "titolo": "Il Flagello",
    "immagine": "res://assets/regolamento/devastazione.jpg",
-   "testo": "Se in una Devastazione gli Invasori infliggono **2 o più Danni alla terra**, sulla terra cade un **Flagello**. Ogni Presenza in quella terra perde un disco.\n\nSe sulla terra c'era già un Flagello, il nuovo **si propaga** in una terra adiacente (e può propagarsi ancora).\n\nIl Flagello viene preso dalla riserva sulla carta dell'isola. **Se la riserva finisce, gli Spiriti perdono.**"
+   "testo": "Se in una Devastazione gli Invasori infliggono **2 o più Danni alla terra**, sulla terra cade un **Flagello**. Ogni Presenza in quella terra perde un disco.\n\nSe sulla terra c'era già un Flagello, il nuovo **si propaga** in una terra adiacente (e può propagarsi ancora).\n\nIl Flagello viene preso dalla **carta Flagello**, che parte sul lato **Isola Sana** con 2 Flagelli per giocatore più 1; il Flagello tolto dall'isola torna sulla carta. Quando l'Isola Sana si svuota la carta **si gira** sul lato **Isola Flagellata**: arrivano altri Flagelli (da 2 a 5 per giocatore, secondo la carta) e una regola nuova, a volte con un effetto immediato. **Se anche questa riserva finisce, gli Spiriti perdono.**"
   },
   {
    "titolo": "Paura e Terrore",
@@ -64,7 +64,7 @@
   {
    "titolo": "Vittoria e sconfitta",
    "immagine": "res://assets/regolamento/inondazione.jpg",
-   "testo": "**Vittoria** (controllata in ogni momento):\n- **Terrore I**: sull'isola non resta nessun Invasore.\n- **Terrore II**: non restano Villaggi né Città.\n- **Terrore III**: non restano Città.\n- Il mazzo Paura è esaurito.\n\n**Sconfitta**:\n- la riserva di Flagello finisce;\n- uno Spirito perde tutta la sua Presenza sull'isola;\n- il mazzo Invasori finisce e un'Esplorazione non si può fare."
+   "testo": "**Vittoria** (controllata in ogni momento):\n- **Terrore I**: sull'isola non resta nessun Invasore.\n- **Terrore II**: non restano Villaggi né Città.\n- **Terrore III**: non restano Città.\n- Il mazzo Paura è esaurito.\n\n**Sconfitta**:\n- la riserva di Flagello sulla carta girata (Isola Flagellata) finisce;\n- uno Spirito perde tutta la sua Presenza sull'isola;\n- il mazzo Invasori finisce e un'Esplorazione non si può fare."
   },
   {
    "titolo": "Avversari e Scenari",

@@ -57,8 +57,14 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 	st.carica_isole(Dati.isole, isole)
 	Disposizione.collega(st, Dati.isole, isole)
 	st.paura_per_carta = 4 * spiriti_scelti.size()
-	# Spazio Flagello della plancia Invasori del gioco base: 5 per giocatore + 1 (errata ufficiale)
-	st.flagello_carta = 5 * spiriti_scelti.size() + 1
+	# carta Flagello a caso, lato «Isola Sana»: 2 per giocatore più 1 (errata ufficiale)
+	var carte_fl: Array = []
+	for id in Stato.CARTE_FLAGELLO:
+		var esp: String = Stato.CARTE_FLAGELLO[id]["esp"]
+		if esp == "" or esp in st.espansioni:
+			carte_fl.append(id)
+	st.carta_flagello = String(opzioni.get("carta_flagello", carte_fl[randi() % carte_fl.size()]))
+	st.flagello_carta = 2 * spiriti_scelti.size() + 1
 	st.ordine_spiriti = spiriti_scelti.duplicate()
 	for sid in spiriti_scelti:
 		st.spiriti[sid] = {
@@ -319,12 +325,17 @@ func turno() -> void:
 	# 2. Energia
 	m.fase("energia")
 	for sid in st.ordine_spiriti:
-		m.energia(sid, st.energia_per_turno(sid))
+		var bonus := 1 if st.isola_flagellata and st.carta_flagello == "back_against_the_wall" else 0
+		m.energia(sid, st.energia_per_turno(sid) + bonus)
 	# 3. Carte Potere
 	m.fase("carte")
 	for sid in st.ordine_spiriti:
 		var scelte: Array = await decisori[sid].scegli_carte_da_giocare(self, sid)
 		gioca_carte(sid, scelte)
+		# Aiuto dagli Spiriti Minori (carta Flagello): il Potere ricevuto si usa ogni turno senza costo
+		for c in st.spiriti[sid].get("aiuti", []):
+			if not c in st.spiriti[sid]["giocate"]:
+				st.spiriti[sid]["giocate"].append(c)
 	aggiornata.emit()
 	# 4. Poteri Veloci
 	m.fase("veloci")
@@ -815,6 +826,9 @@ func _fase_invasori() -> void:
 	var st := s()
 	m.fase("invasori")
 	st.paura_risolta_fase = false
+	await _effetti_isola_flagellata()
+	if _controlla_fine():
+		return
 	# carte Paura guadagnate (coi Rituali del Terrore si risolvono solo durante il Rituale)
 	while not st.paura_da_risolvere.is_empty() and scenario != "rituali":
 		st.paura_risolta_fase = true
@@ -873,6 +887,41 @@ func _fase_invasori() -> void:
 
 
 ## Rituali del Terrore: terre dove il Rituale si può celebrare adesso.
+## Carte Flagello con effetto all'inizio di ogni Fase degli Invasori.
+func _effetti_isola_flagellata() -> void:
+	var st := s()
+	if not st.isola_flagellata:
+		return
+	if st.carta_flagello == "downward_spiral":
+		for sid in st.ordine_spiriti:
+			await _distruggi_presenza_scelta(sid, "Spirale Discendente: distruggi 1 tua Presenza")
+	elif st.carta_flagello == "memory_fades_to_dust":
+		for sid in st.ordine_spiriti:
+			var sp: Dictionary = st.spiriti[sid]
+			var carte: int = sp["mano"].size() + sp["giocate"].size() + sp["scarti"].size()
+			var dimentica_carta := carte > 4
+			if decisori.has(sid) and decisori[sid].has_method("scegli_tra_testi") and carte > 0:
+				var i: int = await decisori[sid].scegli_tra_testi(self, sid, "La Memoria Svanisce in Polvere",
+					["Dimentica un Potere", "Distruggi 1 tua Presenza"])
+				dimentica_carta = i == 0
+			if dimentica_carta and carte > 0:
+				var c: String = await decisori[sid].scegli_carta_da_dimenticare(self, sid)
+				dimentica(sid, c)
+				m.messaggio("carta_dimenticata", {"spirito": sid, "carta": c})
+			else:
+				await _distruggi_presenza_scelta(sid, "La Memoria Svanisce in Polvere: distruggi 1 tua Presenza")
+
+
+func _distruggi_presenza_scelta(sid: String, testo: String) -> void:
+	var terre: Array = s().terre_con_presenza(sid)
+	if terre.is_empty():
+		return
+	var k := ""
+	if terre.size() > 1 and decisori.has(sid) and decisori[sid].has_method("scegli_terra"):
+		k = await decisori[sid].scegli_terra(self, sid, terre, testo)
+	m.distruggi_una_presenza(sid, k)
+
+
 func terre_rituale() -> Array:
 	var st := s()
 	var energia := 0
@@ -1159,6 +1208,8 @@ func _tempo_passa() -> void:
 		var sp: Dictionary = st.spiriti[sid]
 		var recuperi := int(sp["recuperi_extra"])
 		for c in sp["giocate"]:
+			if c in sp.get("aiuti", []):
+				continue
 			if recuperi > 0:
 				sp["mano"].append(c)
 				recuperi -= 1

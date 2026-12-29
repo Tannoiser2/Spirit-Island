@@ -726,6 +726,12 @@ func _img_invasore(id: String) -> String:
 	return it if ResourceLoader.exists(it) else "res://assets/carte/invasori/%s.jpg" % id
 
 
+const NOMI_FLAGELLO := {
+	"downward_spiral": "Spirale Discendente", "memory_fades_to_dust": "La Memoria Svanisce in Polvere",
+	"back_against_the_wall": "Spalle al Muro", "promising_farmlands": "Terre Promettenti",
+	"disintegrating_ecosystem": "Ecosistema in Disfacimento", "aid_from_lesser_spirits": "Aiuto dagli Spiriti Minori",
+	"erosion_of_will": "Erosione della Volontà", "a_pall_upon_the_land": "Un Velo Funebre sulla Terra",
+}
 const NOMI_AVVERSARI := {"": "Nessuno", "prussia": "Brandeburgo-Prussia", "inghilterra": "Inghilterra", "svezia": "Svezia"}
 const NOMI_SCENARI := {"": "Nessuno", "blitz": "Blitz", "cuore_isola": "Proteggere il cuore dell'isola",
 	"rituali": "Rituali del Terrore", "insurrezione": "Insurrezione dei Dahan"}
@@ -993,7 +999,8 @@ func aggiorna_hud() -> void:
 	lbl_paura.text = "Paura %d / %d   Terrore %s" % [st.paura, st.paura_per_carta, ["I", "II", "III"][st.livello_terrore() - 1]]
 	if st.scenario == "rituali":
 		lbl_paura.text += "   Rituali %d / 3" % st.rituali
-	lbl_flagello.text = "Flagello rimasto %d   Carte Paura %d" % [maxi(0, st.flagello_carta), st.paura_da_risolvere.size()]
+	var lato := "Isola Flagellata" if st.isola_flagellata else "Isola Sana"
+	lbl_flagello.text = "%s: Flagello %d   Carte Paura %d" % [lato, maxi(0, st.flagello_carta), st.paura_da_risolvere.size()]
 	slot_inv["Immigrazione"].get_parent().visible = st.riquadro_immigrazione
 	for coppia in [["Immigrazione", st.alta_immigrazione], ["Devasta", st.slot_devasta], ["Costruisci", st.slot_costruisci], ["Esplora", st.slot_esplora]]:
 		var tr: TextureRect = slot_inv[coppia[0]]
@@ -1277,6 +1284,8 @@ func _su_evento(e: Evento) -> void:
 	match d["testo"]:
 		"carta_giocata": testo = "Giocata: %s" % Dati.poteri[d["carta"]]["nome"]
 		"carta_guadagnata": testo = "Nuovo Potere: %s" % Dati.poteri[d["carta"]]["nome"]
+		"carta_dimenticata": testo = "Potere dimenticato: %s" % Dati.poteri[d["carta"]]["nome"]
+		"isola_flagellata": testo = "L'Isola è Flagellata: %s" % NOMI_FLAGELLO.get(d["carta"], "")
 		"potere_usato":
 			var nome: String = d["potere"]
 			if Dati.poteri.has(nome):

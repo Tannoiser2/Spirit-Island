@@ -50,6 +50,8 @@ func applica(e: Evento) -> void:
 			stato.spiriti[d["spirito"]]["energia"] = int(d["totale"])
 		Evento.Tipo.EFFETTO:
 			# la Discordia è l'unico segnalino che sta su un pezzo: si aggiunge e si toglie con questi effetti
+			if d.get("nome", "") == "isola_flagellata":
+				stato.isola_flagellata = true
 			if d.get("nome", "") in ["discordia", "discordia_usata"] and stato.pezzi.has(d.get("id", -1)):
 				var p: Dictionary = stato.pezzi[d["id"]]
 				p["discordia"] = maxi(0, int(p.get("discordia", 0)) + (1 if d["nome"] == "discordia" else -1))
@@ -477,6 +479,12 @@ func aggiungi_flagello(terra: String, a_cascata: bool = true, distrugge_presenza
 	var gia_flagellata := stato.conta(terra, "flagello") > 0
 	var rimasti := stato.flagello_carta - 1
 	applica(Evento.new(Evento.Tipo.FLAGELLO, {"carta_rimasti": rimasti}))
+	# carta Flagello: quando l'Isola Sana si svuota si gira e la riserva si riempie
+	if rimasti <= 0 and stato.carta_flagello != "" and not stato.isola_flagellata:
+		gira_carta_flagello()
+		rimasti = stato.flagello_carta
+		if stato.sconfitta != "":
+			return
 	aggiungi("flagello", terra)
 	var visti := {}
 	for p in stato.pezzi_in(terra, "presenza"):
@@ -491,6 +499,102 @@ func aggiungi_flagello(terra: String, a_cascata: bool = true, distrugge_presenza
 		if dest != "":
 			effetto("cascata_flagello", terra)
 			aggiungi_flagello(dest, true)
+
+
+## La carta Flagello passa sul lato «Isola Flagellata»: riserva nuova ed effetti immediati.
+func gira_carta_flagello() -> void:
+	var id := stato.carta_flagello
+	var info: Dictionary = Stato.CARTE_FLAGELLO.get(id, {"n": 5})
+	var n_gioc := stato.ordine_spiriti.size()
+	applica(Evento.new(Evento.Tipo.EFFETTO, {"nome": "isola_flagellata", "carta": id, "terra": ""}))
+	applica(Evento.new(Evento.Tipo.FLAGELLO, {"carta_rimasti": maxi(0, stato.flagello_carta) + int(info["n"]) * n_gioc}))
+	messaggio("isola_flagellata", {"carta": id})
+	var plance := {}
+	for k in stato.terre_di_gioco():
+		plance[stato.terre[k]["isola"]] = true
+	match id:
+		"promising_farmlands":
+			# su ogni plancia: 1 Villaggio e 1 Città in una terra interna senza Villaggi né Città
+			for lettera in plance:
+				for k in stato.terre_di_gioco():
+					if stato.terre[k]["isola"] == lettera and not stato.terre[k]["costiera"] and stato.conta_tipi(k, ["villaggio", "citta"]) == 0:
+						aggiungi("villaggio", k)
+						aggiungi("citta", k)
+						break
+		"disintegrating_ecosystem":
+			# su ogni plancia: distruggi 1 Bestia, poi 1 Flagello in una terra con Villaggio o Città
+			for lettera in plance:
+				for k in stato.terre_di_gioco():
+					if stato.terre[k]["isola"] == lettera and stato.conta(k, "bestia") > 0:
+						distruggi(stato.pezzi_in(k, "bestia")[0]["id"], "flagello")
+						break
+				var dest := ""
+				for k in stato.terre_di_gioco():
+					if stato.terre[k]["isola"] == lettera and stato.conta_tipi(k, ["villaggio", "citta"]) > 0:
+						if dest == "" or stato.conta(k, "flagello") < stato.conta(dest, "flagello"):
+							dest = k
+				if dest != "" and stato.sconfitta == "":
+					aggiungi_flagello(dest)
+		"erosion_of_will":
+			aggiungi_paura(2 * n_gioc)
+			for sid in stato.ordine_spiriti:
+				distruggi_una_presenza(sid)
+				if int(stato.spiriti[sid]["energia"]) > 0:
+					energia(sid, -1)
+		"a_pall_upon_the_land":
+			# su ogni plancia: distruggi 1 Presenza e rimuovi 1 Città
+			for lettera in plance:
+				var tolta := false
+				for k in stato.terre_di_gioco():
+					if stato.terre[k]["isola"] != lettera:
+						continue
+					if not tolta and stato.conta(k, "presenza") > 0:
+						var pr: Array = stato.pezzi_in(k, "presenza")
+						distruggi(pr[0]["id"], "flagello")
+						tolta = true
+				for k in stato.terre_di_gioco():
+					if stato.terre[k]["isola"] == lettera and stato.conta(k, "citta") > 0:
+						rimuovi(stato.pezzi_in(k, "citta")[0]["id"])
+						break
+		"aid_from_lesser_spirits":
+			# 1 Potere Minore per giocatore più uno: uno a ogni Spirito, si usa ogni turno senza costo
+			for sid in stato.ordine_spiriti:
+				if stato.mazzo_minori.is_empty():
+					stato.mazzo_minori.append_array(stato.scarti_minori)
+					stato.scarti_minori.clear()
+				if stato.mazzo_minori.is_empty():
+					break
+				var c: String = stato.mazzo_minori.pop_front()
+				var sp: Dictionary = stato.spiriti[sid]
+				if not sp.has("aiuti"):
+					sp["aiuti"] = []
+				sp["aiuti"].append(c)
+				messaggio("carta_guadagnata", {"spirito": sid, "carta": c})
+			if not stato.mazzo_minori.is_empty():
+				stato.scarti_minori.append(stato.mazzo_minori.pop_front())
+
+
+## Distrugge una Presenza dello Spirito nella terra dove ne ha di più (scelta automatica).
+func distruggi_una_presenza(sid: String, terra: String = "") -> void:
+	var migliore := terra
+	if migliore == "":
+		for k in stato.terre_con_presenza(sid):
+			if migliore == "" or _presenze(sid, k) > _presenze(sid, migliore):
+				migliore = k
+	if migliore == "":
+		return
+	for p in stato.pezzi_in(migliore, "presenza"):
+		if p["spirito"] == sid:
+			distruggi(p["id"], "flagello")
+			return
+
+
+func _presenze(sid: String, k: String) -> int:
+	var n := 0
+	for p in stato.pezzi_in(k, "presenza"):
+		if p["spirito"] == sid:
+			n += 1
+	return n
 
 
 func _destinazione_cascata(terra: String) -> String:

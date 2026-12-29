@@ -48,10 +48,14 @@ static func valuta(st: Stato) -> float:
 		for p in st.pezzi_in(k, "presenza"):
 			v += 2.5
 	v += (st.paura + (st.paura_risolte + st.paura_da_risolvere.size()) * st.paura_per_carta) * 1.4
-	v += st.flagello_carta * 8.0
+	var fl := st.flagello_totale()
+	v += fl * 8.0
+	# girare la carta Flagello costa (effetti dell'Isola Flagellata)
+	if st.isola_flagellata:
+		v -= 14.0
 	# con poco Flagello rimasto ogni altro Flagello pesa molto di più
-	if st.flagello_carta <= 3:
-		v -= (4 - st.flagello_carta) * 12.0
+	if fl <= 3:
+		v -= (4 - fl) * 12.0
 	for sid in st.ordine_spiriti:
 		# l'Energia serve finché si spende: oltre 5 vale poco (niente accumulo inutile)
 		var e := int(st.spiriti[sid]["energia"])

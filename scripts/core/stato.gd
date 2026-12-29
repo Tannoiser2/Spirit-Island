@@ -23,7 +23,19 @@ var mazzo_paura: Array = []             # id delle carte ancora da guadagnare
 var paura_risolte: int = 0
 var soglie_terrore: Array = [3, 3, 3]
 var flagello_carta: int = 2
-var isola_flagellata: bool = false
+var isola_flagellata: bool = false      # carta Flagello girata sul lato «Isola Flagellata»
+var carta_flagello: String = ""         # id della carta Flagello (vuoto = spazio della plancia Invasori)
+## Carte Flagello: Flagello per giocatore sul lato Flagellata e regola
+const CARTE_FLAGELLO := {
+	"downward_spiral": {"n": 5, "esp": ""},
+	"memory_fades_to_dust": {"n": 4, "esp": ""},
+	"back_against_the_wall": {"n": 2, "esp": "bc"},
+	"promising_farmlands": {"n": 4, "esp": "bc"},
+	"disintegrating_ecosystem": {"n": 5, "esp": "bc"},
+	"aid_from_lesser_spirits": {"n": 2, "esp": "bc"},
+	"erosion_of_will": {"n": 3, "esp": "bc"},
+	"a_pall_upon_the_land": {"n": 3, "esp": "bc"},
+}
 var difese: Dictionary = {}
 var salta: Dictionary = {}              # terra -> Array di azioni saltate ("devasta", "costruisci", "esplora", "tutte")
 var salute_extra_dahan: Dictionary = {} # terra -> salute in più
@@ -289,9 +301,18 @@ func energia_per_turno(id: String) -> int:
 	return m
 
 
+## Flagello che si può ancora mettere prima di perdere (comprese le riserve del lato Flagellato).
+func flagello_totale() -> int:
+	if carta_flagello == "" or isola_flagellata:
+		return flagello_carta
+	return flagello_carta + int(CARTE_FLAGELLO.get(carta_flagello, {"n": 0})["n"]) * ordine_spiriti.size()
+
+
 func giocate_per_turno(id: String) -> int:
 	var s: Dictionary = spiriti[id]
 	var traccia: Array = Dati.spiriti[id]["giocate"]
+	# Spalle al Muro (carta Flagello): +1 giocata a turno
+	var bonus := 1 if isola_flagellata and carta_flagello == "back_against_the_wall" else 0
 	var m := 0
 	for i in range(0, int(s["rivelate_giocate"]) + 1):
 		if traccia[i] is float or traccia[i] is int:
@@ -299,7 +320,7 @@ func giocate_per_turno(id: String) -> int:
 		elif str(traccia[i]).ends_with("r"):
 			# casella «5 e recupera una»
 			m = maxi(m, int(str(traccia[i]).trim_suffix("r")))
-	return m + int(s.get("giocate_extra", 0))
+	return m + bonus + int(s.get("giocate_extra", 0))
 
 
 func recupera_una_rivelata(id: String) -> bool:
