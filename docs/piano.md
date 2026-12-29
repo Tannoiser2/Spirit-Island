@@ -18,6 +18,8 @@
   (Tsunami muro d'acqua, inondazione dalla costa, fulmine, tempesta, vortice che inghiotte, incubi, spettri della Paura).
 - Carte Potere in italiano con la grafica originale (90 carte, `tools/carte_it.py` + `dati/carte_it.json`):
   titolo, etichette, bersaglio, testo e soglia riscritti sulla pergamena ricostruita, con le icone delle carte.
+- Carte Paura in italiano (mostrate grandi in partita col livello di Terrore evidenziato) e plance degli 8 Spiriti
+  in italiano (`tools/plance_it.py` + `dati/plance_it.json`: etichette, Innati e regole speciali).
 - Replay finale continuo («Rivedi la partita»): riusa tutta la coda di eventi, gli effetti non fermano il movimento.
 
 ## Semplificazioni da completare
@@ -29,7 +31,7 @@
 - La IA perde ancora presto: va rinforzata (log delle partite, strategie).
 
 ## Prossimi passi
-1. Carte Paura e plance degli Spiriti in italiano.
+1. Carte Invasore, Avversari e Scenari in italiano.
 2. Scelte manuali per Spingi/Raduna e carte Paura; Avversari e Scenari.
 3. Regolamento illustrato; tutorial passo passo.
 4. IA più forte (dai LOG delle partite).

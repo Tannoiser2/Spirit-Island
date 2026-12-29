@@ -28,6 +28,11 @@ static func carica() -> void:
 			c["immagine"] = img_it
 	var s: Dictionary = _json("res://dati/spiriti_base.json")
 	spiriti = s["spiriti"]
+	for sid in spiriti:
+		var pl_it := "res://assets/spiriti_it/%s/plancia.webp" % sid
+		if ResourceLoader.exists(pl_it):
+			spiriti[sid]["plancia_en"] = spiriti[sid]["plancia"]
+			spiriti[sid]["plancia"] = pl_it
 	regole_speciali = s["regole_speciali"]
 	var m: Dictionary = _json("res://dati/mazzi_base.json")
 	paura = m["paura"]
