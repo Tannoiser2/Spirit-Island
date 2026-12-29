@@ -4,6 +4,10 @@ extends RefCounted
 ## forza: 1 = principiante (sceglie spesso a caso), 2 = esperta, 3 = maestra (più simulazioni).
 
 var forza := 2
+static var PESO_PRESENZA := 1.0
+static var PESO_ENERGIA := 0.45
+static var PESO_GIOCATE := 0.6
+static var DEBUG_CRESCITA := false
 
 
 func _init(f: int = 2) -> void:
@@ -226,18 +230,20 @@ func _crescita_simulata(p: Partita, sid: String, opzioni: Array) -> int:
 						continue
 					var sc := scegli_presenza(p2, sid, origini, terre)
 					Effetti.new(p2.m, sid).aggiungi_presenza_da_traccia(sid, sc[1], sc[0])
-					extra += 1.0
+					extra += PESO_PRESENZA
 		sp2["energia"] = int(sp2["energia"]) + st2.energia_per_turno(sid)
 		var combo := scegli_carte_da_giocare(p2, sid)
 		var v := extra + _ultimo_valore_combo + int(sp2["energia"]) * 0.1
 		# a lungo andare contano energia e carte giocabili per turno
 		# ogni casella scoperta sulla plancia vale per tutto il resto della partita: nei primi turni pesa molto
 		var resto: float = clampf(9.0 - float(st2.turno), 2.0, 8.0)
-		v += st2.energia_per_turno(sid) * 0.45 * resto + st2.giocate_per_turno(sid) * 0.6 * resto
+		v += st2.energia_per_turno(sid) * PESO_ENERGIA * resto + st2.giocate_per_turno(sid) * PESO_GIOCATE * resto
 		# poche carte fra mano e scarti: una carta nuova vale di più
 		if int(sp2["mano"].size()) + int(sp2["scarti"].size()) < 7:
 			v += extra * 0.5
 		v += randf() * 0.2
+		if DEBUG_CRESCITA:
+			print("  crescita ", i, " v=%.2f extra=%.1f combo=%.2f E/t=%d G/t=%d" % [v, extra, _ultimo_valore_combo, st2.energia_per_turno(sid), st2.giocate_per_turno(sid)])
 		if v > best:
 			best = v
 			migliore = i
