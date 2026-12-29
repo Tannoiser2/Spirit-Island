@@ -82,6 +82,11 @@ func sposta(id: int, verso: String) -> void:
 	var da: String = stato.pezzi[id]["terra"]
 	var tipo: String = stato.pezzi[id]["tipo"]
 	applica(Evento.new(Evento.Tipo.SPOSTA, {"id": id, "da": da, "verso": verso, "tipo": tipo}))
+	# Insurrezione dei Dahan: ogni Dahan che cambia terra fa 1 Danno dove arriva
+	if tipo == "dahan" and stato.scenario == "insurrezione" and stato.fase != "preparazione" and da != verso:
+		if stato.ha_invasori(verso):
+			effetto("incursione_dahan", verso)
+			danneggia_invasori(verso, 1, "incursione")
 	# Voce del Tuono: la Presenza può accompagnare i Dahan
 	if tipo == "dahan":
 		for sid in stato.ordine_spiriti:
@@ -110,6 +115,11 @@ func distruggi(id: int, causa: String = "") -> void:
 		aggiungi_paura(1)
 	elif tipo == "citta":
 		aggiungi_paura(2)
+	# Insurrezione dei Dahan: risposta militare
+	if stato.scenario == "insurrezione" and tipo in ["villaggio", "citta"]:
+		var dove := _terra_piu_vicina_con(terra, "dahan")
+		if dove != "":
+			aggiungi("villaggio" if tipo == "citta" else "esploratore", dove, terra)
 	elif tipo == "presenza":
 		stato.spiriti[p["spirito"]]["presenza_distrutta"] += 1
 
@@ -129,7 +139,7 @@ func aggiungi_paura(n: int) -> void:
 			stato.carte_paura_guadagnate = stato.paura_da_risolvere.size()
 			if not simula:
 				messaggio("carta_paura_guadagnata")
-		else:
+		elif stato.scenario != "rituali":
 			stato.vittoria = "paura"
 	applica(Evento.new(Evento.Tipo.PAURA, {"quantita": n, "totale": totale}))
 
@@ -212,7 +222,27 @@ func sostituisci(id: int, con: String, quanti: int = 1) -> void:
 
 # ---------------------------------------------------------------- Invasori
 
-func esplora(terreni: Array) -> void:
+## Terra più vicina (anche la stessa) che contiene un pezzo del tipo dato.
+func _terra_piu_vicina_con(da: String, tipo: String) -> String:
+	var visti := {da: true}
+	var giro := [da]
+	while not giro.is_empty():
+		var candidati: Array = giro.filter(func(k): return not stato.e_oceano(k) and stato.conta(k, tipo) > 0)
+		if not candidati.is_empty():
+			candidati.sort()
+			return candidati[0]
+		var prossimo: Array = []
+		for k in giro:
+			for a in stato.terre[k]["adiacenti"]:
+				if not visti.has(a):
+					visti[a] = true
+					prossimo.append(a)
+		giro = prossimo
+	return ""
+
+
+## Esplorazione; restituisce le terre in cui sono entrati Esploratori.
+func esplora(terreni: Array) -> Array:
 	fase("esplora", {"terreni": terreni})
 	var fonti := {}
 	for terreno in terreni:
@@ -224,22 +254,45 @@ func esplora(terreni: Array) -> void:
 				fonti[terra] = f
 	var chiavi := fonti.keys()
 	chiavi.sort()
+	var plance_extra := {}
 	for terra in chiavi:
 		aggiungi("esploratore", terra, fonti[terra])
+		# Blitz: una volta per plancia, un Esploratore in più
+		var isola: String = stato.terre[terra]["isola"]
+		if stato.scenario == "blitz" and not plance_extra.has(isola):
+			plance_extra[isola] = true
+			aggiungi("esploratore", terra, fonti[terra])
+	return chiavi
 
 
-func costruisci(terreni: Array) -> void:
-	fase("costruisci", {"terreni": terreni})
+func costruisci(terreni: Array, nome_fase := "costruisci") -> void:
+	fase(nome_fase, {"terreni": terreni})
 	for terreno in terreni:
 		for terra in stato.terre_di_terreno(terreno):
-			if not stato.ha_invasori(terra) or stato.salta_azione(terra, "costruisci"):
-				continue
-			var citta := stato.conta(terra, "villaggio") > stato.conta(terra, "citta")
-			if citta and stato.salta_azione(terra, "costruisci_citta"):
-				continue
-			if _soffoca_col_verde(terra):
-				continue
-			aggiungi("citta" if citta else "villaggio", terra)
+			if not stato.ha_invasori(terra):
+				# Inghilterra 1: i servi a contratto si guadagnano la terra
+				if not (stato.avv("inghilterra", 1) and _edifici_adiacenti(terra) >= 2):
+					continue
+			costruisci_terra(terra)
+
+
+func _edifici_adiacenti(terra: String) -> int:
+	var n := 0
+	for a in stato.terre[terra]["adiacenti"]:
+		n += stato.conta_tipi(a, ["villaggio", "citta"])
+	return n
+
+
+## Una Costruzione in una terra (rispetta i salti delle carte Paura e dei Poteri).
+func costruisci_terra(terra: String) -> void:
+	if stato.salta_azione(terra, "costruisci"):
+		return
+	var citta := stato.conta(terra, "villaggio") > stato.conta(terra, "citta")
+	if citta and stato.salta_azione(terra, "costruisci_citta"):
+		return
+	if _soffoca_col_verde(terra):
+		return
+	aggiungi("citta" if citta else "villaggio", terra)
 
 
 func devasta(terreni: Array) -> void:
@@ -257,7 +310,7 @@ func devasta_terra(terra: String) -> void:
 		return
 	var danno := 0
 	for p in invasori:
-		danno += int(Stato.DANNO_INFLITTO[p["tipo"]])
+		danno += stato.danno_di(p["tipo"])
 	var difesa := int(stato.difese.get(terra, 0))
 	for sid in stato.ordine_spiriti:
 		if stato._ha_regola(sid, "vitalita_della_terra") and stato.e_luogo_sacro(sid, terra):
@@ -269,6 +322,15 @@ func devasta_terra(terra: String) -> void:
 		applica(Evento.new(Evento.Tipo.DANNO, {"terra": terra, "quantita": danno, "causa": "devastazione"}))
 		if danno >= 2:
 			aggiungi_flagello(terra)
+			# Svezia 5: corsa alle miniere
+			if stato.avv("svezia", 5) and stato.sconfitta == "":
+				for a in stato.terre[terra]["adiacenti"]:
+					if not stato.e_oceano(a) and stato.conta_tipi(a, ["villaggio", "citta"]) == 0:
+						aggiungi("villaggio", a, terra)
+						break
+		# Svezia 1: estrazione intensiva, un Flagello in più (senza cascate né Presenze distrutte)
+		if danno >= 6 and stato.avv("svezia", 1) and stato.sconfitta == "":
+			aggiungi_flagello(terra, false, false)
 		if not "dahan_protetti" in stato.salta.get(terra, []):
 			var morti := danneggia_dahan(terra, danno, "devastazione")
 			_giurato_ai_dahan(terra, morti)
@@ -320,7 +382,7 @@ func fine_turno() -> void:
 
 # ---------------------------------------------------------------- Flagello
 
-func aggiungi_flagello(terra: String, a_cascata: bool = true) -> void:
+func aggiungi_flagello(terra: String, a_cascata: bool = true, distrugge_presenza: bool = true) -> void:
 	if "blocca_flagello" in stato.salta.get(terra, []):
 		return
 	var gia_flagellata := stato.conta(terra, "flagello") > 0
@@ -329,7 +391,7 @@ func aggiungi_flagello(terra: String, a_cascata: bool = true) -> void:
 	aggiungi("flagello", terra)
 	var visti := {}
 	for p in stato.pezzi_in(terra, "presenza"):
-		if not visti.has(p["spirito"]):
+		if distrugge_presenza and not visti.has(p["spirito"]):
 			visti[p["spirito"]] = true
 			distruggi(p["id"], "flagello")
 	# se lo spazio Flagello si svuota, gli Spiriti perdono

@@ -354,7 +354,7 @@ func _danno_sognato(n: int) -> void:
 
 
 func _annega_invasore(p: Dictionary) -> void:
-	var salute := int(Stato.SALUTE[p["tipo"]])
+	var salute := s.salute_di(p["tipo"])
 	distrutti[p["tipo"]] = int(distrutti.get(p["tipo"], 0)) + 1
 	m.distruggi(p["id"], "annegato")
 	if s._ha_regola(spirito, "annegamento"):

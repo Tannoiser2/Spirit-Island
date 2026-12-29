@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Schede in italiano di Avversari e Scenari del gioco base, nello stile delle originali.
+
+Testo riscritto in italiano con le icone dei pezzi ({vil}, {cit}, {esp}, {dah}, {fla}, {pre}, {pau})
+e **grassetto**. Bandiere e sfondo di pergamena presi dalle schede originali del modulo TTS.
+Uso: python3 tools/schede_it.py  ->  assets/schede_it/<id>.jpg
+"""
+import os, re
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FT = os.path.join(R, "tools/font_carte")
+FONT_T = os.path.join(FT, "Oswald.ttf")
+FONT_R = os.path.join(R, "assets/font/Philosopher-Regular.ttf")
+FONT_B = os.path.join(R, "assets/font/Philosopher-Bold.ttf")
+FONT_I = os.path.join(FT, "Philosopher-Italic.ttf")
+ICONE = os.path.join(R, "tools/icone_carte")
+OUT = os.path.join(R, "assets/schede_it")
+W, H = 1600, 1060
+INCHIOSTRO = (43, 30, 18)
+MARRONE = (110, 62, 28)
+
+AVVERSARI = {
+    "prussia": {
+        "titolo": "Il Regno di Brandeburgo-Prussia", "orig": "prussia",
+        "perdita": "Nessuna.",
+        "escalation": "**Corsa alla terra:** (prima di Esplorare) su ogni plancia con {vil}/{cit}, aggiungi 1 {vil} in una terra senza {vil}.",
+        "livelli": [
+            ("1", "2", "9 (3/3/3)", "**Partenza rapida:** nella preparazione, su ogni plancia aggiungi 1 {vil} nella terra 3."),
+            ("2", "4", "9 (3/3/3)", "**Ondata di coloni:** nel mazzo Invasori metti 1 carta di fase III fra la fase I e la fase II. (Mazzo: 111-3-2222-3333)"),
+            ("3", "6", "10 (3/4/3)", "**Efficienza:** togli un'altra carta di fase I. (Mazzo: 11-3-2222-3333)"),
+            ("4", "7", "11 (4/4/3)", "**Tabella di marcia aggressiva:** togli un'altra carta di fase II. (Mazzo: 11-3-222-3333)"),
+            ("5", "9", "11 (4/4/3)", "**Efficienza spietata:** togli un'altra carta di fase I. (Mazzo: 1-3-222-3333)"),
+            ("6", "10", "12 (4/4/4)", "**Efficienza terrificante:** togli tutte le carte di fase I. (Mazzo: 3-222-3333)"),
+        ],
+    },
+    "inghilterra": {
+        "titolo": "Il Regno d'Inghilterra", "orig": "england",
+        "perdita": "**Capitale fiera e potente:** se in una terra ci sono 7 o più {vil}/{cit}, vincono gli Invasori.",
+        "escalation": "**Boom edilizio:** su ogni plancia con {vil}/{cit}, Costruisci nella terra con più {vil}/{cit}.",
+        "livelli": [
+            ("1", "3", "10 (3/4/3)", "**I servi a contratto si guadagnano la terra:** le Costruzioni valgono anche nelle terre senza Invasori adiacenti ad almeno 2 {vil}/{cit}."),
+            ("2", "4", "11 (4/4/3)", "**Criminali e scontenti:** nella preparazione, su ogni plancia aggiungi 1 {cit} nella terra 1 e 1 {vil} nella terra 2."),
+            ("3", "6", "13 (4/5/4)", "**Alta immigrazione (I):** un riquadro di Costruzione in più a sinistra della Devastazione: gli Invasori vi Costruiscono prima di Devastare. Le carte vi scivolano dalla Devastazione; il riquadro sparisce quando vi arriva una carta di fase II."),
+            ("4", "7", "14 (4/5/5)", "**Alta immigrazione (completa):** il riquadro in più resta per tutta la partita."),
+            ("5", "9", "14 (4/5/5)", "**Autonomia locale:** {vil}/{cit} hanno +1 Salute."),
+            ("6", "11", "13 (4/5/4)", "**Risolutezza:** nella preparazione aggiungi 1 {pau} per giocatore alla riserva. In ogni fase Invasori in cui non risolvi carte Paura, la Costruzione dell'Alta immigrazione avviene due volte."),
+        ],
+    },
+    "svezia": {
+        "titolo": "Il Regno di Svezia", "orig": "sweden",
+        "perdita": "Nessuna.",
+        "escalation": "**Piegati dagli Invasori:** dopo l'Esplorazione, in ogni terra esplorata in cui gli Invasori sono almeno quanti i {dah}, sostituisci 1 {dah} con 1 {vil}.",
+        "livelli": [
+            ("1", "2", "9 (3/3/3)", "**Estrazione intensiva:** se in una Devastazione gli Invasori fanno almeno 6 Danni alla terra, aggiungi 1 {fla} in più (senza cascate e senza distruggere {pre})."),
+            ("2", "3", "10 (3/4/3)", "**Pressione demografica in patria:** nella preparazione, su ogni plancia aggiungi 1 {cit} nella terra 4; se la terra 4 ha {fla}, spostalo nella terra 5."),
+            ("3", "5", "10 (3/4/3)", "**Acciaio fine per attrezzi e armi:** {vil} infliggono 3 Danni, {cit} infliggono 5 Danni."),
+            ("4", "6", "11 (3/4/4)", "**Appoggio reale:** dopo aver messo gli Invasori, scarta la prima carta Invasore; su ogni plancia aggiungi 1 {vil} nella terra di quel tipo con meno Invasori."),
+            ("5", "7", "12 (4/4/4)", "**Corsa alle miniere:** quando una Devastazione aggiunge {fla} a una terra, aggiungi 1 {vil} in una terra adiacente senza {vil}/{cit}. Le cascate non lo fanno."),
+            ("6", "8", "13 (4/4/5)", "**Avamposto minerario:** nella preparazione, su ogni plancia aggiungi 1 {vil} e 1 {fla} nella terra 8 (il {fla} viene dalla scatola, non dalla carta Flagello)."),
+        ],
+    },
+}
+
+SCENARI = {
+    "blitz": {
+        "titolo": "Blitz", "difficolta": "0",
+        "colonne": [
+            [("p", "Adatto a tutti, soprattutto a chi preferisce giocare e risolvere subito invece di pianificare i Poteri Lenti."),
+             ("h", "Cambi alle regole"),
+             ("p", "Tutti i Poteri sono **Veloci**."),
+             ("p", "I Poteri Veloci costano 1 Energia in meno. (Le carte che costano 0 e i Poteri Innati danno invece 1 Energia.)"),
+             ("p", "Quando gli Invasori Esplorano, una volta per plancia aggiungono 1 {esp} in più.")],
+            [("h", "Cambi alla preparazione"),
+             ("p", "Metti 1 {fla} in più per plancia sulla carta Flagello."),
+             ("p", "Alla fine della preparazione gli Invasori fanno un altro giro di azioni: Esplorano, poi Costruiscono ed Esplorano.")],
+        ],
+    },
+    "cuore_isola": {
+        "titolo": "Proteggere il cuore dell'isola", "difficolta": "0",
+        "colonne": [
+            [("h", "Cambi alle regole"),
+             ("p", "**Condizione di sconfitta in più:** dopo il primo turno, c'è un {vil}/{cit} in una terra interna."),
+             ("h", "Terre interne"),
+             ("p", "Una per plancia: con 1-2 giocatori la terra 7; con 3-4 giocatori la terra di ogni plancia al centro dell'isola, dove le plance si toccano.")],
+            [("h", "Cambi alla preparazione"),
+             ("p", "Dopo tutta la preparazione:"),
+             ("p", "- togli tutti gli {esp};"),
+             ("p", "- in ogni terra interna aggiungi 1 {esp} e 1 {pre} del giocatore che parte su quella plancia;"),
+             ("p", "- ogni Spirito comincia con 2 carte Potere in più: una dal mazzo dei Minori e una dal mazzo dei Maggiori.")],
+        ],
+    },
+    "rituali": {
+        "titolo": "Rituali del Terrore", "difficolta": "3",
+        "colonne": [
+            [("h", "Cambi alle regole"),
+             ("p", "I livelli di Terrore non si ottengono con le {pau} ma con il Rituale del Terrore."),
+             ("p", "Le carte Paura guadagnate non si risolvono nella fase Invasori."),
+             ("p", "Nella fase dei Poteri Veloci o Lenti gli Spiriti possono celebrare il Rituale se c'è una terra con almeno 1 {pre} di ogni Spirito e almeno 3 {dah} per giocatore: spendono in tutto 3 Energia e distruggono in tutto 3 {pre} in quella terra.")],
+            [("p", "Quando si celebra il Rituale:"),
+             ("p", "- si sale al livello di Terrore successivo (al terzo Rituale è la vittoria);"),
+             ("p", "- si risolvono tutte le carte Paura guadagnate, al nuovo livello;"),
+             ("p", "- tutti i {dah} della terra vengono Spinti nelle terre adiacenti, il più possibile alla pari."),
+             ("h", "Cambi alla preparazione"),
+             ("p", "Tutte le carte Paura vanno nel mazzo, senza divisori. Se finiscono, non se ne guadagnano altre.")],
+        ],
+    },
+    "insurrezione": {
+        "titolo": "Insurrezione dei Dahan", "difficolta": "4",
+        "colonne": [
+            [("h", "Cambi alle regole"),
+             ("p", "**Incursioni continue:** ogni volta che dei {dah} passano da una terra a un'altra, ciascuno fa 1 Danno nella terra in cui arriva."),
+             ("p", "**Risposta militare:** quando viene distrutta una {cit}, aggiungi 1 {vil} nella terra più vicina con {dah}; quando viene distrutto un {vil}, aggiungi 1 {esp} nella terra più vicina con {dah}."),
+             ("p", "**Insurrezione coordinata:** se raggiungi la Vittoria per Terrore, i {dah} colpiscono gli Invasori in ogni terra come dopo una Devastazione. Se poi non è soddisfatta la condizione di vittoria della carta, perdi.")],
+            [("h", "Vittoria"),
+             ("p", "Non c'è la normale vittoria per Paura. Invece:"),
+             ("p", "**Terrore 2:** non ci sono terre in cui {vil}/{cit} sono più dei {dah}."),
+             ("p", "**Terrore 3:** le terre in cui {vil}/{cit} sono più dei {dah} sono meno dei giocatori."),
+             ("h", "Condizione di sconfitta in più"),
+             ("p", "Restano meno di 2 {dah} per giocatore.")],
+        ],
+    },
+}
+
+
+def font(p, s):
+    return ImageFont.truetype(p, s)
+
+
+_icone = {}
+
+
+def icona(nome, h):
+    k = (nome, h)
+    if k not in _icone:
+        im = Image.open(os.path.join(ICONE, nome + ".png")).convert("RGBA")
+        # icona scura come l'inchiostro
+        a = im.split()[3]
+        scura = Image.new("RGBA", im.size, INCHIOSTRO + (255,))
+        scura.putalpha(a)
+        _icone[k] = scura.resize((int(im.width * h / im.height), h), Image.LANCZOS)
+    return _icone[k]
+
+
+def gettoni(testo):
+    """Divide in parole, icone e grassetto: [(tipo, valore, grassetto)]."""
+    out = []
+    gr = False
+    for pezzo in re.split(r"(\*\*|\{[a-z]+\}|\s+)", testo):
+        if not pezzo:
+            continue
+        if pezzo == "**":
+            gr = not gr
+        elif re.fullmatch(r"\{[a-z]+\}", pezzo):
+            out.append(("i", pezzo[1:-1], gr))
+        elif pezzo.isspace():
+            out.append(("s", " ", gr))
+        else:
+            out.append(("w", pezzo, gr))
+    return out
+
+
+def scrivi(d, img, x, y, larg, testo, dim, colore=INCHIOSTRO, corsivo=False):
+    """Testo a capo con icone; restituisce la y dopo l'ultima riga."""
+    fr = font(FONT_I if corsivo else FONT_R, dim)
+    fb = font(FONT_B, dim)
+    h_riga = int(dim * 1.32)
+    righe, riga, w = [], [], 0
+    for t in gettoni(testo):
+        if t[0] == "s":
+            if riga:
+                riga.append(t)
+                w += d.textlength(" ", font=fr)
+            continue
+        f = fb if t[2] else fr
+        lw = icona(t[1], int(dim * 1.05)).width + 2 if t[0] == "i" else d.textlength(t[1], font=f)
+        if w + lw > larg and riga:
+            while riga and riga[-1][0] == "s":
+                riga.pop()
+            righe.append(riga)
+            riga, w = [], 0
+        riga.append(t)
+        w += lw
+    if riga:
+        righe.append(riga)
+    for r in righe:
+        cx = x
+        for t in r:
+            f = fb if t[2] else fr
+            if t[0] == "i":
+                ic = icona(t[1], int(dim * 1.05))
+                img.paste(ic, (int(cx), int(y + dim * 0.12)), ic)
+                cx += ic.width + 2
+            else:
+                d.text((cx, y), t[1], font=f, fill=colore)
+                cx += d.textlength(t[1], font=f)
+        y += h_riga
+    return y
+
+
+def pergamena(orig, box):
+    """Sfondo di pergamena allungato da una zona chiara dell'originale."""
+    im = Image.open(orig).convert("RGB").crop(box).resize((W, H), Image.BICUBIC)
+    return im.filter(ImageFilter.GaussianBlur(3))
+
+
+def cornice(img):
+    d = ImageDraw.Draw(img)
+    for i, c in enumerate([(92, 58, 30), (150, 104, 58), (92, 58, 30)]):
+        d.rectangle((10 + i * 4, 10 + i * 4, W - 11 - i * 4, H - 11 - i * 4), outline=c, width=3)
+
+
+def avversario(aid, a):
+    orig = os.path.join(R, "assets/carte/avversari/%s.jpg" % a["orig"])
+    img = pergamena(os.path.join(R, "assets/carte/scenari/blitz.jpg"), (360, 180, 600, 340))
+    d = ImageDraw.Draw(img)
+    # fascia del titolo e bandiera dall'originale
+    d.rectangle((0, 0, W, 212), fill=(226, 214, 186))
+    d.line((0, 212, W, 212), fill=(120, 90, 60), width=3)
+    band = Image.open(orig).convert("RGB")
+    bw, bh = band.size
+    flag = band.crop((int(bw * 0.755), int(bh * 0.01), int(bw * 0.985), int(bh * 0.24))).resize((300, 180), Image.LANCZOS)
+    img.paste(flag, (W - 340, 22))
+    d.text((60, 30), a["titolo"].upper(), font=font(FONT_T, 64), fill=INCHIOSTRO)
+    d.text((60, 120), "DIFFICOLTÀ DI BASE 1", font=font(FONT_T, 30), fill=MARRONE)
+    # perdita ed escalation
+    y0 = 300
+    d.text((60, y0 - 50), "Condizione di sconfitta in più", font=font(FONT_I, 32), fill=MARRONE)
+    yl = scrivi(d, img, 60, y0, 560, a["perdita"], 27)
+    d.text((680, y0 - 50), "Escalation (fase II)", font=font(FONT_I, 32), fill=MARRONE)
+    ye = scrivi(d, img, 680, y0, 560, a["escalation"], 27)
+    y = max(yl, ye, 330) + 18
+    # tabella
+    d.rectangle((40, y, W - 40, H - 40), fill=(250, 247, 238), outline=(120, 90, 60), width=2)
+    y += 14
+    fi = font(FONT_I, 28)
+    d.text((70, y), "Livello", font=fi, fill=INCHIOSTRO)
+    d.text((60, y + 30), "(difficoltà)", font=font(FONT_I, 22), fill=INCHIOSTRO)
+    d.text((230, y), "Carte Paura", font=fi, fill=INCHIOSTRO)
+    d.text((440, y), "Effetti di gioco (si sommano)", font=fi, fill=INCHIOSTRO)
+    y += 72
+    # altezza di ogni riga secondo il suo testo, lo spazio che avanza diviso fra tutte
+    prova = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+    alte = [max(70, scrivi(prova, Image.new("RGB", (W, H)), 0, 0, W - 520, t[3], 26) + 14) for t in a["livelli"]]
+    extra = max(0, (H - 60 - y - sum(alte)) / len(alte))
+    for (lv, diff, paura, testo), alta in zip(a["livelli"], alte):
+        spazio = alta + extra
+        d.line((60, y - 6, W - 60, y - 6), fill=(150, 120, 90), width=2)
+        d.text((80, y - 4), lv, font=font(FONT_T, 52), fill=INCHIOSTRO)
+        d.text((118, y + 26), "(%s)" % diff, font=font(FONT_T, 24), fill=INCHIOSTRO)
+        d.text((230, y + 6), paura, font=font(FONT_R, 27), fill=INCHIOSTRO)
+        scrivi(d, img, 440, y + 4, W - 520, testo, 26)
+        y += spazio
+    cornice(img)
+    img.save(os.path.join(OUT, aid + ".jpg"), quality=90)
+
+
+def scenario(sid, s):
+    orig = os.path.join(R, "assets/carte/scenari/blitz.jpg")
+    img = pergamena(orig, (360, 180, 600, 340))
+    d = ImageDraw.Draw(img)
+    # intestazione marrone come l'originale
+    d.rectangle((0, 0, W, 190), fill=(124, 76, 40))
+    d.rectangle((0, 182, W, 190), fill=(84, 50, 24))
+    d.text((60, 22), "SCENARIO", font=font(FONT_T, 34), fill=(245, 230, 200))
+    d.text((W - 330, 22), "DIFFICOLTÀ %s" % s["difficolta"], font=font(FONT_T, 34), fill=(245, 230, 200))
+    d.text((60, 70), s["titolo"].upper(), font=font(FONT_T, 80), fill=(255, 246, 226))
+    colw = (W - 180) // 2
+    d.line((W // 2, 220, W // 2, H - 50), fill=(150, 110, 70), width=3)
+    for c, col in enumerate(s["colonne"]):
+        x = 70 + c * (colw + 40)
+        y = 225
+        for tipo, testo in col:
+            if tipo == "h":
+                y += 8
+                d.text((x, y), testo.upper(), font=font(FONT_T, 36), fill=(150, 96, 52))
+                y += 52
+            else:
+                y = scrivi(d, img, x, y, colw - 10, testo, 30) + 14
+    cornice(img)
+    img.save(os.path.join(OUT, sid + ".jpg"), quality=90)
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    for k, v in AVVERSARI.items():
+        avversario(k, v)
+    for k, v in SCENARI.items():
+        scenario(k, v)
+    print("schede:", sorted(os.listdir(OUT)))

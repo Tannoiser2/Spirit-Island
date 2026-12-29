@@ -11,7 +11,8 @@ const TERRENI := {"montagna": "Montagna", "giungla": "Giungla", "palude": "Palud
 const FASI := {"preparazione": "Preparazione", "crescita": "Crescita", "energia": "Energia",
 	"carte": "Carte Potere", "veloci": "Poteri Veloci", "invasori": "Fase degli Invasori",
 	"devasta": "Devastazione", "costruisci": "Costruzione", "esplora": "Esplorazione",
-	"lenti": "Poteri Lenti", "tempo": "Il tempo passa", "paura": "Carta Paura", "fine": "Fine della partita"}
+	"lenti": "Poteri Lenti", "tempo": "Il tempo passa", "paura": "Carta Paura", "fine": "Fine della partita",
+	"alta_immigrazione": "Alta immigrazione"}
 const ESITI := {
 	"terrore_1": "Terrore I: sull'isola non resta nessun Invasore.",
 	"terrore_2": "Terrore II: sull'isola non restano Villaggi né Città.",
@@ -20,6 +21,12 @@ const ESITI := {
 	"flagello": "Il Flagello ha consumato l'isola.",
 	"presenza": "Uno Spirito ha perso tutta la sua Presenza.",
 	"tempo": "Il mazzo Invasori è finito: l'isola è colonizzata.",
+	"capitale": "In una terra ci sono 7 o più Villaggi e Città: l'Inghilterra ha la sua capitale.",
+	"cuore": "Gli Invasori hanno costruito nel cuore dell'isola.",
+	"dahan": "Restano troppo pochi Dahan: l'insurrezione è finita.",
+	"insurrezione_fallita": "L'insurrezione coordinata dei Dahan non è bastata a cacciare gli Invasori.",
+	"insurrezione": "L'insurrezione coordinata dei Dahan ha cacciato gli Invasori.",
+	"rituali": "Il terzo Rituale del Terrore ha messo in fuga gli Invasori.",
 }
 
 

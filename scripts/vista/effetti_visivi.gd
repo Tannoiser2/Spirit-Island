@@ -27,6 +27,7 @@ func esegui(nome: String, terra: String, elementi: Array) -> float:
 		"lava": return lava(terra)
 		"paura": return paura(terra)
 		"soffoca_col_verde": return pianta(terra)
+		"incursione_dahan": return elemento("animale", terra)
 		"potere":
 			return per_elementi(terra, elementi)
 	return per_elementi(terra, elementi)

@@ -24,7 +24,22 @@ func s() -> Stato:
 
 # ---------------------------------------------------------------- preparazione
 
-func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1) -> void:
+## Carte Paura per livello di Avversario (I/II/III).
+const PAURA_AVV := {
+	"": [[3, 3, 3]],
+	"prussia": [[3, 3, 3], [3, 3, 3], [3, 3, 3], [3, 4, 3], [4, 4, 3], [4, 4, 3], [4, 4, 4]],
+	"inghilterra": [[3, 3, 3], [3, 4, 3], [4, 4, 3], [4, 5, 4], [4, 5, 5], [4, 5, 5], [4, 5, 4]],
+	"svezia": [[3, 3, 3], [3, 3, 3], [3, 4, 3], [3, 4, 3], [3, 4, 4], [4, 4, 4], [4, 4, 5]],
+}
+## Mazzo Invasori della Prussia per livello (fasi in ordine, «-» separa solo per leggibilità).
+const MAZZO_PRUSSIA := ["111-2222-33333", "111-2222-33333", "111-3-2222-3333", "11-3-2222-3333",
+	"11-3-222-3333", "1-3-222-3333", "3-222-3333"]
+var avversario := ""
+var livello_avv := 0
+var scenario := ""
+
+
+func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dictionary = {}) -> void:
 	Dati.carica()
 	if seme >= 0:
 		seed(seme)
@@ -32,6 +47,12 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1) -> void:
 	m.giocatori = spiriti_scelti.size()
 	var st := Stato.new()
 	m.stato = st
+	avversario = opzioni.get("avversario", "")
+	livello_avv = int(opzioni.get("livello", 0)) if avversario != "" else 0
+	scenario = opzioni.get("scenario", "")
+	st.avversario = avversario
+	st.livello_avv = livello_avv
+	st.scenario = scenario
 	st.carica_isole(Dati.isole, isole)
 	Disposizione.collega(st, Dati.isole, isole)
 	st.paura_per_carta = 4 * spiriti_scelti.size()
@@ -54,12 +75,22 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1) -> void:
 	st.mazzo_maggiori.shuffle()
 	var paura := Dati.paura.map(func(c): return c["id"])
 	paura.shuffle()
-	st.mazzo_paura = paura.slice(0, 9)
-	st.mazzo_invasori = []
-	for fase_inv in [1, 2, 3]:
-		var carte := Dati.invasori.filter(func(c): return int(c["fase"]) == fase_inv).map(func(c): return c["id"])
-		carte.shuffle()
-		st.mazzo_invasori.append_array(carte.slice(0, int(Dati.mazzo_invasori[fase_inv - 1])))
+	var soglie: Array = PAURA_AVV.get(avversario, PAURA_AVV[""])[mini(livello_avv, PAURA_AVV.get(avversario, PAURA_AVV[""]).size() - 1)]
+	st.soglie_terrore = soglie.duplicate()
+	if scenario == "rituali":
+		# Rituali del Terrore: tutte le carte Paura nel mazzo, il Terrore sale solo coi Rituali
+		st.mazzo_paura = paura
+	else:
+		st.mazzo_paura = paura.slice(0, soglie[0] + soglie[1] + soglie[2])
+	# Inghilterra 6: un segnalino Paura in più per giocatore nella riserva
+	if st.avv("inghilterra", 6):
+		st.paura_per_carta += spiriti_scelti.size()
+	st.mazzo_invasori = _mazzo_invasori()
+	if st.avv("inghilterra", 3):
+		st.riquadro_immigrazione = true
+	# Blitz: un Flagello in più per plancia sulla carta Flagello
+	if scenario == "blitz":
+		st.flagello_carta += isole.size()
 	# pezzi stampati sulle plance
 	for lettera in isole:
 		for t in Dati.isole[lettera]["terre"]:
@@ -71,6 +102,7 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1) -> void:
 					m.aggiungi("flagello", chiave)
 				else:
 					m.aggiungi(pezzo, chiave)
+	_preparazione_avversario()
 	# Presenza iniziale degli Spiriti (ognuno sulla propria plancia)
 	for i in spiriti_scelti.size():
 		var sid: String = spiriti_scelti[i]
@@ -79,12 +111,122 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1) -> void:
 			var dove := _terra_preparazione(lettera, regola)
 			if dove != "":
 				m.aggiungi("presenza", dove, "", sid)
+	# Svezia 4: si scarta la prima carta Invasore e si aggiunge un Villaggio per plancia
+	if st.avv("svezia", 4) and not st.mazzo_invasori.is_empty():
+		var scartata: String = st.mazzo_invasori.pop_front()
+		var terreni := terreni_carta(scartata)
+		for lettera in lettere:
+			var cand: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and _terra_di(k, terreni))
+			cand.sort_custom(func(a, b): return st.invasori_in(a).size() < st.invasori_in(b).size())
+			if not cand.is_empty():
+				m.aggiungi("villaggio", cand[0])
 	# prima Esplorazione
 	m.fase("preparazione")
 	var prima: String = st.mazzo_invasori.pop_front()
 	st.slot_esplora = prima
 	m.esplora(terreni_carta(prima))
 	_avanza_carte_invasori()
+	# Blitz: gli Invasori fanno un altro giro di azioni (Costruiscono ed Esplorano)
+	if scenario == "blitz" and not st.mazzo_invasori.is_empty():
+		m.costruisci(terreni_carta(st.slot_costruisci))
+		st.slot_esplora = st.mazzo_invasori.pop_front()
+		m.esplora(terreni_carta(st.slot_esplora))
+		_avanza_carte_invasori()
+	if scenario == "cuore_isola":
+		_prepara_cuore_isola(spiriti_scelti)
+
+
+## Mazzo Invasori: 3/4/5 carte delle fasi I/II/III, o la sequenza della Prussia.
+func _mazzo_invasori() -> Array:
+	var per_fase := {}
+	for fase_inv in [1, 2, 3]:
+		var carte := Dati.invasori.filter(func(c): return int(c["fase"]) == fase_inv).map(func(c): return c["id"])
+		carte.shuffle()
+		per_fase[fase_inv] = carte
+	var schema := "111-2222-33333"
+	if avversario == "prussia":
+		schema = MAZZO_PRUSSIA[mini(livello_avv, MAZZO_PRUSSIA.size() - 1)]
+	var r: Array = []
+	for ch in schema.replace("-", ""):
+		var f := int(ch)
+		if not per_fase[f].is_empty():
+			r.append(per_fase[f].pop_front())
+	return r
+
+
+func _fase_carta(id: String) -> int:
+	for c in Dati.invasori:
+		if c["id"] == id:
+			return int(c["fase"])
+	return 0
+
+
+func _terra_di(k: String, terreni: Array) -> bool:
+	var t: Dictionary = s().terre[k]
+	for x in terreni:
+		if t["terreno"] == x or (x == "costiera" and t["costiera"]):
+			return true
+	return false
+
+
+func _terra_numero(lettera: String, n: int) -> String:
+	var k := "%s%d" % [lettera, n]
+	return k if s().terre.has(k) else ""
+
+
+## Pezzi in più della preparazione per Avversario (su ogni plancia).
+func _preparazione_avversario() -> void:
+	var st := s()
+	for lettera in lettere:
+		if st.avv("prussia", 1):
+			m.aggiungi("villaggio", _terra_numero(lettera, 3))
+		if st.avv("inghilterra", 2):
+			m.aggiungi("citta", _terra_numero(lettera, 1))
+			m.aggiungi("villaggio", _terra_numero(lettera, 2))
+		if st.avv("svezia", 2):
+			var t4 := _terra_numero(lettera, 4)
+			m.aggiungi("citta", t4)
+			for p in st.pezzi_in(t4, "flagello"):
+				m.sposta(p["id"], _terra_numero(lettera, 5))
+		if st.avv("svezia", 6):
+			var t8 := _terra_numero(lettera, 8)
+			m.aggiungi("villaggio", t8)
+			m.aggiungi("flagello", t8)
+
+
+## Proteggere il cuore dell'isola: terre interne, via gli Esploratori, un Esploratore e una Presenza
+## nel cuore di ogni plancia, due carte Potere in più a testa.
+func _prepara_cuore_isola(spiriti_scelti: Array) -> void:
+	var st := s()
+	st.terre_interne = []
+	for lettera in lettere:
+		var k := _terra_numero(lettera, 7)
+		if lettere.size() >= 3:
+			# con 3-4 plance il cuore è la terra della plancia che tocca più terre delle altre plance
+			var migliore := k
+			var best := -1
+			for c in st.terre_di_gioco():
+				if st.terre[c]["isola"] != lettera:
+					continue
+				var fuori: int = st.terre[c]["adiacenti"].filter(func(a): return st.terre[a]["isola"] != lettera and not st.e_oceano(a)).size()
+				if fuori > best:
+					best = fuori
+					migliore = c
+			k = migliore
+		st.terre_interne.append(k)
+	for k in st.terre_di_gioco():
+		for p in st.pezzi_in(k, "esploratore"):
+			m.rimuovi(p["id"])
+	for i in lettere.size():
+		var k: String = st.terre_interne[i]
+		m.aggiungi("esploratore", k)
+		if i < spiriti_scelti.size():
+			m.aggiungi("presenza", k, "", spiriti_scelti[i])
+	for sid in spiriti_scelti:
+		for mazzo in ["mazzo_minori", "mazzo_maggiori"]:
+			var lista: Array = st.get(mazzo)
+			if not lista.is_empty():
+				st.spiriti[sid]["mano"].append(lista.pop_front())
 
 
 func _terra_preparazione(lettera: String, regola: Dictionary) -> String:
@@ -135,6 +277,12 @@ static func terreni_carta(id: String) -> Array:
 
 func _avanza_carte_invasori() -> void:
 	var st := s()
+	# Inghilterra 3-4: la carta che lascia la Devastazione scivola sul riquadro dell'Alta immigrazione
+	if st.riquadro_immigrazione and st.slot_devasta != "":
+		st.alta_immigrazione = st.slot_devasta
+		if not st.avv("inghilterra", 4) and _fase_carta(st.alta_immigrazione) == 2:
+			st.alta_immigrazione = ""
+			st.riquadro_immigrazione = false
 	st.slot_devasta = st.slot_costruisci
 	st.slot_costruisci = st.slot_esplora
 	st.slot_esplora = ""
@@ -331,10 +479,13 @@ func gioca_carte(sid: String, carte: Array) -> void:
 	for c in carte:
 		if usate >= max_g or not c in sp["mano"]:
 			continue
-		var costo := int(Dati.poteri[c]["costo"])
+		var costo := st.costo_carta(c)
 		if costo > int(sp["energia"]):
 			continue
-		m.energia(sid, -costo)
+		if costo > 0:
+			m.energia(sid, -costo)
+		elif st.scenario == "blitz":
+			m.energia(sid, 1)
 		sp["mano"].erase(c)
 		sp["giocate"].append(c)
 		usate += 1
@@ -355,6 +506,8 @@ func poteri_usabili(sid: String, velocita: String) -> Array:
 		if c in sp["usati"]:
 			continue
 		var v: String = Dati.poteri[c]["velocita"]
+		if st.scenario == "blitz":
+			v = "veloce"
 		if v == velocita or (velocita == "veloce" and v == "lenta" and lente_ok > 0):
 			r.append({"tipo": "carta", "id": c, "velocita": v})
 	var innati: Array = Dati.spiriti[sid]["innati"]
@@ -369,6 +522,8 @@ func poteri_usabili(sid: String, velocita: String) -> Array:
 		for lv in inn["livelli"]:
 			if lv["eff"][0]["op"] == "diventa_veloce" and st.soddisfa(sid, lv["el"]):
 				v = "veloce"
+		if st.scenario == "blitz":
+			v = "veloce"
 		if v == velocita or (velocita == "veloce" and lente_ok > 0):
 			r.append({"tipo": "innato", "id": chiave, "indice": i, "velocita": v})
 	return r
@@ -382,6 +537,10 @@ func dati_potere(sid: String, voce: Dictionary) -> Dictionary:
 
 func _fase_poteri(velocita: String) -> void:
 	var st := s()
+	if scenario == "rituali":
+		await _offri_rituale()
+		if _controlla_fine():
+			return
 	for sid in st.ordine_spiriti:
 		while true:
 			var disp := poteri_usabili(sid, velocita)
@@ -401,6 +560,9 @@ func usa_potere(sid: String, voce: Dictionary) -> void:
 	var sp: Dictionary = st.spiriti[sid]
 	var pot := dati_potere(sid, voce)
 	sp["usati"].append(voce["id"])
+	# Blitz: i Poteri Innati (che non costano nulla) danno 1 Energia
+	if st.scenario == "blitz" and voce["tipo"] == "innato":
+		m.energia(sid, 1)
 	if voce["velocita"] == "lenta" and st.fase == "veloci":
 		sp["lente_come_veloci"] = maxi(0, int(sp["lente_come_veloci"]) - 1)
 	var bersagli := bersagli_validi(sid, pot)
@@ -535,8 +697,10 @@ func _filtro_bersaglio(k: String, b) -> bool:
 func _fase_invasori() -> void:
 	var st := s()
 	m.fase("invasori")
-	# carte Paura guadagnate
-	while not st.paura_da_risolvere.is_empty():
+	st.paura_risolta_fase = false
+	# carte Paura guadagnate (coi Rituali del Terrore si risolvono solo durante il Rituale)
+	while not st.paura_da_risolvere.is_empty() and scenario != "rituali":
+		st.paura_risolta_fase = true
 		var id: String = st.paura_da_risolvere.pop_front()
 		st.carte_paura_guadagnate = st.paura_da_risolvere.size()
 		var livello := st.livello_terrore()
@@ -546,19 +710,143 @@ func _fase_invasori() -> void:
 		aggiornata.emit()
 		if _controlla_fine():
 			return
+	# Inghilterra 3+: Costruzione dell'Alta immigrazione prima della Devastazione
+	if st.riquadro_immigrazione and st.alta_immigrazione != "":
+		var volte := 2 if st.avv("inghilterra", 6) and not st.paura_risolta_fase else 1
+		for i in volte:
+			m.costruisci(terreni_carta(st.alta_immigrazione), "alta_immigrazione")
+		if _controlla_fine():
+			return
 	if st.slot_devasta != "":
 		m.devasta(terreni_carta(st.slot_devasta))
 	if _controlla_fine():
 		return
 	if st.slot_costruisci != "":
 		m.costruisci(terreni_carta(st.slot_costruisci))
+	if _controlla_fine():
+		return
 	if st.mazzo_invasori.is_empty():
 		st.sconfitta = "tempo"
 		return
 	st.slot_esplora = st.mazzo_invasori.pop_front()
-	m.esplora(terreni_carta(st.slot_esplora))
+	var escalation := st.slot_esplora.length() == 2 and st.slot_esplora.ends_with("e")
+	if escalation:
+		_escalation_prima()
+	var esplorate: Array = m.esplora(terreni_carta(st.slot_esplora))
+	if escalation:
+		_escalation_dopo(esplorate)
 	_avanza_carte_invasori()
 	aggiornata.emit()
+
+
+## Rituali del Terrore: terre dove il Rituale si può celebrare adesso.
+func terre_rituale() -> Array:
+	var st := s()
+	var energia := 0
+	for sid in st.ordine_spiriti:
+		energia += int(st.spiriti[sid]["energia"])
+	if energia < 3:
+		return []
+	var r: Array = []
+	for k in st.terre_di_gioco():
+		if st.conta(k, "dahan") < 3 * st.ordine_spiriti.size():
+			continue
+		if st.conta(k, "presenza") < 3:
+			continue
+		if st.ordine_spiriti.all(func(sid): return st.presenza_di(sid, k) > 0):
+			r.append(k)
+	return r
+
+
+func _offri_rituale() -> void:
+	var st := s()
+	var cand := terre_rituale()
+	if cand.is_empty():
+		return
+	var sid: String = st.ordine_spiriti[0]
+	var dove := ""
+	if decisori.has(sid) and decisori[sid].has_method("scegli_tra_testi"):
+		var testi: Array = cand.map(func(k): return "Celebra il Rituale in %s" % k)
+		testi.append("Non ora")
+		var i: int = await decisori[sid].scegli_tra_testi(self, sid, "Rituale del Terrore: 3 Energia e 3 Presenze", testi)
+		if i < cand.size():
+			dove = cand[i]
+	else:
+		dove = cand[0]
+	if dove != "":
+		await celebra_rituale(dove)
+
+
+func celebra_rituale(k: String) -> void:
+	var st := s()
+	m.effetto("rituale", k, ["luna", "fuoco"])
+	# 3 Energia in tutto, da chi ne ha di più
+	for i in 3:
+		var ricco: String = st.ordine_spiriti[0]
+		for sid in st.ordine_spiriti:
+			if int(st.spiriti[sid]["energia"]) > int(st.spiriti[ricco]["energia"]):
+				ricco = sid
+		m.energia(ricco, -1)
+	# 3 Presenze distrutte nella terra, da chi ne ha di più
+	for i in 3:
+		var pres: Array = st.pezzi_in(k, "presenza")
+		if pres.is_empty():
+			break
+		pres.sort_custom(func(a, b): return st.presenza_di(a["spirito"], k) > st.presenza_di(b["spirito"], k))
+		m.distruggi(pres[0]["id"], "rituale")
+	st.rituali += 1
+	m.messaggio("rituale_celebrato", {"terra": k, "rituali": st.rituali})
+	if st.rituali >= 3:
+		st.vittoria = "rituali"
+		return
+	while not st.paura_da_risolvere.is_empty():
+		var id: String = st.paura_da_risolvere.pop_front()
+		st.carte_paura_guadagnate = st.paura_da_risolvere.size()
+		m.fase("paura", {"carta": id, "livello": st.livello_terrore()})
+		await risolvi_paura(id, st.livello_terrore())
+		st.paura_risolte += 1
+		aggiornata.emit()
+	# i Dahan si sparpagliano nelle terre vicine, il più possibile alla pari
+	var vicine: Array = st.terre[k]["adiacenti"].filter(func(a): return not st.e_oceano(a))
+	var i := 0
+	if not vicine.is_empty():
+		for p in st.pezzi_in(k, "dahan"):
+			m.sposta(p["id"], vicine[i % vicine.size()])
+			i += 1
+
+
+## Escalation delle carte di fase II, prima dell'Esplorazione (Prussia: corsa alla terra).
+func _escalation_prima() -> void:
+	var st := s()
+	if st.avversario != "prussia":
+		return
+	m.effetto("escalation", "")
+	for lettera in lettere:
+		var terre: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera)
+		if not terre.any(func(k): return st.conta_tipi(k, ["villaggio", "citta"]) > 0):
+			continue
+		var senza: Array = terre.filter(func(k): return st.conta(k, "villaggio") == 0)
+		senza.sort_custom(func(a, b): return st.invasori_in(a).size() > st.invasori_in(b).size())
+		if not senza.is_empty():
+			m.aggiungi("villaggio", senza[0])
+
+
+## Escalation dopo l'Esplorazione (Inghilterra: boom edilizio; Svezia: piegati dagli Invasori).
+func _escalation_dopo(esplorate: Array) -> void:
+	var st := s()
+	if st.avversario == "inghilterra":
+		m.effetto("escalation", "")
+		for lettera in lettere:
+			var terre: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and st.conta_tipi(k, ["villaggio", "citta"]) > 0)
+			if terre.is_empty():
+				continue
+			terre.sort_custom(func(a, b): return st.conta_tipi(a, ["villaggio", "citta"]) > st.conta_tipi(b, ["villaggio", "citta"]))
+			m.costruisci_terra(terre[0])
+	elif st.avversario == "svezia":
+		m.effetto("escalation", "")
+		for k in esplorate:
+			if st.conta(k, "dahan") > 0 and st.invasori_in(k).size() >= st.conta(k, "dahan"):
+				m.sostituisci(st.pezzi_in(k, "dahan")[0]["id"], "villaggio")
 
 
 func risolvi_paura(id: String, livello: int) -> void:
@@ -652,7 +940,7 @@ func _paura_effetti(sid: String, k: String, eff: Array) -> void:
 				var budget := int(op.get("n", 2)) * (st.presenza_di(sid, k) if op.get("per", "") == "presenza" else 1)
 				for t in ["citta", "villaggio", "esploratore"]:
 					for p in st.pezzi_in(k, t):
-						var h := int(Stato.SALUTE[t])
+						var h := st.salute_di(t)
 						if h <= budget:
 							budget -= h
 							m.rimuovi(p["id"])
@@ -703,7 +991,10 @@ func _controlla_fine() -> bool:
 	for sid in st.ordine_spiriti:
 		if st.terre_con_presenza(sid).is_empty():
 			st.sconfitta = "presenza"
-	if st.sconfitta == "" and st.vittoria == "":
+	_controlla_avversario_e_scenario()
+	if st.sconfitta == "" and st.vittoria == "" and scenario == "insurrezione":
+		_vittoria_insurrezione()
+	elif st.sconfitta == "" and st.vittoria == "":
 		var lv := st.livello_terrore()
 		var inv := 0
 		var edifici := 0
@@ -714,7 +1005,7 @@ func _controlla_fine() -> bool:
 			citta += st.conta(k, "citta")
 		if (lv == 1 and inv == 0) or (lv == 2 and edifici == 0) or (lv == 3 and citta == 0):
 			st.vittoria = "terrore_%d" % lv
-		elif st.mazzo_paura.is_empty() and st.paura_da_risolvere.is_empty():
+		elif st.mazzo_paura.is_empty() and st.paura_da_risolvere.is_empty() and scenario != "rituali":
 			st.vittoria = "paura"
 	if st.sconfitta != "":
 		terminata = true
@@ -729,12 +1020,68 @@ func _controlla_fine() -> bool:
 	return false
 
 
+func _controlla_avversario_e_scenario() -> void:
+	var st := s()
+	if st.sconfitta != "":
+		return
+	if st.avversario == "inghilterra":
+		for k in st.terre_di_gioco():
+			if st.conta_tipi(k, ["villaggio", "citta"]) >= 7:
+				st.sconfitta = "capitale"
+				return
+	if scenario == "cuore_isola" and st.turno >= 2:
+		for k in st.terre_interne:
+			if st.conta_tipi(k, ["villaggio", "citta"]) > 0:
+				st.sconfitta = "cuore"
+				return
+	if scenario == "insurrezione":
+		var dahan := 0
+		for k in st.terre_di_gioco():
+			dahan += st.conta(k, "dahan")
+		if dahan < 2 * st.ordine_spiriti.size():
+			st.sconfitta = "dahan"
+
+
+## Terre in cui Villaggi e Città sono più dei Dahan.
+func _terre_oppresse() -> int:
+	var st := s()
+	var n := 0
+	for k in st.terre_di_gioco():
+		if st.conta_tipi(k, ["villaggio", "citta"]) > st.conta(k, "dahan"):
+			n += 1
+	return n
+
+
+## Insurrezione dei Dahan: niente vittoria per Paura, ma le condizioni della carta Scenario.
+func _vittoria_insurrezione() -> void:
+	var st := s()
+	if st.vittoria == "paura" or (st.mazzo_paura.is_empty() and st.paura_da_risolvere.is_empty()):
+		# insurrezione coordinata: i Dahan colpiscono ovunque come se reagissero a una Devastazione
+		st.vittoria = ""
+		for k in st.terre_di_gioco():
+			var d := st.conta(k, "dahan")
+			if d > 0 and st.ha_invasori(k):
+				m.effetto("contrattacco_dahan", k)
+				m.danneggia_invasori(k, d * 2, "dahan")
+		if _terre_oppresse() < st.ordine_spiriti.size():
+			st.vittoria = "insurrezione"
+		else:
+			st.sconfitta = "insurrezione_fallita"
+		return
+	var lv := st.livello_terrore()
+	if lv == 2 and _terre_oppresse() == 0:
+		st.vittoria = "terrore_2"
+	elif lv >= 3 and _terre_oppresse() < st.ordine_spiriti.size():
+		st.vittoria = "terrore_3"
+
+
 ## LOG completo della partita (per addestrare la IA).
 func esporta_log() -> String:
 	var st := s()
 	return JSON.stringify({
 		"gioco": "Spirit Island (base)", "versione": 1,
 		"spiriti": st.ordine_spiriti, "isole": lettere,
+		"avversario": avversario, "livello_avversario": livello_avv, "scenario": scenario,
 		"esito": {"vittoria": st.vittoria, "sconfitta": st.sconfitta, "turni": st.turno},
 		"eventi": m.registro,
 	}, " ")

@@ -26,6 +26,15 @@ var difese: Dictionary = {}
 var salta: Dictionary = {}              # terra -> Array di azioni saltate ("devasta", "costruisci", "esplora", "tutte")
 var salute_extra_dahan: Dictionary = {} # terra -> salute in più
 var turno: int = 1
+# Avversario e Scenario
+var avversario: String = ""             # "prussia", "inghilterra", "svezia"
+var livello_avv: int = 0
+var scenario: String = ""               # "blitz", "cuore_isola", "insurrezione", "rituali"
+var alta_immigrazione: String = ""      # Inghilterra 3+: carta sul riquadro di Costruzione in più
+var riquadro_immigrazione: bool = false
+var paura_risolta_fase: bool = false
+var terre_interne: Array = []           # Scenario «Proteggere il cuore dell'isola»
+var rituali: int = 0                    # Scenario «Rituali del Terrore»
 var fase: String = "preparazione"
 var sconfitta: String = ""
 var vittoria: String = ""
@@ -203,8 +212,38 @@ func entro(origini: Array, gittata: int) -> Array:
 	return r
 
 
+func avv(id: String, livello: int) -> bool:
+	return avversario == id and livello_avv >= livello
+
+
+## Danno inflitto in Devastazione (Svezia 3: acciaio fine per attrezzi e armi).
+func danno_di(tipo: String) -> int:
+	if avv("svezia", 3):
+		if tipo == "villaggio":
+			return 3
+		if tipo == "citta":
+			return 5
+	return int(DANNO_INFLITTO.get(tipo, 0))
+
+
+## Salute di base (Inghilterra 5: autonomia locale, Villaggi e Città +1).
+func salute_di(tipo: String) -> int:
+	var h := int(SALUTE.get(tipo, 1))
+	if avv("inghilterra", 5) and tipo in ["villaggio", "citta"]:
+		h += 1
+	return h
+
+
+## Costo di una carta Potere (Blitz: tutti i Poteri sono Veloci e costano 1 in meno).
+func costo_carta(c: String) -> int:
+	var k := int(Dati.poteri[c]["costo"])
+	if scenario == "blitz":
+		k = maxi(0, k - 1)
+	return k
+
+
 func salute_residua(p: Dictionary) -> int:
-	var base := int(SALUTE.get(p["tipo"], 1))
+	var base := salute_di(p["tipo"])
 	if p["tipo"] == "dahan":
 		base += int(salute_extra_dahan.get(p["terra"], 0))
 	return base - int(p.get("danno", 0))
@@ -284,6 +323,8 @@ func soddisfa(id: String, soglia: Dictionary) -> bool:
 
 
 func livello_terrore() -> int:
+	if scenario == "rituali":
+		return mini(3, 1 + rituali)
 	var r := paura_risolte
 	if r >= soglie_terrore[0] + soglie_terrore[1]:
 		return 3

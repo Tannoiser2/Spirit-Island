@@ -23,7 +23,7 @@ static func valuta(st: Stato) -> float:
 		var danno := 0
 		var salute := 0
 		for p in st.invasori_in(k):
-			danno += int(Stato.DANNO_INFLITTO[p["tipo"]])
+			danno += st.danno_di(p["tipo"])
 			salute += st.salute_residua(p)
 		v -= salute * 0.6
 		v -= st.conta(k, "villaggio") * 1.0 + st.conta(k, "citta") * 1.8
@@ -354,7 +354,7 @@ func scegli_carte_da_giocare(p: Partita, sid: String) -> Array:
 		var costo := 0
 		var tot := 0.0
 		for c in combo:
-			costo += int(Dati.poteri[c]["costo"])
+			costo += st.costo_carta(c)
 			tot += maxf(-0.5, guadagno[c])
 		if costo > energia:
 			continue

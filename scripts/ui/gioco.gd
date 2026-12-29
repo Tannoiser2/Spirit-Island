@@ -244,7 +244,7 @@ func _mostra_menu() -> void:
 	v.add_child(sotto)
 	# misure dei posti calcolate sullo schermo: tutto in una pagina, senza scorrere
 	var lw: float = clamp((dim.x - 120) / 4.0 - 18, 200, 300)
-	var lh: float = min(lw * 0.95, dim.y - 470)
+	var lh: float = min(lw * 0.95, dim.y - 545)
 	lh = max(lh, 140)
 	var riga := HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 16)
@@ -308,6 +308,36 @@ func _mostra_menu() -> void:
 		_posti.append(po)
 	for i in 4:
 		_aggiorna_posto(i)
+	# Avversario, livello e Scenario
+	var rs := HBoxContainer.new()
+	rs.alignment = BoxContainer.ALIGNMENT_CENTER
+	rs.add_theme_constant_override("separation", 10)
+	v.add_child(rs)
+	rs.add_child(_etichetta("Avversario", 19, true, COL_ORO))
+	sel_avv = OptionButton.new()
+	for k in NOMI_AVVERSARI:
+		sel_avv.add_item(NOMI_AVVERSARI[k])
+	sel_avv.custom_minimum_size = Vector2(230, 46)
+	sel_avv.item_selected.connect(func(_x): _aggiorna_sfida())
+	rs.add_child(sel_avv)
+	sel_liv = OptionButton.new()
+	sel_liv.custom_minimum_size = Vector2(170, 46)
+	sel_liv.item_selected.connect(func(_x): _aggiorna_sfida())
+	rs.add_child(sel_liv)
+	rs.add_child(_etichetta("Scenario", 19, true, COL_ORO))
+	sel_scen = OptionButton.new()
+	for k in NOMI_SCENARI:
+		sel_scen.add_item(NOMI_SCENARI[k])
+	sel_scen.custom_minimum_size = Vector2(260, 46)
+	sel_scen.item_selected.connect(func(_x): _aggiorna_sfida())
+	rs.add_child(sel_scen)
+	b_scheda = _bottone("Schede", func(): _apri_schede_menu(), 120)
+	rs.add_child(b_scheda)
+	lbl_sfida = _etichetta("", 18, false, Color(0.92, 0.86, 0.7))
+	lbl_sfida.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_sfida.custom_minimum_size = Vector2(min(dim.x - 80, 900), 0)
+	v.add_child(lbl_sfida)
+	_aggiorna_sfida()
 	var nota := _etichetta("Da 1 a 4 Spiriti, una plancia ciascuno. Ogni Spirito può sedere a un solo posto.", 17, false, Color(0.85, 0.8, 0.68))
 	nota.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -329,6 +359,51 @@ func _mostra_menu() -> void:
 	reg.add_theme_font_size_override("font_size", 22)
 	h.add_child(reg)
 	v.add_child(h)
+
+
+var sel_avv: OptionButton
+var sel_liv: OptionButton
+var sel_scen: OptionButton
+var b_scheda: Button
+var lbl_sfida: Label
+
+
+func _avv_scelto() -> String:
+	return NOMI_AVVERSARI.keys()[sel_avv.selected] if sel_avv else ""
+
+
+func _scen_scelto() -> String:
+	return NOMI_SCENARI.keys()[sel_scen.selected] if sel_scen else ""
+
+
+## Livelli dell'Avversario scelto e difficoltà complessiva.
+func _aggiorna_sfida() -> void:
+	var av := _avv_scelto()
+	var liv := maxi(0, sel_liv.selected)
+	sel_liv.clear()
+	if av == "":
+		sel_liv.add_item("-")
+		sel_liv.disabled = true
+	else:
+		sel_liv.disabled = false
+		for i in 7:
+			sel_liv.add_item("Livello %d" % i)
+		sel_liv.selected = mini(liv, 6)
+	var diff: int = (DIFF_AVV[av][sel_liv.selected] if av != "" else 0) + int(DIFF_SCEN[_scen_scelto()])
+	b_scheda.disabled = av == "" and _scen_scelto() == ""
+	lbl_sfida.text = "Difficoltà complessiva %d" % diff if (av != "" or _scen_scelto() != "") else "Partita normale, senza Avversario né Scenario"
+
+
+func _apri_schede_menu() -> void:
+	var av := _avv_scelto()
+	var sc := _scen_scelto()
+	if av != "" and sc != "":
+		# due schede: si mostra la prima, coi pulsanti per passare all'altra
+		_apri_schede_lista([av, sc])
+	elif av != "":
+		_apri_schede(av)
+	elif sc != "":
+		_apri_schede(sc)
 
 
 func _attivo(i: int) -> bool:
@@ -603,6 +678,66 @@ func _cambia_vista() -> void:
 	aggiorna_hud()
 
 
+func _img_invasore(id: String) -> String:
+	var it := "res://assets/carte_it/invasori/%s.jpg" % id
+	return it if ResourceLoader.exists(it) else "res://assets/carte/invasori/%s.jpg" % id
+
+
+const NOMI_AVVERSARI := {"": "Nessuno", "prussia": "Brandeburgo-Prussia", "inghilterra": "Inghilterra", "svezia": "Svezia"}
+const NOMI_SCENARI := {"": "Nessuno", "blitz": "Blitz", "cuore_isola": "Proteggere il cuore dell'isola",
+	"rituali": "Rituali del Terrore", "insurrezione": "Insurrezione dei Dahan"}
+## Difficoltà dei livelli degli Avversari (0 = solo l'Escalation).
+const DIFF_AVV := {"prussia": [1, 2, 4, 6, 7, 9, 10], "inghilterra": [1, 3, 4, 6, 7, 9, 11], "svezia": [1, 2, 3, 5, 6, 7, 8]}
+const DIFF_SCEN := {"": 0, "blitz": 0, "cuore_isola": 0, "rituali": 3, "insurrezione": 4}
+
+
+## Schede in italiano di Avversario e Scenario, grandi a tutto schermo.
+func _apri_schede(solo := "") -> void:
+	var schede: Array = []
+	if solo != "":
+		schede = [solo]
+	elif partita:
+		for x in [partita.avversario, partita.scenario]:
+			if x != "":
+				schede.append(x)
+	_apri_schede_lista(schede)
+
+
+func _apri_schede_lista(schede: Array) -> void:
+	if schede.is_empty():
+		return
+	var c := Control.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	radice.add_child(c)
+	var velo := ColorRect.new()
+	velo.color = Color(0, 0, 0, 0.78)
+	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.add_child(velo)
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 20
+	v.offset_right = -20
+	v.offset_top = 20
+	v.offset_bottom = -20
+	v.add_theme_constant_override("separation", 12)
+	c.add_child(v)
+	var img := TextureRect.new()
+	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	img.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	img.texture = load("res://assets/schede_it/%s.jpg" % schede[0])
+	v.add_child(img)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 14)
+	v.add_child(h)
+	if schede.size() > 1:
+		for id in schede:
+			var nome: String = NOMI_AVVERSARI.get(id, NOMI_SCENARI.get(id, id))
+			h.add_child(_bottone(nome, func(): img.texture = load("res://assets/schede_it/%s.jpg" % id), 260))
+	h.add_child(_bottone("Chiudi", func(): c.queue_free(), 180))
+
+
 func _apri_regolamento() -> void:
 	var r := Regolamento.new(font_titolo)
 	radice.add_child(r)
@@ -635,7 +770,10 @@ func _avvia_partita() -> void:
 	tavolo.istantaneo = true
 	partita.m.evento_applicato.connect(tavolo.accoda)
 	tavolo.prepara(Dati.isole, lettere)
-	partita.prepara(spiriti, lettere, 7 if tutorial else -1)
+	var opzioni := {}
+	if not tutorial:
+		opzioni = {"avversario": _avv_scelto(), "livello": maxi(0, sel_liv.selected), "scenario": _scen_scelto()}
+	partita.prepara(spiriti, lettere, 7 if tutorial else -1, opzioni)
 	tavolo.istantaneo = false
 	partita.m.evento_applicato.connect(_su_evento)
 	tavolo.coda_vuota.connect(aggiorna_hud)
@@ -674,11 +812,12 @@ func _crea_hud() -> void:
 	h.add_theme_constant_override("separation", 18)
 	alto.add_child(h)
 	lbl_fase = _etichetta("", 26, true)
-	lbl_fase.custom_minimum_size = Vector2(300, 0)
+	lbl_fase.custom_minimum_size = Vector2(230, 0)
 	lbl_fase.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(lbl_fase)
-	for nome in ["Devasta", "Costruisci", "Esplora"]:
+	for nome in ["Immigrazione", "Devasta", "Costruisci", "Esplora"]:
 		var v := VBoxContainer.new()
+		v.name = nome
 		v.add_theme_constant_override("separation", 2)
 		var l := _etichetta(nome, 16)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -703,6 +842,10 @@ func _crea_hud() -> void:
 	var b_reg := _bottone("Regole", _apri_regolamento, 110)
 	b_reg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(b_reg)
+	if partita.avversario != "" or partita.scenario != "":
+		var b_sch := _bottone("Schede", func(): _apri_schede(), 110)
+		b_sch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(b_sch)
 
 	# pannello dello Spirito (destra)
 	var destra := PanelContainer.new()
@@ -805,10 +948,13 @@ func aggiorna_hud() -> void:
 	var st := partita.s()
 	lbl_fase.text = "Turno %d - %s" % [st.turno, Descrizioni.FASI.get(fase_vista, fase_vista)]
 	lbl_paura.text = "Paura %d / %d   Terrore %s" % [st.paura, st.paura_per_carta, ["I", "II", "III"][st.livello_terrore() - 1]]
+	if st.scenario == "rituali":
+		lbl_paura.text += "   Rituali %d / 3" % st.rituali
 	lbl_flagello.text = "Flagello rimasto %d   Carte Paura %d" % [maxi(0, st.flagello_carta), st.paura_da_risolvere.size()]
-	for coppia in [["Devasta", st.slot_devasta], ["Costruisci", st.slot_costruisci], ["Esplora", st.slot_esplora]]:
+	slot_inv["Immigrazione"].get_parent().visible = st.riquadro_immigrazione
+	for coppia in [["Immigrazione", st.alta_immigrazione], ["Devasta", st.slot_devasta], ["Costruisci", st.slot_costruisci], ["Esplora", st.slot_esplora]]:
 		var tr: TextureRect = slot_inv[coppia[0]]
-		tr.texture = load("res://assets/carte/invasori/%s.jpg" % coppia[1]) if coppia[1] != "" else null
+		tr.texture = load(_img_invasore(coppia[1])) if coppia[1] != "" else null
 	_aggiorna_spirito()
 	_aggiorna_mano()
 
@@ -980,7 +1126,7 @@ func _aggiorna_mano() -> void:
 	if modo == "carte":
 		var costo := 0
 		for c in selezione:
-			costo += int(Dati.poteri[c]["costo"])
+			costo += st.costo_carta(c)
 		testo = "Scelte %d / %d   Costo %d / %d Energia" % [selezione.size(), st.giocate_per_turno(spirito_vista), costo, int(sp["energia"])]
 	lbl_info_mano.text = testo
 
@@ -1096,6 +1242,7 @@ func _su_evento(e: Evento) -> void:
 				nome = Dati.spiriti[d["spirito"]]["innati"][int(nome.split("_")[1])].get("nome", "")
 			testo = "%s su %s" % [nome, _nome_bersaglio(d["bersaglio"])]
 		"carta_paura_guadagnata": testo = "Hai guadagnato una carta Paura"
+		"rituale_celebrato": testo = "Rituale del Terrore in %s (%d / 3)" % [d["terra"], int(d["rituali"])]
 		"recupero_carte": testo = "Carte recuperate in mano"
 		"nessun_bersaglio": testo = "Nessun bersaglio valido"
 		"effetto_non_automatizzato": testo = "Parte da completare a mano: %s" % d["parte"]
@@ -1340,6 +1487,21 @@ func chiedi_terra(sid: String, terre: Array, testo: String) -> String:
 	return r
 
 
+## Scelta fra alcune frasi (es. celebrare o no il Rituale del Terrore).
+func chiedi_tra_testi(sid: String, titolo: String, testi: Array) -> int:
+	_prepara_scelta(sid, "opzione", titolo)
+	copertura = _finestra(titolo)
+	var riga := HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 12)
+	copertura.get_meta("corpo").add_child(riga)
+	for i in testi.size():
+		var b := _bottone(testi[i], func(): _rispondi(i), 240)
+		b.custom_minimum_size = Vector2(240, 90)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		riga.add_child(b)
+	return await scelta_fatta
+
+
 func chiedi_opzione(sid: String, pot: Dictionary, n: int) -> int:
 	_prepara_scelta(sid, "opzione", "%s: scegli un'opzione" % pot.get("nome", pot.get("nome_en", "")))
 	var testi: Array = []
@@ -1389,9 +1551,9 @@ func _tocca_carta(cid: String) -> void:
 		if cid in selezione:
 			selezione.erase(cid)
 		else:
-			var costo := int(Dati.poteri[cid]["costo"])
+			var costo := st.costo_carta(cid)
 			for c in selezione:
-				costo += int(Dati.poteri[c]["costo"])
+				costo += st.costo_carta(c)
 			if selezione.size() < st.giocate_per_turno(spirito_vista) and costo <= int(sp["energia"]):
 				selezione.append(cid)
 		_aggiorna_mano()

@@ -52,6 +52,10 @@ class Umano:
 		await g.attendi_animazioni()
 		return await g.chiedi_opzione(sid, p.dati_potere(sid, voce), n)
 
+	func scegli_tra_testi(_p, sid, titolo, testi):
+		await g.attendi_animazioni()
+		return await g.chiedi_tra_testi(sid, titolo, testi)
+
 	## Spingi / Raduna / terra di una carta Paura: tocca una delle terre illuminate.
 	func scegli_terra(_p, sid, terre, testo):
 		await g.attendi_animazioni()

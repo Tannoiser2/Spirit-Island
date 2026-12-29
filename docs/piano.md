@@ -31,12 +31,17 @@
   un'onda vera che si abbatte sulla terra; particelle morbide per fumo, polvere e spruzzi.
 - Replay finale continuo («Rivedi la partita»): riusa tutta la coda di eventi, gli effetti non fermano il movimento.
 
+- Avversari (Brandeburgo-Prussia, Inghilterra, Svezia, livelli 0-6 con Escalation) e Scenari (Blitz, Proteggere il cuore
+  dell'isola, Rituali del Terrore, Insurrezione dei Dahan) selezionabili; schede in italiano (`tools/schede_it.py`) e carte
+  Invasore con le iniziali italiane (`tools/invasori_it.py`). Prova automatica: `tools/prova_sfide.gd`.
+
 ## Semplificazioni da completare
+- Insurrezione dei Dahan: il Danno delle incursioni arriva a ogni spostamento (non a Potere finito); con 3-4 plance le
+  terre interne di «Proteggere il cuore» sono quelle che toccano più terre delle altre plance.
 - Spingi / Raduna e terre delle carte Paura si scelgono a mano (terre illuminate); nei «fino a» il numero
   di pezzi è ancora il massimo possibile.
 - Alcuni Poteri Maggiori con effetti molto particolari sono semplificati o segnalati «da completare a mano»
   (es. Powerstorm, Entwined Power, Vengeance of the Dead, Dread Apparitions).
-- Avversari e Scenari del base non ancora selezionabili.
 - La IA perde ancora presto: va rinforzata (log delle partite, strategie).
 
 ## Prossimi passi

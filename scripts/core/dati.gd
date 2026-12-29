@@ -44,6 +44,11 @@ static func carica() -> void:
 			c["immagine_en"] = c["immagine"]
 			c["immagine"] = img_p
 	invasori = m["invasori"]
+	for c in invasori:
+		var img_i := "res://assets/carte_it/invasori/%s.jpg" % c["id"]
+		if ResourceLoader.exists(img_i):
+			c["immagine_en"] = c["immagine"]
+			c["immagine"] = img_i
 	mazzo_invasori = m["mazzo_invasori"]
 	isole = _json("res://dati/isole_base.json")["isole"]
 
