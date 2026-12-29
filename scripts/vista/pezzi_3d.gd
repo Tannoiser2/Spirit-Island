@@ -50,7 +50,9 @@ static func _parte(radice: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot 
 ## Miniature Meshy (GLB) a tema con la grafica del gioco: altezza o ingombro in unità del tavolo.
 const MODELLI := {
 	"esploratore": ["res://assets/modelli/esploratore_rig.glb", 0.42, "altezza"],
-	"dahan": ["res://assets/modelli/dahan_rig.glb", 0.44, "altezza"],
+	# cinque Dahan diversi (anziana, giovane, uomo robusto, ragazzo, uomo con le trecce): uno a caso
+	"dahan": [["res://assets/modelli/dahan_rig_1.glb", "res://assets/modelli/dahan_rig_2.glb", "res://assets/modelli/dahan_rig_3.glb",
+		"res://assets/modelli/dahan_rig_4.glb", "res://assets/modelli/dahan_rig_5.glb"], 0.44, "altezza"],
 	"villaggio": ["res://assets/modelli/villaggio.glb", 0.64, "larghezza"],
 	"citta": ["res://assets/modelli/citta.glb", 0.95, "larghezza"],
 	"presenza": ["res://assets/modelli/presenza.glb", 0.27, "larghezza"],
@@ -62,6 +64,8 @@ const MODELLI := {
 	"malattia": ["res://assets/modelli/malattia.glb", 0.28, "larghezza"],
 	"terre_aride": ["res://assets/modelli/terre_aride.glb", 0.3, "larghezza"],
 }
+## proporzioni dei Dahan: il ragazzo e l'anziana un po' più bassi
+const ALTEZZA_VARIANTE := {"dahan_rig_1.glb": 0.93, "dahan_rig_4.glb": 0.86}
 const ANIMAZIONI := ["camminata", "attacco", "morte", "riposo"]
 static var _scene: Dictionary = {}
 static var _librerie: Dictionary = {}
@@ -100,17 +104,18 @@ static func _crea(tipo: String, spirito: String = "") -> Node3D:
 
 static func _da_modello(tipo: String, spirito: String) -> Node3D:
 	var info: Array = MODELLI[tipo]
-	if not _scene.has(tipo):
-		_scene[tipo] = load(info[0]) if ResourceLoader.exists(info[0]) else null
-	var sc: PackedScene = _scene[tipo]
+	var percorso: String = info[0][randi() % info[0].size()] if info[0] is Array else info[0]
+	if not _scene.has(percorso):
+		_scene[percorso] = load(percorso) if ResourceLoader.exists(percorso) else null
+	var sc: PackedScene = _scene[percorso]
 	if sc == null:
 		return null
 	var modello: Node3D = sc.instantiate()
 	# misura e normalizza: base appoggiata al tavolo, centrata
 	if tipo in ["esploratore", "dahan"]:
 		# personaggi riggati da Meshy: alti 1,7 m con i piedi nell'origine
-		modello.scale = Vector3.ONE * float(info[1]) / 1.7
-		if tipo == "dahan":
+		modello.scale = Vector3.ONE * float(info[1]) / 1.7 * float(ALTEZZA_VARIANTE.get(percorso.get_file(), 1.0))
+		if percorso.ends_with("dahan_rig.glb"):
 			# il modello del Dahan ha una basetta tonda alta 6 cm legata ai piedi: la tolgo
 			_senza_basetta(modello, 0.064 / 1.7)
 			modello.position.y = -0.062 * modello.scale.y

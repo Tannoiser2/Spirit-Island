@@ -18,13 +18,14 @@ func _initialize() -> void:
 	for t in ["bestia", "selvaggio", "malattia", "terre_aride", "bestia"]:
 		g.partita.m.aggiungi(t, k)
 	g.partita.m.aggiungi("esploratore", k)
-	g.partita.m.aggiungi("dahan", k)
+	for i in 5:
+		g.partita.m.aggiungi("dahan", k)
 	var c: CameraTocco = g.camera
 	c.bersaglio = g.tavolo.isola.centro(k)
-	c.distanza = 3.0
+	c.distanza = 2.2
 	c.beccheggio = deg_to_rad(40)
 	c._aggiorna()
-	await create_timer(3.0).timeout
+	await create_timer(10.0).timeout
 	await _scatta(out + "/seg_vicino.png")
 	c.distanza = 7.0
 	c._aggiorna()
