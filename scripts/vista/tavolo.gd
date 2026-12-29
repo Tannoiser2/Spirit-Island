@@ -143,6 +143,7 @@ func _applica_subito(e: Evento) -> void:
 			nodi[d["id"]] = n
 			_inserisci(d["id"], d["terra"])
 			n.position = _posizione(d["id"])
+			_aggiorna_conteggi(d["terra"])
 		Evento.Tipo.DISTRUGGI, Evento.Tipo.RIMUOVI:
 			if nodi.has(d["id"]):
 				var terra: String = terra_di[d["id"]]
@@ -151,11 +152,15 @@ func _applica_subito(e: Evento) -> void:
 				_togli(d["id"])
 				for id in ordine_in_terra.get(terra, []):
 					nodi[id].position = _posizione(id)
+				_aggiorna_conteggi(terra)
 		Evento.Tipo.SPOSTA:
 			if nodi.has(d["id"]):
+				var da: String = terra_di[d["id"]]
 				_togli(d["id"])
 				_inserisci(d["id"], d["verso"])
 				nodi[d["id"]].position = _posizione(d["id"])
+				_aggiorna_conteggi(da)
+				_aggiorna_conteggi(d["verso"])
 
 
 func _t(s: float) -> float:
@@ -432,6 +437,10 @@ func avvia_replay(vel := 2.5) -> void:
 	nodi.clear()
 	terra_di.clear()
 	ordine_in_terra.clear()
+	for lab in _etichette_conteggio.values():
+		if is_instance_valid(lab):
+			lab.queue_free()
+	_etichette_conteggio.clear()
 	for c in effetti.get_children():
 		c.queue_free()
 	isola.togli_acque()
@@ -474,16 +483,97 @@ func _togli(id: int) -> void:
 	terra_di.erase(id)
 
 
+const INGOMBRO_EDIFICIO := {"citta": 0.5, "villaggio": 0.38}
+## Posto del gruppo di ogni tipo di edificio fra i primi posti della terra (scelti distanti fra loro).
+const POSTO_EDIFICIO := {"citta": 0, "villaggio": 1}
+var _etichette_conteggio: Dictionary = {}
+
+
+func _tipo(id: int) -> String:
+	return nodi[id].get_meta("tipo", "") if nodi.has(id) else ""
+
+
+## Edifici dello stesso tipo nella terra, nell'ordine di arrivo.
+func _edifici(terra: String, tipo: String) -> Array:
+	return ordine_in_terra.get(terra, []).filter(func(j): return _tipo(j) == tipo)
+
+
+## Città e Villaggi crescono a moduli: tutte le Città di una terra formano un solo abitato
+## attorno al loro posto (la prima al centro, le altre in cerchio, quasi a contatto), e così i
+## Villaggi. Ogni pezzo resta una miniatura a sé, quindi danni e distruzioni restano animati.
 func _posizione(id: int) -> Vector3:
 	var terra: String = terra_di[id]
-	var i: int = ordine_in_terra[terra].find(id)
-	return isola.posizione_slot(terra, i)
+	var slot: Array = isola.terre[terra]["slot"]
+	var tipo := _tipo(id)
+	if POSTO_EDIFICIO.has(tipo):
+		var gruppo := _edifici(terra, tipo)
+		var i := gruppo.find(id)
+		var base := isola.posizione_slot(terra, mini(POSTO_EDIFICIO[tipo], slot.size() - 1))
+		if i <= 0:
+			return base
+		var r: float = INGOMBRO_EDIFICIO[tipo] * (0.62 if i <= 5 else 1.15)
+		var ang: float = float(i) * TAU / 5.0 + 0.4
+		return base + Vector3(cos(ang) * r, 0.0, sin(ang) * r)
+	# gli altri pezzi: posti liberi fuori dagli abitati
+	var altri: Array = ordine_in_terra[terra].filter(func(j): return not POSTO_EDIFICIO.has(_tipo(j)))
+	var liberi: Array = []
+	for k in range(2, slot.size()):
+		var ok := true
+		for tp in POSTO_EDIFICIO:
+			var quanti: int = _edifici(terra, tp).size()
+			if quanti == 0:
+				continue
+			var e: int = POSTO_EDIFICIO[tp]
+			var raggio: float = INGOMBRO_EDIFICIO[tp] * (1.0 if quanti == 1 else 1.7)
+			if e < slot.size() and slot[k].distance_to(slot[e]) < raggio:
+				ok = false
+				break
+		if ok:
+			liberi.append(k)
+	var n := altri.find(id)
+	if n < liberi.size():
+		return isola.posizione_slot(terra, liberi[n])
+	return isola.posizione_slot(terra, 2 + n)
+
+
+## Con due o più Città (o Villaggi) nella terra, sopra l'abitato fluttua quante sono.
+func _aggiorna_conteggi(terra: String) -> void:
+	for tipo in POSTO_EDIFICIO:
+		var chiave: String = terra + "/" + str(tipo)
+		var quanti: int = _edifici(terra, tipo).size()
+		var lab: Label3D = _etichette_conteggio.get(chiave)
+		if quanti < 2:
+			if lab:
+				lab.queue_free()
+				_etichette_conteggio.erase(chiave)
+			continue
+		if lab == null or not is_instance_valid(lab):
+			lab = Label3D.new()
+			lab.font = load("res://assets/font/Cinzel.ttf")
+			lab.font_size = 72
+			lab.pixel_size = 0.0015
+			lab.outline_size = 18
+			lab.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+			lab.no_depth_test = true
+			lab.render_priority = 5
+			pezzi_radice.add_child(lab)
+			_etichette_conteggio[chiave] = lab
+			var tw := lab.create_tween().set_loops()
+			tw.tween_property(lab, "offset", Vector2(0, 10), 1.2).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(lab, "offset", Vector2(0, -10), 1.2).set_trans(Tween.TRANS_SINE)
+		lab.text = ("%d Città" if tipo == "citta" else "%d Villaggi") % quanti
+		lab.modulate = Color(1, 0.88, 0.6) if tipo == "citta" else Color(0.95, 0.9, 0.78)
+		lab.outline_modulate = Color(0.15, 0.08, 0.03)
+		var slot: Array = isola.terre[terra]["slot"]
+		var base := isola.posizione_slot(terra, mini(POSTO_EDIFICIO[tipo], slot.size() - 1))
+		lab.position = base + Vector3(0, 0.46 if tipo == "citta" else 0.34, 0)
 
 
 ## Ricompatta le miniature di una terra dopo arrivi e partenze (scivolano al loro posto).
 func _riordina(terra: String, escludi: int) -> void:
 	if not ordine_in_terra.has(terra):
 		return
+	_aggiorna_conteggi(terra)
 	for id in ordine_in_terra[terra]:
 		if id == escludi or not nodi.has(id):
 			continue

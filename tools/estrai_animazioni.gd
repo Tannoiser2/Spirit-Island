@@ -2,7 +2,7 @@ extends SceneTree
 ## Estrae le animazioni dai GLB di Meshy (camminata, attacco, morte) in risorse leggere.
 func _initialize() -> void:
 	for k in ["esploratore", "dahan"]:
-		for n in ["camminata", "attacco", "morte"]:
+		for n in ["camminata", "attacco", "morte", "riposo"]:
 			var sc: PackedScene = load("res://assets/modelli/%s_%s.glb" % [k, n])
 			var nodo := sc.instantiate()
 			var ap: AnimationPlayer = nodo.find_children("*", "AnimationPlayer", true, false)[0]

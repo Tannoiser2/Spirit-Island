@@ -84,8 +84,11 @@ static func altezza(t: Dictionary, p: Vector2) -> float:
 	var hi := 0.0
 	match tipo:
 		"montagna":
+			# massiccio che cresce verso l'interno della terra, con creste e picchi ben visibili
 			var r := clampf(_rumore2.get_noise_2dv(p * 0.55) * 0.5 + 0.5, 0.0, 1.0)
-			hi = 0.13 + pow(r, 1.6) * 0.55 * smoothstep(0.08, 0.6, db) + n * 0.05
+			var cresta := 1.0 - absf(_rumore2.get_noise_2dv(p * 1.6 + Vector2(7.3, 2.1)))
+			var massa := smoothstep(0.06, 0.55, db)
+			hi = 0.14 + massa * (0.34 + 0.55 * pow(r, 1.3) + 0.26 * pow(cresta, 2.2)) + n * 0.05
 		"giungla":
 			hi = 0.115 + n * 0.045
 		"palude":
@@ -100,8 +103,11 @@ static func altezza(t: Dictionary, p: Vector2) -> float:
 	# piazzole piane per i pezzi
 	var hp: float = QUOTA_PIAZZOLA.get(tipo, 0.1)
 	var w := 0.0
-	for q in t["piazzole"]:
-		w = maxf(w, 1.0 - smoothstep(0.17, 0.29, p.distance_to(q)))
+	var piaz: Array = t["piazzole"]
+	for i in piaz.size():
+		# le prime tre sono i posti di Città e Villaggi: piazzole più larghe
+		var r0 := 0.3 if i < 3 else 0.17
+		w = maxf(w, 1.0 - smoothstep(r0, r0 + 0.13, p.distance_to(piaz[i])))
 	return lerpf(h, hp, w)
 
 
@@ -305,11 +311,13 @@ static func _punti(t: Dictionary, densita: float, rng: RandomNumberGenerator, fi
 	var r: Array = []
 	for i in quanti:
 		var q := Vector2(rng.randf_range(bb.position.x, bb.end.x), rng.randf_range(bb.position.y, bb.end.y))
-		if not Geometry2D.is_point_in_polygon(q, poli) or _d_bordo(q, poli) < 0.05:
+		# lontano dai confini: fra due foreste resta un corridoio dove si vede la linea
+		if not Geometry2D.is_point_in_polygon(q, poli) or _d_bordo(q, poli) < 0.11:
 			continue
 		var libero := true
-		for pz in t["piazzole"]:
-			if q.distance_to(pz) < 0.25:
+		var piaz: Array = t["piazzole"]
+		for j in piaz.size():
+			if q.distance_to(piaz[j]) < (0.42 if j < 3 else 0.25):
 				libero = false
 				break
 		if not libero:

@@ -47,15 +47,15 @@ static func _parte(radice: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot 
 
 ## Miniature Meshy (GLB) a tema con la grafica del gioco: altezza o ingombro in unità del tavolo.
 const MODELLI := {
-	"esploratore": ["res://assets/modelli/esploratore_rig.glb", 0.46, "altezza"],
-	"dahan": ["res://assets/modelli/dahan_rig.glb", 0.48, "altezza"],
-	"villaggio": ["res://assets/modelli/villaggio.glb", 0.52, "larghezza"],
-	"citta": ["res://assets/modelli/citta.glb", 0.68, "larghezza"],
+	"esploratore": ["res://assets/modelli/esploratore_rig.glb", 0.42, "altezza"],
+	"dahan": ["res://assets/modelli/dahan_rig.glb", 0.44, "altezza"],
+	"villaggio": ["res://assets/modelli/villaggio.glb", 0.64, "larghezza"],
+	"citta": ["res://assets/modelli/citta.glb", 0.95, "larghezza"],
 	"presenza": ["res://assets/modelli/presenza.glb", 0.27, "larghezza"],
 	"flagello": ["res://assets/modelli/flagello.glb", 0.36, "larghezza"],
 	"nave": ["res://assets/modelli/nave.glb", 0.9, "larghezza"],
 }
-const ANIMAZIONI := ["camminata", "attacco", "morte"]
+const ANIMAZIONI := ["camminata", "attacco", "morte", "riposo"]
 static var _scene: Dictionary = {}
 static var _librerie: Dictionary = {}
 static var usa_modelli := true
@@ -98,6 +98,10 @@ static func _da_modello(tipo: String, spirito: String) -> Node3D:
 	if tipo in ["esploratore", "dahan"]:
 		# personaggi riggati da Meshy: alti 1,7 m con i piedi nell'origine
 		modello.scale = Vector3.ONE * float(info[1]) / 1.7
+		if tipo == "dahan":
+			# il modello del Dahan ha una basetta tonda alta 6 cm legata ai piedi: la tolgo
+			_senza_basetta(modello, 0.064 / 1.7)
+			modello.position.y = -0.062 * modello.scale.y
 	else:
 		var bb := _ingombro(modello, Transform3D.IDENTITY)
 		var misura: float = bb.size.y if info[2] == "altezza" else maxf(bb.size.x, bb.size.z)
@@ -119,6 +123,45 @@ static func _da_modello(tipo: String, spirito: String) -> Node3D:
 	return n
 
 
+static var _maglie_tagliate := {}
+
+
+## Toglie i triangoli che stanno tutti sotto la quota, data come frazione dell'altezza della maglia.
+static func _senza_basetta(modello: Node, frazione: float) -> void:
+	for mi in modello.find_children("*", "MeshInstance3D", true, false):
+		var orig: Mesh = mi.mesh
+		if orig == null:
+			continue
+		if not _maglie_tagliate.has(orig):
+			var nuova := ArrayMesh.new()
+			for si in orig.get_surface_count():
+				var arr: Array = orig.surface_get_arrays(si)
+				var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				var bb := orig.get_aabb()
+				var quota := bb.position.y + frazione * bb.size.y
+				var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+				if idx.is_empty():
+					idx = PackedInt32Array(range(v.size()))
+				var tenuti := PackedInt32Array()
+				for t in range(0, idx.size(), 3):
+					var a := v[idx[t]].y
+					var b := v[idx[t + 1]].y
+					var c := v[idx[t + 2]].y
+					if maxf(a, maxf(b, c)) >= quota:
+						tenuti.append(idx[t])
+						tenuti.append(idx[t + 1])
+						tenuti.append(idx[t + 2])
+				arr[Mesh.ARRAY_INDEX] = tenuti
+				var fl := 0
+				var w = arr[Mesh.ARRAY_WEIGHTS]
+				if w != null and w.size() == v.size() * 8:
+					fl = Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+				nuova.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, fl)
+				nuova.surface_set_material(si, orig.surface_get_material(si))
+			_maglie_tagliate[orig] = nuova
+		mi.mesh = _maglie_tagliate[orig]
+
+
 static func _libreria(tipo: String) -> AnimationLibrary:
 	if not _librerie.has(tipo):
 		var lib := AnimationLibrary.new()
@@ -126,7 +169,7 @@ static func _libreria(tipo: String) -> AnimationLibrary:
 			var percorso := "res://assets/modelli/anim/%s_%s.res" % [tipo, nome]
 			if ResourceLoader.exists(percorso):
 				var a: Animation = load(percorso)
-				if nome == "camminata":
+				if nome in ["camminata", "riposo"]:
 					a.loop_mode = Animation.LOOP_LINEAR
 				lib.add_animation(nome, a)
 		_librerie[tipo] = lib
@@ -169,15 +212,23 @@ static func anima(n: Node3D, nome: String, velocita := 1.0) -> float:
 	var ap: AnimationPlayer = n.get_meta("animazioni")
 	if not ap.has_animation("si/" + nome):
 		return 0.0
+	ap.speed_scale = 1.0
 	ap.play("si/" + nome, 0.15, velocita)
+	if nome == "attacco" and ap.has_animation("si/riposo"):
+		ap.queue("si/riposo")
 	return ap.get_animation("si/" + nome).length / maxf(0.01, velocita)
 
 
-## Posa di riposo (niente A-pose rigida): primo passo della camminata, fermo.
+## A riposo: respira e sposta il peso in piedi (animazione «Idle» di Meshy, in ciclo),
+## ognuno sfasato e con un ritmo appena diverso, così non si muovono all'unisono.
 static func ferma(n: Node3D) -> void:
 	if n and n.has_meta("animazioni") and n.is_inside_tree():
 		var ap: AnimationPlayer = n.get_meta("animazioni")
-		if ap.has_animation("si/camminata"):
+		ap.speed_scale = 1.0
+		if ap.has_animation("si/riposo"):
+			ap.play("si/riposo", 0.25, randf_range(0.85, 1.1))
+			ap.seek(randf() * ap.get_animation("si/riposo").length, false)
+		elif ap.has_animation("si/camminata"):
 			ap.play("si/camminata")
 			ap.seek(0.25, true)
 			ap.pause()

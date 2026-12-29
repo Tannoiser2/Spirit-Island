@@ -212,6 +212,54 @@ func _costruisci_terra(chiave: String) -> void:
 	lab.position = Vector3(pos_num.x, Terreno.altezza(t, pos_num) + 0.012, pos_num.y)
 	lab.double_sided = false
 	mi.add_child(lab)
+	# confine ben visibile anche fra due terre dello stesso tipo: filo chiaro con un orlo scuro
+	var conf := MeshInstance3D.new()
+	conf.mesh = _mesh_confine(t)
+	var mc := StandardMaterial3D.new()
+	mc.vertex_color_use_as_albedo = true
+	mc.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mc.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mc.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mc.render_priority = 1
+	conf.material_override = mc
+	conf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.add_child(conf)
+
+
+## Striscia sul terreno lungo il contorno della terra, verso l'interno: chiara sul confine,
+## scura subito dentro. Due terre vicine la disegnano entrambe, e il filo chiaro sta al centro.
+func _mesh_confine(t: Dictionary) -> ArrayMesh:
+	var poli: PackedVector2Array = t["poligono"]
+	var n := poli.size()
+	var segno := 1.0 if Geometry2D.is_polygon_clockwise(poli) else -1.0
+	var fasce := [[0.0, 0.018, Color(0.96, 0.9, 0.7, 0.9)], [0.018, 0.045, Color(0.16, 0.11, 0.06, 0.55)]]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in n:
+		var a := poli[i]
+		var b := poli[(i + 1) % n]
+		var dir := (b - a).normalized()
+		var nor := Vector2(-dir.y, dir.x) * segno
+		var passi := maxi(1, int(a.distance_to(b) / 0.05))
+		for k in passi:
+			var p0 := a.lerp(b, float(k) / passi)
+			var p1 := a.lerp(b, float(k + 1) / passi)
+			# sulla costa non serve: lì il confine lo fa già il mare
+			var m := (p0 + p1) * 0.5
+			var sulla_costa := false
+			for c in t["coste"]:
+				if m.distance_to(Geometry2D.get_closest_point_to_segment(m, c[0], c[1])) < 0.03:
+					sulla_costa = true
+					break
+			if sulla_costa:
+				continue
+			for f in fasce:
+				var q := [p0 + nor * f[0], p1 + nor * f[0], p1 + nor * f[1], p0 + nor * f[1]]
+				var v3 := q.map(func(v): return Vector3(v.x, _quota(t, v) + 0.012, v.y))
+				st.set_color(f[2])
+				for j in [0, 1, 2, 0, 2, 3]:
+					st.add_vertex(v3[j])
+	return st.commit()
 
 
 ## Fra plance diverse i contorni non combaciano al millimetro: un fondo sotto le terre
@@ -366,7 +414,29 @@ func _calcola_slot(poli: PackedVector2Array, cuore: Vector2) -> Array:
 	punti.sort_custom(func(a, b): return a.distance_squared_to(cuore) < b.distance_squared_to(cuore))
 	if punti.is_empty():
 		punti.append(cuore)
-	return punti
+	# i primi posti vanno a Città e Villaggi: li scelgo distanti fra loro, così gli edifici
+	# grandi non si sovrappongono; poi il resto in ordine di vicinanza al centro
+	var scelti: Array = [punti.pop_front()]
+	for _k in 2:
+		var migliore := -1
+		var lontano := -1
+		var dl := -1.0
+		for j in punti.size():
+			var dm := INF
+			for q in scelti:
+				dm = minf(dm, punti[j].distance_to(q))
+			if dm >= 0.82 and migliore < 0:
+				migliore = j
+			if dm > dl:
+				dl = dm
+				lontano = j
+		if migliore < 0:
+			migliore = lontano
+		if migliore < 0:
+			break
+		scelti.append(punti[migliore])
+		punti.remove_at(migliore)
+	return scelti + punti
 
 
 func _distanza_bordo(q: Vector2, poli: PackedVector2Array) -> float:
