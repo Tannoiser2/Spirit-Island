@@ -1,0 +1,1294 @@
+{
+ "spiriti": {
+  "a_spread_of_rampant_green": {
+   "nome_en": "A Spread of Rampant Green",
+   "nome": "Il Verde Rigoglioso si Propaga",
+   "colore": "#4caf50",
+   "crescita_sempre": [
+    {
+     "op": "presenza",
+     "g": 2,
+     "terreni": [
+      "giungla",
+      "palude"
+     ]
+    }
+   ],
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "carta_potere"
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 1
+     },
+     {
+      "op": "giocata_extra"
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "energia",
+      "n": 3
+     }
+    ]
+   ],
+   "energia": [
+    0,
+    1,
+    "pianta",
+    2,
+    2,
+    "pianta",
+    3
+   ],
+   "giocate": [
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ],
+   "innati": [
+    {
+     "nome_en": "Creepers Tear into Mortar",
+     "velocita": "lenta",
+     "gittata": 0,
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "luna": 1,
+        "pianta": 2
+       },
+       "eff": [
+        {
+         "op": "danno_uno",
+         "pezzi": [
+          "villaggio",
+          "citta"
+         ],
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 2,
+        "pianta": 3
+       },
+       "eff": [
+        {
+         "op": "ripeti"
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 3,
+        "pianta": 4
+       },
+       "eff": [
+        {
+         "op": "ripeti"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "All-Enveloping Green",
+     "velocita": "veloce",
+     "gittata": 1,
+     "da": "luogo_sacro",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "acqua": 1,
+        "pianta": 3
+       },
+       "eff": [
+        {
+         "op": "difesa",
+         "n": 2
+        }
+       ]
+      },
+      {
+       "el": {
+        "acqua": 2,
+        "pianta": 4
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "difesa",
+         "n": 4
+        }
+       ]
+      },
+      {
+       "el": {
+        "acqua": 3,
+        "terra": 1,
+        "pianta": 5
+       },
+       "eff": [
+        {
+         "op": "rimuovi",
+         "pezzi": [
+          "flagello"
+         ],
+         "n": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regole_speciali": [
+    "soffoca_col_verde",
+    "rigenerazione"
+   ],
+   "id": "a_spread_of_rampant_green",
+   "carte_uniche": [
+    "overgrow_in_a_night",
+    "fields_choked_with_growth",
+    "gift_of_proliferation",
+    "stem_the_flow_of_fresh_water"
+   ],
+   "plancia": "res://assets/spiriti/a_spread_of_rampant_green/plancia.webp",
+   "preparazione": [
+    {
+     "terreno": "palude",
+     "scelta": "piu_alta"
+    },
+    {
+     "terreno": "giungla",
+     "scelta": "senza_dahan"
+    }
+   ],
+   "nome_breve": "Verde Rigoglioso"
+  },
+  "bringer_of_dreams_and_nightmares": {
+   "nome_en": "Bringer of Dreams and Nightmares",
+   "nome": "Portatore di Sogni e Incubi",
+   "colore": "#d38ad6",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "carta_potere"
+     }
+    ],
+    [
+     {
+      "op": "recupera_una"
+     },
+     {
+      "op": "presenza",
+      "g": 0
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 1
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 4,
+      "terreni": "dahan_o_invasori"
+     },
+     {
+      "op": "energia",
+      "n": 2
+     }
+    ]
+   ],
+   "energia": [
+    2,
+    "aria",
+    3,
+    "luna",
+    4,
+    "qualsiasi",
+    5
+   ],
+   "giocate": [
+    2,
+    2,
+    2,
+    3,
+    3,
+    "qualsiasi"
+   ],
+   "innati": [
+    {
+     "nome_en": "Spirits May Yet Dream",
+     "velocita": "veloce",
+     "gittata": null,
+     "bersaglio": "spirito",
+     "livelli": [
+      {
+       "el": {
+        "luna": 2,
+        "aria": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "rivela_paura"
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 3
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "elemento_posseduto"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Night Terrors",
+     "velocita": "veloce",
+     "gittata": 0,
+     "bersaglio": "invasori",
+     "livelli": [
+      {
+       "el": {
+        "luna": 1,
+        "aria": 1
+       },
+       "eff": [
+        {
+         "op": "paura",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 2,
+        "aria": 1,
+        "animale": 1
+       },
+       "eff": [
+        {
+         "op": "paura",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 3,
+        "aria": 2,
+        "animale": 1
+       },
+       "eff": [
+        {
+         "op": "paura",
+         "n": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regole_speciali": [
+    "mille_morti"
+   ],
+   "id": "bringer_of_dreams_and_nightmares",
+   "carte_uniche": [
+    "dread_apparitions",
+    "call_on_midnight_s_dream",
+    "dreams_of_the_dahan",
+    "predatory_nightmares"
+   ],
+   "plancia": "res://assets/spiriti/bringer_of_dreams_and_nightmares/plancia.webp",
+   "preparazione": [
+    {
+     "terreno": "deserto",
+     "scelta": "piu_alta"
+    },
+    {
+     "terreno": "deserto",
+     "scelta": "piu_alta"
+    }
+   ],
+   "nome_breve": "Portatore di Sogni"
+  },
+  "lightning_s_swift_strike": {
+   "nome_en": "Lightning's Swift Strike",
+   "nome": "Il Rapido Colpo del Fulmine",
+   "colore": "#f2d43c",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "energia",
+      "n": 1
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 2
+     },
+     {
+      "op": "presenza",
+      "g": 0
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 1
+     },
+     {
+      "op": "energia",
+      "n": 3
+     }
+    ]
+   ],
+   "energia": [
+    1,
+    1,
+    2,
+    2,
+    3,
+    4,
+    4,
+    5
+   ],
+   "giocate": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "regole_speciali": [
+    "fulmine_rapido"
+   ],
+   "innati": [
+    {
+     "nome_en": "Thundering Destruction",
+     "velocita": "lenta",
+     "gittata": 1,
+     "da": "luogo_sacro",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "fuoco": 3,
+        "aria": 2
+       },
+       "eff": [
+        {
+         "op": "distruggi",
+         "pezzi": [
+          "villaggio"
+         ],
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 4,
+        "aria": 3
+       },
+       "invece": true,
+       "facoltativo": true,
+       "eff": [
+        {
+         "op": "distruggi",
+         "pezzi": [
+          "citta"
+         ],
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 5,
+        "aria": 4,
+        "acqua": 1
+       },
+       "eff": [
+        {
+         "op": "distruggi",
+         "pezzi": [
+          "villaggio",
+          "citta"
+         ],
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 5,
+        "aria": 5,
+        "acqua": 2
+       },
+       "eff": [
+        {
+         "op": "distruggi",
+         "pezzi": [
+          "villaggio",
+          "citta"
+         ],
+         "n": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "id": "lightning_s_swift_strike",
+   "carte_uniche": [
+    "shatter_homesteads",
+    "raging_storm",
+    "lightning_s_boon",
+    "harbingers_of_the_lightning"
+   ],
+   "plancia": "res://assets/spiriti/lightning_s_swift_strike/plancia.webp",
+   "preparazione": [
+    {
+     "terreno": "deserto",
+     "scelta": "piu_alta"
+    },
+    {
+     "terreno": "deserto",
+     "scelta": "piu_alta"
+    }
+   ],
+   "nome_breve": "Fulmine Rapido"
+  },
+  "ocean_s_hungry_grasp": {
+   "nome_en": "Ocean's Hungry Grasp",
+   "nome": "La Fame Insaziabile dell'Oceano",
+   "colore": "#2a6bbf",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "raduna_presenza_oceani"
+     },
+     {
+      "op": "energia",
+      "n": 2
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": null,
+      "terreni": [
+       "oceano"
+      ]
+     },
+     {
+      "op": "presenza",
+      "g": null,
+      "terreni": [
+       "oceano"
+      ]
+     },
+     {
+      "op": "energia",
+      "n": 1
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "spingi_presenza_oceani"
+     },
+     {
+      "op": "presenza",
+      "g": 1,
+      "terreni": "costiera"
+     }
+    ]
+   ],
+   "energia": [
+    0,
+    "luna",
+    "acqua",
+    1,
+    "terra",
+    "acqua",
+    2
+   ],
+   "giocate": [
+    1,
+    2,
+    2,
+    3,
+    4,
+    5
+   ],
+   "regole_speciali": [
+    "oceano_in_gioco",
+    "annegamento"
+   ],
+   "innati": [
+    {
+     "nome_en": "Pound Ships to Splinters",
+     "velocita": "veloce",
+     "gittata": 0,
+     "bersaglio": "costiera",
+     "livelli": [
+      {
+       "el": {
+        "luna": 1,
+        "aria": 1,
+        "acqua": 2
+       },
+       "eff": [
+        {
+         "op": "paura",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 2,
+        "aria": 1,
+        "acqua": 3
+       },
+       "eff": [
+        {
+         "op": "paura",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 3,
+        "aria": 2,
+        "acqua": 4
+       },
+       "eff": [
+        {
+         "op": "paura",
+         "n": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Ocean Breaks the Shore",
+     "velocita": "lenta",
+     "gittata": 0,
+     "bersaglio": "costiera",
+     "livelli": [
+      {
+       "el": {
+        "acqua": 2,
+        "terra": 1
+       },
+       "eff": [
+        {
+         "op": "annega",
+         "pezzi": [
+          "villaggio"
+         ],
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "acqua": 3,
+        "terra": 2
+       },
+       "invece": true,
+       "facoltativo": true,
+       "eff": [
+        {
+         "op": "annega",
+         "pezzi": [
+          "citta"
+         ],
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "acqua": 4,
+        "terra": 3
+       },
+       "eff": [
+        {
+         "op": "annega",
+         "pezzi": [
+          "villaggio",
+          "citta"
+         ],
+         "n": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "id": "ocean_s_hungry_grasp",
+   "carte_uniche": [
+    "call_of_the_deeps",
+    "grasping_tide",
+    "swallow_the_land_dwellers",
+    "tidal_boon"
+   ],
+   "plancia": "res://assets/spiriti/ocean_s_hungry_grasp/plancia.webp",
+   "preparazione": [
+    {
+     "terreno": "oceano",
+     "scelta": "piu_alta"
+    },
+    {
+     "terreno": "costiera",
+     "scelta": "piu_dahan"
+    }
+   ],
+   "nome_breve": "Oceano Affamato"
+  },
+  "river_surges_in_sunlight": {
+   "nome_en": "River Surges in Sunlight",
+   "nome": "Il Fiume Scorre nella Luce del Sole",
+   "colore": "#3fa6f2",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "energia",
+      "n": 1
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 1
+     },
+     {
+      "op": "presenza",
+      "g": 1
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 2
+     }
+    ]
+   ],
+   "energia": [
+    1,
+    2,
+    2,
+    3,
+    4,
+    4,
+    5
+   ],
+   "giocate": [
+    1,
+    2,
+    2,
+    3,
+    "recupera_una",
+    4,
+    5
+   ],
+   "regole_speciali": [
+    "dominio_del_fiume"
+   ],
+   "innati": [
+    {
+     "nome_en": "Massive Flooding",
+     "velocita": "lenta",
+     "gittata": 1,
+     "da": "luogo_sacro",
+     "bersaglio": "qualsiasi",
+     "effetto_visivo": "inondazione",
+     "livelli": [
+      {
+       "el": {
+        "sole": 1,
+        "acqua": 2
+       },
+       "eff": [
+        {
+         "op": "spingi",
+         "pezzi": [
+          "esploratore",
+          "villaggio"
+         ],
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 2,
+        "acqua": 3
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "danno",
+         "n": 2
+        },
+        {
+         "op": "spingi",
+         "pezzi": [
+          "esploratore",
+          "villaggio"
+         ],
+         "n": 3,
+         "fino": true
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 3,
+        "acqua": 4,
+        "terra": 1
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "danno_ciascuno",
+         "pezzi": [
+          "esploratore",
+          "villaggio",
+          "citta"
+         ],
+         "n": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "id": "river_surges_in_sunlight",
+   "carte_uniche": [
+    "flash_floods",
+    "wash_away",
+    "boon_of_vigor",
+    "river_s_bounty"
+   ],
+   "plancia": "res://assets/spiriti/river_surges_in_sunlight/plancia.webp",
+   "preparazione": [
+    {
+     "terreno": "palude",
+     "scelta": "piu_alta"
+    }
+   ],
+   "nome_breve": "Fiume Splendente"
+  },
+  "shadows_flicker_like_flame": {
+   "nome_en": "Shadows Flicker Like Flame",
+   "nome": "Le Ombre Guizzano come Fiamme",
+   "colore": "#8a4fc0",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "carta_potere"
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 1
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 3
+     },
+     {
+      "op": "energia",
+      "n": 3
+     }
+    ]
+   ],
+   "energia": [
+    0,
+    1,
+    3,
+    4,
+    5,
+    6
+   ],
+   "giocate": [
+    1,
+    2,
+    3,
+    3,
+    4,
+    5
+   ],
+   "regole_speciali": [
+    "ombre_dei_dahan"
+   ],
+   "innati": [
+    {
+     "nome_en": "Darkness Swallows the Unwary",
+     "velocita": "veloce",
+     "gittata": 1,
+     "da": "luogo_sacro",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "luna": 2,
+        "fuoco": 1
+       },
+       "eff": [
+        {
+         "op": "raduna",
+         "pezzi": [
+          "esploratore"
+         ],
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 3,
+        "fuoco": 2
+       },
+       "eff": [
+        {
+         "op": "distruggi",
+         "pezzi": [
+          "esploratore"
+         ],
+         "n": 2,
+         "fino": true,
+         "paura_per": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 4,
+        "fuoco": 3,
+        "aria": 2
+       },
+       "eff": [
+        {
+         "op": "danno",
+         "n": 3,
+         "paura_per_distrutto": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "id": "shadows_flicker_like_flame",
+   "carte_uniche": [
+    "favors_called_due",
+    "mantle_of_dread",
+    "crops_wither_and_fade",
+    "concealing_shadows"
+   ],
+   "plancia": "res://assets/spiriti/shadows_flicker_like_flame/plancia.webp",
+   "preparazione": [
+    {
+     "terreno": "giungla",
+     "scelta": "piu_alta"
+    },
+    {
+     "terreno": "giungla",
+     "scelta": "piu_alta"
+    },
+    {
+     "numero": 5
+    }
+   ],
+   "nome_breve": "Ombre Guizzanti"
+  },
+  "thunderspeaker": {
+   "nome_en": "Thunderspeaker",
+   "nome": "Voce del Tuono",
+   "colore": "#e8743a",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "carta_potere"
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 2,
+      "terreni": "dahan"
+     },
+     {
+      "op": "presenza",
+      "g": 1,
+      "terreni": "dahan"
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 1
+     },
+     {
+      "op": "energia",
+      "n": 4
+     }
+    ]
+   ],
+   "energia": [
+    1,
+    "aria",
+    2,
+    "fuoco",
+    "sole",
+    3
+   ],
+   "giocate": [
+    1,
+    2,
+    2,
+    3,
+    "recupera_una",
+    3,
+    4
+   ],
+   "regole_speciali": [
+    "alleato_dei_dahan",
+    "giurato_ai_dahan"
+   ],
+   "innati": [
+    {
+     "nome_en": "Gather the Warriors",
+     "velocita": "lenta",
+     "gittata": 1,
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "aria": 4
+       },
+       "eff": [
+        {
+         "op": "diventa_veloce"
+        }
+       ]
+      },
+      {
+       "el": {
+        "animale": 1
+       },
+       "eff": [
+        {
+         "op": "raduna",
+         "pezzi": [
+          "dahan"
+         ],
+         "per_elemento": "aria",
+         "n": 1,
+         "fino": true
+        },
+        {
+         "op": "spingi",
+         "pezzi": [
+          "dahan"
+         ],
+         "per_elemento": "sole",
+         "n": 1,
+         "fino": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Lead the Furious Assault",
+     "velocita": "lenta",
+     "gittata": 0,
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "aria": 4
+       },
+       "eff": [
+        {
+         "op": "diventa_veloce"
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 2,
+        "fuoco": 1
+       },
+       "eff": [
+        {
+         "op": "distruggi",
+         "pezzi": [
+          "villaggio"
+         ],
+         "per_dahan": 2,
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 4,
+        "fuoco": 3
+       },
+       "eff": [
+        {
+         "op": "distruggi",
+         "pezzi": [
+          "citta"
+         ],
+         "per_dahan": 3,
+         "n": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "id": "thunderspeaker",
+   "carte_uniche": [
+    "manifestation_of_power_and_glory",
+    "words_of_warning",
+    "sudden_ambush",
+    "voice_of_thunder"
+   ],
+   "plancia": "res://assets/spiriti/thunderspeaker/plancia.webp",
+   "preparazione": [
+    {
+     "scelta": "piu_dahan"
+    },
+    {
+     "scelta": "piu_dahan_seconda"
+    }
+   ],
+   "nome_breve": "Voce del Tuono"
+  },
+  "vital_strength_of_the_earth": {
+   "nome_en": "Vital Strength of the Earth",
+   "nome": "La Forza Vitale della Terra",
+   "colore": "#8b6b3f",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "presenza",
+      "g": 2
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 0
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 1
+     },
+     {
+      "op": "energia",
+      "n": 2
+     }
+    ]
+   ],
+   "energia": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8
+   ],
+   "giocate": [
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ],
+   "regole_speciali": [
+    "vitalita_della_terra"
+   ],
+   "innati": [
+    {
+     "nome_en": "Gift of Strength",
+     "velocita": "veloce",
+     "gittata": null,
+     "bersaglio": "spirito",
+     "livelli": [
+      {
+       "el": {
+        "sole": 1,
+        "terra": 2,
+        "pianta": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "ripeti_costo_max",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 2,
+        "terra": 3,
+        "pianta": 2
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "ripeti_costo_max",
+         "n": 3
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 2,
+        "terra": 4,
+        "pianta": 3
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "ripeti_costo_max",
+         "n": 6
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "id": "vital_strength_of_the_earth",
+   "carte_uniche": [
+    "guard_the_healing_land",
+    "a_year_of_perfect_stillness",
+    "rituals_of_destruction",
+    "draw_of_the_fruitful_earth"
+   ],
+   "plancia": "res://assets/spiriti/vital_strength_of_the_earth/plancia.webp",
+   "preparazione": [
+    {
+     "terreno": "montagna",
+     "scelta": "piu_alta"
+    },
+    {
+     "terreno": "montagna",
+     "scelta": "piu_alta"
+    },
+    {
+     "terreno": "giungla",
+     "scelta": "piu_alta"
+    }
+   ],
+   "nome_breve": "Forza della Terra"
+  }
+ },
+ "regole_speciali": {
+  "dominio_del_fiume": "La tua Presenza nelle Paludi conta come tuo Luogo Sacro.",
+  "fulmine_rapido": "Per ogni Aria che hai puoi usare 1 Potere Lento come se fosse Veloce.",
+  "oceano_in_gioco": "Puoi aggiungere Presenza negli Oceani; non puoi aggiungerla nelle terre interne. Gli Oceani con la tua Presenza sono considerati Costieri e Paludi per i tuoi Poteri.",
+  "annegamento": "Gli Invasori spinti o radunati nel tuo Oceano annegano; ogni tanta Salute annegata quanti sono gli Spiriti ti dà 1 Energia. I Dahan annegati sono Distrutti.",
+  "ombre_dei_dahan": "Quando usi un Potere puoi pagare 1 Energia per bersagliare una terra con Dahan ignorando la gittata.",
+  "alleato_dei_dahan": "La tua Presenza può muoversi insieme ai Dahan.",
+  "giurato_ai_dahan": "Quando i Dahan vengono distrutti dagli Invasori in una terra, distruggi 1 tua Presenza in quella terra per ogni Dahan distrutto.",
+  "vitalita_della_terra": "Difesa 3 in ogni terra dove hai un Luogo Sacro.",
+  "soffoca_col_verde": "Quando gli Invasori Devastano o Costruiscono in una terra con tuo Luogo Sacro, puoi impedirlo distruggendo 1 tua Presenza lì.",
+  "rigenerazione": "Quando aggiungi Presenza puoi prenderla dalla Presenza distrutta.",
+  "mille_morti": "I tuoi Poteri non causano Danno né Distruggono (tranne la tua Presenza). Quando distruggerebbero Invasori generano invece Paura (Esploratore 0, Villaggio 2, Città 5) e li Spingono."
+ }
+}

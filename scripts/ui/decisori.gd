@@ -1,0 +1,101 @@
+class_name Decisori
+extends RefCounted
+## Decisori per i posti: Umano (interfaccia) e IA "visibile" (aspetta le animazioni,
+## così chi guarda segue la partita). Hanno gli stessi metodi chiamati da Partita.
+
+
+class Umano:
+	extends RefCounted
+	var g   # nodo Gioco
+
+	func _init(gioco) -> void:
+		g = gioco
+
+	func scegli_crescita(_p, sid, opzioni):
+		await g.attendi_animazioni()
+		return await g.chiedi_crescita(sid, opzioni)
+
+	func scegli_presenza(_p, sid, origini, terre):
+		await g.attendi_animazioni()
+		return await g.chiedi_presenza(sid, origini, terre)
+
+	func scegli_tipo_carta(_p, sid):
+		await g.attendi_animazioni()
+		return await g.chiedi_tipo_carta(sid)
+
+	func scegli_tra_carte(_p, sid, carte):
+		await g.attendi_animazioni()
+		return await g.chiedi_carta(sid, carte, "Scegli il Potere da tenere")
+
+	func scegli_carta_da_dimenticare(p, sid):
+		await g.attendi_animazioni()
+		var sp: Dictionary = p.s().spiriti[sid]
+		return await g.chiedi_carta(sid, sp["mano"] + sp["scarti"], "Scegli un Potere da dimenticare")
+
+	func scegli_carta_da_recuperare(p, sid):
+		await g.attendi_animazioni()
+		return await g.chiedi_carta(sid, p.s().spiriti[sid]["scarti"], "Scegli la carta da recuperare")
+
+	func scegli_carte_da_giocare(_p, sid):
+		await g.attendi_animazioni()
+		return await g.chiedi_carte_da_giocare(sid)
+
+	func scegli_potere(_p, sid, disp):
+		await g.attendi_animazioni()
+		return await g.chiedi_potere(sid, disp)
+
+	func scegli_bersaglio(_p, sid, voce, bersagli):
+		await g.attendi_animazioni()
+		return await g.chiedi_bersaglio(sid, voce, bersagli)
+
+	func scegli_opzione(p, sid, voce, b, n):
+		await g.attendi_animazioni()
+		return await g.chiedi_opzione(sid, p.dati_potere(sid, voce), n)
+
+
+class IaVisibile:
+	extends RefCounted
+	var g
+	var ia: Ia
+
+	func _init(gioco, forza: int) -> void:
+		g = gioco
+		ia = Ia.new(forza)
+
+	func _pausa():
+		await g.attendi_animazioni()
+		await g.get_tree().create_timer(0.25 / maxf(0.1, g.tavolo.velocita)).timeout
+
+	func scegli_crescita(p, sid, opzioni):
+		await _pausa()
+		return ia.scegli_crescita(p, sid, opzioni)
+
+	func scegli_presenza(p, sid, origini, terre):
+		await _pausa()
+		return ia.scegli_presenza(p, sid, origini, terre)
+
+	func scegli_tipo_carta(p, sid):
+		return ia.scegli_tipo_carta(p, sid)
+
+	func scegli_tra_carte(p, sid, carte):
+		return ia.scegli_tra_carte(p, sid, carte)
+
+	func scegli_carta_da_dimenticare(p, sid):
+		return ia.scegli_carta_da_dimenticare(p, sid)
+
+	func scegli_carta_da_recuperare(p, sid):
+		return ia.scegli_carta_da_recuperare(p, sid)
+
+	func scegli_carte_da_giocare(p, sid):
+		await _pausa()
+		return ia.scegli_carte_da_giocare(p, sid)
+
+	func scegli_potere(p, sid, disp):
+		await _pausa()
+		return ia.scegli_potere(p, sid, disp)
+
+	func scegli_bersaglio(p, sid, voce, bersagli):
+		return ia.scegli_bersaglio(p, sid, voce, bersagli)
+
+	func scegli_opzione(p, sid, voce, b, n):
+		return ia.scegli_opzione(p, sid, voce, b, n)

@@ -1,8 +1,9 @@
 extends SceneTree
-## Cattura schermate di controllo della scena principale.
-## Uso: godot --path . --script res://tools/cattura.gd -- <cartella_uscita> [larghezza altezza]
+## Schermate di controllo dell'interfaccia (menu, Crescita, Presenza, carte, bersaglio).
+## Uso: godot --path . --script res://tools/cattura.gd -- <cartella> [larghezza altezza]
 
 var uscita := "user://catture"
+var g
 
 
 func _initialize() -> void:
@@ -10,17 +11,16 @@ func _initialize() -> void:
 	if args.size() > 0:
 		uscita = args[0]
 	if args.size() > 2:
-		DisplayServer.window_set_size(Vector2i(int(args[1]), int(args[2])))
+		root.get_window().size = Vector2i(int(args[1]), int(args[2]))
 	DirAccess.make_dir_recursive_absolute(uscita)
-	var scena: Node = load("res://scenes/main.tscn").instantiate()
-	root.add_child(scena)
-	_sequenza(scena)
+	g = load("res://scenes/main.tscn").instantiate()
+	root.add_child(g)
+	_sequenza()
 
 
 func _scatta(nome: String) -> void:
 	await RenderingServer.frame_post_draw
-	var img := root.get_viewport().get_texture().get_image()
-	img.save_png("%s/%s.png" % [uscita, nome])
+	root.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [uscita, nome])
 	print("catturato ", nome)
 
 
@@ -28,35 +28,58 @@ func _attendi(s: float) -> void:
 	await create_timer(s).timeout
 
 
-func _sequenza(scena: Node) -> void:
-	await _attendi(1.0)
-	await _scatta("01_preparazione")
-	scena.terreno_scelto = "giungla"
-	scena.motore.esplora("giungla")
+func _attendi_modo(m: String, limite := 20.0) -> bool:
+	var t := 0.0
+	while g.modo != m and t < limite:
+		await create_timer(0.2).timeout
+		t += 0.2
+	return g.modo == m
+
+
+func _sequenza() -> void:
+	await _attendi(0.8)
+	await _scatta("01_menu")
+	seed(7)
+	g._avvia_partita()
+	if await _attendi_modo("crescita"):
+		await _attendi(0.4)
+		await _scatta("02_crescita")
+		g._rispondi(1)
+	if await _attendi_modo("presenza"):
+		await _attendi(0.4)
+		await _scatta("03_presenza")
+		g._scegli_origine(g.origini_valide[0])
+		g._tocca_terra(g.terre_valide[0])
+	if await _attendi_modo("presenza", 3.0):
+		g._scegli_origine(g.origini_valide[0])
+		g._tocca_terra(g.terre_valide[-1])
+	if await _attendi_modo("carte"):
+		var sp: Dictionary = g.partita.s().spiriti[g.spirito_vista]
+		for c in sp["mano"]:
+			g._tocca_carta(c)
+		await _attendi(0.4)
+		await _scatta("04_carte")
+		g._mostra_anteprima(sp["mano"][0])
+		await _attendi(0.2)
+		await _scatta("04b_anteprima")
+		g._mostra_anteprima("")
+		g._apri_plancia()
+		await _attendi(0.2)
+		await _scatta("04c_plancia")
+		g._apri_plancia()
+		g._rispondi(g.selezione.duplicate())
+	if await _attendi_modo("potere"):
+		await _attendi(0.4)
+		await _scatta("05_potere")
+		if not g.poteri_disp.is_empty():
+			g._usa_voce(g.poteri_disp[0])
 	await _attendi(0.6)
-	await _scatta("02_esplora_in_corso")
-	await _attendi(2.5)
-	scena.motore.costruisci("giungla")
-	scena.motore.esplora("palude")
-	await _attendi(3.5)
-	await _scatta("03_dopo_costruzione")
-	scena.motore.costruisci("palude")
-	await _attendi(2.0)
-	scena._prova_piena()
-	await _attendi(1.9)
-	await _scatta("04_inondazione")
-	await _attendi(2.5)
-	scena.motore.devasta("giungla")
-	await _attendi(1.6)
-	await _scatta("05_devastazione")
+	if g.modo == "bersaglio_terra" or g.modo == "bersaglio_spirito":
+		await _scatta("06_bersaglio")
+		if g.modo == "bersaglio_terra":
+			g._tocca_terra(g.terre_valide[0])
+		else:
+			g._rispondi(g.partita.s().ordine_spiriti[0])
 	await _attendi(3.0)
-	await _scatta("06_finale")
-	scena.camera.imbardata = 0.9
-	scena.camera.beccheggio = deg_to_rad(32)
-	scena.camera.distanza = 7.0
-	scena.camera.bersaglio = Vector3(-2.5, 0, 1.0)
-	scena.camera._aggiorna()
-	await _attendi(0.3)
-	await _scatta("07_vista_bassa")
-	print(JSON.stringify(scena.motore.registro.slice(-6)))
+	await _scatta("07_dopo_potere")
 	quit()

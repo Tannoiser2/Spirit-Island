@@ -1,12 +1,13 @@
 class_name Stato
 extends RefCounted
-## Stato puro della partita (nessun nodo grafico).
+## Stato puro della partita (nessun nodo grafico). Clonabile per le simulazioni della IA.
 
 const SALUTE := {"esploratore": 1, "villaggio": 2, "citta": 3, "dahan": 2}
 const DANNO_INFLITTO := {"esploratore": 1, "villaggio": 2, "citta": 3}
 const INVASORI := ["esploratore", "villaggio", "citta"]
+const ELEMENTI := ["sole", "luna", "fuoco", "aria", "acqua", "terra", "pianta", "animale"]
 
-## chiave "A3" -> {chiave, isola, n, terreno, costiera, adiacenti:Array[String]}
+## chiave "A3" -> {chiave, isola, n, terreno, costiera, adiacenti:Array}
 var terre: Dictionary = {}
 ## id -> {id, tipo, terra, danno, spirito}
 var pezzi: Dictionary = {}
@@ -14,13 +15,45 @@ var prossimo_id: int = 1
 
 var paura: int = 0
 var paura_per_carta: int = 4
-var carte_paura_guadagnate: int = 0
+var carte_paura_guadagnate: int = 0      # carte guadagnate e non ancora risolte
+var paura_da_risolvere: Array = []      # id delle carte guadagnate, in ordine
+var mazzo_paura: Array = []             # id delle carte ancora da guadagnare
+var paura_risolte: int = 0
+var soglie_terrore: Array = [3, 3, 3]
 var flagello_carta: int = 2
 var isola_flagellata: bool = false
 var difese: Dictionary = {}
-var energia: Dictionary = {}
+var salta: Dictionary = {}              # terra -> Array di azioni saltate ("devasta", "costruisci", "esplora", "tutte")
+var salute_extra_dahan: Dictionary = {} # terra -> salute in più
 var turno: int = 1
+var fase: String = "preparazione"
 var sconfitta: String = ""
+var vittoria: String = ""
+
+var mazzo_invasori: Array = []
+var slot_esplora: String = ""
+var slot_costruisci: String = ""
+var slot_devasta: String = ""
+var mazzo_minori: Array = []
+var mazzo_maggiori: Array = []
+var scarti_minori: Array = []
+var scarti_maggiori: Array = []
+
+## id spirito -> dati dello Spirito in partita
+var spiriti: Dictionary = {}
+var ordine_spiriti: Array = []
+
+
+func clona() -> Stato:
+	var s := Stato.new()
+	for p in get_property_list():
+		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			var v = get(p["name"])
+			if v is Dictionary or v is Array:
+				s.set(p["name"], v.duplicate(true))
+			else:
+				s.set(p["name"], v)
+	return s
 
 
 func carica_isole(dati_isole: Dictionary, lettere: Array) -> void:
@@ -29,7 +62,7 @@ func carica_isole(dati_isole: Dictionary, lettere: Array) -> void:
 		var isola: Dictionary = dati_isole[lettera]
 		for t in isola["terre"]:
 			var chiave := "%s%d" % [lettera, int(t["n"])]
-			var adiacenti: Array[String] = []
+			var adiacenti: Array = []
 			for a in t["adiacenti"]:
 				adiacenti.append("%s%d" % [lettera, int(a)])
 			terre[chiave] = {
@@ -39,8 +72,19 @@ func carica_isole(dati_isole: Dictionary, lettere: Array) -> void:
 			}
 
 
+# ---------------------------------------------------------------- terre e pezzi
+
 func e_oceano(chiave: String) -> bool:
 	return terre[chiave]["terreno"] == "oceano"
+
+
+func terre_di_gioco() -> Array:
+	var r: Array = []
+	for k in terre.keys():
+		if not e_oceano(k):
+			r.append(k)
+	r.sort()
+	return r
 
 
 func pezzi_in(terra: String, tipo: String = "") -> Array:
@@ -53,7 +97,18 @@ func pezzi_in(terra: String, tipo: String = "") -> Array:
 
 
 func conta(terra: String, tipo: String) -> int:
-	return pezzi_in(terra, tipo).size()
+	var n := 0
+	for p in pezzi.values():
+		if p["terra"] == terra and p["tipo"] == tipo:
+			n += 1
+	return n
+
+
+func conta_tipi(terra: String, tipi: Array) -> int:
+	var n := 0
+	for t in tipi:
+		n += conta(terra, t)
+	return n
 
 
 func invasori_in(terra: String) -> Array:
@@ -63,14 +118,175 @@ func invasori_in(terra: String) -> Array:
 	return r
 
 
-func terre_di_terreno(terreno: String) -> Array:
+func ha_invasori(terra: String) -> bool:
+	return conta_tipi(terra, INVASORI) > 0
+
+
+func presenza_di(spirito: String, terra: String) -> int:
+	var n := 0
+	for p in pezzi.values():
+		if p["terra"] == terra and p["tipo"] == "presenza" and p["spirito"] == spirito:
+			n += 1
+	return n
+
+
+func terre_con_presenza(spirito: String) -> Array:
 	var r: Array = []
 	for k in terre.keys():
-		if terre[k]["terreno"] == terreno:
+		if presenza_di(spirito, k) > 0:
 			r.append(k)
 	r.sort()
 	return r
 
 
+func e_luogo_sacro(spirito: String, terra: String) -> bool:
+	var n := presenza_di(spirito, terra)
+	if n >= 2:
+		return true
+	# Il Fiume: la Presenza nelle Paludi conta come Luogo Sacro
+	if n >= 1 and terre[terra]["terreno"] == "palude" and _ha_regola(spirito, "dominio_del_fiume"):
+		return true
+	return false
+
+
+func luoghi_sacri(spirito: String) -> Array:
+	var r: Array = []
+	for k in terre_con_presenza(spirito):
+		if e_luogo_sacro(spirito, k):
+			r.append(k)
+	return r
+
+
+func _ha_regola(spirito: String, regola: String) -> bool:
+	return regola in Dati.spiriti[spirito].get("regole_speciali", [])
+
+
+func terre_di_terreno(terreno: String) -> Array:
+	var r: Array = []
+	for k in terre.keys():
+		var t: Dictionary = terre[k]
+		if t["terreno"] == "oceano":
+			continue
+		if t["terreno"] == terreno or (terreno == "costiera" and t["costiera"]):
+			r.append(k)
+	r.sort()
+	return r
+
+
+func distanza(a: String, b: String, limite: int = 99) -> int:
+	if a == b:
+		return 0
+	var visti := {a: 0}
+	var coda := [a]
+	while not coda.is_empty():
+		var x: String = coda.pop_front()
+		var d: int = visti[x]
+		if d >= limite:
+			continue
+		for y in terre[x]["adiacenti"]:
+			if not visti.has(y):
+				visti[y] = d + 1
+				if y == b:
+					return d + 1
+				coda.append(y)
+	return 999
+
+
+func entro(origini: Array, gittata: int) -> Array:
+	var r: Array = []
+	for k in terre.keys():
+		for o in origini:
+			if distanza(o, k, gittata) <= gittata:
+				r.append(k)
+				break
+	r.sort()
+	return r
+
+
 func salute_residua(p: Dictionary) -> int:
-	return int(SALUTE.get(p["tipo"], 1)) - int(p.get("danno", 0))
+	var base := int(SALUTE.get(p["tipo"], 1))
+	if p["tipo"] == "dahan":
+		base += int(salute_extra_dahan.get(p["terra"], 0))
+	return base - int(p.get("danno", 0))
+
+
+func salta_azione(terra: String, azione: String) -> bool:
+	var l: Array = salta.get(terra, [])
+	return "tutte" in l or azione in l
+
+
+# ---------------------------------------------------------------- Spiriti
+
+func spirito(id: String) -> Dictionary:
+	return spiriti[id]
+
+
+func energia_per_turno(id: String) -> int:
+	var s: Dictionary = spiriti[id]
+	var traccia: Array = Dati.spiriti[id]["energia"]
+	var m := 0
+	for i in range(0, int(s["rivelate_energia"]) + 1):
+		if traccia[i] is float or traccia[i] is int:
+			m = maxi(m, int(traccia[i]))
+	return m
+
+
+func giocate_per_turno(id: String) -> int:
+	var s: Dictionary = spiriti[id]
+	var traccia: Array = Dati.spiriti[id]["giocate"]
+	var m := 0
+	for i in range(0, int(s["rivelate_giocate"]) + 1):
+		if traccia[i] is float or traccia[i] is int:
+			m = maxi(m, int(traccia[i]))
+	return m + int(s.get("giocate_extra", 0))
+
+
+func recupera_una_rivelata(id: String) -> bool:
+	var traccia: Array = Dati.spiriti[id]["giocate"]
+	for i in range(0, int(spiriti[id]["rivelate_giocate"]) + 1):
+		if str(traccia[i]) == "recupera_una":
+			return true
+	return false
+
+
+## Elementi dello Spirito: tracce scoperte + carte giocate in questo turno + elementi extra.
+func elementi(id: String) -> Dictionary:
+	var e := {}
+	for el in ELEMENTI:
+		e[el] = 0
+	e["qualsiasi"] = 0
+	var s: Dictionary = spiriti[id]
+	var tracce := [[Dati.spiriti[id]["energia"], s["rivelate_energia"]], [Dati.spiriti[id]["giocate"], s["rivelate_giocate"]]]
+	for t in tracce:
+		for i in range(0, int(t[1]) + 1):
+			var v = t[0][i]
+			if v is String and e.has(v):
+				e[v] += 1
+	for cid in s["giocate"]:
+		for el in Dati.poteri[cid]["elementi"]:
+			e[el] += 1
+	for el in s.get("elementi_extra", {}).keys():
+		e[el] += int(s["elementi_extra"][el])
+	return e
+
+
+## Vero se gli elementi soddisfano la soglia (gli elementi "qualsiasi" coprono le mancanze).
+func soddisfa(id: String, soglia: Dictionary) -> bool:
+	var e := elementi(id)
+	var jolly: int = e["qualsiasi"]
+	for el in soglia.keys():
+		var manca: int = int(soglia[el]) - int(e.get(el, 0))
+		if manca > 0:
+			jolly -= manca
+			if jolly < 0:
+				return false
+	return true
+
+
+func livello_terrore() -> int:
+	var r := paura_risolte
+	if r >= soglie_terrore[0] + soglie_terrore[1]:
+		return 3
+	if r >= soglie_terrore[0]:
+		return 2
+	return 1

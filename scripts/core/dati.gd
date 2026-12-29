@@ -1,0 +1,42 @@
+class_name Dati
+extends RefCounted
+## Dati statici del gioco base (carte, Spiriti, mazzi, isole), caricati una volta.
+
+static var _caricati := false
+static var poteri: Dictionary = {}        # id -> carta
+static var spiriti: Dictionary = {}       # id -> spirito
+static var regole_speciali: Dictionary = {}
+static var paura: Array = []
+static var invasori: Array = []
+static var isole: Dictionary = {}
+static var mazzo_invasori: Array = [3, 4, 5]
+
+
+static func carica() -> void:
+	if _caricati:
+		return
+	_caricati = true
+	var p: Dictionary = _json("res://dati/poteri_base.json")
+	for c in p["carte"]:
+		poteri[c["id"]] = c
+	var s: Dictionary = _json("res://dati/spiriti_base.json")
+	spiriti = s["spiriti"]
+	regole_speciali = s["regole_speciali"]
+	var m: Dictionary = _json("res://dati/mazzi_base.json")
+	paura = m["paura"]
+	invasori = m["invasori"]
+	mazzo_invasori = m["mazzo_invasori"]
+	isole = _json("res://dati/isole_base.json")["isole"]
+
+
+static func _json(percorso: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(percorso))
+
+
+static func carte_di_tipo(tipo: String) -> Array:
+	var r: Array = []
+	for c in poteri.values():
+		if c["tipo"] == tipo:
+			r.append(c["id"])
+	r.sort()
+	return r

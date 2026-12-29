@@ -1,0 +1,984 @@
+extends Node3D
+## Schermata di gioco: menu dei posti, tavolo 3D, plancia dello Spirito, mano di carte,
+## scelte del giocatore umano, fine partita con LOG scaricabile.
+
+signal scelta_fatta(valore)
+
+const COL_TESTO := Color(0.97, 0.92, 0.8)
+const COL_ORO := Color(0.86, 0.66, 0.32)
+const COL_FONDO := Color(0.1, 0.085, 0.06, 0.9)
+const TIPI_POSTO := ["Umano", "IA principiante", "IA esperta", "IA maestra", "Nessuno"]
+
+var partita: Partita
+var tavolo: Tavolo
+var camera: CameraTocco
+var tema: Theme
+var font_titolo: Font
+var ui: CanvasLayer
+var radice: Control
+
+# interfaccia di gioco
+var lbl_fase: Label
+var lbl_paura: Label
+var lbl_flagello: Label
+var slot_inv: Dictionary = {}       # nome -> TextureRect
+var lbl_spirito: Label
+var plancia: TextureRect
+var dischi: Control
+var lbl_energia: Label
+var box_elementi: HBoxContainer
+var box_innati: VBoxContainer
+var box_azioni: HBoxContainer
+var lbl_prompt: Label
+var box_mano: HBoxContainer
+var lbl_info_mano: Label
+var lbl_registro: Label
+var banner: Label
+var copertura: Control             # finestra delle scelte (carte da pescare, opzioni)
+var menu: Control
+
+# stato dell'interazione umana
+var modo := ""
+var spirito_vista := ""
+var terre_valide: Array = []
+var origini_valide: Array = []
+var origine_scelta := ""
+var selezione: Array = []
+var poteri_disp: Array = []
+var _premuto := Vector2.INF
+var registro_righe: Array = []
+var fase_vista := "preparazione"
+var anteprima: TextureRect
+var plancia_grande: Control
+
+
+func _ready() -> void:
+	randomize()
+	Dati.carica()
+	_crea_tema()
+	_crea_ambiente()
+	ui = CanvasLayer.new()
+	add_child(ui)
+	radice = Control.new()
+	radice.set_anchors_preset(Control.PRESET_FULL_RECT)
+	radice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	radice.theme = tema
+	ui.add_child(radice)
+	_mostra_menu()
+
+
+# ---------------------------------------------------------------- tema e ambiente
+
+func _crea_tema() -> void:
+	tema = Theme.new()
+	var corpo: FontFile = load("res://assets/font/Philosopher-Regular.ttf")
+	font_titolo = load("res://assets/font/Cinzel.ttf")
+	tema.default_font = corpo
+	tema.default_font_size = 22
+	tema.set_color("font_color", "Label", COL_TESTO)
+	tema.set_color("font_color", "Button", COL_TESTO)
+	tema.set_color("font_hover_color", "Button", Color(1, 0.95, 0.75))
+	tema.set_color("font_pressed_color", "Button", Color(1, 0.9, 0.6))
+	tema.set_color("font_disabled_color", "Button", Color(0.6, 0.55, 0.45))
+	for stato_b in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = {"normal": Color(0.22, 0.16, 0.09, 0.95), "hover": Color(0.32, 0.23, 0.12, 0.95),
+			"pressed": Color(0.42, 0.3, 0.14, 0.95), "disabled": Color(0.16, 0.13, 0.1, 0.8),
+			"focus": Color(0, 0, 0, 0)}[stato_b]
+		sb.border_color = COL_ORO if stato_b != "disabled" else Color(0.4, 0.33, 0.22)
+		sb.set_border_width_all(2 if stato_b != "focus" else 0)
+		sb.set_corner_radius_all(10)
+		sb.content_margin_left = 14
+		sb.content_margin_right = 14
+		sb.content_margin_top = 8
+		sb.content_margin_bottom = 8
+		tema.set_stylebox(stato_b, "Button", sb)
+	var pannello := StyleBoxFlat.new()
+	pannello.bg_color = COL_FONDO
+	pannello.border_color = COL_ORO
+	pannello.set_border_width_all(2)
+	pannello.set_corner_radius_all(14)
+	pannello.content_margin_left = 14
+	pannello.content_margin_right = 14
+	pannello.content_margin_top = 10
+	pannello.content_margin_bottom = 10
+	tema.set_stylebox("panel", "PanelContainer", pannello)
+	tema.set_color("font_color", "LineEdit", COL_TESTO)
+	var le := StyleBoxFlat.new()
+	le.bg_color = Color(0.06, 0.05, 0.04, 0.9)
+	le.border_color = COL_ORO
+	le.set_border_width_all(1)
+	le.set_corner_radius_all(8)
+	le.content_margin_left = 10
+	tema.set_stylebox("normal", "LineEdit", le)
+	tema.set_stylebox("normal", "OptionButton", tema.get_stylebox("normal", "Button"))
+	tema.set_stylebox("hover", "OptionButton", tema.get_stylebox("hover", "Button"))
+	tema.set_stylebox("pressed", "OptionButton", tema.get_stylebox("pressed", "Button"))
+	tema.set_color("font_color", "OptionButton", COL_TESTO)
+	tema.set_color("font_color", "PopupMenu", COL_TESTO)
+	var pm := StyleBoxFlat.new()
+	pm.bg_color = Color(0.12, 0.09, 0.06, 0.98)
+	pm.border_color = COL_ORO
+	pm.set_border_width_all(2)
+	tema.set_stylebox("panel", "PopupMenu", pm)
+	tema.set_font_size("font_size", "PopupMenu", 22)
+
+
+func _crea_ambiente() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	var cielo := Sky.new()
+	var ps := ProceduralSkyMaterial.new()
+	ps.sky_top_color = Color(0.32, 0.5, 0.66)
+	ps.sky_horizon_color = Color(0.72, 0.78, 0.8)
+	ps.ground_horizon_color = Color(0.55, 0.6, 0.6)
+	ps.ground_bottom_color = Color(0.15, 0.22, 0.28)
+	ps.energy_multiplier = 0.85
+	cielo.sky_material = ps
+	env.sky = cielo
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.55
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 0.9
+	env.tonemap_white = 6.0
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	var sole := DirectionalLight3D.new()
+	sole.light_color = Color(1.0, 0.94, 0.84)
+	sole.light_energy = 0.8
+	sole.shadow_enabled = true
+	sole.shadow_blur = 2.0
+	sole.rotation_degrees = Vector3(-52, -35, 0)
+	add_child(sole)
+	camera = CameraTocco.new()
+	camera.current = true
+	camera.fov = 45
+	add_child(camera)
+	camera.inquadra(Vector3(0, 0, 0.3), 12.5)
+	tavolo = Tavolo.new()
+	tavolo.name = "Tavolo"
+	var isola := Isola3D.new()
+	isola.name = "Isola"
+	tavolo.add_child(isola)
+	var pz := Node3D.new()
+	pz.name = "Pezzi"
+	tavolo.add_child(pz)
+	add_child(tavolo)
+	tavolo.fase_annunciata.connect(_annuncia_fase)
+
+
+func _etichetta(testo: String, dim := 22, titolo := false, colore := COL_TESTO) -> Label:
+	var l := Label.new()
+	l.text = testo
+	l.add_theme_font_size_override("font_size", dim)
+	if titolo:
+		l.add_theme_font_override("font", font_titolo)
+	l.add_theme_color_override("font_color", colore)
+	l.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.02))
+	l.add_theme_constant_override("outline_size", 4)
+	return l
+
+
+func _bottone(testo: String, azione: Callable, larghezza := 0) -> Button:
+	var b := Button.new()
+	b.text = testo
+	b.custom_minimum_size = Vector2(larghezza, 52)
+	b.pressed.connect(azione)
+	return b
+
+
+# ---------------------------------------------------------------- menu dei posti
+
+var _posti: Array = []
+
+
+func _mostra_menu() -> void:
+	menu = CenterContainer.new()
+	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	radice.add_child(menu)
+	var p := PanelContainer.new()
+	menu.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	p.add_child(v)
+	var titolo := _etichetta("Spirit Island", 56, true, Color(1, 0.88, 0.6))
+	titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(titolo)
+	var sotto := _etichetta("Gioco base - scegli chi siede a ogni posto", 22)
+	sotto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(sotto)
+	var spiriti := Dati.spiriti.keys()
+	spiriti.sort()
+	_posti.clear()
+	for i in 4:
+		var riga := HBoxContainer.new()
+		riga.add_theme_constant_override("separation", 10)
+		v.add_child(riga)
+		riga.add_child(_etichetta("Posto %d" % (i + 1), 22, true, COL_ORO))
+		var nome := LineEdit.new()
+		nome.text = "Giocatore %d" % (i + 1)
+		nome.custom_minimum_size = Vector2(220, 52)
+		riga.add_child(nome)
+		var tipo := OptionButton.new()
+		for t in TIPI_POSTO:
+			tipo.add_item(t)
+		tipo.custom_minimum_size = Vector2(230, 52)
+		tipo.selected = 0 if i == 0 else 4
+		riga.add_child(tipo)
+		var sp := OptionButton.new()
+		for sid in spiriti:
+			sp.add_item(Dati.spiriti[sid]["nome_breve"])
+		sp.custom_minimum_size = Vector2(260, 52)
+		sp.selected = (spiriti.find("river_surges_in_sunlight") + i * 2) % spiriti.size()
+		riga.add_child(sp)
+		if i >= 2:
+			tipo.disabled = true
+			sp.disabled = true
+			nome.editable = false
+		_posti.append({"nome": nome, "tipo": tipo, "spirito": sp, "lista": spiriti})
+	var nota := _etichetta("Per ora fino a 2 Spiriti (una plancia ciascuno). I posti 3 e 4 arriveranno con le loro disposizioni.", 18)
+	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nota.custom_minimum_size = Vector2(900, 0)
+	v.add_child(nota)
+	var inizia := _bottone("Inizia la partita", _avvia_partita, 320)
+	inizia.add_theme_font_override("font", font_titolo)
+	inizia.add_theme_font_size_override("font_size", 28)
+	var c := CenterContainer.new()
+	c.add_child(inizia)
+	v.add_child(c)
+
+
+func _avvia_partita() -> void:
+	var spiriti: Array = []
+	var tipi: Array = []
+	var nomi: Array = []
+	for po in _posti:
+		var t: int = po["tipo"].selected
+		if t == 4 or po["tipo"].disabled:
+			continue
+		var sid: String = po["lista"][po["spirito"].selected]
+		if sid in spiriti:
+			continue
+		spiriti.append(sid)
+		tipi.append(t)
+		nomi.append(po["nome"].text)
+	if spiriti.is_empty():
+		return
+	menu.queue_free()
+	var lettere := ["A", "B", "C", "D"]
+	lettere.shuffle()
+	lettere = lettere.slice(0, spiriti.size())
+	partita = Partita.new()
+	tavolo.istantaneo = true
+	partita.m.evento_applicato.connect(tavolo.accoda)
+	tavolo.prepara(Dati.isole, lettere)
+	partita.prepara(spiriti, lettere)
+	tavolo.istantaneo = false
+	partita.m.evento_applicato.connect(_su_evento)
+	tavolo.coda_vuota.connect(aggiorna_hud)
+	partita.finita.connect(_fine_partita)
+	for i in spiriti.size():
+		var sid: String = spiriti[i]
+		partita.decisori[sid] = Decisori.Umano.new(self) if tipi[i] == 0 else Decisori.IaVisibile.new(self, tipi[i])
+		partita.s().spiriti[sid]["nome_giocatore"] = nomi[i]
+	spirito_vista = spiriti[0]
+	for i in spiriti.size():
+		if tipi[i] == 0:
+			spirito_vista = spiriti[i]
+			break
+	var dim: Vector2 = tavolo.isola.dimensioni
+	camera.limiti_xz = Rect2(-dim.x * 0.7, -dim.y * 0.8, dim.x * 1.4, dim.y * 1.6)
+	var vp := get_viewport().get_visible_rect().size
+	var fattore := clampf(1.6 / (vp.x / vp.y), 1.0, 1.5)
+	camera.inquadra(Vector3(dim.x * 0.24, 0, dim.y * 0.22), maxf(13.0, dim.x * 1.15) * fattore)
+	_crea_hud()
+	aggiorna_hud()
+	partita.gioca()
+
+
+# ---------------------------------------------------------------- HUD
+
+func _crea_hud() -> void:
+	# barra in alto
+	var alto := PanelContainer.new()
+	alto.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	alto.offset_left = 10
+	alto.offset_right = -440
+	alto.offset_top = 8
+	radice.add_child(alto)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 18)
+	alto.add_child(h)
+	lbl_fase = _etichetta("", 26, true)
+	lbl_fase.custom_minimum_size = Vector2(300, 0)
+	lbl_fase.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(lbl_fase)
+	for nome in ["Devasta", "Costruisci", "Esplora"]:
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 2)
+		var l := _etichetta(nome, 16)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+		var tr := TextureRect.new()
+		tr.custom_minimum_size = Vector2(60, 84)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		v.add_child(tr)
+		h.add_child(v)
+		slot_inv[nome] = tr
+	var v2 := VBoxContainer.new()
+	v2.custom_minimum_size = Vector2(230, 0)
+	lbl_paura = _etichetta("", 20)
+	lbl_flagello = _etichetta("", 20)
+	v2.add_child(lbl_paura)
+	v2.add_child(lbl_flagello)
+	h.add_child(v2)
+
+	# pannello dello Spirito (destra)
+	var destra := PanelContainer.new()
+	destra.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	destra.offset_left = -430
+	destra.offset_right = -8
+	destra.offset_top = 8
+	destra.offset_bottom = -8
+	radice.add_child(destra)
+	var vd := VBoxContainer.new()
+	vd.add_theme_constant_override("separation", 8)
+	destra.add_child(vd)
+	lbl_spirito = _etichetta("", 24, true, Color(1, 0.88, 0.6))
+	lbl_spirito.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl_spirito.custom_minimum_size = Vector2(400, 0)
+	vd.add_child(lbl_spirito)
+	plancia = TextureRect.new()
+	plancia.custom_minimum_size = Vector2(400, 266)
+	plancia.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	plancia.stretch_mode = TextureRect.STRETCH_SCALE
+	vd.add_child(plancia)
+	plancia.mouse_filter = Control.MOUSE_FILTER_STOP
+	plancia.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and modo != "presenza":
+			_apri_plancia())
+	dischi = Control.new()
+	dischi.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dischi.mouse_filter = Control.MOUSE_FILTER_PASS
+	plancia.add_child(dischi)
+	var he := HBoxContainer.new()
+	he.add_theme_constant_override("separation", 10)
+	lbl_energia = _etichetta("", 24, true)
+	lbl_energia.custom_minimum_size = Vector2(150, 0)
+	he.add_child(lbl_energia)
+	box_elementi = HBoxContainer.new()
+	box_elementi.add_theme_constant_override("separation", 2)
+	he.add_child(box_elementi)
+	vd.add_child(he)
+	box_innati = VBoxContainer.new()
+	box_innati.add_theme_constant_override("separation", 6)
+	vd.add_child(box_innati)
+	lbl_prompt = _etichetta("", 22)
+	lbl_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl_prompt.custom_minimum_size = Vector2(400, 60)
+	vd.add_child(lbl_prompt)
+	box_azioni = HBoxContainer.new()
+	box_azioni.add_theme_constant_override("separation", 8)
+	vd.add_child(box_azioni)
+	var spazio := Control.new()
+	spazio.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vd.add_child(spazio)
+	lbl_registro = _etichetta("", 17, false, Color(0.9, 0.85, 0.72))
+	lbl_registro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl_registro.custom_minimum_size = Vector2(400, 110)
+	vd.add_child(lbl_registro)
+	var hv := HBoxContainer.new()
+	hv.add_child(_etichetta("Velocità", 18))
+	var sl := HSlider.new()
+	sl.min_value = 0.5
+	sl.max_value = 3.0
+	sl.step = 0.25
+	sl.value = 1.0
+	sl.custom_minimum_size = Vector2(250, 40)
+	sl.value_changed.connect(func(x): tavolo.velocita = x)
+	hv.add_child(sl)
+	vd.add_child(hv)
+
+	# mano (in basso)
+	var basso := VBoxContainer.new()
+	basso.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	basso.offset_left = 10
+	basso.offset_right = -440
+	basso.offset_top = -262
+	basso.offset_bottom = -6
+	basso.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	radice.add_child(basso)
+	lbl_info_mano = _etichetta("", 19)
+	basso.add_child(lbl_info_mano)
+	box_mano = HBoxContainer.new()
+	box_mano.add_theme_constant_override("separation", 8)
+	box_mano.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	basso.add_child(box_mano)
+
+	banner = _etichetta("", 46, true, Color(0.98, 0.92, 0.75))
+	banner.add_theme_constant_override("outline_size", 10)
+	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	banner.offset_top = 130
+	banner.offset_left = -600
+	banner.offset_right = 160
+	banner.modulate.a = 0.0
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	radice.add_child(banner)
+
+
+func aggiorna_hud() -> void:
+	if partita == null or lbl_fase == null:
+		return
+	var st := partita.s()
+	lbl_fase.text = "Turno %d - %s" % [st.turno, Descrizioni.FASI.get(fase_vista, fase_vista)]
+	lbl_paura.text = "Paura %d / %d   Terrore %s" % [st.paura, st.paura_per_carta, ["I", "II", "III"][st.livello_terrore() - 1]]
+	lbl_flagello.text = "Flagello rimasto %d   Carte Paura %d" % [maxi(0, st.flagello_carta), st.paura_da_risolvere.size()]
+	for coppia in [["Devasta", st.slot_devasta], ["Costruisci", st.slot_costruisci], ["Esplora", st.slot_esplora]]:
+		var tr: TextureRect = slot_inv[coppia[0]]
+		tr.texture = load("res://assets/carte/invasori/%s.jpg" % coppia[1]) if coppia[1] != "" else null
+	_aggiorna_spirito()
+	_aggiorna_mano()
+
+
+func _aggiorna_spirito() -> void:
+	var st := partita.s()
+	var sid := spirito_vista
+	var dati: Dictionary = Dati.spiriti[sid]
+	var sp: Dictionary = st.spiriti[sid]
+	lbl_spirito.text = "%s  -  %s" % [sp.get("nome_giocatore", ""), dati["nome"]]
+	plancia.texture = load(dati["plancia"])
+	for c in dischi.get_children():
+		c.queue_free()
+	var slot: Dictionary = _slot_plancia(sid)
+	var w := plancia.custom_minimum_size.x
+	var hh := plancia.custom_minimum_size.y
+	for traccia in ["energia", "giocate"]:
+		var rivelate := int(sp["rivelate_%s" % traccia])
+		var lista: Array = slot[traccia]
+		for i in range(rivelate + 1, lista.size()):
+			var b := TextureButton.new()
+			b.texture_normal = _tex_presenza(Pezzi3D.COLORI_SPIRITO.get(sid, Color.WHITE))
+			b.ignore_texture_size = true
+			b.stretch_mode = TextureButton.STRETCH_SCALE
+			var r := 30.0
+			b.size = Vector2(r, r)
+			b.position = Vector2(lista[i][0] * w - r / 2, lista[i][1] * hh - r / 2)
+			var cliccabile: bool = modo == "presenza" and i == rivelate + 1 and traccia in origini_valide
+			b.disabled = not cliccabile
+			if cliccabile:
+				b.pressed.connect(func(): _scegli_origine(traccia))
+				var anello := Panel.new()
+				var sbr := StyleBoxFlat.new()
+				sbr.bg_color = Color(0, 0, 0, 0)
+				sbr.border_color = Color(1.0, 0.85, 0.3) if origine_scelta != traccia else Color(0.4, 1.0, 0.4)
+				sbr.set_border_width_all(4)
+				sbr.set_corner_radius_all(30)
+				anello.add_theme_stylebox_override("panel", sbr)
+				anello.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				anello.size = Vector2(r + 12, r + 12)
+				anello.position = b.position - Vector2(6, 6)
+				dischi.add_child(b)
+				dischi.add_child(anello)
+				continue
+			dischi.add_child(b)
+	lbl_energia.text = "Energia %d" % int(sp["energia"])
+	for c in box_elementi.get_children():
+		c.queue_free()
+	var el := st.elementi(sid)
+	for e in Stato.ELEMENTI:
+		if int(el[e]) > 0:
+			var tr := TextureRect.new()
+			tr.texture = load("res://assets/ui/elementi/%s.png" % e)
+			tr.custom_minimum_size = Vector2(30, 30)
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			box_elementi.add_child(tr)
+			box_elementi.add_child(_etichetta(str(el[e]), 18))
+	if int(el["qualsiasi"]) > 0:
+		box_elementi.add_child(_etichetta("+%d jolly" % int(el["qualsiasi"]), 16))
+	for c in box_innati.get_children():
+		c.queue_free()
+	var innati: Array = dati["innati"]
+	for i in innati.size():
+		var inn: Dictionary = innati[i]
+		var lv := Effetti.livello_innato(st, sid, inn)
+		var voce = _voce_innato(i)
+		var b := _bottone("%s  (livello %d)" % [inn["nome_en"], lv], func(): _usa_voce(_voce_innato(i)), 400)
+		b.disabled = voce == null
+		box_innati.add_child(b)
+
+
+func _apri_plancia() -> void:
+	if plancia_grande:
+		plancia_grande.queue_free()
+		plancia_grande = null
+		return
+	plancia_grande = TextureRect.new()
+	plancia_grande.texture = plancia.texture
+	plancia_grande.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	plancia_grande.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	plancia_grande.set_anchors_preset(Control.PRESET_FULL_RECT)
+	plancia_grande.offset_left = 20
+	plancia_grande.offset_top = 20
+	plancia_grande.offset_right = -450
+	plancia_grande.offset_bottom = -20
+	plancia_grande.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed:
+			_apri_plancia())
+	radice.add_child(plancia_grande)
+
+
+func _slot_plancia(sid: String) -> Dictionary:
+	if not has_meta("slot_plance"):
+		set_meta("slot_plance", JSON.parse_string(FileAccess.get_file_as_string("res://dati/plance_slot.json")))
+	return get_meta("slot_plance")[sid]
+
+
+var _cache_presenza: Dictionary = {}
+
+
+func _tex_presenza(col: Color) -> Texture2D:
+	var k := col.to_html()
+	if _cache_presenza.has(k):
+		return _cache_presenza[k]
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	for y in 64:
+		for x in 64:
+			var d := Vector2(x - 31.5, y - 31.5).length()
+			if d < 30:
+				var c := col.darkened(0.25) if d > 24 else col.lightened(0.15 * (1.0 - d / 24.0))
+				if d > 28:
+					c = Color(1, 1, 1)
+				img.set_pixel(x, y, c)
+	var t := ImageTexture.create_from_image(img)
+	_cache_presenza[k] = t
+	return t
+
+
+func _aggiorna_mano() -> void:
+	var st := partita.s()
+	var sp: Dictionary = st.spiriti[spirito_vista]
+	for c in box_mano.get_children():
+		c.queue_free()
+	var carte: Array = sp["giocate"] + sp["mano"]
+	var largh := clampf((get_viewport().get_visible_rect().size.x - 470) / maxf(1, carte.size()) - 8, 110, 165)
+	var n_giocate: int = sp["giocate"].size()
+	for idx in carte.size():
+		var cid: String = carte[idx]
+		if idx == n_giocate and n_giocate > 0:
+			var sep := VSeparator.new()
+			sep.custom_minimum_size = Vector2(18, 0)
+			box_mano.add_child(sep)
+		var giocata: bool = cid in sp["giocate"]
+		var usata: bool = cid in sp["usati"]
+		var cornice := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0, 0, 0, 0)
+		sb.set_corner_radius_all(10)
+		sb.set_border_width_all(4)
+		sb.border_color = Color(0, 0, 0, 0)
+		var evidenzia := false
+		if modo == "carte" and cid in selezione:
+			sb.border_color = Color(1.0, 0.82, 0.3)
+			evidenzia = true
+		elif modo == "potere" and _voce_carta(cid) != null:
+			sb.border_color = Color(1.0, 0.55, 0.2)
+			evidenzia = true
+		elif giocata and not usata:
+			sb.border_color = Color(0.85, 0.75, 0.5, 0.7)
+		cornice.add_theme_stylebox_override("panel", sb)
+		var b := TextureButton.new()
+		b.texture_normal = load(Dati.poteri[cid]["immagine"])
+		b.ignore_texture_size = true
+		b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		b.custom_minimum_size = Vector2(largh, largh * 1.4)
+		if giocata and usata:
+			b.modulate = Color(0.5, 0.5, 0.5)
+		elif evidenzia:
+			b.modulate = Color(1.08, 1.06, 0.98)
+		b.pressed.connect(func(): _tocca_carta(cid))
+		b.mouse_entered.connect(func(): _mostra_anteprima(cid))
+		b.mouse_exited.connect(func(): _mostra_anteprima(""))
+		b.button_down.connect(func(): _premi_carta(cid))
+		cornice.add_child(b)
+		box_mano.add_child(cornice)
+	var testo := "In mano %d   Giocate %d   Scarti %d" % [sp["mano"].size(), sp["giocate"].size(), sp["scarti"].size()]
+	if modo == "carte":
+		var costo := 0
+		for c in selezione:
+			costo += int(Dati.poteri[c]["costo"])
+		testo = "Scelte %d / %d   Costo %d / %d Energia" % [selezione.size(), st.giocate_per_turno(spirito_vista), costo, int(sp["energia"])]
+	lbl_info_mano.text = testo
+
+
+var _premuta := ""
+
+
+## Anteprima grande della carta (passaggio del mouse; sul tocco tenendo premuto).
+func _mostra_anteprima(cid: String) -> void:
+	if anteprima == null:
+		anteprima = TextureRect.new()
+		anteprima.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		anteprima.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		anteprima.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		anteprima.size = Vector2(360, 504)
+		radice.add_child(anteprima)
+	if cid == "":
+		anteprima.visible = false
+		return
+	anteprima.texture = load(Dati.poteri[cid]["immagine"])
+	var vp := get_viewport().get_visible_rect().size
+	anteprima.position = Vector2(20, vp.y - 270 - 504 - 10)
+	anteprima.visible = true
+
+
+func _premi_carta(cid: String) -> void:
+	_premuta = cid
+	await get_tree().create_timer(0.45).timeout
+	if _premuta == cid and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_mostra_anteprima(cid)
+		while Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			await get_tree().process_frame
+		_mostra_anteprima("")
+	_premuta = ""
+
+
+func _voce_carta(cid: String):
+	for v in poteri_disp:
+		if v["tipo"] == "carta" and v["id"] == cid:
+			return v
+	return null
+
+
+func _voce_innato(i: int):
+	if modo != "potere":
+		return null
+	for v in poteri_disp:
+		if v["tipo"] == "innato" and int(v["indice"]) == i:
+			return v
+	return null
+
+
+# ---------------------------------------------------------------- eventi e messaggi
+
+func _su_evento(e: Evento) -> void:
+	if e.tipo != Evento.Tipo.MESSAGGIO:
+		return
+	var d := e.dati
+	var testo := ""
+	match d["testo"]:
+		"carta_giocata": testo = "Giocata: %s" % Dati.poteri[d["carta"]]["nome_en"]
+		"carta_guadagnata": testo = "Nuovo Potere: %s" % Dati.poteri[d["carta"]]["nome_en"]
+		"potere_usato":
+			var nome: String = d["potere"]
+			if Dati.poteri.has(nome):
+				nome = Dati.poteri[nome]["nome_en"]
+			else:
+				nome = Dati.spiriti[d["spirito"]]["innati"][int(nome.split("_")[1])]["nome_en"]
+			testo = "%s su %s" % [nome, _nome_bersaglio(d["bersaglio"])]
+		"carta_paura_guadagnata": testo = "Hai guadagnato una carta Paura"
+		"recupero_carte": testo = "Carte recuperate in mano"
+		"nessun_bersaglio": testo = "Nessun bersaglio valido"
+		"effetto_non_automatizzato": testo = "Parte da completare a mano: %s" % d["parte"]
+	if testo != "":
+		registro_righe.append(testo)
+		registro_righe = registro_righe.slice(-5)
+		if lbl_registro:
+			lbl_registro.text = "\n".join(registro_righe)
+
+
+func _nome_bersaglio(b: String) -> String:
+	if Dati.spiriti.has(b):
+		return Dati.spiriti[b]["nome_breve"]
+	if partita.s().terre.has(b):
+		return "%s (%s)" % [b, Descrizioni.TERRENI.get(partita.s().terre[b]["terreno"], "")]
+	return b
+
+
+func _annuncia_fase(nome: String, _terreno: String) -> void:
+	if banner == null:
+		return
+	var testo: String = Descrizioni.FASI.get(nome, nome)
+	if nome in ["esplora", "costruisci", "devasta"]:
+		var slot := {"esplora": partita.s().slot_esplora, "costruisci": partita.s().slot_costruisci, "devasta": partita.s().slot_devasta}
+		var terreni: Array = []
+		for ev in partita.m.registro.slice(-60):
+			if ev["tipo"] == "FASE" and ev["dati"].get("nome", "") == nome:
+				terreni = ev["dati"].get("terreni", [])
+		if not terreni.is_empty():
+			testo += " - " + "/".join(terreni.map(func(x): return Descrizioni.TERRENI.get(x, x)))
+	if not nome in ["esplora", "costruisci", "devasta", "paura"]:
+		fase_vista = nome
+	elif nome == "paura":
+		fase_vista = "invasori"
+	else:
+		fase_vista = nome
+	banner.text = testo
+	var tw := create_tween()
+	tw.tween_property(banner, "modulate:a", 1.0, 0.2)
+	tw.tween_interval(0.8)
+	tw.tween_property(banner, "modulate:a", 0.0, 0.35)
+	aggiorna_hud()
+
+
+func attendi_animazioni() -> void:
+	while tavolo._in_corso or not tavolo._coda.is_empty():
+		await tavolo.coda_vuota
+	aggiorna_hud()
+
+
+# ---------------------------------------------------------------- scelte del giocatore
+
+func _prepara_scelta(sid: String, nuovo_modo: String, testo: String) -> void:
+	spirito_vista = sid
+	modo = nuovo_modo
+	lbl_prompt.text = testo
+	for c in box_azioni.get_children():
+		c.queue_free()
+	aggiorna_hud()
+
+
+func _chiudi_scelta() -> void:
+	modo = ""
+	terre_valide = []
+	origini_valide = []
+	origine_scelta = ""
+	poteri_disp = []
+	lbl_prompt.text = ""
+	tavolo.isola.togli_evidenza()
+	for c in box_azioni.get_children():
+		c.queue_free()
+	if copertura:
+		copertura.queue_free()
+		copertura = null
+	aggiorna_hud()
+
+
+func _rispondi(valore) -> void:
+	_chiudi_scelta()
+	scelta_fatta.emit(valore)
+
+
+func chiedi_crescita(sid: String, opzioni: Array) -> int:
+	_prepara_scelta(sid, "crescita", "Crescita: scegli un'opzione")
+	var sempre: Array = Dati.spiriti[sid].get("crescita_sempre", [])
+	if not sempre.is_empty():
+		lbl_prompt.text += "\nSempre: " + Descrizioni.crescita(sempre).replace("\n", ", ")
+	copertura = _finestra("Crescita")
+	var riga := HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 12)
+	copertura.get_meta("corpo").add_child(riga)
+	for i in opzioni.size():
+		var b := _bottone(Descrizioni.crescita(opzioni[i]), func(): _rispondi(i), 250)
+		b.custom_minimum_size = Vector2(250, 150)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		riga.add_child(b)
+	return await scelta_fatta
+
+
+func chiedi_presenza(sid: String, origini: Array, terre: Array) -> Array:
+	_prepara_scelta(sid, "presenza", "")
+	origini_valide = origini
+	terre_valide = terre
+	origine_scelta = origini[0] if origini.size() == 1 else ""
+	if "distrutta" in origini:
+		box_azioni.add_child(_bottone("Presenza distrutta", func(): _scegli_origine("distrutta"), 240))
+	_testo_presenza()
+	tavolo.isola.evidenzia(terre)
+	aggiorna_hud()
+	return await scelta_fatta
+
+
+func _testo_presenza() -> void:
+	if origine_scelta == "":
+		lbl_prompt.text = "Aggiungi Presenza: tocca il disco luminoso sulla traccia da cui prenderla"
+	else:
+		lbl_prompt.text = "Aggiungi Presenza: tocca una terra illuminata sull'isola"
+
+
+func _scegli_origine(o: String) -> void:
+	origine_scelta = o
+	_testo_presenza()
+	_aggiorna_spirito()
+
+
+func chiedi_tipo_carta(sid: String) -> String:
+	_prepara_scelta(sid, "tipo", "Guadagna un Potere: Minore o Maggiore?")
+	box_azioni.add_child(_bottone("Minore", func(): _rispondi("minore"), 160))
+	box_azioni.add_child(_bottone("Maggiore", func(): _rispondi("maggiore"), 160))
+	return await scelta_fatta
+
+
+func chiedi_carta(sid: String, carte: Array, titolo: String) -> String:
+	_prepara_scelta(sid, "pesca", titolo)
+	copertura = _finestra(titolo)
+	var riga := HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 14)
+	copertura.get_meta("corpo").add_child(riga)
+	var largh := clampf(1100.0 / maxf(1, carte.size()) - 14, 150, 260)
+	for c in carte:
+		var b := TextureButton.new()
+		b.texture_normal = load(Dati.poteri[c]["immagine"])
+		b.ignore_texture_size = true
+		b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		b.custom_minimum_size = Vector2(largh, largh * 1.4)
+		b.pressed.connect(func(): _rispondi(c))
+		riga.add_child(b)
+	return await scelta_fatta
+
+
+func chiedi_carte_da_giocare(sid: String) -> Array:
+	selezione = []
+	_prepara_scelta(sid, "carte", "Scegli le carte Potere da giocare in questo turno (tocca le carte), poi conferma")
+	box_azioni.add_child(_bottone("Gioca le carte scelte", func(): _rispondi(selezione.duplicate()), 300))
+	return await scelta_fatta
+
+
+func chiedi_potere(sid: String, disp: Array):
+	poteri_disp = disp
+	var fase_nome := "Veloci" if partita.s().fase == "veloci" else "Lenti"
+	_prepara_scelta(sid, "potere", "Poteri %s: tocca una carta giocata o un Potere Innato da usare" % fase_nome)
+	poteri_disp = disp
+	box_azioni.add_child(_bottone("Fine dei Poteri %s" % fase_nome, func(): _rispondi(null), 320))
+	aggiorna_hud()
+	return await scelta_fatta
+
+
+func chiedi_bersaglio(sid: String, voce: Dictionary, bersagli: Array) -> String:
+	var pot: Dictionary = partita.dati_potere(sid, voce)
+	var nome: String = pot.get("nome_en", "")
+	if pot.get("gittata") == null:
+		_prepara_scelta(sid, "bersaglio_spirito", "%s: scegli lo Spirito bersaglio" % nome)
+		for b in bersagli:
+			box_azioni.add_child(_bottone(Dati.spiriti[b]["nome_breve"], func(): _rispondi(b), 190))
+	else:
+		_prepara_scelta(sid, "bersaglio_terra", "%s: tocca la terra bersaglio illuminata" % nome)
+		terre_valide = bersagli
+		tavolo.isola.evidenzia(bersagli, Color(1.0, 0.6, 0.25))
+	return await scelta_fatta
+
+
+func chiedi_opzione(sid: String, pot: Dictionary, n: int) -> int:
+	_prepara_scelta(sid, "opzione", "%s: scegli un'opzione" % pot.get("nome_en", ""))
+	var testi: Array = []
+	for op in pot.get("effetti", []):
+		if op["op"] == "scelta":
+			for o in op["opzioni"]:
+				testi.append(Descrizioni.operazioni(o))
+			break
+		elif op.get("facoltativo", false):
+			testi = [Descrizioni.operazioni(op["eff"]), Descrizioni.operazioni(op.get("altrimenti", []))]
+			break
+	copertura = _finestra("Scegli")
+	var riga := HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 12)
+	copertura.get_meta("corpo").add_child(riga)
+	for i in n:
+		var t: String = testi[i] if i < testi.size() and testi[i] != "" else "Opzione %d" % (i + 1)
+		var b := _bottone(t, func(): _rispondi(i), 300)
+		b.custom_minimum_size = Vector2(300, 110)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		riga.add_child(b)
+	return await scelta_fatta
+
+
+## Finestra centrale (senza barre di scorrimento) per le scelte.
+func _finestra(titolo: String) -> Control:
+	var c := CenterContainer.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.offset_right = -440
+	radice.add_child(c)
+	var p := PanelContainer.new()
+	c.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	p.add_child(v)
+	var t := _etichetta(titolo, 30, true, Color(1, 0.88, 0.6))
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	c.set_meta("corpo", v)
+	return c
+
+
+func _tocca_carta(cid: String) -> void:
+	var st := partita.s()
+	var sp: Dictionary = st.spiriti[spirito_vista]
+	if modo == "carte" and cid in sp["mano"]:
+		if cid in selezione:
+			selezione.erase(cid)
+		else:
+			var costo := int(Dati.poteri[cid]["costo"])
+			for c in selezione:
+				costo += int(Dati.poteri[c]["costo"])
+			if selezione.size() < st.giocate_per_turno(spirito_vista) and costo <= int(sp["energia"]):
+				selezione.append(cid)
+		_aggiorna_mano()
+	elif modo == "potere":
+		var v = _voce_carta(cid)
+		if v != null:
+			_usa_voce(v)
+
+
+func _usa_voce(v) -> void:
+	if v == null or modo != "potere":
+		return
+	_rispondi(v)
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if not modo in ["presenza", "bersaglio_terra"]:
+		return
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		if ev.pressed:
+			_premuto = ev.position
+		elif _premuto != Vector2.INF and ev.position.distance_to(_premuto) < 14:
+			_premuto = Vector2.INF
+			_tocca_terra(tavolo.isola.terra_sotto(camera, ev.position))
+
+
+func _tocca_terra(k: String) -> void:
+	if k == "" or not k in terre_valide:
+		return
+	if modo == "presenza":
+		if origine_scelta == "":
+			lbl_prompt.text = "Prima tocca il disco sulla traccia da cui prendere la Presenza"
+			return
+		_rispondi([origine_scelta, k])
+	elif modo == "bersaglio_terra":
+		_rispondi(k)
+
+
+# ---------------------------------------------------------------- fine partita
+
+func _fine_partita(esito: String, motivo: String) -> void:
+	await attendi_animazioni()
+	var c := _finestra("Vittoria!" if esito == "vittoria" else "Sconfitta")
+	c.offset_right = 0
+	var v: VBoxContainer = c.get_meta("corpo")
+	var l := _etichetta(Descrizioni.ESITI.get(motivo, motivo), 24)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(600, 0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(l)
+	v.add_child(_etichetta("Turni giocati: %d" % partita.s().turno, 22))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_child(_bottone("Scarica il LOG della partita", _scarica_log, 340))
+	h.add_child(_bottone("Nuova partita", func(): get_tree().reload_current_scene(), 240))
+	v.add_child(h)
+
+
+func _scarica_log() -> void:
+	var testo := partita.esporta_log()
+	var nome := "spirit_island_log_%s.json" % Time.get_datetime_string_from_system().replace(":", "-")
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(testo.to_utf8_buffer(), nome, "application/json")
+	else:
+		var percorso := "user://%s" % nome
+		var f := FileAccess.open(percorso, FileAccess.WRITE)
+		f.store_string(testo)
+		f.close()
+		OS.shell_show_in_file_manager(ProjectSettings.globalize_path(percorso))

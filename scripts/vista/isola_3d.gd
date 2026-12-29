@@ -10,14 +10,35 @@ const SHADER_ACQUA := preload("res://scripts/vista/acqua.gdshader")
 var terre: Dictionary = {}     # chiave -> {mesh, materiale, poligono(PackedVector2Array), altezza, cuore, slot}
 
 
-func costruisci(dati_isole: Dictionary, lettere: Array, posizionamenti: Array = []) -> void:
+func costruisci(dati_isole: Dictionary, lettere: Array) -> void:
 	for c in get_children():
 		c.queue_free()
 	terre.clear()
+	var xfs := Disposizione.trasformazioni(lettere.size())
+	# centro dell'isola intera (tutte le plance)
+	var bb := Rect2()
+	var primo := true
 	for i in lettere.size():
-		var lettera: String = lettere[i]
-		var xf: Transform2D = posizionamenti[i] if i < posizionamenti.size() else Transform2D.IDENTITY
-		_costruisci_plancia(lettera, dati_isole[lettera], xf)
+		for t in dati_isole[lettere[i]]["terre"]:
+			for v in t["poligono"]:
+				var q: Vector2 = xfs[i] * Vector2(v[0], v[1])
+				if primo:
+					bb = Rect2(q, Vector2.ZERO)
+					primo = false
+				else:
+					bb = bb.expand(q)
+	centro_norm = bb.get_center()
+	dimensioni = bb.size * LARGHEZZA
+	for i in lettere.size():
+		_costruisci_plancia(lettere[i], dati_isole[lettere[i]], xfs[i])
+
+
+var centro_norm := Vector2(0.5, 0.33)
+var dimensioni := Vector2(10, 6.7)
+
+
+func _mondo(n: Vector2) -> Vector2:
+	return (n - centro_norm) * LARGHEZZA
 
 
 func _costruisci_plancia(lettera: String, isola: Dictionary, xf: Transform2D) -> void:
@@ -29,7 +50,7 @@ func _costruisci_plancia(lettera: String, isola: Dictionary, xf: Transform2D) ->
 		var uv := PackedVector2Array()
 		for p in t["poligono"]:
 			uv.append(Vector2(p[0], p[1] / prop))
-			poli.append(xf * Vector2((p[0] - 0.5) * LARGHEZZA, (p[1] - prop * 0.5) * LARGHEZZA))
+			poli.append(_mondo(xf * Vector2(p[0], p[1])))
 		var h: float = ALTEZZE.get(t["terreno"], 0.1)
 		var mat := StandardMaterial3D.new()
 		mat.albedo_texture = tex
@@ -41,7 +62,7 @@ func _costruisci_plancia(lettera: String, isola: Dictionary, xf: Transform2D) ->
 		mi.mesh = _mesh_terra(poli, uv, h)
 		mi.material_override = mat
 		add_child(mi)
-		var cuore: Vector2 = xf * Vector2((t["cuore"][0] - 0.5) * LARGHEZZA, (t["cuore"][1] - prop * 0.5) * LARGHEZZA)
+		var cuore: Vector2 = _mondo(xf * Vector2(t["cuore"][0], t["cuore"][1]))
 		terre[chiave] = {"mesh": mi, "materiale": mat, "poligono": poli, "uv": uv, "altezza": h,
 			"cuore": cuore, "slot": _calcola_slot(poli, cuore), "terreno": t["terreno"]}
 
@@ -190,3 +211,77 @@ func punto_costa(chiave: String) -> Vector2:
 			dm = d
 			migliore = p
 	return migliore
+
+
+## Terra sotto un punto dello schermo ("" se nessuna).
+func terra_sotto(cam: Camera3D, pos: Vector2) -> String:
+	var o := cam.project_ray_origin(pos)
+	var d := cam.project_ray_normal(pos)
+	var migliore := ""
+	for chiave in terre.keys():
+		var t: Dictionary = terre[chiave]
+		var h: float = t["altezza"]
+		if absf(d.y) < 0.0001:
+			continue
+		var k := (h - o.y) / d.y
+		if k < 0:
+			continue
+		var p := o + d * k
+		if Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), t["poligono"]):
+			if migliore == "" or h > terre[migliore]["altezza"]:
+				migliore = chiave
+	return migliore
+
+
+var _evidenziate: Dictionary = {}    # chiave -> MeshInstance3D del bordo luminoso
+var _mat_bordo: StandardMaterial3D
+var _tempo := 0.0
+
+
+## Evidenzia le terre selezionabili con un bordo luminoso che pulsa (niente sbiancamento).
+func evidenzia(chiavi: Array, colore: Color = Color(1.0, 0.8, 0.3)) -> void:
+	togli_evidenza()
+	_mat_bordo = StandardMaterial3D.new()
+	_mat_bordo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mat_bordo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_mat_bordo.albedo_color = colore
+	_mat_bordo.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for k in chiavi:
+		if not terre.has(k):
+			continue
+		var t: Dictionary = terre[k]
+		var mi := MeshInstance3D.new()
+		mi.mesh = _mesh_bordo(t["poligono"], t["altezza"] + 0.025, 0.1)
+		mi.material_override = _mat_bordo
+		add_child(mi)
+		_evidenziate[k] = mi
+
+
+func _mesh_bordo(poli: PackedVector2Array, h: float, larghezza: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := poli.size()
+	var segno := 1.0 if Geometry2D.is_polygon_clockwise(poli) else -1.0
+	# una striscia stretta verso l'interno per ogni lato del contorno
+	for i in n:
+		var a := poli[i]
+		var b := poli[(i + 1) % n]
+		var dir := (b - a).normalized()
+		var nor := Vector2(-dir.y, dir.x) * segno * larghezza
+		var a2 := a + nor
+		var b2 := b + nor
+		for v in [a, b, b2, a, b2, a2]:
+			st.add_vertex(Vector3(v.x, h, v.y))
+	return st.commit()
+
+
+func togli_evidenza() -> void:
+	for k in _evidenziate.keys():
+		_evidenziate[k].queue_free()
+	_evidenziate.clear()
+
+
+func _process(delta: float) -> void:
+	_tempo += delta
+	if _mat_bordo and not _evidenziate.is_empty():
+		_mat_bordo.albedo_color.a = 0.55 + 0.4 * sin(_tempo * 4.0)

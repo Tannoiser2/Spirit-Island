@@ -1,21 +1,28 @@
 # Piano di lavoro — Spirit Island (gioco base)
 
 ## Fatto
-- Estrazione dal modulo TTS di Ender: 36 Poteri Minori, 22 Maggiori, 15 Paura (+ divisori Terrore),
-  15 carte Invasore, 3 Avversari (Inghilterra, Prussia, Svezia), 4 Scenari, isole A-D, 8 Spiriti (plance e Poteri unici).
-- Isole A-D ricostruite in 3D dalle plance originali: contorni delle terre, terreno, adiacenze, costa, pezzi di preparazione
-  (`dati/isole_base.json`, generato da `tools/genera_isole.py`).
-- Motore puro a eventi primitivi: preparazione, Esplorazione, Costruzione, Devastazione (Difesa, Flagello e cascata,
-  danno ai Dahan e contrattacco, Paura da Villaggi e Città).
-- Vista 3D: terre in rilievo con la grafica delle plance, mare animato, miniature provvisorie riconoscibili,
-  animazioni (sbarco a piedi dalla costa, costruzione, crollo, caduta, danno, Flagello, inondazione dalla costa).
-- Camera con tocco iPad (trascina, pizzica, ruota nel verso delle dita, inclina) e mouse.
+- Estrazione dal modulo TTS: 36 Minori, 22 Maggiori, 15 Paura, 15 Invasori, 3 Avversari, 4 Scenari, isole A-D, 8 Spiriti.
+- Isole A-D in 3D dalle plance (contorni, terreni, adiacenze, costa, preparazione); disposizione a 2 plance
+  incastrate come quella ufficiale, con le terre confinanti fra plance calcolate dalla geometria.
+- Dati di tutte le 90 carte Potere del base (costo, velocità ed elementi dal TTS; gittata, bersaglio ed effetti trascritti),
+  degli 8 Spiriti (Crescita, tracce Presenza, Innati, regole speciali, preparazione) e delle 15 carte Paura.
+- Turno completo: Crescita, Energia, carte, Poteri Veloci, Invasori (Paura, Devastazione, Costruzione, Esplorazione),
+  Poteri Lenti, il tempo passa; mazzi Invasori 3/4/5 e Paura 3/3/3; vittoria per Terrore e sconfitte
+  (Flagello 5 per giocatore + 1, Presenza, mazzo Invasori finito).
+- IA a simulazione (3 livelli), partita con sole IA, LOG scaricabile.
+- Interfaccia: menu dei posti, plancia dello Spirito con le Presenze sulle caselle vere, elementi, Innati,
+  mano di carte (le carte sono i comandi), terre selezionabili con bordo luminoso, anteprima grande delle carte.
+
+## Semplificazioni da completare
+- Le carte Paura e le destinazioni di Spingi/Raduna sono decise in automatico anche per il giocatore umano.
+- Alcuni Poteri Maggiori con effetti molto particolari sono semplificati o segnalati «da completare a mano»
+  (es. Powerstorm, Entwined Power, Vengeance of the Dead, Dread Apparitions).
+- 3-4 Spiriti: mancano le disposizioni delle plance.
+- Avversari e Scenari del base non ancora selezionabili.
+- La IA perde ancora presto: va rinforzata (log delle partite, strategie).
 
 ## Prossimi passi
-1. Turno completo: Crescita, Presenza dalle plance, Energia, Poteri veloci/lenti, carte Invasore e Paura, vittoria/sconfitta.
-2. Dati delle carte (costo, velocità, gittata, bersaglio, elementi, effetti) e testo italiano.
-3. Catalogo effetti per elemento + effetti speciali per le carte scenografiche.
-4. Più plance (2-4 giocatori), Avversari e Scenari del base.
-5. Miniature Meshy (una per tipo) con animazioni.
-6. GUI a tema: carte come comandi, plancia Spirito, menu dei posti, IA, LOG, replay continuo.
-7. Regolamento illustrato e tutorial passo passo.
+1. Miniature Meshy (una per tipo) con animazioni; effetti per elemento e speciali per le carte scenografiche.
+2. Carte e testi in italiano con grafica originale.
+3. Scelte manuali per Spingi/Raduna e carte Paura; Avversari e Scenari.
+4. Replay finale continuo; regolamento illustrato; tutorial passo passo.

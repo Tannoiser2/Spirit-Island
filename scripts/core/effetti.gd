@@ -1,0 +1,638 @@
+class_name Effetti
+extends RefCounted
+## Interprete degli effetti delle carte (DSL in dati/poteri_base.json e spiriti_base.json).
+## È sincrono: le scelte "o/oppure" vengono decise prima (ctx.scelte) da giocatore o IA.
+
+var m: Motore
+var s: Stato
+var spirito: String          # chi usa il Potere
+var bersaglio_spirito: String = ""
+var terra: String = ""
+var elementi_carta: Array = []
+var scelte: Array = []       # indici delle opzioni già decise, consumati in ordine
+var distrutti: Dictionary = {}   # tipo -> numero distrutti da questo Potere
+var spinti_dahan: Array = []
+var gittata_extra := 0
+var mille_morti := false
+var non_automatizzati: Array = []
+
+
+func _init(motore: Motore, chi: String) -> void:
+	m = motore
+	s = motore.stato
+	spirito = chi
+	mille_morti = s._ha_regola(chi, "mille_morti")
+
+
+## Esegue un Potere (carta o innato). `livelli` per gli innati, `soglie` per le carte.
+func esegui_carta(carta: Dictionary) -> void:
+	var soglie: Array = carta.get("soglie", [])
+	var prima: Array = []
+	var invece: Dictionary = {}
+	var dopo: Array = []
+	for so in soglie:
+		if not s.soddisfa(spirito, so["el"]):
+			continue
+		if so.get("prima", false):
+			prima.append(so)
+		elif so.get("invece", false):
+			invece = so
+		else:
+			dopo.append(so)
+	if carta.has("effetto_visivo") and terra != "":
+		m.effetto(carta["effetto_visivo"], terra, carta.get("elementi", []))
+	elif terra != "":
+		m.effetto("potere", terra, carta.get("elementi", []))
+	for so in prima:
+		esegui(so["eff"])
+	if invece.is_empty():
+		esegui(carta["effetti"])
+	else:
+		esegui(invece["eff"])
+	for so in dopo:
+		if so["eff"].size() == 1 and so["eff"][0]["op"] == "ripeti":
+			esegui(carta["effetti"])
+		else:
+			esegui(so["eff"])
+
+
+func esegui_innato(innato: Dictionary) -> void:
+	if innato.has("effetto_visivo") and terra != "":
+		m.effetto(innato["effetto_visivo"], terra, [])
+	elif terra != "":
+		m.effetto("potere", terra, [])
+	var attivi: Array = []
+	for lv in innato["livelli"]:
+		if s.soddisfa(spirito, lv["el"]):
+			if lv.get("invece", false) and not attivi.is_empty():
+				attivi[attivi.size() - 1] = lv
+			else:
+				attivi.append(lv)
+	var ultimo: Array = []
+	for lv in attivi:
+		var eff: Array = lv["eff"]
+		if eff.size() == 1 and eff[0]["op"] == "ripeti":
+			esegui(ultimo)
+		else:
+			esegui(eff)
+			ultimo = eff
+
+
+static func livello_innato(st: Stato, sid: String, innato: Dictionary) -> int:
+	var n := 0
+	for lv in innato["livelli"]:
+		if st.soddisfa(sid, lv["el"]) and lv["eff"][0]["op"] != "diventa_veloce":
+			n += 1
+	return n
+
+
+func esegui(lista: Array) -> void:
+	for op in lista:
+		if s.vittoria != "" or s.sconfitta != "":
+			return
+		_op(op)
+
+
+func _n(op: Dictionary) -> int:
+	var n := int(op.get("n", 1))
+	match op.get("per", ""):
+		"": return n
+		"dahan": n *= s.conta(terra, "dahan")
+		"flagello": n *= s.conta(terra, "flagello")
+		"flagello_adiacenti":
+			var k := 0
+			for a in s.terre[terra]["adiacenti"]:
+				k += s.conta(a, "flagello")
+			n *= k
+		"dahan_x_presenza": n *= s.conta(terra, "dahan") * s.presenza_di(spirito, terra)
+		"presenza": n *= s.presenza_di(spirito, terra)
+		"villaggio": n *= s.conta(terra, "villaggio")
+		"citta": n *= s.conta(terra, "citta")
+	if op.has("per_elemento"):
+		n = int(op.get("n", 1)) * int(s.elementi(spirito).get(op["per_elemento"], 0))
+	if op.has("per_dahan"):
+		n = int(op.get("n", 1)) * (s.conta(terra, "dahan") / int(op["per_dahan"]))
+	if op.has("max"):
+		n = mini(n, int(op["max"]))
+	return n
+
+
+func _op(op: Dictionary) -> void:
+	match op["op"]:
+		"danno": _danno(_n(op), op)
+		"paura": m.aggiungi_paura(_n(op))
+		"difesa": m.difendi(terra, _n(op))
+		"spingi": spingi(op["pezzi"], _n(op), terra)
+		"raduna": raduna(op["pezzi"], _n(op), terra)
+		"distruggi": _distruggi(op)
+		"rimuovi":
+			for i in _n(op):
+				var p := _primo(terra, op["pezzi"])
+				if p.is_empty():
+					break
+				m.rimuovi(p["id"])
+		"aggiungi":
+			for i in _n(op):
+				if op["pezzo"] == "flagello":
+					m.aggiungi_flagello(terra, true)
+				else:
+					m.aggiungi(op["pezzo"], terra, terra)
+		"sostituisci":
+			for i in _n(op):
+				var p := _primo(terra, op["da"])
+				if p.is_empty():
+					break
+				m.sostituisci(p["id"], op["a"], int(op.get("quanti", 1)))
+		"declassa":
+			for i in _n(op):
+				var p := _primo(terra, op["pezzi"], ["citta", "villaggio"])
+				if p.is_empty():
+					break
+				m.declassa(p["id"])
+		"annega":
+			for i in _n(op):
+				var p := _primo(terra, op["pezzi"], ["citta", "villaggio", "esploratore", "dahan"])
+				if p.is_empty():
+					break
+				m.effetto("annega", terra, ["acqua"])
+				if p["tipo"] in Stato.INVASORI:
+					_annega_invasore(p)
+				else:
+					m.distruggi(p["id"], "annegato")
+		"se_terreno":
+			var ok: bool = s.terre[terra]["terreno"] in op["terreni"]
+			if ok and op.get("facoltativo", false) and op.has("altrimenti"):
+				ok = _scelta_facoltativa(op["eff"], op["altrimenti"])
+			esegui(op["eff"] if ok else op.get("altrimenti", []))
+		"scelta":
+			var i := _prossima_scelta(op["opzioni"].size())
+			esegui(op["opzioni"][i])
+		"se_presente":
+			esegui(op["eff"] if s.conta(terra, op["pezzo"]) > 0 else op.get("altrimenti", []))
+		"se_invasori":
+			if s.ha_invasori(terra):
+				esegui(op["eff"])
+		"se_senza_invasori":
+			if not s.ha_invasori(terra):
+				esegui(op["eff"])
+		"se_almeno":
+			if s.conta_tipi(terra, op["pezzi"]) >= int(op["n"]):
+				esegui(op["eff"])
+		"se_costiera":
+			if s.terre[terra]["costiera"]:
+				esegui(op["eff"])
+		"se_oceano":
+			if s.e_oceano(terra):
+				esegui(op["eff"])
+		"se_presenza_mia":
+			if s.presenza_di(spirito, terra) > 0:
+				esegui(op["eff"])
+		"se_presenza_mia_e_invasori":
+			if s.presenza_di(spirito, terra) > 0 and s.ha_invasori(terra):
+				esegui(op["eff"])
+		"se_luoghi_sacri":
+			if s.luoghi_sacri(spirito).size() >= int(op["n"]):
+				esegui(op["eff"])
+		"se_altro_spirito":
+			if bersaglio_spirito != "" and bersaglio_spirito != spirito:
+				esegui(op["eff"])
+		"se_me_stesso":
+			if bersaglio_spirito == "" or bersaglio_spirito == spirito:
+				esegui(op["eff"])
+			else:
+				esegui(op.get("altrimenti", []))
+		"se_dahan_superano_invasori":
+			if s.ha_invasori(terra) and s.conta(terra, "dahan") > s.invasori_in(terra).size():
+				esegui(op["eff"])
+		"danno_ciascuno":
+			for p in s.invasori_in(terra):
+				if p["tipo"] in op["pezzi"] and s.pezzi.has(p["id"]):
+					_danno_pezzo(p, int(op.get("n", 1)))
+		"danno_uno":
+			var p := _primo(terra, op["pezzi"], ["villaggio", "citta"])
+			if not p.is_empty():
+				_danno_pezzo(p, int(op.get("n", 1)))
+		"danno_invasori_distinti":
+			var k := _n(op)
+			for p in s.invasori_in(terra):
+				if k <= 0:
+					break
+				_danno_pezzo(p, 1)
+				k -= 1
+		"energia": m.energia(_destinatario(), _n(op))
+		"energia_io": m.energia(spirito, _n(op))
+		"energia_per_carte_giocate": m.energia(_destinatario(), s.spiriti[_destinatario()]["giocate"].size())
+		"carta_potere":
+			s.spiriti[_destinatario()]["carte_da_guadagnare"].append(op.get("tipo", "minore"))
+		"elementi_scelti":
+			_elementi_extra(_destinatario(), int(op["n"]))
+		"difesa_terre_spirito":
+			for k in s.terre_con_presenza(_destinatario()):
+				m.difendi(k, int(op["n"]))
+		"recupera_invece_di_scartare":
+			s.spiriti[_destinatario()]["recuperi_extra"] += int(op.get("n", 1))
+		"gittata_extra":
+			s.spiriti[_destinatario()]["gittata_extra"] += int(op["n"])
+		"gittata", "diventa_veloce", "ripeti":
+			pass
+		"salta_azioni_invasori":
+			_salta(terra, "tutte")
+		"aggiungi_presenza":
+			aggiungi_presenza_da_traccia(spirito, terra)
+		"per_pezzo":
+			for i in s.conta(terra, op["pezzo"]):
+				esegui(op["eff"])
+		"paura_per_distrutti":
+			var k := 0
+			for t in op["pezzi"]:
+				k += int(distrutti.get(t, 0))
+			m.aggiungi_paura(mini(k, int(op.get("max", 99))))
+		"rimuovi_qui_o_adiacente":
+			for k in [terra] + s.terre[terra]["adiacenti"]:
+				var p := _primo(k, op["pezzi"])
+				if not p.is_empty():
+					m.rimuovi(p["id"])
+					break
+		"distruggi_adiacenti":
+			for a in s.terre[terra]["adiacenti"]:
+				var p := _primo(a, op["pezzi"])
+				if not p.is_empty():
+					_distruggi_pezzo(p)
+		"spingi_sparpaglia":
+			var dest: Array = []
+			for a in s.terre[terra]["adiacenti"]:
+				if not s.e_oceano(a):
+					dest.append(a)
+			var i := 0
+			for p in s.pezzi_in(terra, "esploratore"):
+				if dest.is_empty():
+					break
+				m.sposta(p["id"], dest[i % dest.size()])
+				i += 1
+		"speciale": _speciale(op)
+		_:
+			non_automatizzati.append(op["op"])
+
+
+# ---------------------------------------------------------------- danno e distruzione
+
+func _danno(n: int, op: Dictionary) -> void:
+	if n <= 0 or not s.ha_invasori(terra):
+		return
+	if mille_morti:
+		_danno_sognato(n)
+		return
+	var prima := _conteggio_invasori(terra)
+	var uccisi := m.danneggia_invasori(terra, n, "potere")
+	_registra_distrutti(prima, _conteggio_invasori(terra))
+	if op.has("paura_per_distrutto"):
+		m.aggiungi_paura(uccisi * int(op["paura_per_distrutto"]))
+
+
+func _danno_pezzo(p: Dictionary, n: int) -> void:
+	if not s.pezzi.has(p["id"]):
+		return
+	if mille_morti:
+		if s.salute_residua(p) <= n:
+			_sogna_morte(p)
+		return
+	if s.salute_residua(p) <= n:
+		_distruggi_pezzo(p)
+	else:
+		m.applica(Evento.new(Evento.Tipo.DANNO, {"terra": p["terra"], "quantita": n, "bersaglio_id": p["id"]}))
+
+
+func _distruggi(op: Dictionary) -> void:
+	var n := _n(op)
+	var uccisi := 0
+	for i in n:
+		var p := _primo(terra, op["pezzi"], ["citta", "villaggio", "esploratore", "dahan"])
+		if p.is_empty():
+			break
+		if op.get("salvo_soglia", false) and p["tipo"] == "dahan" and "risparmia_dahan" in _flag:
+			break
+		_distruggi_pezzo(p)
+		uccisi += 1
+	if op.has("paura_per"):
+		m.aggiungi_paura(uccisi * int(op["paura_per"]))
+
+
+var _flag: Array = []
+
+
+func _distruggi_pezzo(p: Dictionary) -> void:
+	if mille_morti and p["tipo"] in Stato.INVASORI:
+		_sogna_morte(p)
+		return
+	distrutti[p["tipo"]] = int(distrutti.get(p["tipo"], 0)) + 1
+	m.distruggi(p["id"], "potere")
+
+
+## Portatore di Sogni: invece di distruggere genera Paura (0/2/5) e spinge l'Invasore.
+func _sogna_morte(p: Dictionary) -> void:
+	m.effetto("incubo", p["terra"], ["luna"])
+	m.aggiungi_paura({"esploratore": 0, "villaggio": 2, "citta": 5}.get(p["tipo"], 0))
+	var dest := _destinazione_spinta(p, p["terra"])
+	if dest != "":
+		m.sposta(p["id"], dest)
+
+
+func _danno_sognato(n: int) -> void:
+	var resto := n
+	for tipo in ["citta", "villaggio", "esploratore"]:
+		for p in s.pezzi_in(terra, tipo):
+			var serve := s.salute_residua(p)
+			if serve <= resto:
+				resto -= serve
+				_sogna_morte(p)
+
+
+func _annega_invasore(p: Dictionary) -> void:
+	var salute := int(Stato.SALUTE[p["tipo"]])
+	distrutti[p["tipo"]] = int(distrutti.get(p["tipo"], 0)) + 1
+	m.distruggi(p["id"], "annegato")
+	if s._ha_regola(spirito, "annegamento"):
+		var sp: Dictionary = s.spiriti[spirito]
+		sp["salute_annegata"] = int(sp.get("salute_annegata", 0)) + salute
+		var g := maxi(1, s.ordine_spiriti.size())
+		while sp["salute_annegata"] >= g:
+			sp["salute_annegata"] -= g
+			m.energia(spirito, 1)
+
+
+func _conteggio_invasori(k: String) -> Dictionary:
+	return {"esploratore": s.conta(k, "esploratore"), "villaggio": s.conta(k, "villaggio"), "citta": s.conta(k, "citta")}
+
+
+func _registra_distrutti(prima: Dictionary, dopo: Dictionary) -> void:
+	for t in prima.keys():
+		var d: int = prima[t] - dopo[t]
+		if d > 0:
+			distrutti[t] = int(distrutti.get(t, 0)) + d
+
+
+# ---------------------------------------------------------------- spingere e radunare
+
+## Spinge fino a n pezzi dei tipi dati dalla terra (invasori: i più pericolosi prima).
+func spingi(tipi: Array, n: int, da: String) -> void:
+	var ordine := ["citta", "villaggio", "esploratore", "dahan", "flagello", "presenza"]
+	var k := 0
+	for t in ordine:
+		if not t in tipi:
+			continue
+		for p in s.pezzi_in(da, t):
+			if k >= n:
+				return
+			var dest := _destinazione_spinta(p, da)
+			if dest == "":
+				continue
+			m.sposta(p["id"], dest)
+			if t == "dahan":
+				spinti_dahan.append(dest)
+			k += 1
+
+
+## Raduna fino a n pezzi dalle terre adiacenti nella terra bersaglio.
+func raduna(tipi: Array, n: int, verso: String) -> void:
+	var k := 0
+	var fonti: Array = s.terre[verso]["adiacenti"].duplicate()
+	fonti.sort_custom(func(a, b): return s.conta_tipi(a, tipi) > s.conta_tipi(b, tipi))
+	for f in fonti:
+		for t in tipi:
+			for p in s.pezzi_in(f, t):
+				if k >= n:
+					return
+				m.sposta(p["id"], verso)
+				k += 1
+
+
+func _destinazione_spinta(p: Dictionary, da: String) -> String:
+	var opzioni: Array = []
+	for a in s.terre[da]["adiacenti"]:
+		if s.e_oceano(a):
+			# i pezzi spinti in mare annegano solo con l'Oceano in gioco
+			if p["tipo"] in Stato.INVASORI and _oceano_affamato_in(a):
+				opzioni.append(a)
+			continue
+		opzioni.append(a)
+	if opzioni.is_empty():
+		return ""
+	var migliore := ""
+	var best := -INF
+	for a in opzioni:
+		var v := _valore_destinazione(p, a)
+		if v > best:
+			best = v
+			migliore = a
+	return migliore
+
+
+func _oceano_affamato_in(oceano: String) -> bool:
+	for sid in s.ordine_spiriti:
+		if s._ha_regola(sid, "oceano_in_gioco") and s.presenza_di(sid, oceano) > 0:
+			return true
+	return false
+
+
+func _valore_destinazione(p: Dictionary, a: String) -> float:
+	if s.e_oceano(a):
+		return 100.0
+	var v := 0.0
+	if p["tipo"] in Stato.INVASORI:
+		# lontano da Dahan e Presenza, verso terre che non saranno devastate subito
+		v -= s.conta(a, "dahan") * 2.0
+		v -= s.terre_con_presenza(spirito).count(a) * 3.0
+		v -= s.conta(a, "flagello") * 1.5
+		if s.ha_invasori(a):
+			v += 1.0
+	elif p["tipo"] == "dahan":
+		v += s.invasori_in(a).size() * 1.5
+	return v + randf() * 0.01
+
+
+func _primo(k: String, tipi: Array, ordine: Array = ["citta", "villaggio", "esploratore", "dahan", "flagello", "presenza"]) -> Dictionary:
+	for t in ordine:
+		if t in tipi:
+			var l := s.pezzi_in(k, t)
+			if not l.is_empty():
+				return l[0]
+	for t in tipi:
+		var l := s.pezzi_in(k, t)
+		if not l.is_empty():
+			return l[0]
+	return {}
+
+
+# ---------------------------------------------------------------- Presenza
+
+## Aggiunge Presenza prendendola dalla traccia che conviene (energia o giocate).
+func aggiungi_presenza_da_traccia(sid: String, k: String, origine: String = "") -> void:
+	var sp: Dictionary = s.spiriti[sid]
+	if origine == "":
+		origine = Effetti.origine_consigliata(s, sid)
+	match origine:
+		"energia":
+			sp["rivelate_energia"] = int(sp["rivelate_energia"]) + 1
+		"giocate":
+			sp["rivelate_giocate"] = int(sp["rivelate_giocate"]) + 1
+		"distrutta":
+			sp["presenza_distrutta"] = int(sp["presenza_distrutta"]) - 1
+		_:
+			return
+	m.aggiungi("presenza", k, "", sid)
+
+
+static func origini_presenza(st: Stato, sid: String) -> Array:
+	var r: Array = []
+	var sp: Dictionary = st.spiriti[sid]
+	if int(sp["rivelate_energia"]) < Dati.spiriti[sid]["energia"].size() - 1:
+		r.append("energia")
+	if int(sp["rivelate_giocate"]) < Dati.spiriti[sid]["giocate"].size() - 1:
+		r.append("giocate")
+	if int(sp["presenza_distrutta"]) > 0:
+		r.append("distrutta")
+	return r
+
+
+static func origine_consigliata(st: Stato, sid: String) -> String:
+	var o := origini_presenza(st, sid)
+	if o.is_empty():
+		return ""
+	if o.has("energia") and o.has("giocate"):
+		var sp: Dictionary = st.spiriti[sid]
+		return "energia" if int(sp["rivelate_energia"]) <= int(sp["rivelate_giocate"]) else "giocate"
+	return o[0]
+
+
+# ---------------------------------------------------------------- utilità
+
+func _destinatario() -> String:
+	return bersaglio_spirito if bersaglio_spirito != "" else spirito
+
+
+func _prossima_scelta(n: int) -> int:
+	if scelte.is_empty():
+		return 0
+	return clampi(int(scelte.pop_front()), 0, n - 1)
+
+
+func _scelta_facoltativa(_a: Array, _b: Array) -> bool:
+	if scelte.is_empty():
+		return true
+	return int(scelte.pop_front()) == 0
+
+
+func _salta(k: String, azione: String) -> void:
+	if not s.salta.has(k):
+		s.salta[k] = []
+	if not azione in s.salta[k]:
+		s.salta[k].append(azione)
+
+
+func _elementi_extra(sid: String, n: int) -> void:
+	var sp: Dictionary = s.spiriti[sid]
+	var e := s.elementi(sid)
+	var ordine := Stato.ELEMENTI.duplicate()
+	ordine.sort_custom(func(a, b): return e[a] > e[b])
+	for i in n:
+		var el: String = ordine[i]
+		sp["elementi_extra"][el] = int(sp["elementi_extra"].get(el, 0)) + 1
+
+
+func _speciale(op: Dictionary) -> void:
+	match op["id"]:
+		"dahan_protetti_devastazione", "dahan_invulnerabili":
+			_salta(terra, "dahan_protetti")
+		"dahan_simultanei":
+			_salta(terra, "dahan_simultanei")
+		"dahan_salute_piu4":
+			s.salute_extra_dahan[terra] = 4
+		"blocca_flagello":
+			_salta(terra, "blocca_flagello")
+		"risparmia_dahan":
+			_flag.append("risparmia_dahan")
+		"tsunami_coste":
+			var lettera: String = s.terre[terra]["isola"]
+			for k in s.terre_di_terreno("costiera"):
+				if k != terra and s.terre[k]["isola"] == lettera:
+					var t0 := terra
+					terra = k
+					m.effetto("tsunami", k, ["acqua"])
+					m.aggiungi_paura(1)
+					_danno(4, {})
+					_distruggi({"pezzi": ["dahan"], "n": 1})
+					terra = t0
+		"ripeti_in_adiacente":
+			var migliore := ""
+			for a in s.terre[terra]["adiacenti"]:
+				if not s.e_oceano(a) and (migliore == "" or s.invasori_in(a).size() > s.invasori_in(migliore).size()):
+					migliore = a
+			if migliore != "":
+				var t0 := terra
+				terra = migliore
+				_danno(2 * s.conta(terra, "flagello"), {})
+				terra = t0
+		"araldi_fulmine":
+			var prima := spinti_dahan.size()
+			spingi(["dahan"], int(op.get("n", 2)), terra)
+			for i in range(prima, spinti_dahan.size()):
+				if s.conta_tipi(spinti_dahan[i], ["villaggio", "citta"]) > 0:
+					m.aggiungi_paura(1)
+					break
+		"manto_terrore":
+			var dest := _destinatario()
+			var migliore := ""
+			for k in s.terre_con_presenza(dest):
+				if migliore == "" or s.invasori_in(k).size() > s.invasori_in(migliore).size():
+					migliore = k
+			if migliore != "":
+				spingi(["esploratore"], 1, migliore)
+				spingi(["villaggio"], 1, migliore)
+		"vigore_alba":
+			var prima := spinti_dahan.size()
+			spingi(["dahan"], 2, terra)
+			var t0 := terra
+			for i in range(prima, spinti_dahan.size()):
+				terra = spinti_dahan[i]
+				_danno(2 * s.conta(terra, "dahan"), {})
+			terra = t0
+		"ali_di_sole":
+			if s.conta(terra, "dahan") > 0:
+				m.difendi(terra, int(op.get("difesa", 5)))
+		"blazing_renewal":
+			var dest := _destinatario()
+			var sp: Dictionary = s.spiriti[dest]
+			var k_best := ""
+			for k in s.entro(s.terre_con_presenza(dest), 2):
+				if s.e_oceano(k):
+					continue
+				if k_best == "" or s.conta_tipi(k, ["villaggio", "citta"]) > s.conta_tipi(k_best, ["villaggio", "citta"]):
+					k_best = k
+			var aggiunte := 0
+			while aggiunte < 2 and int(sp["presenza_distrutta"]) > 0 and k_best != "":
+				sp["presenza_distrutta"] -= 1
+				m.aggiungi("presenza", k_best, "", dest)
+				aggiunte += 1
+			if aggiunte > 0:
+				var t0 := terra
+				terra = k_best
+				for p in s.invasori_in(k_best):
+					if p["tipo"] != "esploratore":
+						_danno_pezzo(p, int(op.get("danno", 2)))
+				terra = t0
+		"lente_come_veloci":
+			s.spiriti[_destinatario()]["lente_come_veloci"] += int(op.get("n", 2))
+		"elemento_posseduto":
+			_elementi_extra(_destinatario(), 1)
+		"ripeti_costo_max":
+			s.spiriti[_destinatario()]["ripeti_costo_max"] = maxi(int(s.spiriti[_destinatario()].get("ripeti_costo_max", -1)), int(op["n"]))
+		"ripeti_carta":
+			s.spiriti[_destinatario()]["ripeti_pagando"] += int(op.get("volte", 1))
+		"aggiungi_presenza_altro":
+			var dest := _destinatario()
+			var dove := s.entro(s.terre_con_presenza(dest), 1)
+			dove = dove.filter(func(k): return not s.e_oceano(k))
+			if not dove.is_empty():
+				aggiungi_presenza_da_traccia(dest, dove[0])
+		_:
+			non_automatizzati.append(op["id"])

@@ -1,0 +1,889 @@
+{
+ "paura": [
+  {
+   "id": "avoid_the_dahan",
+   "nome_en": "Avoid the Dahan",
+   "livelli": [
+    [
+     {
+      "op": "salta",
+      "azione": "esplora",
+      "filtro": "dahan_almeno_2"
+     }
+    ],
+    [
+     {
+      "op": "salta",
+      "azione": "costruisci",
+      "filtro": "dahan_superano_edifici"
+     }
+    ],
+    [
+     {
+      "op": "salta",
+      "azione": "costruisci",
+      "filtro": "con_dahan"
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/paura/avoid_the_dahan.jpg"
+  },
+  {
+   "id": "belief_takes_root",
+   "nome_en": "Belief Takes Root",
+   "livelli": [
+    [
+     {
+      "op": "difesa_terre",
+      "filtro": "con_presenza",
+      "n": 2
+     }
+    ],
+    [
+     {
+      "op": "difesa_terre",
+      "filtro": "con_presenza",
+      "n": 2
+     },
+     {
+      "op": "energia_per_luogo_sacro_con_invasori"
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_presenza",
+      "eff": [
+       {
+        "op": "rimuovi_salute",
+        "n": 2,
+        "per": "presenza"
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/paura/belief_takes_root.jpg"
+  },
+  {
+   "id": "dahan_enheartened",
+   "nome_en": "Dahan Enheartened",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "qualsiasi",
+      "eff": [
+       {
+        "op": "dahan_verso_invasori",
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "qualsiasi",
+      "eff": [
+       {
+        "op": "raduna",
+        "pezzi": [
+         "dahan"
+        ],
+        "n": 2,
+        "fino": true
+       },
+       {
+        "op": "se_presente",
+        "pezzo": "dahan",
+        "eff": [
+         {
+          "op": "danno",
+          "n": 1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "qualsiasi",
+      "eff": [
+       {
+        "op": "raduna",
+        "pezzi": [
+         "dahan"
+        ],
+        "n": 2,
+        "fino": true
+       },
+       {
+        "op": "danno",
+        "per": "dahan",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/paura/dahan_enheartened.jpg"
+  },
+  {
+   "id": "dahan_on_their_guard",
+   "nome_en": "Dahan on Their Guard",
+   "livelli": [
+    [
+     {
+      "op": "difesa_terre",
+      "filtro": "con_dahan",
+      "per_dahan": 1
+     }
+    ],
+    [
+     {
+      "op": "difesa_terre",
+      "filtro": "con_dahan",
+      "n": 1,
+      "per_dahan": 1
+     }
+    ],
+    [
+     {
+      "op": "difesa_terre",
+      "filtro": "con_dahan",
+      "per_dahan": 2
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/paura/dahan_on_their_guard.jpg"
+  },
+  {
+   "id": "dahan_raid",
+   "nome_en": "Dahan Raid",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_dahan",
+      "eff": [
+       {
+        "op": "danno",
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_dahan",
+      "eff": [
+       {
+        "op": "danno",
+        "per": "dahan",
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_dahan",
+      "eff": [
+       {
+        "op": "danno",
+        "per": "dahan",
+        "n": 2
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/paura/dahan_raid.jpg"
+  },
+  {
+   "id": "emigration_accelerates",
+   "nome_en": "Emigration Accelerates",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "costiera",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "costiera",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore",
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "qualsiasi",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore",
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/paura/emigration_accelerates.jpg"
+  },
+  {
+   "id": "fear_of_the_unseen",
+   "nome_en": "Fear of the Unseen",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_luogo_sacro",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore",
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_presenza",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore",
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_presenza",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore",
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ],
+      "oppure": {
+       "filtro": "con_luogo_sacro",
+       "eff": [
+        {
+         "op": "rimuovi",
+         "pezzi": [
+          "citta"
+         ],
+         "n": 1
+        }
+       ]
+      }
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/paura/fear_of_the_unseen.jpg"
+  },
+  {
+   "id": "isolation",
+   "nome_en": "Isolation",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "unico_invasore_ev",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore",
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "max_2_invasori",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore",
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "max_2_invasori",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore",
+         "villaggio",
+         "citta"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/paura/isolation.jpg"
+  },
+  {
+   "id": "overseas_trade_seem_safer",
+   "nome_en": "Overseas Trade Seem Safer",
+   "livelli": [
+    [
+     {
+      "op": "difesa_terre",
+      "filtro": "costiera",
+      "n": 3
+     }
+    ],
+    [
+     {
+      "op": "difesa_terre",
+      "filtro": "costiera",
+      "n": 6
+     },
+     {
+      "op": "salta",
+      "azione": "costruisci_citta",
+      "filtro": "costiera"
+     }
+    ],
+    [
+     {
+      "op": "difesa_terre",
+      "filtro": "costiera",
+      "n": 9
+     },
+     {
+      "op": "salta",
+      "azione": "costruisci",
+      "filtro": "costiera"
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/paura/overseas_trade_seem_safer.jpg"
+  },
+  {
+   "id": "retreat",
+   "nome_en": "Retreat!",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "interna",
+      "eff": [
+       {
+        "op": "spingi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "n": 2,
+        "fino": true
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "interna",
+      "eff": [
+       {
+        "op": "spingi",
+        "pezzi": [
+         "esploratore",
+         "villaggio"
+        ],
+        "n": 3,
+        "fino": true
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "qualsiasi",
+      "eff": [
+       {
+        "op": "spingi",
+        "pezzi": [
+         "esploratore",
+         "villaggio"
+        ],
+        "n": 99,
+        "fino": true
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/paura/retreat.jpg"
+  },
+  {
+   "id": "scapegoats",
+   "nome_en": "Scapegoats",
+   "livelli": [
+    [
+     {
+      "op": "ogni_terra",
+      "filtro": "con_villaggio",
+      "eff": [
+       {
+        "op": "distruggi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "per": "villaggio",
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "ogni_terra",
+      "filtro": "con_edifici",
+      "eff": [
+       {
+        "op": "distruggi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "per": "villaggio",
+        "n": 1
+       },
+       {
+        "op": "distruggi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "per": "citta",
+        "n": 2
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "ogni_terra",
+      "filtro": "con_edifici",
+      "eff": [
+       {
+        "op": "distruggi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "n": 99
+       },
+       {
+        "op": "distruggi",
+        "pezzi": [
+         "villaggio"
+        ],
+        "per": "citta",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/paura/scapegoats.jpg"
+  },
+  {
+   "id": "seek_safety",
+   "nome_en": "Seek Safety",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "qualsiasi",
+      "eff": [
+       {
+        "op": "esploratore_verso_edifici"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_edifici",
+      "eff": [
+       {
+        "op": "raduna_verso_edifici"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "senza_citta",
+      "eff": [
+       {
+        "op": "rimuovi_salute",
+        "n": 3
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/paura/seek_safety.jpg"
+  },
+  {
+   "id": "tall_tales_of_savagery",
+   "nome_en": "Tall Tales of Savagery",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_dahan",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_dahan",
+      "eff": [
+       {
+        "op": "rimuovi_2e_o_1v"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "ogni_terra",
+      "filtro": "con_dahan",
+      "eff": [
+       {
+        "op": "rimuovi_2e_o_1v"
+       },
+       {
+        "op": "se_almeno",
+        "pezzi": [
+         "dahan"
+        ],
+        "n": 2,
+        "eff": [
+         {
+          "op": "rimuovi",
+          "pezzi": [
+           "citta"
+          ],
+          "n": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/paura/tall_tales_of_savagery.jpg"
+  },
+  {
+   "id": "trade_suffers",
+   "nome_en": "Trade Suffers",
+   "livelli": [
+    [
+     {
+      "op": "salta",
+      "azione": "costruisci",
+      "filtro": "con_citta"
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "costiera",
+      "eff": [
+       {
+        "op": "declassa",
+        "pezzi": [
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "costiera",
+      "eff": [
+       {
+        "op": "declassa",
+        "pezzi": [
+         "villaggio",
+         "citta"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/paura/trade_suffers.jpg"
+  },
+  {
+   "id": "wary_of_the_interior",
+   "nome_en": "Wary of the Interior",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "interna",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "interna",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore",
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "qualsiasi",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore",
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/paura/wary_of_the_interior.jpg"
+  }
+ ],
+ "invasori": [
+  {
+   "id": "w",
+   "fase": 1,
+   "terreni": [
+    "palude"
+   ],
+   "immagine": "res://assets/carte/invasori/w.jpg"
+  },
+  {
+   "id": "m",
+   "fase": 1,
+   "terreni": [
+    "montagna"
+   ],
+   "immagine": "res://assets/carte/invasori/m.jpg"
+  },
+  {
+   "id": "j",
+   "fase": 1,
+   "terreni": [
+    "giungla"
+   ],
+   "immagine": "res://assets/carte/invasori/j.jpg"
+  },
+  {
+   "id": "s",
+   "fase": 1,
+   "terreni": [
+    "deserto"
+   ],
+   "immagine": "res://assets/carte/invasori/s.jpg"
+  },
+  {
+   "id": "je",
+   "fase": 2,
+   "terreni": [
+    "giungla"
+   ],
+   "immagine": "res://assets/carte/invasori/je.jpg"
+  },
+  {
+   "id": "we",
+   "fase": 2,
+   "terreni": [
+    "palude"
+   ],
+   "immagine": "res://assets/carte/invasori/we.jpg"
+  },
+  {
+   "id": "se",
+   "fase": 2,
+   "terreni": [
+    "deserto"
+   ],
+   "immagine": "res://assets/carte/invasori/se.jpg"
+  },
+  {
+   "id": "me",
+   "fase": 2,
+   "terreni": [
+    "montagna"
+   ],
+   "immagine": "res://assets/carte/invasori/me.jpg"
+  },
+  {
+   "id": "c",
+   "fase": 2,
+   "terreni": [
+    "costiera"
+   ],
+   "immagine": "res://assets/carte/invasori/c.jpg"
+  },
+  {
+   "id": "jw",
+   "fase": 3,
+   "terreni": [
+    "giungla",
+    "palude"
+   ],
+   "immagine": "res://assets/carte/invasori/jw.jpg"
+  },
+  {
+   "id": "sw",
+   "fase": 3,
+   "terreni": [
+    "deserto",
+    "palude"
+   ],
+   "immagine": "res://assets/carte/invasori/sw.jpg"
+  },
+  {
+   "id": "js",
+   "fase": 3,
+   "terreni": [
+    "giungla",
+    "deserto"
+   ],
+   "immagine": "res://assets/carte/invasori/js.jpg"
+  },
+  {
+   "id": "mj",
+   "fase": 3,
+   "terreni": [
+    "montagna",
+    "giungla"
+   ],
+   "immagine": "res://assets/carte/invasori/mj.jpg"
+  },
+  {
+   "id": "mw",
+   "fase": 3,
+   "terreni": [
+    "montagna",
+    "palude"
+   ],
+   "immagine": "res://assets/carte/invasori/mw.jpg"
+  },
+  {
+   "id": "sm",
+   "fase": 3,
+   "terreni": [
+    "deserto",
+    "montagna"
+   ],
+   "immagine": "res://assets/carte/invasori/sm.jpg"
+  }
+ ],
+ "mazzo_invasori": [
+  3,
+  4,
+  5
+ ],
+ "mazzo_paura": [
+  3,
+  3,
+  3
+ ]
+}
