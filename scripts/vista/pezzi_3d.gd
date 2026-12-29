@@ -45,7 +45,131 @@ static func _parte(radice: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot 
 	return mi
 
 
+## Miniature Meshy (GLB) a tema con la grafica del gioco: altezza o ingombro in unità del tavolo.
+const MODELLI := {
+	"esploratore": ["res://assets/modelli/esploratore_rig.glb", 0.46, "altezza"],
+	"dahan": ["res://assets/modelli/dahan_rig.glb", 0.48, "altezza"],
+	"villaggio": ["res://assets/modelli/villaggio.glb", 0.36, "larghezza"],
+	"citta": ["res://assets/modelli/citta.glb", 0.5, "larghezza"],
+	"presenza": ["res://assets/modelli/presenza.glb", 0.27, "larghezza"],
+	"flagello": ["res://assets/modelli/flagello.glb", 0.36, "larghezza"],
+	"nave": ["res://assets/modelli/nave.glb", 0.9, "larghezza"],
+}
+const ANIMAZIONI := ["camminata", "attacco", "morte"]
+static var _scene: Dictionary = {}
+static var _librerie: Dictionary = {}
+static var usa_modelli := true
+
+
 static func crea(tipo: String, spirito: String = "") -> Node3D:
+	if usa_modelli and MODELLI.has(tipo):
+		var m := _da_modello(tipo, spirito)
+		if m:
+			return m
+	return _procedurale(tipo, spirito)
+
+
+static func _da_modello(tipo: String, spirito: String) -> Node3D:
+	var info: Array = MODELLI[tipo]
+	if not _scene.has(tipo):
+		_scene[tipo] = load(info[0]) if ResourceLoader.exists(info[0]) else null
+	var sc: PackedScene = _scene[tipo]
+	if sc == null:
+		return null
+	var modello: Node3D = sc.instantiate()
+	# misura e normalizza: base appoggiata al tavolo, centrata
+	if tipo in ["esploratore", "dahan"]:
+		# personaggi riggati da Meshy: alti 1,7 m con i piedi nell'origine
+		modello.scale = Vector3.ONE * float(info[1]) / 1.7
+	else:
+		var bb := _ingombro(modello, Transform3D.IDENTITY)
+		var misura: float = bb.size.y if info[2] == "altezza" else maxf(bb.size.x, bb.size.z)
+		var k: float = float(info[1]) / maxf(0.0001, misura)
+		modello.scale = Vector3.ONE * k
+		modello.position = Vector3(-bb.get_center().x * k, -bb.position.y * k, -bb.get_center().z * k)
+	var n := Node3D.new()
+	n.name = tipo
+	n.add_child(modello)
+	if tipo == "presenza":
+		_tinta(modello, COLORI_SPIRITO.get(spirito, Color(0.8, 0.9, 1.0)))
+	var ap: AnimationPlayer = null
+	var lista := modello.find_children("*", "AnimationPlayer", true, false)
+	if not lista.is_empty() and tipo in ["esploratore", "dahan"]:
+		ap = lista[0]
+		ap.add_animation_library("si", _libreria(tipo))
+		n.set_meta("animazioni", ap)
+	n.rotation.y = randf() * TAU
+	return n
+
+
+static func _libreria(tipo: String) -> AnimationLibrary:
+	if not _librerie.has(tipo):
+		var lib := AnimationLibrary.new()
+		for nome in ANIMAZIONI:
+			var percorso := "res://assets/modelli/anim/%s_%s.res" % [tipo, nome]
+			if ResourceLoader.exists(percorso):
+				var a: Animation = load(percorso)
+				if nome == "camminata":
+					a.loop_mode = Animation.LOOP_LINEAR
+				lib.add_animation(nome, a)
+		_librerie[tipo] = lib
+	return _librerie[tipo]
+
+
+## Avvia un'animazione della miniatura (se ne ha); restituisce la durata.
+static func anima(n: Node3D, nome: String, velocita := 1.0) -> float:
+	if n == null or not n.has_meta("animazioni"):
+		return 0.0
+	var ap: AnimationPlayer = n.get_meta("animazioni")
+	if not ap.has_animation("si/" + nome):
+		return 0.0
+	ap.play("si/" + nome, 0.15, velocita)
+	return ap.get_animation("si/" + nome).length / maxf(0.01, velocita)
+
+
+## Posa di riposo (niente A-pose rigida): primo passo della camminata, fermo.
+static func ferma(n: Node3D) -> void:
+	if n and n.has_meta("animazioni") and n.is_inside_tree():
+		var ap: AnimationPlayer = n.get_meta("animazioni")
+		if ap.has_animation("si/camminata"):
+			ap.play("si/camminata")
+			ap.seek(0.25, true)
+			ap.pause()
+
+
+static func _ingombro(nodo: Node, xf: Transform3D) -> AABB:
+	var risultato := AABB()
+	var primo := true
+	var t := xf
+	if nodo is Node3D:
+		t = xf * (nodo as Node3D).transform
+	if nodo is MeshInstance3D and (nodo as MeshInstance3D).mesh:
+		var a: AABB = t * (nodo as MeshInstance3D).mesh.get_aabb()
+		risultato = a
+		primo = false
+	for c in nodo.get_children():
+		var b := _ingombro(c, t)
+		if b.size == Vector3.ZERO:
+			continue
+		risultato = b if primo else risultato.merge(b)
+		primo = false
+	return risultato
+
+
+static func _tinta(nodo: Node, colore: Color) -> void:
+	for mi in nodo.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = mi
+		for i in m.mesh.get_surface_count():
+			var mat = m.mesh.surface_get_material(i)
+			if mat is StandardMaterial3D:
+				var copia: StandardMaterial3D = mat.duplicate()
+				copia.albedo_color = colore.lightened(0.1)
+				copia.emission_enabled = true
+				copia.emission = colore * 0.35
+				m.set_surface_override_material(i, copia)
+
+
+static func _procedurale(tipo: String, spirito: String = "") -> Node3D:
 	var n := Node3D.new()
 	n.name = tipo
 	match tipo:

@@ -20,7 +20,7 @@ const COLORE_ELEMENTO := {
 var velocita := 1.0
 ## Durante la preparazione i pezzi compaiono subito, senza animazione.
 var istantaneo := false
-const SCALA_PEZZI := 1.35
+const SCALA_PEZZI := 1.0
 var nodi: Dictionary = {}          # id -> Node3D
 var terra_di: Dictionary = {}      # id -> chiave terra (lato vista)
 var ordine_in_terra: Dictionary = {}   # chiave -> Array[id]
@@ -76,6 +76,7 @@ func _applica_subito(e: Evento) -> void:
 			var n := Pezzi3D.crea(d["tipo"], d.get("spirito", ""))
 			n.scale = Vector3.ONE * SCALA_PEZZI
 			pezzi_radice.add_child(n)
+			Pezzi3D.ferma(n)
 			nodi[d["id"]] = n
 			_inserisci(d["id"], d["terra"])
 			n.position = _posizione(d["id"])
@@ -127,6 +128,7 @@ func _anima_aggiungi(d: Dictionary) -> void:
 	var n := Pezzi3D.crea(d["tipo"], d.get("spirito", ""))
 	n.scale = Vector3.ONE * SCALA_PEZZI
 	pezzi_radice.add_child(n)
+	Pezzi3D.ferma(n)
 	nodi[id] = n
 	var terra: String = d["terra"]
 	_inserisci(id, terra)
@@ -137,6 +139,7 @@ func _anima_aggiungi(d: Dictionary) -> void:
 		if isola.terre[d["da"]]["terreno"] == "oceano":
 			var c := isola.punto_costa(terra)
 			partenza = Vector3(c.x, 0.0, c.y)
+			await _arriva_nave(partenza, isola.centro(terra))
 		else:
 			partenza = isola.centro(d["da"])
 		n.position = partenza
@@ -154,6 +157,27 @@ func _anima_aggiungi(d: Dictionary) -> void:
 		else:
 			await _spunta(n, 0.45)
 	_riordina(terra, id)
+
+
+## Una nave coloniale si avvicina alla costa, sbarca l'Esploratore e torna al largo.
+func _arriva_nave(costa: Vector3, interno: Vector3) -> void:
+	var nave := Pezzi3D.crea("nave")
+	var fuori := (costa - interno)
+	fuori.y = 0
+	fuori = fuori.normalized() if fuori.length() > 0.01 else Vector3.LEFT
+	var arrivo := costa + fuori * 0.55
+	var largo := costa + fuori * 2.6
+	add_child(nave)
+	nave.position = largo
+	nave.rotation.y = atan2(-fuori.x, -fuori.z)
+	var tw := create_tween()
+	tw.tween_property(nave, "position", arrivo, _t(0.7)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await tw.finished
+	var tw2 := create_tween()
+	tw2.tween_interval(_t(0.6))
+	tw2.tween_property(nave, "position", largo, _t(1.0)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw2.parallel().tween_property(nave, "scale", Vector3.ONE * 0.3, _t(1.0))
+	tw2.tween_callback(nave.queue_free)
 
 
 func _spunta(n: Node3D, durata: float) -> void:
@@ -182,13 +206,18 @@ func _cammina(n: Node3D, da: Vector3, a: Vector3, durata: float) -> void:
 	if direzione.length() > 0.01:
 		n.rotation.y = atan2(direzione.x, direzione.z)
 	var passi := maxi(3, int(da.distance_to(a) / 0.25))
+	var animato := n.has_meta("animazioni")
+	if animato:
+		Pezzi3D.anima(n, "camminata", velocita)
 	var tw := create_tween()
 	tw.tween_method(func(t: float):
 		var p := da.lerp(a, t)
-		p.y += absf(sin(t * passi * PI)) * 0.06
-		n.position = p, 0.0, 1.0, _t(durata * clampf(da.distance_to(a) / 2.0, 0.6, 1.6)))
+		if not animato:
+			p.y += absf(sin(t * passi * PI)) * 0.06
+		n.position = p, 0.0, 1.0, _t(durata * clampf(da.distance_to(a) / 1.2, 0.8, 2.2)))
 	await tw.finished
 	n.position = a
+	Pezzi3D.ferma(n)
 
 
 func _anima_sposta(id: int, verso: String) -> void:
@@ -218,6 +247,12 @@ func _anima_distruggi(id: int, distrutto: bool) -> void:
 		tw.parallel().tween_property(n, "scale", Vector3(1.15, 0.35, 1.15), _t(0.35)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_property(n, "position:y", n.position.y - 0.25, _t(0.35))
 		tw.parallel().tween_property(n, "scale", Vector3(0.6, 0.05, 0.6), _t(0.35))
+	elif distrutto and n.has_meta("animazioni"):
+		# la miniatura cade davvero, poi sprofonda nel terreno
+		var durata := Pezzi3D.anima(n, "morte", velocita * 1.6)
+		tw.tween_interval(maxf(0.3, durata * 0.85))
+		tw.tween_property(n, "position:y", n.position.y - 0.25, _t(0.35))
+		tw.parallel().tween_property(n, "scale", Vector3.ONE * 0.3, _t(0.35))
 	elif distrutto:
 		# la figura cade di lato e svanisce nel terreno
 		tw.tween_property(n, "rotation:x", PI * 0.5, _t(0.3)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -243,7 +278,16 @@ func _anima_danno(d: Dictionary) -> void:
 		tw.tween_property(n, "position", p, _t(0.05))
 		await tw.finished
 	else:
-		await isola.lampeggia(terra, Color(0.9, 0.15, 0.1) * 0.55, _t(0.55)).finished
+		var dur := 0.0
+		if d.get("causa", "") == "devastazione":
+			# gli Invasori devastano la terra: gli Esploratori attaccano
+			for id in ordine_in_terra.get(terra, []):
+				if nodi.has(id) and nodi[id].name == "esploratore":
+					dur = maxf(dur, Pezzi3D.anima(nodi[id], "attacco", velocita * 1.5) * 0.6)
+		var tw := isola.lampeggia(terra, Color(0.9, 0.15, 0.1) * 0.55, _t(0.55))
+		await tw.finished
+		if dur > 0.55:
+			await get_tree().create_timer(dur - 0.55).timeout
 
 
 func _anima_effetto(d: Dictionary) -> void:
@@ -255,13 +299,17 @@ func _anima_effetto(d: Dictionary) -> void:
 			var origine := isola.punto_costa(terra)
 			await isola.inonda(terra, origine, _t(2.6)).finished
 		"contrattacco_dahan":
+			var dur := 0.3
 			for id in ordine_in_terra.get(terra, []):
 				if nodi.has(id) and nodi[id].name == "dahan":
 					var n: Node3D = nodi[id]
-					var tw := create_tween()
-					tw.tween_property(n, "position:y", n.position.y + 0.12, _t(0.12))
-					tw.tween_property(n, "position:y", n.position.y, _t(0.12))
-			await get_tree().create_timer(_t(0.3)).timeout
+					var d2 := Pezzi3D.anima(n, "attacco", velocita * 1.5)
+					if d2 == 0.0:
+						var tw := create_tween()
+						tw.tween_property(n, "position:y", n.position.y + 0.12, _t(0.12))
+						tw.tween_property(n, "position:y", n.position.y, _t(0.12))
+					dur = maxf(dur, d2 * 0.7)
+			await get_tree().create_timer(dur).timeout
 		"cascata_flagello":
 			await isola.lampeggia(terra, Color(0.5, 0.0, 0.4), _t(0.5)).finished
 		_:
