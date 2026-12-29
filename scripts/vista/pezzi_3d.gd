@@ -56,6 +56,11 @@ const MODELLI := {
 	"presenza": ["res://assets/modelli/presenza.glb", 0.27, "larghezza"],
 	"flagello": ["res://assets/modelli/flagello.glb", 0.36, "larghezza"],
 	"nave": ["res://assets/modelli/nave.glb", 0.9, "larghezza"],
+	# segnalini di Branch & Claw
+	"bestia": ["res://assets/modelli/bestia.glb", 0.34, "larghezza"],
+	"selvaggio": ["res://assets/modelli/selvaggio.glb", 0.32, "larghezza"],
+	"malattia": ["res://assets/modelli/malattia.glb", 0.28, "larghezza"],
+	"terre_aride": ["res://assets/modelli/terre_aride.glb", 0.3, "larghezza"],
 }
 const ANIMAZIONI := ["camminata", "attacco", "morte", "riposo"]
 static var _scene: Dictionary = {}
