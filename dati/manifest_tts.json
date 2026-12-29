@@ -1,0 +1,1861 @@
+[
+ {
+  "cat": "poteri_minori",
+  "name": "Devouring Ants",
+  "file": "res://assets/carte/poteri_minori/devouring_ants.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Dark and Tangled Woods",
+  "file": "res://assets/carte/poteri_minori/dark_and_tangled_woods.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Sap the Strength of Multitudes",
+  "file": "res://assets/carte/poteri_minori/sap_the_strength_of_multitudes.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Drift Down into Slumber",
+  "file": "res://assets/carte/poteri_minori/drift_down_into_slumber.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Land of Haunts and Embers",
+  "file": "res://assets/carte/poteri_minori/land_of_haunts_and_embers.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Nature's Resilience",
+  "file": "res://assets/carte/poteri_minori/nature_s_resilience.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Visions of Fiery Doom",
+  "file": "res://assets/carte/poteri_minori/visions_of_fiery_doom.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Pull Beneath the Hungry Earth",
+  "file": "res://assets/carte/poteri_minori/pull_beneath_the_hungry_earth.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Call of the Dahan Ways",
+  "file": "res://assets/carte/poteri_minori/call_of_the_dahan_ways.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Call to Bloodshed",
+  "file": "res://assets/carte/poteri_minori/call_to_bloodshed.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Call to Isolation",
+  "file": "res://assets/carte/poteri_minori/call_to_isolation.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Call to Migrate",
+  "file": "res://assets/carte/poteri_minori/call_to_migrate.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Call to Tend",
+  "file": "res://assets/carte/poteri_minori/call_to_tend.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Quicken the Earth's Struggles",
+  "file": "res://assets/carte/poteri_minori/quicken_the_earth_s_struggles.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Delusions of Danger",
+  "file": "res://assets/carte/poteri_minori/delusions_of_danger.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Drought",
+  "file": "res://assets/carte/poteri_minori/drought.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Gift of Constancy",
+  "file": "res://assets/carte/poteri_minori/gift_of_constancy.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Enticing Splendor",
+  "file": "res://assets/carte/poteri_minori/enticing_splendor.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Entrancing Apparitions",
+  "file": "res://assets/carte/poteri_minori/entrancing_apparitions.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Gift of Living Energy",
+  "file": "res://assets/carte/poteri_minori/gift_of_living_energy.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Gift of Power",
+  "file": "res://assets/carte/poteri_minori/gift_of_power.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Gnawing Rootbiters",
+  "file": "res://assets/carte/poteri_minori/gnawing_rootbiters.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Lure of the Unknown",
+  "file": "res://assets/carte/poteri_minori/lure_of_the_unknown.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Purifying Flame",
+  "file": "res://assets/carte/poteri_minori/purifying_flame.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Rain of Blood",
+  "file": "res://assets/carte/poteri_minori/rain_of_blood.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Reaching Grasp",
+  "file": "res://assets/carte/poteri_minori/reaching_grasp.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Rouse the Trees and Stones",
+  "file": "res://assets/carte/poteri_minori/rouse_the_trees_and_stones.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Savage Mawbeasts",
+  "file": "res://assets/carte/poteri_minori/savage_mawbeasts.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Shadow of the Burning Forest",
+  "file": "res://assets/carte/poteri_minori/shadow_of_the_burning_forest.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Song of Sanctity",
+  "file": "res://assets/carte/poteri_minori/song_of_sanctity.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Steam Vents",
+  "file": "res://assets/carte/poteri_minori/steam_vents.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Uncanny Melting",
+  "file": "res://assets/carte/poteri_minori/uncanny_melting.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Veil the Night's Hunt",
+  "file": "res://assets/carte/poteri_minori/veil_the_night_s_hunt.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Voracious Growth",
+  "file": "res://assets/carte/poteri_minori/voracious_growth.jpg",
+  "tags": [
+   "Minor",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Encompassing Ward",
+  "file": "res://assets/carte/poteri_minori/encompassing_ward.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_minori",
+  "name": "Elemental Boon",
+  "file": "res://assets/carte/poteri_minori/elemental_boon.jpg",
+  "tags": [
+   "Fast",
+   "Minor"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Accelerated Rot",
+  "file": "res://assets/carte/poteri_maggiori/accelerated_rot.jpg",
+  "tags": [
+   "Major",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Cleansing Floods",
+  "file": "res://assets/carte/poteri_maggiori/cleansing_floods.jpg",
+  "tags": [
+   "Major",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Pillar of Living Flame",
+  "file": "res://assets/carte/poteri_maggiori/pillar_of_living_flame.jpg",
+  "tags": [
+   "Major",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Poisoned Land",
+  "file": "res://assets/carte/poteri_maggiori/poisoned_land.jpg",
+  "tags": [
+   "Major",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Terrifying Nightmares",
+  "file": "res://assets/carte/poteri_maggiori/terrifying_nightmares.jpg",
+  "tags": [
+   "Fast",
+   "Major"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "The Trees and Stones Speak of War",
+  "file": "res://assets/carte/poteri_maggiori/the_trees_and_stones_speak_of_war.jpg",
+  "tags": [
+   "Fast",
+   "Major"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Entwined Power",
+  "file": "res://assets/carte/poteri_maggiori/entwined_power.jpg",
+  "tags": [
+   "Fast",
+   "Major"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Paralyzing Fright",
+  "file": "res://assets/carte/poteri_maggiori/paralyzing_fright.jpg",
+  "tags": [
+   "Fast",
+   "Major"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Powerstorm",
+  "file": "res://assets/carte/poteri_maggiori/powerstorm.jpg",
+  "tags": [
+   "Fast",
+   "Major"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Talons of Lightning",
+  "file": "res://assets/carte/poteri_maggiori/talons_of_lightning.jpg",
+  "tags": [
+   "Fast",
+   "Major"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "The Jungle Hungers",
+  "file": "res://assets/carte/poteri_maggiori/the_jungle_hungers.jpg",
+  "tags": [
+   "Major",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "The Land Thrashes in Furious Pain",
+  "file": "res://assets/carte/poteri_maggiori/the_land_thrashes_in_furious_pain.jpg",
+  "tags": [
+   "Major",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Tsunami",
+  "file": "res://assets/carte/poteri_maggiori/tsunami.jpg",
+  "tags": [
+   "Major",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Vigor of the Breaking Dawn",
+  "file": "res://assets/carte/poteri_maggiori/vigor_of_the_breaking_dawn.jpg",
+  "tags": [
+   "Fast",
+   "Major"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Vengeance of the Dead",
+  "file": "res://assets/carte/poteri_maggiori/vengeance_of_the_dead.jpg",
+  "tags": [
+   "Fast",
+   "Major"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Wrap in Wings of Sunlight",
+  "file": "res://assets/carte/poteri_maggiori/wrap_in_wings_of_sunlight.jpg",
+  "tags": [
+   "Fast",
+   "Major"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Blazing Renewal",
+  "file": "res://assets/carte/poteri_maggiori/blazing_renewal.jpg",
+  "tags": [
+   "Fast",
+   "Major"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Winds of Rust and Atrophy",
+  "file": "res://assets/carte/poteri_maggiori/winds_of_rust_and_atrophy.jpg",
+  "tags": [
+   "Fast",
+   "Major"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Indomitable Claim",
+  "file": "res://assets/carte/poteri_maggiori/indomitable_claim.jpg",
+  "tags": [
+   "Fast",
+   "Major"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Mists of Oblivion",
+  "file": "res://assets/carte/poteri_maggiori/mists_of_oblivion.jpg",
+  "tags": [
+   "Major",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Infinite Vitality",
+  "file": "res://assets/carte/poteri_maggiori/infinite_vitality.jpg",
+  "tags": [
+   "Fast",
+   "Major"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "poteri_maggiori",
+  "name": "Dissolve the Bonds of Kinship",
+  "file": "res://assets/carte/poteri_maggiori/dissolve_the_bonds_of_kinship.jpg",
+  "tags": [
+   "Major",
+   "Slow"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura",
+  "name": "Fear of the Unseen",
+  "file": "res://assets/carte/paura/fear_of_the_unseen.jpg",
+  "tags": [
+   "Fear"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura",
+  "name": "Scapegoats",
+  "file": "res://assets/carte/paura/scapegoats.jpg",
+  "tags": [
+   "Fear"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura",
+  "name": "Emigration Accelerates",
+  "file": "res://assets/carte/paura/emigration_accelerates.jpg",
+  "tags": [
+   "Fear"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura",
+  "name": "Dahan on Their Guard",
+  "file": "res://assets/carte/paura/dahan_on_their_guard.jpg",
+  "tags": [
+   "Fear"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura",
+  "name": "Tall Tales of Savagery",
+  "file": "res://assets/carte/paura/tall_tales_of_savagery.jpg",
+  "tags": [
+   "Fear"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura",
+  "name": "Retreat!",
+  "file": "res://assets/carte/paura/retreat.jpg",
+  "tags": [
+   "Fear"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura",
+  "name": "Dahan Raid",
+  "file": "res://assets/carte/paura/dahan_raid.jpg",
+  "tags": [
+   "Fear"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura",
+  "name": "Dahan Enheartened",
+  "file": "res://assets/carte/paura/dahan_enheartened.jpg",
+  "tags": [
+   "Fear"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura",
+  "name": "Avoid the Dahan",
+  "file": "res://assets/carte/paura/avoid_the_dahan.jpg",
+  "tags": [
+   "Fear"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura",
+  "name": "Seek Safety",
+  "file": "res://assets/carte/paura/seek_safety.jpg",
+  "tags": [
+   "Fear"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura",
+  "name": "Wary of the Interior",
+  "file": "res://assets/carte/paura/wary_of_the_interior.jpg",
+  "tags": [
+   "Fear"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura",
+  "name": "Belief Takes Root",
+  "file": "res://assets/carte/paura/belief_takes_root.jpg",
+  "tags": [
+   "Fear"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura",
+  "name": "Isolation",
+  "file": "res://assets/carte/paura/isolation.jpg",
+  "tags": [
+   "Fear"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura",
+  "name": "Overseas Trade Seem Safer",
+  "file": "res://assets/carte/paura/overseas_trade_seem_safer.jpg",
+  "tags": [
+   "Fear"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura",
+  "name": "Trade Suffers",
+  "file": "res://assets/carte/paura/trade_suffers.jpg",
+  "tags": [
+   "Fear"
+  ],
+  "desc": ""
+ },
+ {
+  "cat": "paura_divisori",
+  "name": "Terror II",
+  "file": "res://assets/carte/paura_divisori/terror_ii.jpg",
+  "tags": null,
+  "desc": "Spirit Island"
+ },
+ {
+  "cat": "paura_divisori",
+  "name": "Terror III",
+  "file": "res://assets/carte/paura_divisori/terror_iii.jpg",
+  "tags": null,
+  "desc": "Spirit Island"
+ },
+ {
+  "cat": "invasori",
+  "name": "W",
+  "file": "res://assets/carte/invasori/w.jpg",
+  "tags": [
+   "Invader Card"
+  ],
+  "desc": "",
+  "fase": "Stage I"
+ },
+ {
+  "cat": "invasori",
+  "name": "M",
+  "file": "res://assets/carte/invasori/m.jpg",
+  "tags": [
+   "Invader Card"
+  ],
+  "desc": "",
+  "fase": "Stage I"
+ },
+ {
+  "cat": "invasori",
+  "name": "J",
+  "file": "res://assets/carte/invasori/j.jpg",
+  "tags": [
+   "Invader Card"
+  ],
+  "desc": "",
+  "fase": "Stage I"
+ },
+ {
+  "cat": "invasori",
+  "name": "S",
+  "file": "res://assets/carte/invasori/s.jpg",
+  "tags": [
+   "Invader Card"
+  ],
+  "desc": "",
+  "fase": "Stage I"
+ },
+ {
+  "cat": "invasori",
+  "name": "Je",
+  "file": "res://assets/carte/invasori/je.jpg",
+  "tags": [
+   "Invader Card"
+  ],
+  "desc": "",
+  "fase": "Stage II"
+ },
+ {
+  "cat": "invasori",
+  "name": "We",
+  "file": "res://assets/carte/invasori/we.jpg",
+  "tags": [
+   "Invader Card"
+  ],
+  "desc": "",
+  "fase": "Stage II"
+ },
+ {
+  "cat": "invasori",
+  "name": "Se",
+  "file": "res://assets/carte/invasori/se.jpg",
+  "tags": [
+   "Invader Card"
+  ],
+  "desc": "",
+  "fase": "Stage II"
+ },
+ {
+  "cat": "invasori",
+  "name": "Me",
+  "file": "res://assets/carte/invasori/me.jpg",
+  "tags": [
+   "Invader Card"
+  ],
+  "desc": "",
+  "fase": "Stage II"
+ },
+ {
+  "cat": "invasori",
+  "name": "C",
+  "file": "res://assets/carte/invasori/c.jpg",
+  "tags": [
+   "Invader Card"
+  ],
+  "desc": "",
+  "fase": "Stage II"
+ },
+ {
+  "cat": "invasori",
+  "name": "JW",
+  "file": "res://assets/carte/invasori/jw.jpg",
+  "tags": [
+   "Invader Card"
+  ],
+  "desc": "",
+  "fase": "Stage III"
+ },
+ {
+  "cat": "invasori",
+  "name": "SW",
+  "file": "res://assets/carte/invasori/sw.jpg",
+  "tags": [
+   "Invader Card"
+  ],
+  "desc": "",
+  "fase": "Stage III"
+ },
+ {
+  "cat": "invasori",
+  "name": "JS",
+  "file": "res://assets/carte/invasori/js.jpg",
+  "tags": [
+   "Invader Card"
+  ],
+  "desc": "",
+  "fase": "Stage III"
+ },
+ {
+  "cat": "invasori",
+  "name": "MJ",
+  "file": "res://assets/carte/invasori/mj.jpg",
+  "tags": [
+   "Invader Card"
+  ],
+  "desc": "",
+  "fase": "Stage III"
+ },
+ {
+  "cat": "invasori",
+  "name": "MW",
+  "file": "res://assets/carte/invasori/mw.jpg",
+  "tags": [
+   "Invader Card"
+  ],
+  "desc": "",
+  "fase": "Stage III"
+ },
+ {
+  "cat": "invasori",
+  "name": "SM",
+  "file": "res://assets/carte/invasori/sm.jpg",
+  "tags": [
+   "Invader Card"
+  ],
+  "desc": "",
+  "fase": "Stage III"
+ },
+ {
+  "cat": "plance",
+  "name": "Plancia Invasori",
+  "file": "res://assets/isole/plancia_invasori.webp"
+ },
+ {
+  "cat": "avversari",
+  "name": "England",
+  "file": "res://assets/carte/avversari/england.jpg",
+  "tags": null,
+  "desc": ""
+ },
+ {
+  "cat": "avversari",
+  "name": "Prussia",
+  "file": "res://assets/carte/avversari/prussia.jpg",
+  "tags": null,
+  "desc": ""
+ },
+ {
+  "cat": "avversari",
+  "name": "Sweden",
+  "file": "res://assets/carte/avversari/sweden.jpg",
+  "tags": null,
+  "desc": ""
+ },
+ {
+  "cat": "scenari",
+  "name": "Blitz",
+  "file": "res://assets/carte/scenari/blitz.jpg",
+  "tags": [
+   "Modify Cost"
+  ],
+  "desc": "Spirit Island"
+ },
+ {
+  "cat": "scenari",
+  "name": "Guard the Isle's Heart",
+  "file": "res://assets/carte/scenari/guard_the_isle_s_heart.jpg",
+  "tags": null,
+  "desc": "Spirit Island"
+ },
+ {
+  "cat": "scenari",
+  "name": "Rituals of Terror",
+  "file": "res://assets/carte/scenari/rituals_of_terror.jpg",
+  "tags": null,
+  "desc": "Spirit Island"
+ },
+ {
+  "cat": "scenari",
+  "name": "Dahan Insurrection",
+  "file": "res://assets/carte/scenari/dahan_insurrection.jpg",
+  "tags": null,
+  "desc": "Spirit Island"
+ },
+ {
+  "cat": "isole",
+  "name": "Isola D",
+  "file": "res://assets/isole/isola_d.webp"
+ },
+ {
+  "cat": "isole",
+  "name": "Isola C",
+  "file": "res://assets/isole/isola_c.webp"
+ },
+ {
+  "cat": "isole",
+  "name": "Isola B",
+  "file": "res://assets/isole/isola_b.webp"
+ },
+ {
+  "cat": "isole",
+  "name": "Isola A",
+  "file": "res://assets/isole/isola_a.webp"
+ },
+ {
+  "cat": "spiriti/river_surges_in_sunlight",
+  "name": "Progression",
+  "file": "res://assets/spiriti/river_surges_in_sunlight/progression.jpg",
+  "tags": null,
+  "desc": "",
+  "spirito": "River Surges in Sunlight"
+ },
+ {
+  "cat": "spiriti/river_surges_in_sunlight",
+  "name": "Haven",
+  "file": "res://assets/spiriti/river_surges_in_sunlight/haven.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "River Surges in Sunlight"
+ },
+ {
+  "cat": "spiriti/river_surges_in_sunlight",
+  "name": "Torrent",
+  "file": "res://assets/spiriti/river_surges_in_sunlight/torrent.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "River Surges in Sunlight"
+ },
+ {
+  "cat": "spiriti/river_surges_in_sunlight",
+  "name": "Travel",
+  "file": "res://assets/spiriti/river_surges_in_sunlight/travel.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "River Surges in Sunlight"
+ },
+ {
+  "cat": "spiriti/river_surges_in_sunlight",
+  "name": "Sunshine",
+  "file": "res://assets/spiriti/river_surges_in_sunlight/sunshine.jpg",
+  "tags": [
+   "Aspect",
+   "Setup"
+  ],
+  "desc": "",
+  "spirito": "River Surges in Sunlight"
+ },
+ {
+  "cat": "spiriti/river_surges_in_sunlight",
+  "name": "Flash Floods",
+  "file": "res://assets/spiriti/river_surges_in_sunlight/flash_floods.jpg",
+  "tags": [
+   "Fast",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "River Surges in Sunlight"
+ },
+ {
+  "cat": "spiriti/river_surges_in_sunlight",
+  "name": "Wash Away",
+  "file": "res://assets/spiriti/river_surges_in_sunlight/wash_away.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "River Surges in Sunlight"
+ },
+ {
+  "cat": "spiriti/river_surges_in_sunlight",
+  "name": "Boon of Vigor",
+  "file": "res://assets/spiriti/river_surges_in_sunlight/boon_of_vigor.jpg",
+  "tags": [
+   "Fast",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "River Surges in Sunlight"
+ },
+ {
+  "cat": "spiriti/river_surges_in_sunlight",
+  "name": "River's Bounty",
+  "file": "res://assets/spiriti/river_surges_in_sunlight/river_s_bounty.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "River Surges in Sunlight"
+ },
+ {
+  "cat": "spiriti/river_surges_in_sunlight",
+  "name": "plancia",
+  "file": "res://assets/spiriti/river_surges_in_sunlight/plancia.webp",
+  "retro": "res://assets/spiriti/river_surges_in_sunlight/plancia_retro.webp"
+ },
+ {
+  "cat": "spiriti/lightning_s_swift_strike",
+  "name": "Speed Token Bag",
+  "tipo": "Custom_Model_Infinite_Bag"
+ },
+ {
+  "cat": "spiriti/lightning_s_swift_strike",
+  "name": "Progression",
+  "file": "res://assets/spiriti/lightning_s_swift_strike/progression.jpg",
+  "tags": null,
+  "desc": "",
+  "spirito": "Lightning's Swift Strike"
+ },
+ {
+  "cat": "spiriti/lightning_s_swift_strike",
+  "name": "Smite the Land with Fulmination",
+  "file": "res://assets/spiriti/lightning_s_swift_strike/smite_the_land_with_fulmination.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "Lightning's Swift Strike",
+  "spirito": "Lightning's Swift Strike"
+ },
+ {
+  "cat": "spiriti/lightning_s_swift_strike",
+  "name": "Sparking",
+  "file": "res://assets/spiriti/lightning_s_swift_strike/sparking.jpg",
+  "tags": [
+   "Aspect",
+   "Requires Badlands",
+   "Setup"
+  ],
+  "desc": "",
+  "spirito": "Lightning's Swift Strike"
+ },
+ {
+  "cat": "spiriti/lightning_s_swift_strike",
+  "name": "Celerity",
+  "file": "res://assets/spiriti/lightning_s_swift_strike/celerity.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Lightning's Swift Strike"
+ },
+ {
+  "cat": "spiriti/lightning_s_swift_strike",
+  "name": "Immense",
+  "file": "res://assets/spiriti/lightning_s_swift_strike/immense.jpg",
+  "tags": [
+   "Aspect",
+   "Setup"
+  ],
+  "desc": "",
+  "spirito": "Lightning's Swift Strike"
+ },
+ {
+  "cat": "spiriti/lightning_s_swift_strike",
+  "name": "Earthbound",
+  "file": "res://assets/spiriti/lightning_s_swift_strike/earthbound.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Lightning's Swift Strike"
+ },
+ {
+  "cat": "spiriti/lightning_s_swift_strike",
+  "name": "Pandemonium",
+  "file": "res://assets/spiriti/lightning_s_swift_strike/pandemonium.jpg",
+  "tags": [
+   "Aspect",
+   "Requires Tokens"
+  ],
+  "desc": "",
+  "spirito": "Lightning's Swift Strike"
+ },
+ {
+  "cat": "spiriti/lightning_s_swift_strike",
+  "name": "Wind",
+  "file": "res://assets/spiriti/lightning_s_swift_strike/wind.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Lightning's Swift Strike"
+ },
+ {
+  "cat": "spiriti/lightning_s_swift_strike",
+  "name": "Shatter Homesteads",
+  "file": "res://assets/spiriti/lightning_s_swift_strike/shatter_homesteads.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Lightning's Swift Strike"
+ },
+ {
+  "cat": "spiriti/lightning_s_swift_strike",
+  "name": "Raging Storm",
+  "file": "res://assets/spiriti/lightning_s_swift_strike/raging_storm.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Lightning's Swift Strike"
+ },
+ {
+  "cat": "spiriti/lightning_s_swift_strike",
+  "name": "Lightning's Boon",
+  "file": "res://assets/spiriti/lightning_s_swift_strike/lightning_s_boon.jpg",
+  "tags": [
+   "Fast",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Lightning's Swift Strike"
+ },
+ {
+  "cat": "spiriti/lightning_s_swift_strike",
+  "name": "Harbingers of the Lightning",
+  "file": "res://assets/spiriti/lightning_s_swift_strike/harbingers_of_the_lightning.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Lightning's Swift Strike"
+ },
+ {
+  "cat": "spiriti/lightning_s_swift_strike",
+  "name": "plancia",
+  "file": "res://assets/spiriti/lightning_s_swift_strike/plancia.webp",
+  "retro": "res://assets/spiriti/lightning_s_swift_strike/plancia_retro.webp"
+ },
+ {
+  "cat": "spiriti/shadows_flicker_like_flame",
+  "name": "Progression",
+  "file": "res://assets/spiriti/shadows_flicker_like_flame/progression.jpg",
+  "tags": null,
+  "desc": "",
+  "spirito": "Shadows Flicker Like Flame"
+ },
+ {
+  "cat": "spiriti/shadows_flicker_like_flame",
+  "name": "Dark Fire",
+  "file": "res://assets/spiriti/shadows_flicker_like_flame/dark_fire.jpg",
+  "tags": [
+   "Aspect",
+   "Modify Elements",
+   "Modify Thresholds",
+   "Requires Badlands",
+   "Setup"
+  ],
+  "desc": "",
+  "spirito": "Shadows Flicker Like Flame"
+ },
+ {
+  "cat": "spiriti/shadows_flicker_like_flame",
+  "name": "Foreboding",
+  "file": "res://assets/spiriti/shadows_flicker_like_flame/foreboding.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Shadows Flicker Like Flame"
+ },
+ {
+  "cat": "spiriti/shadows_flicker_like_flame",
+  "name": "Hunger",
+  "file": "res://assets/spiriti/shadows_flicker_like_flame/hunger.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Shadows Flicker Like Flame"
+ },
+ {
+  "cat": "spiriti/shadows_flicker_like_flame",
+  "name": "Ominous",
+  "file": "res://assets/spiriti/shadows_flicker_like_flame/ominous.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Shadows Flicker Like Flame"
+ },
+ {
+  "cat": "spiriti/shadows_flicker_like_flame",
+  "name": "Otherspace",
+  "file": "res://assets/spiriti/shadows_flicker_like_flame/otherspace.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Shadows Flicker Like Flame"
+ },
+ {
+  "cat": "spiriti/shadows_flicker_like_flame",
+  "name": "Terror",
+  "file": "res://assets/spiriti/shadows_flicker_like_flame/terror.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Shadows Flicker Like Flame"
+ },
+ {
+  "cat": "spiriti/shadows_flicker_like_flame",
+  "name": "Madness",
+  "file": "res://assets/spiriti/shadows_flicker_like_flame/madness.jpg",
+  "tags": [
+   "Aspect",
+   "Requires Tokens"
+  ],
+  "desc": "",
+  "spirito": "Shadows Flicker Like Flame"
+ },
+ {
+  "cat": "spiriti/shadows_flicker_like_flame",
+  "name": "Amorphous",
+  "file": "res://assets/spiriti/shadows_flicker_like_flame/amorphous.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Shadows Flicker Like Flame"
+ },
+ {
+  "cat": "spiriti/shadows_flicker_like_flame",
+  "name": "Reach",
+  "file": "res://assets/spiriti/shadows_flicker_like_flame/reach.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Shadows Flicker Like Flame"
+ },
+ {
+  "cat": "spiriti/shadows_flicker_like_flame",
+  "name": "Favors Called Due",
+  "file": "res://assets/spiriti/shadows_flicker_like_flame/favors_called_due.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Shadows Flicker Like Flame"
+ },
+ {
+  "cat": "spiriti/shadows_flicker_like_flame",
+  "name": "Mantle of Dread",
+  "file": "res://assets/spiriti/shadows_flicker_like_flame/mantle_of_dread.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Shadows Flicker Like Flame"
+ },
+ {
+  "cat": "spiriti/shadows_flicker_like_flame",
+  "name": "Crops Wither and Fade",
+  "file": "res://assets/spiriti/shadows_flicker_like_flame/crops_wither_and_fade.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Shadows Flicker Like Flame"
+ },
+ {
+  "cat": "spiriti/shadows_flicker_like_flame",
+  "name": "Concealing Shadows",
+  "file": "res://assets/spiriti/shadows_flicker_like_flame/concealing_shadows.jpg",
+  "tags": [
+   "Fast",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Shadows Flicker Like Flame"
+ },
+ {
+  "cat": "spiriti/shadows_flicker_like_flame",
+  "name": "plancia",
+  "file": "res://assets/spiriti/shadows_flicker_like_flame/plancia.webp",
+  "retro": "res://assets/spiriti/shadows_flicker_like_flame/plancia_retro.webp"
+ },
+ {
+  "cat": "spiriti/vital_strength_of_the_earth",
+  "name": "Vitality",
+  "tipo": "Custom_Model_Infinite_Bag"
+ },
+ {
+  "cat": "spiriti/vital_strength_of_the_earth",
+  "name": "Progression",
+  "file": "res://assets/spiriti/vital_strength_of_the_earth/progression.jpg",
+  "tags": null,
+  "desc": "",
+  "spirito": "Vital Strength of the Earth"
+ },
+ {
+  "cat": "spiriti/vital_strength_of_the_earth",
+  "name": "Nourishing",
+  "file": "res://assets/spiriti/vital_strength_of_the_earth/nourishing.jpg",
+  "tags": [
+   "Aspect",
+   "Requires Vitality",
+   "Setup"
+  ],
+  "desc": "",
+  "spirito": "Vital Strength of the Earth"
+ },
+ {
+  "cat": "spiriti/vital_strength_of_the_earth",
+  "name": "Guardian",
+  "file": "res://assets/spiriti/vital_strength_of_the_earth/guardian.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Vital Strength of the Earth"
+ },
+ {
+  "cat": "spiriti/vital_strength_of_the_earth",
+  "name": "Forbearance",
+  "file": "res://assets/spiriti/vital_strength_of_the_earth/forbearance.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Vital Strength of the Earth"
+ },
+ {
+  "cat": "spiriti/vital_strength_of_the_earth",
+  "name": "Might",
+  "file": "res://assets/spiriti/vital_strength_of_the_earth/might.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Vital Strength of the Earth"
+ },
+ {
+  "cat": "spiriti/vital_strength_of_the_earth",
+  "name": "Resilience",
+  "file": "res://assets/spiriti/vital_strength_of_the_earth/resilience.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Vital Strength of the Earth"
+ },
+ {
+  "cat": "spiriti/vital_strength_of_the_earth",
+  "name": "Sustenance",
+  "file": "res://assets/spiriti/vital_strength_of_the_earth/sustenance.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Vital Strength of the Earth"
+ },
+ {
+  "cat": "spiriti/vital_strength_of_the_earth",
+  "name": "Guard the Healing Land",
+  "file": "res://assets/spiriti/vital_strength_of_the_earth/guard_the_healing_land.jpg",
+  "tags": [
+   "Fast",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Vital Strength of the Earth"
+ },
+ {
+  "cat": "spiriti/vital_strength_of_the_earth",
+  "name": "A Year of Perfect Stillness",
+  "file": "res://assets/spiriti/vital_strength_of_the_earth/a_year_of_perfect_stillness.jpg",
+  "tags": [
+   "Fast",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Vital Strength of the Earth"
+ },
+ {
+  "cat": "spiriti/vital_strength_of_the_earth",
+  "name": "Rituals of Destruction",
+  "file": "res://assets/spiriti/vital_strength_of_the_earth/rituals_of_destruction.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Vital Strength of the Earth"
+ },
+ {
+  "cat": "spiriti/vital_strength_of_the_earth",
+  "name": "Draw of the Fruitful Earth",
+  "file": "res://assets/spiriti/vital_strength_of_the_earth/draw_of_the_fruitful_earth.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Vital Strength of the Earth"
+ },
+ {
+  "cat": "spiriti/vital_strength_of_the_earth",
+  "name": "plancia",
+  "file": "res://assets/spiriti/vital_strength_of_the_earth/plancia.webp",
+  "retro": "res://assets/spiriti/vital_strength_of_the_earth/plancia_retro.webp"
+ },
+ {
+  "cat": "spiriti/thunderspeaker",
+  "name": "Incarna",
+  "tipo": "Custom_Model"
+ },
+ {
+  "cat": "spiriti/thunderspeaker",
+  "name": "Warrior",
+  "file": "res://assets/spiriti/thunderspeaker/warrior.jpg",
+  "tags": [
+   "Aspect",
+   "Requires Incarna",
+   "Setup"
+  ],
+  "desc": "",
+  "spirito": "Thunderspeaker"
+ },
+ {
+  "cat": "spiriti/thunderspeaker",
+  "name": "Tactician",
+  "file": "res://assets/spiriti/thunderspeaker/tactician.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Thunderspeaker"
+ },
+ {
+  "cat": "spiriti/thunderspeaker",
+  "name": "Manifestation of Power and Glory",
+  "file": "res://assets/spiriti/thunderspeaker/manifestation_of_power_and_glory.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Thunderspeaker"
+ },
+ {
+  "cat": "spiriti/thunderspeaker",
+  "name": "Words of Warning",
+  "file": "res://assets/spiriti/thunderspeaker/words_of_warning.jpg",
+  "tags": [
+   "Fast",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Thunderspeaker"
+ },
+ {
+  "cat": "spiriti/thunderspeaker",
+  "name": "Sudden Ambush",
+  "file": "res://assets/spiriti/thunderspeaker/sudden_ambush.jpg",
+  "tags": [
+   "Fast",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Thunderspeaker"
+ },
+ {
+  "cat": "spiriti/thunderspeaker",
+  "name": "Voice of Thunder",
+  "file": "res://assets/spiriti/thunderspeaker/voice_of_thunder.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Thunderspeaker"
+ },
+ {
+  "cat": "spiriti/thunderspeaker",
+  "name": "plancia",
+  "file": "res://assets/spiriti/thunderspeaker/plancia.webp",
+  "retro": "res://assets/spiriti/thunderspeaker/plancia_retro.webp"
+ },
+ {
+  "cat": "spiriti/a_spread_of_rampant_green",
+  "name": "Imbibe The Natural Energy Of The Wild",
+  "file": "res://assets/spiriti/a_spread_of_rampant_green/imbibe_the_natural_energy_of_the_wild.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "A Spread of Rampant Green",
+  "spirito": "A Spread of Rampant Green"
+ },
+ {
+  "cat": "spiriti/a_spread_of_rampant_green",
+  "name": "Rooted",
+  "file": "res://assets/spiriti/a_spread_of_rampant_green/rooted.jpg",
+  "tags": [
+   "Aspect",
+   "Requires Tokens",
+   "Setup"
+  ],
+  "desc": "",
+  "spirito": "A Spread of Rampant Green"
+ },
+ {
+  "cat": "spiriti/a_spread_of_rampant_green",
+  "name": "Belligerent and Aggressive Crops",
+  "file": "res://assets/spiriti/a_spread_of_rampant_green/belligerent_and_aggressive_crops.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "A Spread of Rampant Green",
+  "spirito": "A Spread of Rampant Green"
+ },
+ {
+  "cat": "spiriti/a_spread_of_rampant_green",
+  "name": "Tangles",
+  "file": "res://assets/spiriti/a_spread_of_rampant_green/tangles.jpg",
+  "tags": [
+   "Aspect",
+   "Requires Isolate",
+   "Requires Tokens",
+   "Setup"
+  ],
+  "desc": "",
+  "spirito": "A Spread of Rampant Green"
+ },
+ {
+  "cat": "spiriti/a_spread_of_rampant_green",
+  "name": "Regrowth",
+  "file": "res://assets/spiriti/a_spread_of_rampant_green/regrowth.jpg",
+  "tags": [
+   "Aspect",
+   "Setup"
+  ],
+  "desc": "",
+  "spirito": "A Spread of Rampant Green"
+ },
+ {
+  "cat": "spiriti/a_spread_of_rampant_green",
+  "name": "Toxicity",
+  "file": "res://assets/spiriti/a_spread_of_rampant_green/toxicity.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "A Spread of Rampant Green"
+ },
+ {
+  "cat": "spiriti/a_spread_of_rampant_green",
+  "name": "Overgrow in a Night",
+  "file": "res://assets/spiriti/a_spread_of_rampant_green/overgrow_in_a_night.jpg",
+  "tags": [
+   "Fast",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "A Spread of Rampant Green"
+ },
+ {
+  "cat": "spiriti/a_spread_of_rampant_green",
+  "name": "Fields Choked with Growth",
+  "file": "res://assets/spiriti/a_spread_of_rampant_green/fields_choked_with_growth.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "A Spread of Rampant Green"
+ },
+ {
+  "cat": "spiriti/a_spread_of_rampant_green",
+  "name": "Gift of Proliferation",
+  "file": "res://assets/spiriti/a_spread_of_rampant_green/gift_of_proliferation.jpg",
+  "tags": [
+   "Fast",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "A Spread of Rampant Green"
+ },
+ {
+  "cat": "spiriti/a_spread_of_rampant_green",
+  "name": "Stem the Flow of Fresh Water",
+  "file": "res://assets/spiriti/a_spread_of_rampant_green/stem_the_flow_of_fresh_water.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "A Spread of Rampant Green"
+ },
+ {
+  "cat": "spiriti/a_spread_of_rampant_green",
+  "name": "plancia",
+  "file": "res://assets/spiriti/a_spread_of_rampant_green/plancia.webp",
+  "retro": "res://assets/spiriti/a_spread_of_rampant_green/plancia_retro.webp"
+ },
+ {
+  "cat": "spiriti/bringer_of_dreams_and_nightmares",
+  "name": "Simulacrum",
+  "file": "res://assets/spiriti/bringer_of_dreams_and_nightmares/simulacrum.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Bringer of Dreams and Nightmares"
+ },
+ {
+  "cat": "spiriti/bringer_of_dreams_and_nightmares",
+  "name": "Violence",
+  "file": "res://assets/spiriti/bringer_of_dreams_and_nightmares/violence.jpg",
+  "tags": [
+   "Aspect",
+   "Setup"
+  ],
+  "desc": "",
+  "spirito": "Bringer of Dreams and Nightmares"
+ },
+ {
+  "cat": "spiriti/bringer_of_dreams_and_nightmares",
+  "name": "Enticing",
+  "file": "res://assets/spiriti/bringer_of_dreams_and_nightmares/enticing.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Bringer of Dreams and Nightmares"
+ },
+ {
+  "cat": "spiriti/bringer_of_dreams_and_nightmares",
+  "name": "Dread Apparitions",
+  "file": "res://assets/spiriti/bringer_of_dreams_and_nightmares/dread_apparitions.jpg",
+  "tags": [
+   "Fast",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Bringer of Dreams and Nightmares"
+ },
+ {
+  "cat": "spiriti/bringer_of_dreams_and_nightmares",
+  "name": "Call on Midnight's Dream",
+  "file": "res://assets/spiriti/bringer_of_dreams_and_nightmares/call_on_midnight_s_dream.jpg",
+  "tags": [
+   "Fast",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Bringer of Dreams and Nightmares"
+ },
+ {
+  "cat": "spiriti/bringer_of_dreams_and_nightmares",
+  "name": "Dreams of the Dahan",
+  "file": "res://assets/spiriti/bringer_of_dreams_and_nightmares/dreams_of_the_dahan.jpg",
+  "tags": [
+   "Fast",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Bringer of Dreams and Nightmares"
+ },
+ {
+  "cat": "spiriti/bringer_of_dreams_and_nightmares",
+  "name": "Predatory Nightmares",
+  "file": "res://assets/spiriti/bringer_of_dreams_and_nightmares/predatory_nightmares.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Bringer of Dreams and Nightmares"
+ },
+ {
+  "cat": "spiriti/bringer_of_dreams_and_nightmares",
+  "name": "plancia",
+  "file": "res://assets/spiriti/bringer_of_dreams_and_nightmares/plancia.webp",
+  "retro": "res://assets/spiriti/bringer_of_dreams_and_nightmares/plancia_retro.webp"
+ },
+ {
+  "cat": "spiriti/ocean_s_hungry_grasp",
+  "name": "Ocean's Hungry Grasp - Drowning",
+  "tipo": "Custom_Model_Bag"
+ },
+ {
+  "cat": "spiriti/ocean_s_hungry_grasp",
+  "name": "KRAKEN",
+  "file": "res://assets/spiriti/ocean_s_hungry_grasp/kraken.jpg",
+  "tags": [
+   "Aspect",
+   "Requires Incarna"
+  ],
+  "desc": "",
+  "spirito": "Ocean's Hungry Grasp"
+ },
+ {
+  "cat": "spiriti/ocean_s_hungry_grasp",
+  "name": "KRAKEN",
+  "file": "res://assets/spiriti/ocean_s_hungry_grasp/kraken.jpg",
+  "tags": [
+   "Aspect",
+   "Requires Incarna",
+   "Setup"
+  ],
+  "desc": "",
+  "spirito": "Ocean's Hungry Grasp"
+ },
+ {
+  "cat": "spiriti/ocean_s_hungry_grasp",
+  "name": "Deeps",
+  "tipo": "Custom_Model_Infinite_Bag"
+ },
+ {
+  "cat": "spiriti/ocean_s_hungry_grasp",
+  "name": "Incarna",
+  "tipo": "Custom_Model"
+ },
+ {
+  "cat": "spiriti/ocean_s_hungry_grasp",
+  "name": "Deeps",
+  "file": "res://assets/spiriti/ocean_s_hungry_grasp/deeps.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Ocean's Hungry Grasp"
+ },
+ {
+  "cat": "spiriti/ocean_s_hungry_grasp",
+  "name": "Deeps",
+  "file": "res://assets/spiriti/ocean_s_hungry_grasp/deeps.jpg",
+  "tags": [
+   "Aspect"
+  ],
+  "desc": "",
+  "spirito": "Ocean's Hungry Grasp"
+ },
+ {
+  "cat": "spiriti/ocean_s_hungry_grasp",
+  "name": "Deeps",
+  "tipo": "Custom_Model_Infinite_Bag"
+ },
+ {
+  "cat": "spiriti/ocean_s_hungry_grasp",
+  "name": "Call of the Deeps",
+  "file": "res://assets/spiriti/ocean_s_hungry_grasp/call_of_the_deeps.jpg",
+  "tags": [
+   "Fast",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Ocean's Hungry Grasp"
+ },
+ {
+  "cat": "spiriti/ocean_s_hungry_grasp",
+  "name": "Grasping Tide",
+  "file": "res://assets/spiriti/ocean_s_hungry_grasp/grasping_tide.jpg",
+  "tags": [
+   "Fast",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Ocean's Hungry Grasp"
+ },
+ {
+  "cat": "spiriti/ocean_s_hungry_grasp",
+  "name": "Swallow the Land-Dwellers",
+  "file": "res://assets/spiriti/ocean_s_hungry_grasp/swallow_the_land_dwellers.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Ocean's Hungry Grasp"
+ },
+ {
+  "cat": "spiriti/ocean_s_hungry_grasp",
+  "name": "Tidal Boon",
+  "file": "res://assets/spiriti/ocean_s_hungry_grasp/tidal_boon.jpg",
+  "tags": [
+   "Slow",
+   "Unique"
+  ],
+  "desc": "",
+  "spirito": "Ocean's Hungry Grasp"
+ },
+ {
+  "cat": "spiriti/ocean_s_hungry_grasp",
+  "name": "plancia",
+  "file": "res://assets/spiriti/ocean_s_hungry_grasp/plancia.webp",
+  "retro": "res://assets/spiriti/ocean_s_hungry_grasp/plancia_retro.webp"
+ }
+]

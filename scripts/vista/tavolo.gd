@@ -1,0 +1,335 @@
+class_name Tavolo
+extends Node3D
+## Vista 3D del tavolo: isola, mare, miniature e animatore degli eventi.
+## Gli eventi del motore arrivano in coda e sono animati uno dopo l'altro;
+## lo stesso flusso serve per il replay continuo a fine partita.
+
+signal coda_vuota
+signal fase_annunciata(nome: String, terreno: String)
+
+const SHADER_ACQUA := preload("res://scripts/vista/acqua.gdshader")
+const COLORE_ELEMENTO := {
+	"acqua": Color(0.2, 0.55, 1.0), "fuoco": Color(1.0, 0.4, 0.1), "aria": Color(0.85, 0.85, 1.0),
+	"terra": Color(0.55, 0.45, 0.3), "pianta": Color(0.3, 0.85, 0.3), "animale": Color(0.85, 0.3, 0.25),
+	"sole": Color(1.0, 0.9, 0.4), "luna": Color(0.7, 0.7, 0.95),
+}
+
+@onready var isola: Isola3D = $Isola
+@onready var pezzi_radice: Node3D = $Pezzi
+
+var velocita := 1.0
+## Durante la preparazione i pezzi compaiono subito, senza animazione.
+var istantaneo := false
+const SCALA_PEZZI := 1.35
+var nodi: Dictionary = {}          # id -> Node3D
+var terra_di: Dictionary = {}      # id -> chiave terra (lato vista)
+var ordine_in_terra: Dictionary = {}   # chiave -> Array[id]
+var _coda: Array = []
+var _in_corso := false
+
+
+func prepara(dati_isole: Dictionary, lettere: Array) -> void:
+	isola.costruisci(dati_isole, lettere)
+	_crea_mare()
+
+
+func _crea_mare() -> void:
+	var mare := MeshInstance3D.new()
+	mare.name = "Mare"
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(60, 60)
+	pm.subdivide_width = 120
+	pm.subdivide_depth = 120
+	mare.mesh = pm
+	var sm := ShaderMaterial.new()
+	sm.shader = SHADER_ACQUA
+	sm.set_shader_parameter("inondazione", false)
+	sm.set_shader_parameter("scala_onde", 0.55)
+	sm.set_shader_parameter("schiuma_mare", 0.08)
+	mare.material_override = sm
+	mare.position.y = -0.03
+	add_child(mare)
+
+
+func accoda(e: Evento) -> void:
+	if istantaneo:
+		_applica_subito(e)
+		return
+	_coda.append(e)
+	if not _in_corso:
+		_riproduci()
+
+
+func _riproduci() -> void:
+	_in_corso = true
+	while not _coda.is_empty():
+		var e: Evento = _coda.pop_front()
+		await _anima(e)
+	_in_corso = false
+	coda_vuota.emit()
+
+
+func _applica_subito(e: Evento) -> void:
+	var d := e.dati
+	match e.tipo:
+		Evento.Tipo.AGGIUNGI:
+			var n := Pezzi3D.crea(d["tipo"], d.get("spirito", ""))
+			n.scale = Vector3.ONE * SCALA_PEZZI
+			pezzi_radice.add_child(n)
+			nodi[d["id"]] = n
+			_inserisci(d["id"], d["terra"])
+			n.position = _posizione(d["id"])
+		Evento.Tipo.DISTRUGGI, Evento.Tipo.RIMUOVI:
+			if nodi.has(d["id"]):
+				var terra: String = terra_di[d["id"]]
+				nodi[d["id"]].queue_free()
+				nodi.erase(d["id"])
+				_togli(d["id"])
+				for id in ordine_in_terra.get(terra, []):
+					nodi[id].position = _posizione(id)
+		Evento.Tipo.SPOSTA:
+			if nodi.has(d["id"]):
+				_togli(d["id"])
+				_inserisci(d["id"], d["verso"])
+				nodi[d["id"]].position = _posizione(d["id"])
+
+
+func _t(s: float) -> float:
+	return s / maxf(0.05, velocita)
+
+
+func _anima(e: Evento) -> void:
+	var d := e.dati
+	match e.tipo:
+		Evento.Tipo.AGGIUNGI:
+			await _anima_aggiungi(d)
+		Evento.Tipo.SPOSTA:
+			await _anima_sposta(d["id"], d["verso"])
+		Evento.Tipo.DISTRUGGI, Evento.Tipo.RIMUOVI:
+			await _anima_distruggi(d["id"], e.tipo == Evento.Tipo.DISTRUGGI)
+		Evento.Tipo.DANNO:
+			await _anima_danno(d)
+		Evento.Tipo.DIFESA:
+			await isola.lampeggia(d["terra"], Color(0.4, 0.6, 1.0) * 0.5, _t(0.6)).finished
+		Evento.Tipo.EFFETTO:
+			await _anima_effetto(d)
+		Evento.Tipo.FASE:
+			fase_annunciata.emit(d["nome"], d.get("terreno", ""))
+			await get_tree().create_timer(_t(0.7)).timeout
+		_:
+			pass
+
+
+# ---------------------------------------------------------------- miniature
+
+func _anima_aggiungi(d: Dictionary) -> void:
+	var id: int = d["id"]
+	var n := Pezzi3D.crea(d["tipo"], d.get("spirito", ""))
+	n.scale = Vector3.ONE * SCALA_PEZZI
+	pezzi_radice.add_child(n)
+	nodi[id] = n
+	var terra: String = d["terra"]
+	_inserisci(id, terra)
+	var dest := _posizione(id)
+	if d.has("da") and d["da"] != terra and isola.terre.has(d["da"]):
+		# arriva camminando (dal mare: sbarca dalla costa)
+		var partenza: Vector3
+		if isola.terre[d["da"]]["terreno"] == "oceano":
+			var c := isola.punto_costa(terra)
+			partenza = Vector3(c.x, 0.0, c.y)
+		else:
+			partenza = isola.centro(d["da"])
+		n.position = partenza
+		await _cammina(n, partenza, dest, 0.9)
+	elif d.has("da") and d["da"] == terra:
+		n.position = dest
+		await _spunta(n, 0.5)
+	else:
+		n.position = dest
+		if d["tipo"] == "flagello":
+			isola.lampeggia(terra, Color(0.45, 0.05, 0.35), _t(1.0))
+			await _spunta(n, 0.8)
+		elif d["tipo"] in ["villaggio", "citta"]:
+			await _costruzione(n, 0.9)
+		else:
+			await _spunta(n, 0.45)
+	_riordina(terra, id)
+
+
+func _spunta(n: Node3D, durata: float) -> void:
+	n.scale = Vector3.ONE * 0.01
+	var tw := create_tween()
+	tw.tween_property(n, "scale", Vector3.ONE * SCALA_PEZZI, _t(durata)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await tw.finished
+
+
+func _costruzione(n: Node3D, durata: float) -> void:
+	# l'edificio sale dal terreno a scatti, come se lo stessero tirando su
+	var k0 := SCALA_PEZZI
+	n.scale = Vector3(k0, 0.01, k0)
+	var tw := create_tween()
+	for k in 4:
+		tw.tween_property(n, "scale", Vector3(k0, k0 * (k + 1) / 4.0, k0), _t(durata / 4.0)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(n, "scale", Vector3(1.08, 0.94, 1.08) * k0, _t(0.08))
+	tw.tween_property(n, "scale", Vector3.ONE * k0, _t(0.1))
+	_polvere(n.global_position, Color(0.75, 0.68, 0.55), 18)
+	await tw.finished
+
+
+func _cammina(n: Node3D, da: Vector3, a: Vector3, durata: float) -> void:
+	var direzione := (a - da)
+	direzione.y = 0
+	if direzione.length() > 0.01:
+		n.rotation.y = atan2(direzione.x, direzione.z)
+	var passi := maxi(3, int(da.distance_to(a) / 0.25))
+	var tw := create_tween()
+	tw.tween_method(func(t: float):
+		var p := da.lerp(a, t)
+		p.y += absf(sin(t * passi * PI)) * 0.06
+		n.position = p, 0.0, 1.0, _t(durata * clampf(da.distance_to(a) / 2.0, 0.6, 1.6)))
+	await tw.finished
+	n.position = a
+
+
+func _anima_sposta(id: int, verso: String) -> void:
+	if not nodi.has(id):
+		return
+	var n: Node3D = nodi[id]
+	var da_terra: String = terra_di[id]
+	_togli(id)
+	_inserisci(id, verso)
+	await _cammina(n, n.position, _posizione(id), 0.8)
+	_riordina(da_terra, -1)
+	_riordina(verso, id)
+
+
+func _anima_distruggi(id: int, distrutto: bool) -> void:
+	if not nodi.has(id):
+		return
+	var n: Node3D = nodi[id]
+	var terra: String = terra_di[id]
+	_togli(id)
+	nodi.erase(id)
+	var tw := create_tween()
+	if distrutto and n.name in ["villaggio", "citta"]:
+		# crollo: l'edificio si schiaccia e sprofonda tra la polvere
+		_polvere(n.global_position, Color(0.55, 0.5, 0.45), 30)
+		tw.tween_property(n, "rotation:z", 0.25, _t(0.15))
+		tw.parallel().tween_property(n, "scale", Vector3(1.15, 0.35, 1.15), _t(0.35)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(n, "position:y", n.position.y - 0.25, _t(0.35))
+		tw.parallel().tween_property(n, "scale", Vector3(0.6, 0.05, 0.6), _t(0.35))
+	elif distrutto:
+		# la figura cade di lato e svanisce nel terreno
+		tw.tween_property(n, "rotation:x", PI * 0.5, _t(0.3)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(n, "position:y", n.position.y - 0.2, _t(0.3))
+		tw.parallel().tween_property(n, "scale", Vector3.ONE * 0.3, _t(0.3))
+	else:
+		tw.tween_property(n, "scale", Vector3.ONE * 0.01, _t(0.3))
+	await tw.finished
+	n.queue_free()
+	_riordina(terra, -1)
+
+
+func _anima_danno(d: Dictionary) -> void:
+	var terra: String = d["terra"]
+	if not isola.terre.has(terra):
+		return
+	if d.has("bersaglio_id") and nodi.has(d["bersaglio_id"]):
+		var n: Node3D = nodi[d["bersaglio_id"]]
+		var p := n.position
+		var tw := create_tween()
+		for k in 4:
+			tw.tween_property(n, "position", p + Vector3(randf_range(-0.04, 0.04), 0, randf_range(-0.04, 0.04)), _t(0.05))
+		tw.tween_property(n, "position", p, _t(0.05))
+		await tw.finished
+	else:
+		await isola.lampeggia(terra, Color(0.9, 0.15, 0.1) * 0.55, _t(0.55)).finished
+
+
+func _anima_effetto(d: Dictionary) -> void:
+	var terra: String = d.get("terra", "")
+	if terra == "" or not isola.terre.has(terra):
+		return
+	match d["nome"]:
+		"inondazione", "acqua":
+			var origine := isola.punto_costa(terra)
+			await isola.inonda(terra, origine, _t(2.6)).finished
+		"contrattacco_dahan":
+			for id in ordine_in_terra.get(terra, []):
+				if nodi.has(id) and nodi[id].name == "dahan":
+					var n: Node3D = nodi[id]
+					var tw := create_tween()
+					tw.tween_property(n, "position:y", n.position.y + 0.12, _t(0.12))
+					tw.tween_property(n, "position:y", n.position.y, _t(0.12))
+			await get_tree().create_timer(_t(0.3)).timeout
+		"cascata_flagello":
+			await isola.lampeggia(terra, Color(0.5, 0.0, 0.4), _t(0.5)).finished
+		_:
+			# effetto generico colorato secondo il primo elemento della carta
+			var el: Array = d.get("elementi", [])
+			var col: Color = COLORE_ELEMENTO.get(el[0] if not el.is_empty() else "", Color(1, 1, 1))
+			_polvere(isola.centro(terra), col, 40)
+			await isola.lampeggia(terra, col * 0.6, _t(0.8)).finished
+
+
+# ---------------------------------------------------------------- disposizione
+
+func _inserisci(id: int, terra: String) -> void:
+	terra_di[id] = terra
+	if not ordine_in_terra.has(terra):
+		ordine_in_terra[terra] = []
+	ordine_in_terra[terra].append(id)
+
+
+func _togli(id: int) -> void:
+	var terra: String = terra_di.get(id, "")
+	if terra != "" and ordine_in_terra.has(terra):
+		ordine_in_terra[terra].erase(id)
+	terra_di.erase(id)
+
+
+func _posizione(id: int) -> Vector3:
+	var terra: String = terra_di[id]
+	var i: int = ordine_in_terra[terra].find(id)
+	return isola.posizione_slot(terra, i)
+
+
+## Ricompatta le miniature di una terra dopo arrivi e partenze (scivolano al loro posto).
+func _riordina(terra: String, escludi: int) -> void:
+	if not ordine_in_terra.has(terra):
+		return
+	for id in ordine_in_terra[terra]:
+		if id == escludi or not nodi.has(id):
+			continue
+		var dest := _posizione(id)
+		var n: Node3D = nodi[id]
+		if n.position.distance_to(dest) > 0.01:
+			create_tween().tween_property(n, "position", dest, _t(0.25)).set_trans(Tween.TRANS_SINE)
+
+
+func _polvere(pos: Vector3, colore: Color, quanti: int) -> void:
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.amount = quanti
+	p.lifetime = 0.9
+	p.explosiveness = 0.9
+	var m := SphereMesh.new()
+	m.radius = 0.025
+	m.height = 0.05
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = colore
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.material = mat
+	p.mesh = m
+	p.direction = Vector3.UP
+	p.spread = 70.0
+	p.initial_velocity_min = 0.4
+	p.initial_velocity_max = 1.1
+	p.gravity = Vector3(0, -1.6, 0)
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.4
+	add_child(p)
+	p.global_position = pos + Vector3(0, 0.05, 0)
+	p.emitting = true
+	get_tree().create_timer(1.5).timeout.connect(p.queue_free)

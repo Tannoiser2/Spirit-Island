@@ -1,0 +1,160 @@
+class_name Pezzi3D
+extends RefCounted
+## Miniature provvisorie costruite in codice (saranno sostituite dai modelli Meshy).
+## Sono pensate per essere riconoscibili a colpo d'occhio, non "funghetti".
+## Nessuna miniatura ruota verso la camera: restano ferme sul tavolo.
+
+const COLORI_SPIRITO := {
+	"river_surges_in_sunlight": Color(0.25, 0.65, 0.95),
+	"lightning_s_swift_strike": Color(0.95, 0.85, 0.25),
+	"shadows_flicker_like_flame": Color(0.55, 0.3, 0.75),
+	"vital_strength_of_the_earth": Color(0.55, 0.4, 0.25),
+	"thunderspeaker": Color(0.9, 0.45, 0.2),
+	"a_spread_of_rampant_green": Color(0.3, 0.75, 0.3),
+	"bringer_of_dreams_and_nightmares": Color(0.85, 0.5, 0.8),
+	"ocean_s_hungry_grasp": Color(0.15, 0.4, 0.75),
+}
+
+static var _materiali: Dictionary = {}
+
+
+static func _mat(nome: String, colore: Color, ruvido := 0.8, metallo := 0.0, emissione := Color.BLACK) -> StandardMaterial3D:
+	var chiave := "%s_%s" % [nome, colore.to_html()]
+	if _materiali.has(chiave):
+		return _materiali[chiave]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = colore
+	m.roughness = ruvido
+	m.metallic = metallo
+	if emissione != Color.BLACK:
+		m.emission_enabled = true
+		m.emission = emissione
+		m.emission_energy_multiplier = 0.6
+	_materiali[chiave] = m
+	return m
+
+
+static func _parte(radice: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO, scala := Vector3.ONE) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation = rot
+	mi.scale = scala
+	radice.add_child(mi)
+	return mi
+
+
+static func crea(tipo: String, spirito: String = "") -> Node3D:
+	var n := Node3D.new()
+	n.name = tipo
+	match tipo:
+		"esploratore": _esploratore(n)
+		"villaggio": _villaggio(n)
+		"citta": _citta(n)
+		"dahan": _dahan(n)
+		"flagello": _flagello(n)
+		"presenza": _presenza(n, COLORI_SPIRITO.get(spirito, Color(0.8, 0.9, 1.0)))
+		_:
+			_parte(n, BoxMesh.new(), _mat("ignoto", Color.MAGENTA), Vector3(0, 0.1, 0), Vector3.ZERO, Vector3.ONE * 0.2)
+	n.rotation.y = randf() * TAU
+	return n
+
+
+# Esploratore: coloniale con giubba rossa, cappello a tesa e bastone.
+static func _esploratore(n: Node3D) -> void:
+	var giubba := _mat("giubba", Color(0.62, 0.16, 0.14))
+	var pelle := _mat("pelle_c", Color(0.93, 0.78, 0.65))
+	var scuro := _mat("cuoio", Color(0.22, 0.15, 0.1))
+	var corpo := CapsuleMesh.new(); corpo.radius = 0.055; corpo.height = 0.2
+	_parte(n, corpo, giubba, Vector3(0, 0.13, 0))
+	var gamba := CylinderMesh.new(); gamba.top_radius = 0.022; gamba.bottom_radius = 0.022; gamba.height = 0.08
+	_parte(n, gamba, scuro, Vector3(0.025, 0.04, 0))
+	_parte(n, gamba, scuro, Vector3(-0.025, 0.04, 0))
+	var testa := SphereMesh.new(); testa.radius = 0.04; testa.height = 0.08
+	_parte(n, testa, pelle, Vector3(0, 0.27, 0))
+	var tesa := CylinderMesh.new(); tesa.top_radius = 0.075; tesa.bottom_radius = 0.075; tesa.height = 0.01
+	_parte(n, tesa, scuro, Vector3(0, 0.3, 0))
+	var coppa := CylinderMesh.new(); coppa.top_radius = 0.035; coppa.bottom_radius = 0.042; coppa.height = 0.05
+	_parte(n, coppa, scuro, Vector3(0, 0.33, 0))
+	var bastone := CylinderMesh.new(); bastone.top_radius = 0.008; bastone.bottom_radius = 0.008; bastone.height = 0.34
+	_parte(n, bastone, scuro, Vector3(0.08, 0.17, 0), Vector3(0, 0, 0.12))
+
+
+# Villaggio: casa coloniale con tetto a spioventi e comignolo.
+static func _villaggio(n: Node3D) -> void:
+	var muro := _mat("muro", Color(0.86, 0.8, 0.68))
+	var tetto := _mat("tetto", Color(0.55, 0.18, 0.12))
+	var legno := _mat("legno", Color(0.35, 0.22, 0.12))
+	var base := BoxMesh.new(); base.size = Vector3(0.26, 0.16, 0.2)
+	_parte(n, base, muro, Vector3(0, 0.08, 0))
+	var falda := PrismMesh.new(); falda.size = Vector3(0.3, 0.13, 0.24)
+	_parte(n, falda, tetto, Vector3(0, 0.225, 0))
+	var porta := BoxMesh.new(); porta.size = Vector3(0.06, 0.09, 0.01)
+	_parte(n, porta, legno, Vector3(0, 0.045, 0.101))
+	var camino := BoxMesh.new(); camino.size = Vector3(0.04, 0.09, 0.04)
+	_parte(n, camino, legno, Vector3(0.08, 0.27, 0))
+
+
+# Città: mura con due torri merlate e bandiera.
+static func _citta(n: Node3D) -> void:
+	var pietra := _mat("pietra", Color(0.7, 0.68, 0.64))
+	var tetto := _mat("tetto_c", Color(0.25, 0.3, 0.45))
+	var bandiera := _mat("bandiera", Color(0.75, 0.15, 0.15))
+	var mura := BoxMesh.new(); mura.size = Vector3(0.36, 0.14, 0.18)
+	_parte(n, mura, pietra, Vector3(0, 0.07, 0))
+	for x in [-0.15, 0.15]:
+		var torre := CylinderMesh.new(); torre.top_radius = 0.065; torre.bottom_radius = 0.07; torre.height = 0.32
+		_parte(n, torre, pietra, Vector3(x, 0.16, 0))
+		var cono := CylinderMesh.new(); cono.top_radius = 0.0; cono.bottom_radius = 0.085; cono.height = 0.13
+		_parte(n, cono, tetto, Vector3(x, 0.385, 0))
+	var asta := CylinderMesh.new(); asta.top_radius = 0.006; asta.bottom_radius = 0.006; asta.height = 0.14
+	_parte(n, asta, pietra, Vector3(0.15, 0.5, 0))
+	var drappo := BoxMesh.new(); drappo.size = Vector3(0.08, 0.05, 0.006)
+	_parte(n, drappo, bandiera, Vector3(0.19, 0.545, 0))
+
+
+# Dahan: guerriero isolano con lancia e piume.
+static func _dahan(n: Node3D) -> void:
+	var pelle := _mat("pelle_d", Color(0.55, 0.33, 0.2))
+	var stoffa := _mat("perizoma", Color(0.85, 0.6, 0.2))
+	var piuma := _mat("piuma", Color(0.2, 0.55, 0.45))
+	var legno := _mat("lancia", Color(0.4, 0.27, 0.14))
+	var punta := _mat("punta", Color(0.8, 0.8, 0.75), 0.4, 0.3)
+	var corpo := CapsuleMesh.new(); corpo.radius = 0.06; corpo.height = 0.24
+	_parte(n, corpo, pelle, Vector3(0, 0.15, 0))
+	var vita := CylinderMesh.new(); vita.top_radius = 0.065; vita.bottom_radius = 0.075; vita.height = 0.06
+	_parte(n, vita, stoffa, Vector3(0, 0.08, 0))
+	var testa := SphereMesh.new(); testa.radius = 0.045; testa.height = 0.09
+	_parte(n, testa, pelle, Vector3(0, 0.31, 0))
+	for i in 3:
+		var p := PrismMesh.new(); p.size = Vector3(0.025, 0.09, 0.01)
+		_parte(n, p, piuma, Vector3(-0.025 + i * 0.025, 0.38, -0.02), Vector3(0, 0, (i - 1) * 0.35))
+	var asta := CylinderMesh.new(); asta.top_radius = 0.008; asta.bottom_radius = 0.008; asta.height = 0.46
+	_parte(n, asta, legno, Vector3(0.09, 0.23, 0))
+	var lama := CylinderMesh.new(); lama.top_radius = 0.0; lama.bottom_radius = 0.022; lama.height = 0.07
+	_parte(n, lama, punta, Vector3(0.09, 0.49, 0))
+
+
+# Flagello: cristalli scuri e contorti che spaccano il terreno.
+static func _flagello(n: Node3D) -> void:
+	var cristallo := _mat("flagello", Color(0.22, 0.08, 0.2), 0.35, 0.1, Color(0.35, 0.05, 0.3))
+	var crepa := _mat("crepa", Color(0.08, 0.05, 0.06))
+	var disco := CylinderMesh.new(); disco.top_radius = 0.17; disco.bottom_radius = 0.19; disco.height = 0.02
+	_parte(n, disco, crepa, Vector3(0, 0.01, 0))
+	var angoli := [0.0, 2.1, 4.2, 1.0, 3.3]
+	for i in angoli.size():
+		var c := CylinderMesh.new(); c.top_radius = 0.0; c.bottom_radius = 0.045; c.height = 0.18 + 0.06 * (i % 3)
+		c.radial_segments = 5
+		var a: float = angoli[i]
+		var r := 0.0 if i == 0 else 0.09
+		_parte(n, c, cristallo, Vector3(cos(a) * r, c.height * 0.45, sin(a) * r), Vector3(sin(a) * 0.35, a, cos(a) * 0.35))
+
+
+# Presenza: anello di luce con gemma nel colore dello Spirito.
+static func _presenza(n: Node3D, colore: Color) -> void:
+	var m := _mat("presenza", colore.darkened(0.15), 0.3, 0.2, colore * 0.6)
+	var anello := TorusMesh.new(); anello.inner_radius = 0.07; anello.outer_radius = 0.12
+	_parte(n, anello, m, Vector3(0, 0.03, 0))
+	var gemma := SphereMesh.new(); gemma.radius = 0.055; gemma.height = 0.11
+	_parte(n, gemma, _mat("gemma", colore.lightened(0.2), 0.15, 0.0, colore), Vector3(0, 0.07, 0))
