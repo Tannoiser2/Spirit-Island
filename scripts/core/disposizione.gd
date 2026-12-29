@@ -3,13 +3,14 @@ extends RefCounted
 ## Disposizione delle plance sul tavolo (coordinate normalizzate sulla larghezza della plancia)
 ## e terre confinanti tra plance diverse, calcolate dalla geometria.
 ## 1 giocatore: una plancia. 2 giocatori: la seconda ruotata di 180 gradi e incastrata
-## lungo il lato interno, come nella disposizione ufficiale. 3 e 4 giocatori: le plance
-## continuano in fila alternando il verso (costa una volta sopra e una sotto).
+## lungo il lato interno, come nella disposizione ufficiale. 3 e 4 giocatori: le altre plance
+## si incastrano sopra la coppia, sfalsate, con il loro Oceano sempre verso l'esterno
+## (posizioni trovate con la geometria dei contorni: terre a contatto, mai l'Oceano).
 
 const CENTRO := Vector2(0.4643, 0.3333)
 const SCARTO_2 := Vector2(0.74, 0.01)
-## passo della fila: la terza plancia è la prima spostata di tanto (trovato con la geometria dei contorni)
-const PASSO_FILA := Vector2(1.354, 0.014)
+const SCARTO_3 := Vector2(0.41, -0.57)    # terza plancia: ruotata come la seconda
+const SCARTO_4 := Vector2(-0.32, -0.59)   # quarta plancia: come la prima
 const TOLLERANZA := 0.009
 
 
@@ -18,9 +19,9 @@ static func trasformazioni(n: int) -> Array:
 	if n >= 2:
 		r.append(Transform2D(Vector2(-1, 0), Vector2(0, -1), CENTRO * 2.0 + SCARTO_2))
 	if n >= 3:
-		r.append(Transform2D(Vector2(1, 0), Vector2(0, 1), PASSO_FILA))
+		r.append(Transform2D(Vector2(-1, 0), Vector2(0, -1), CENTRO * 2.0 + SCARTO_3))
 	if n >= 4:
-		r.append(Transform2D(Vector2(-1, 0), Vector2(0, -1), CENTRO * 2.0 + SCARTO_2 + PASSO_FILA))
+		r.append(Transform2D(Vector2(1, 0), Vector2(0, 1), SCARTO_4))
 	return r
 
 

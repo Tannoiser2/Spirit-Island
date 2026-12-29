@@ -26,7 +26,7 @@
   paludi con pozze e canneti, dune), radure piane per i pezzi, spiagge e mare con onde e riflessi; alberi riusati da
   Stone Age; Villaggio e Città nuovi fatti con Meshy (30 crediti). Fuoco con lingue di fiamma e fumo, pioggia vera,
   terremoto con crepe, polvere e camera che trema.
-- Da 1 a 4 Spiriti (plance in fila alternate, adiacenze calcolate); vista 2D con le plance originali e i gettoni
+- Da 1 a 4 Spiriti (plance incastrate con gli Oceani verso l'esterno, solchi chiusi da un fondo, adiacenze calcolate); vista 2D con le plance originali e i gettoni
   (pulsante «Vista 2D»); Villaggi e Città senza basetta e più grandi; onde che arrivano a riva; tsunami con
   un'onda vera che si abbatte sulla terra; particelle morbide per fumo, polvere e spruzzi.
 - Replay finale continuo («Rivedi la partita»): riusa tutta la coda di eventi, gli effetti non fermano il movimento.

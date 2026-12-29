@@ -233,7 +233,7 @@ func _mostra_menu() -> void:
 		sp.selected = (spiriti.find("river_surges_in_sunlight") + i * 2) % spiriti.size()
 		riga.add_child(sp)
 		_posti.append({"nome": nome, "tipo": tipo, "spirito": sp, "lista": spiriti})
-	var nota := _etichetta("Da 1 a 4 Spiriti, una plancia ciascuno: con 3 e 4 le plance continuano in fila.", 18)
+	var nota := _etichetta("Da 1 a 4 Spiriti, una plancia ciascuno, con gli Oceani sempre verso l'esterno.", 18)
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nota.custom_minimum_size = Vector2(900, 0)
 	v.add_child(nota)

@@ -59,6 +59,13 @@ func cambia_vista(v2d: bool) -> void:
 		colore.a = 1.0
 	isola.togli_evidenza()
 	isola.costruisci(_dati_isole, _lettere)
+	var mare: MeshInstance3D = get_node_or_null("Mare")
+	if mare:
+		var sm: ShaderMaterial = mare.material_override
+		sm.set_shader_parameter("colore_profondo", Color(0.01, 0.06, 0.12, 0.95) if v2d else Color(0.02, 0.13, 0.22, 0.9))
+		sm.set_shader_parameter("colore_chiaro", Color(0.03, 0.12, 0.2, 0.9) if v2d else Color(0.07, 0.32, 0.40, 0.8))
+		sm.set_shader_parameter("usa_costa", not v2d)
+		sm.set_shader_parameter("schiuma_mare", 0.0 if v2d else 0.08)
 	if not evidenziate.is_empty():
 		isola.evidenzia(evidenziate, colore)
 	for id in nodi.keys():
@@ -160,6 +167,9 @@ func _anima(e: Evento) -> void:
 	match e.tipo:
 		Evento.Tipo.AGGIUNGI:
 			await _anima_aggiungi(d)
+			if d["tipo"] == "flagello" and not istantaneo:
+				effetti.velocita = velocita
+				effetti.flagello(d["terra"])
 			if d["tipo"] == "flagello" and gancio.is_valid() and not continuo:
 				await gancio.call("flagello")
 		Evento.Tipo.SPOSTA:
@@ -270,17 +280,34 @@ func _cammina(n: Node3D, da: Vector3, a: Vector3, durata: float) -> void:
 	direzione.y = 0
 	if direzione.length() > 0.01:
 		n.rotation.y = atan2(direzione.x, direzione.z)
-	var passi := maxi(3, int(da.distance_to(a) / 0.25))
+	var dist := da.distance_to(a)
+	var passi := maxi(3, int(dist / 0.22))
 	var animato := n.has_meta("animazioni")
+	# passo d'uomo: circa 0,55 unità al secondo, la camminata va alla stessa cadenza (niente scivolate)
+	var tempo := _t(clampf(dist / 0.55, 0.9, 4.0) * durata / 0.8)
 	if animato:
-		Pezzi3D.anima(n, "camminata", velocita)
+		var ciclo := Pezzi3D.anima(n, "camminata", 1.0)
+		if ciclo > 0.0:
+			var ap: AnimationPlayer = n.get_meta("animazioni")
+			# un ciclo di camminata copre circa 0,3 unità
+			ap.speed_scale = clampf((dist / tempo) / 0.3 * ciclo, 0.4, 3.0)
+	var piatto := isola.vista_2d
+	var sc0 := n.scale
 	var tw := create_tween()
 	tw.tween_method(func(t: float):
 		var p := da.lerp(a, t)
+		p.y = isola.quota_mondo(Vector2(p.x, p.z)) if not piatto else p.y
+		var salto := absf(sin(t * passi * PI))
 		if not animato:
-			p.y += absf(sin(t * passi * PI)) * 0.06
-		n.position = p, 0.0, 1.0, _t(durata * clampf(da.distance_to(a) / 1.2, 0.8, 2.2)))
+			p.y += salto * 0.06
+			if piatto:
+				n.scale = sc0 * (1.0 + salto * 0.3)
+		n.position = p, 0.0, 1.0, tempo)
 	await tw.finished
+	n.scale = sc0
+	if animato:
+		var ap2: AnimationPlayer = n.get_meta("animazioni")
+		ap2.speed_scale = 1.0
 	n.position = a
 	Pezzi3D.ferma(n)
 

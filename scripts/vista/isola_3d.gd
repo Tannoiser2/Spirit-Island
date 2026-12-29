@@ -36,6 +36,8 @@ func costruisci(dati_isole: Dictionary, lettere: Array) -> void:
 	_trova_coste()
 	for chiave in terre:
 		_costruisci_terra(chiave)
+	if lettere.size() > 1:
+		_riempi_giunture()
 
 
 var centro_norm := Vector2(0.5, 0.33)
@@ -164,10 +166,20 @@ func _costruisci_terra(chiave: String) -> void:
 		mi.material_override = mat2
 		t["materiale"] = mat2
 		t["slot_h"] = t["slot"].map(func(_q): return QUOTA_2D)
+		if t["terreno"] == "oceano":
+			var bordo := MeshInstance3D.new()
+			bordo.mesh = _mesh_bordo(t, 0.05)
+			var mb := StandardMaterial3D.new()
+			mb.albedo_color = Color(0.9, 0.97, 1.0, 0.9)
+			mb.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mb.cull_mode = BaseMaterial3D.CULL_DISABLED
+			bordo.material_override = mb
+			mi.add_child(bordo)
 		return
 	if t["terreno"] == "oceano":
 		t["materiale"] = null
 		t["slot_h"] = t["slot"].map(func(_q): return 0.0)
+		_segna_oceano(t, mi)
 		return
 	# il contorno si allarga un poco verso le terre vicine per chiudere il solco della plancia
 	t["indice"] = terre.keys().find(chiave)
@@ -199,6 +211,77 @@ func _costruisci_terra(chiave: String) -> void:
 	lab.rotation = Vector3(-PI / 2, 0, 0)
 	lab.position = Vector3(pos_num.x, Terreno.altezza(t, pos_num) + 0.012, pos_num.y)
 	lab.double_sided = false
+	mi.add_child(lab)
+
+
+## Fra plance diverse i contorni non combaciano al millimetro: un fondo sotto le terre
+## (terra erbosa in 3D, pergamena in 2D) chiude i solchi, senza allargarsi sul mare.
+func _riempi_giunture() -> void:
+	var g := 0.22
+	var unite: Array = []
+	for k in terre:
+		if terre[k]["terreno"] == "oceano" and not vista_2d:
+			continue
+		var gonfio := Geometry2D.offset_polygon(terre[k]["poligono"], g)
+		if gonfio.is_empty():
+			continue
+		var p: PackedVector2Array = gonfio[0]
+		var cambiato := true
+		while cambiato:
+			cambiato = false
+			for i in unite.size():
+				var m := Geometry2D.merge_polygons(unite[i], p)
+				var esterni := m.filter(func(x): return not Geometry2D.is_polygon_clockwise(x)) if m.size() > 1 else m
+				if esterni.size() == 1:
+					p = esterni[0]
+					unite.remove_at(i)
+					cambiato = true
+					break
+		unite.append(p)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.86, 0.79, 0.62) if vista_2d else Color(0.2, 0.3, 0.12)
+	mat.roughness = 1.0
+	for u in unite:
+		var ristretto := Geometry2D.offset_polygon(u, -g)
+		for r in ristretto:
+			if Geometry2D.is_polygon_clockwise(r):
+				continue
+			var mi := MeshInstance3D.new()
+			mi.mesh = _mesh_superficie(r, 0.004 if vista_2d else 0.065)
+			mi.material_override = mat
+			add_child(mi)
+
+
+## L'Oceano della plancia è un'area di gioco: acqua più chiara e turchese con un bordo
+## di schiuma, così non si confonde con il mare aperto attorno all'isola.
+func _segna_oceano(t: Dictionary, mi: MeshInstance3D) -> void:
+	var velo := MeshInstance3D.new()
+	velo.mesh = _mesh_superficie(t["poligono"], 0.006)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.2, 0.62, 0.66, 0.38)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	velo.material_override = m
+	velo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.add_child(velo)
+	var bordo := MeshInstance3D.new()
+	bordo.mesh = _mesh_bordo(t, 0.05)
+	var mb := StandardMaterial3D.new()
+	mb.albedo_color = Color(0.85, 0.95, 0.97, 0.75)
+	mb.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mb.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mb.cull_mode = BaseMaterial3D.CULL_DISABLED
+	bordo.material_override = mb
+	mi.add_child(bordo)
+	var lab := Label3D.new()
+	lab.text = "OCEANO"
+	lab.font_size = 72
+	lab.pixel_size = 0.0028
+	lab.modulate = Color(0.85, 0.95, 0.97, 0.85)
+	lab.outline_modulate = Color(0.05, 0.2, 0.28, 0.8)
+	lab.outline_size = 16
+	lab.rotation = Vector3(-PI / 2, 0, 0)
+	lab.position = Vector3(t["cuore"].x, 0.02, t["cuore"].y)
 	mi.add_child(lab)
 
 
@@ -451,6 +534,17 @@ func _mesh_bordo(t: Dictionary, larghezza: float) -> ArrayMesh:
 		for v in [a, b, b2, a, b2, a2]:
 			st.add_vertex(Vector3(v.x, _quota(t, v) + 0.03, v.y))
 	return st.commit()
+
+
+## Quota del terreno in un punto qualsiasi del mondo (pezzi che camminano da una terra all'altra).
+func quota_mondo(p: Vector2) -> float:
+	if vista_2d:
+		return QUOTA_2D
+	for k in terre:
+		var t: Dictionary = terre[k]
+		if t["terreno"] != "oceano" and Geometry2D.is_point_in_polygon(p, t["poligono"]):
+			return _quota(t, p)
+	return 0.0
 
 
 ## Quota del terreno in un punto della terra (per pezzi, bordi ed effetti).

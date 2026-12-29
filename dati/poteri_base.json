@@ -1450,7 +1450,8 @@
      ]
     }
    ],
-   "immagine": "res://assets/carte/poteri_maggiori/blazing_renewal.jpg"
+   "immagine": "res://assets/carte/poteri_maggiori/blazing_renewal.jpg",
+   "effetto_visivo": "lava"
   },
   {
    "id": "cleansing_floods",
@@ -1829,7 +1830,8 @@
      ]
     }
    ],
-   "immagine": "res://assets/carte/poteri_maggiori/pillar_of_living_flame.jpg"
+   "immagine": "res://assets/carte/poteri_maggiori/pillar_of_living_flame.jpg",
+   "effetto_visivo": "lava"
   },
   {
    "id": "poisoned_land",
@@ -1985,7 +1987,8 @@
      ]
     }
    ],
-   "immagine": "res://assets/carte/poteri_maggiori/talons_of_lightning.jpg"
+   "immagine": "res://assets/carte/poteri_maggiori/talons_of_lightning.jpg",
+   "effetto_visivo": "tempesta"
   },
   {
    "id": "terrifying_nightmares",
@@ -2124,7 +2127,8 @@
      ]
     }
    ],
-   "immagine": "res://assets/carte/poteri_maggiori/the_land_thrashes_in_furious_pain.jpg"
+   "immagine": "res://assets/carte/poteri_maggiori/the_land_thrashes_in_furious_pain.jpg",
+   "effetto_visivo": "lava"
   },
   {
    "id": "the_trees_and_stones_speak_of_war",

@@ -24,6 +24,7 @@ func esegui(nome: String, terra: String, elementi: Array) -> float:
 		"marea", "onda": return onda(terra, nome == "marea")
 		"inghiotti", "annega": return vortice(terra)
 		"incubo": return luna(terra, true)
+		"lava": return lava(terra)
 		"paura": return paura(terra)
 		"soffoca_col_verde": return pianta(terra)
 		"potere":
@@ -40,6 +41,15 @@ func per_elementi(terra: String, elementi: Array) -> float:
 	if usati.is_empty():
 		usati = ["sole"]
 	var d := 0.0
+	# combinazioni scenografiche: fuoco e terra = lava, aria con fuoco o acqua = fulmini, acqua e aria = tempesta
+	if "fuoco" in usati and "terra" in usati:
+		d = maxf(d, lava(terra))
+		usati.erase("fuoco")
+		usati.erase("terra")
+	if "aria" in usati and ("fuoco" in usati or "acqua" in usati):
+		d = maxf(d, tempesta(terra) if "acqua" in usati else fulmine(terra))
+		get_tree().create_timer(_t(0.5)).timeout.connect(func(): fulmine(terra))
+		usati.erase("aria")
 	for e in usati.slice(0, 2):
 		d = maxf(d, elemento(e, terra))
 	return d
@@ -235,6 +245,37 @@ func fuoco(k: String) -> float:
 	return _t(durata)
 
 
+## Lava: la terra si spacca e dalle crepe esce roccia fusa incandescente, con bolle, fumo e bagliore.
+func lava(k: String) -> float:
+	var durata := 2.6
+	_crepe(k, true)
+	var c := _centro(k)
+	var r := _raggio(k)
+	for i in 6:
+		var q := _punto_a_caso(k)
+		_particelle(q + Vector3(0, 0.02, 0), Vector3(0.05, 0.01, 0.05), 18, 0.8,
+			[Color(1.0, 0.85, 0.3, 1), Color(1.0, 0.35, 0.05, 0.9), Color(0.3, 0.05, 0.0, 0)],
+			Vector2(0.4, 0.9), Vector3.UP, 30.0, Vector3(0, -2.2, 0), 0.02, durata * 0.8)
+		_particelle(q + Vector3(0, 0.1, 0), Vector3(0.04, 0.02, 0.04), 8, 2.0,
+			[Color(0.2, 0.18, 0.17, 0.0), Color(0.25, 0.22, 0.2, 0.6), Color(0.4, 0.38, 0.36, 0)],
+			Vector2(0.15, 0.3), Vector3.UP, 10.0, Vector3(0.04, 0.05, 0), 0.08, durata, false)
+	_luce(c, Color(1.0, 0.35, 0.08), 2.2, _t(durata))
+	isola.lampeggia(k, Color(0.22, 0.05, 0.0), _t(durata))
+	_scuoti_camera(0.02, 0.5)
+	return _t(durata)
+
+
+## Flagello: la terra si ammala, una nebbia viola scura striscia al suolo e la vegetazione si spegne.
+func flagello(k: String) -> float:
+	var c := _centro(k)
+	var r := _raggio(k)
+	_particelle(c + Vector3(0, 0.05, 0), Vector3(r * 0.8, 0.02, r * 0.8), 50, 1.8,
+		[Color(0.25, 0.05, 0.3, 0.0), Color(0.3, 0.06, 0.35, 0.65), Color(0.15, 0.02, 0.18, 0)],
+		Vector2(0.03, 0.12), Vector3.UP, 80.0, Vector3.ZERO, 0.12, 1.2, false)
+	isola.lampeggia(k, Color(0.18, 0.0, 0.2), _t(1.8))
+	return _t(1.6)
+
+
 func _punto_a_caso(k: String) -> Vector3:
 	var t: Dictionary = isola.terre[k]
 	var poli: PackedVector2Array = t["poligono"]
@@ -331,13 +372,21 @@ func terra_trema(k: String) -> float:
 
 
 ## Crepe scure che si aprono nel terreno dal centro della terra.
-func _crepe(k: String) -> void:
+func _crepe(k: String, fuse := false) -> void:
 	var t: Dictionary = isola.terre[k]
 	if t.get("materiale") == null:
 		return
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.06, 0.04, 0.03)
 	mat.roughness = 1.0
+	if fuse:
+		mat.albedo_color = Color(0.3, 0.06, 0.0)
+		mat.emission_enabled = true
+		mat.emission = Color(1.0, 0.38, 0.06)
+		mat.emission_energy_multiplier = 1.6
+		var tw := create_tween().set_loops(6)
+		tw.tween_property(mat, "emission_energy_multiplier", 0.8, _t(0.2))
+		tw.tween_property(mat, "emission_energy_multiplier", 1.8, _t(0.2))
 	var c: Vector2 = t["cuore"]
 	for ramo in 3:
 		var dir := Vector2.from_angle(randf() * TAU)
