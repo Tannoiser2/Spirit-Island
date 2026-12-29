@@ -26,11 +26,18 @@ var terra_di: Dictionary = {}      # id -> chiave terra (lato vista)
 var ordine_in_terra: Dictionary = {}   # chiave -> Array[id]
 var _coda: Array = []
 var _in_corso := false
+## Nel replay continuo gli effetti partono ma non fermano il movimento.
+var continuo := false
+var effetti: EffettiVisivi
 
 
 func prepara(dati_isole: Dictionary, lettere: Array) -> void:
 	isola.costruisci(dati_isole, lettere)
 	_crea_mare()
+	effetti = EffettiVisivi.new()
+	effetti.name = "Effetti"
+	effetti.isola = isola
+	add_child(effetti)
 
 
 func _crea_mare() -> void:
@@ -51,7 +58,18 @@ func _crea_mare() -> void:
 	add_child(mare)
 
 
+## Tutti gli eventi della partita, per il replay finale.
+var registro: Array = []
+var fine_preparazione := 0
+var _replay_attivo := false
+signal replay_finito
+
+
 func accoda(e: Evento) -> void:
+	if not _replay_attivo:
+		registro.append(e)
+		if istantaneo:
+			fine_preparazione = registro.size()
 	if istantaneo:
 		_applica_subito(e)
 		return
@@ -111,12 +129,14 @@ func _anima(e: Evento) -> void:
 		Evento.Tipo.DANNO:
 			await _anima_danno(d)
 		Evento.Tipo.DIFESA:
-			await isola.lampeggia(d["terra"], Color(0.4, 0.6, 1.0) * 0.5, _t(0.6)).finished
+			var tw_d := isola.lampeggia(d["terra"], Color(0.4, 0.6, 1.0) * 0.5, _t(0.6))
+			if not continuo:
+				await tw_d.finished
 		Evento.Tipo.EFFETTO:
 			await _anima_effetto(d)
 		Evento.Tipo.FASE:
 			fase_annunciata.emit(d["nome"], d.get("terreno", ""))
-			await get_tree().create_timer(_t(0.7)).timeout
+			await get_tree().create_timer(_t(0.25 if continuo else 0.7)).timeout
 		_:
 			pass
 
@@ -295,9 +315,11 @@ func _anima_effetto(d: Dictionary) -> void:
 	if terra == "" or not isola.terre.has(terra):
 		return
 	match d["nome"]:
-		"inondazione", "acqua":
+		"inondazione":
 			var origine := isola.punto_costa(terra)
-			await isola.inonda(terra, origine, _t(2.6)).finished
+			var tw := isola.inonda(terra, origine, _t(2.6))
+			if not continuo:
+				await tw.finished
 		"contrattacco_dahan":
 			var dur := 0.3
 			for id in ordine_in_terra.get(terra, []):
@@ -309,15 +331,59 @@ func _anima_effetto(d: Dictionary) -> void:
 						tw.tween_property(n, "position:y", n.position.y + 0.12, _t(0.12))
 						tw.tween_property(n, "position:y", n.position.y, _t(0.12))
 					dur = maxf(dur, d2 * 0.7)
-			await get_tree().create_timer(dur).timeout
+			if not continuo:
+				await get_tree().create_timer(dur).timeout
 		"cascata_flagello":
-			await isola.lampeggia(terra, Color(0.5, 0.0, 0.4), _t(0.5)).finished
+			var tw := isola.lampeggia(terra, Color(0.5, 0.0, 0.4), _t(0.5))
+			if not continuo:
+				await tw.finished
 		_:
-			# effetto generico colorato secondo il primo elemento della carta
-			var el: Array = d.get("elementi", [])
-			var col: Color = COLORE_ELEMENTO.get(el[0] if not el.is_empty() else "", Color(1, 1, 1))
-			_polvere(isola.centro(terra), col, 40)
-			await isola.lampeggia(terra, col * 0.6, _t(0.8)).finished
+			# effetto per elementi o speciale della carta (EffettiVisivi)
+			effetti.velocita = velocita
+			var durata := effetti.esegui(d["nome"], terra, d.get("elementi", []))
+			if not continuo and durata > 0.0:
+				# i pezzi colpiti si muovono mentre l'effetto sfuma
+				await get_tree().create_timer(durata * 0.7).timeout
+
+
+# ---------------------------------------------------------------- replay
+
+## Replay continuo: si riparte dall'isola preparata e si rivedono tutti gli eventi
+## senza pause; gli effetti partono e sfumano mentre le miniature continuano a muoversi.
+func avvia_replay(vel := 2.5) -> void:
+	if _replay_attivo:
+		return
+	_replay_attivo = true
+	_coda.clear()
+	for n in nodi.values():
+		n.queue_free()
+	nodi.clear()
+	terra_di.clear()
+	ordine_in_terra.clear()
+	for c in effetti.get_children():
+		c.queue_free()
+	isola.togli_acque()
+	for i in fine_preparazione:
+		_applica_subito(registro[i])
+	var vecchia := velocita
+	velocita = vel
+	continuo = true
+	for i in range(fine_preparazione, registro.size()):
+		if not _replay_attivo:
+			break
+		await _anima(registro[i])
+	continuo = false
+	velocita = vecchia
+	_replay_attivo = false
+	replay_finito.emit()
+
+
+func ferma_replay() -> void:
+	_replay_attivo = false
+
+
+func in_replay() -> bool:
+	return _replay_attivo
 
 
 # ---------------------------------------------------------------- disposizione

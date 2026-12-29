@@ -12,6 +12,11 @@
 - IA a simulazione (3 livelli), partita con sole IA, LOG scaricabile.
 - Interfaccia: menu dei posti, plancia dello Spirito con le Presenze sulle caselle vere, elementi, Innati,
   mano di carte (le carte sono i comandi), terre selezionabili con bordo luminoso, anteprima grande delle carte.
+- Miniature Meshy animate (Esploratore, Dahan con camminata/attacco/morte; Villaggio, Città, Presenza, Flagello, nave).
+- Effetti dei Poteri sulla mappa (`scripts/vista/effetti_visivi.gd`): uno per elemento (Fuoco fiamme, Acqua cerchi
+  e spruzzi, Aria vortice, Terra scossa, Pianta radici, Animale artigliate, Sole raggio, Luna nebbia) e speciali
+  (Tsunami muro d'acqua, inondazione dalla costa, fulmine, tempesta, vortice che inghiotte, incubi, spettri della Paura).
+- Replay finale continuo («Rivedi la partita»): riusa tutta la coda di eventi, gli effetti non fermano il movimento.
 
 ## Semplificazioni da completare
 - Le carte Paura e le destinazioni di Spingi/Raduna sono decise in automatico anche per il giocatore umano.
@@ -22,7 +27,7 @@
 - La IA perde ancora presto: va rinforzata (log delle partite, strategie).
 
 ## Prossimi passi
-1. Miniature Meshy (una per tipo) con animazioni; effetti per elemento e speciali per le carte scenografiche.
-2. Carte e testi in italiano con grafica originale.
-3. Scelte manuali per Spingi/Raduna e carte Paura; Avversari e Scenari.
-4. Replay finale continuo; regolamento illustrato; tutorial passo passo.
+1. Carte e testi in italiano con grafica originale.
+2. Scelte manuali per Spingi/Raduna e carte Paura; Avversari e Scenari.
+3. Regolamento illustrato; tutorial passo passo.
+4. IA più forte (dai LOG delle partite).

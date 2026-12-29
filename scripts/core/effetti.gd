@@ -57,10 +57,16 @@ func esegui_carta(carta: Dictionary) -> void:
 
 
 func esegui_innato(innato: Dictionary) -> void:
+	var el_innato: Array = []
+	for lv in innato["livelli"]:
+		if s.soddisfa(spirito, lv["el"]):
+			for e in lv["el"]:
+				if e != "qualsiasi" and not e in el_innato:
+					el_innato.append(e)
 	if innato.has("effetto_visivo") and terra != "":
-		m.effetto(innato["effetto_visivo"], terra, [])
+		m.effetto(innato["effetto_visivo"], terra, el_innato)
 	elif terra != "":
-		m.effetto("potere", terra, [])
+		m.effetto("potere", terra, el_innato)
 	var attivi: Array = []
 	for lv in innato["livelli"]:
 		if s.soddisfa(spirito, lv["el"]):

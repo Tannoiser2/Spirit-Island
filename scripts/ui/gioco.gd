@@ -563,7 +563,9 @@ func _aggiorna_mano() -> void:
 	for c in box_mano.get_children():
 		c.queue_free()
 	var carte: Array = sp["giocate"] + sp["mano"]
-	var largh := clampf((get_viewport().get_visible_rect().size.x - 470) / maxf(1, carte.size()) - 8, 110, 165)
+	# larghezza disponibile accanto al pannello dello Spirito: cornice (8) + spazio (8) per carta, separatore 26
+	var n_carte := maxf(1, carte.size())
+	var largh := clampf((get_viewport().get_visible_rect().size.x - 460 - 26 - n_carte * 16) / n_carte, 64, 165)
 	var n_giocate: int = sp["giocate"].size()
 	for idx in carte.size():
 		var cid: String = carte[idx]
@@ -966,9 +968,27 @@ func _fine_partita(esito: String, motivo: String) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_child(_bottone("Rivedi la partita", func(): _replay(c, esito, motivo), 260))
 	h.add_child(_bottone("Scarica il LOG della partita", _scarica_log, 340))
 	h.add_child(_bottone("Nuova partita", func(): get_tree().reload_current_scene(), 240))
 	v.add_child(h)
+
+
+## Replay continuo di tutta la partita sulla mappa; a fine replay torna la schermata finale.
+func _replay(finestra: Control, esito: String, motivo: String) -> void:
+	finestra.queue_free()
+	var barra := PanelContainer.new()
+	barra.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	barra.offset_top = -80
+	barra.offset_bottom = -20
+	barra.offset_left = -160
+	barra.offset_right = 160
+	var b := _bottone("Interrompi il replay", func(): tavolo.ferma_replay(), 300)
+	barra.add_child(b)
+	radice.add_child(barra)
+	await tavolo.avvia_replay(2.5)
+	barra.queue_free()
+	_fine_partita(esito, motivo)
 
 
 func _scarica_log() -> void:

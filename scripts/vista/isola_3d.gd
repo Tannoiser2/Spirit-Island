@@ -172,6 +172,7 @@ func inonda(chiave: String, origine: Vector2, durata := 2.4) -> Tween:
 	sm.set_shader_parameter("raggio_max", r)
 	sm.set_shader_parameter("progresso", 0.0)
 	mi.material_override = sm
+	mi.add_to_group("acque_inondazione")
 	add_child(mi)
 	var tw := create_tween()
 	tw.tween_method(func(v): sm.set_shader_parameter("progresso", v), 0.0, 1.0, durata * 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -179,6 +180,13 @@ func inonda(chiave: String, origine: Vector2, durata := 2.4) -> Tween:
 	tw.tween_method(func(v): sm.set_shader_parameter("progresso", v), 1.0, 0.0, durata * 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tw.tween_callback(mi.queue_free)
 	return tw
+
+
+func togli_acque() -> void:
+	for n in get_tree().get_nodes_in_group("acque_inondazione"):
+		n.queue_free()
+	for k in terre:
+		terre[k]["materiale"].emission = Color.BLACK
 
 
 func _mesh_superficie(poli: PackedVector2Array, h: float) -> ArrayMesh:
