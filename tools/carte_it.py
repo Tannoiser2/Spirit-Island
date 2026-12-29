@@ -108,16 +108,20 @@ def maschera_scura(reg_bgr, soglia_scuro=150, sat=70):
 
 # ---------------------------------------------------------------- impaginazione del testo
 
-TOKEN = re.compile(r"\{(\w+)\}|\[|\]|\s+|[^\s\{\[\]]+")
+TOKEN = re.compile(r"\{(\w+)\}|\[|\]|\*|\s+|[^\s\{\[\]\*]+")
 
 
 def parole(testo):
     """Sequenza di (tipo, valore, corsivo): tipo 'p' parola, 'i' icona, 's' spazio."""
     out = []
     corsivo = False
+    grassetto = False
+    testo = testo.replace("[", "[(").replace("]", ")]")
     for m in TOKEN.finditer(testo):
         t = m.group(0)
-        if t == "[":
+        if t == "*":
+            grassetto = not grassetto
+        elif t == "[":
             corsivo = True
         elif t == "]":
             corsivo = False
@@ -126,21 +130,26 @@ def parole(testo):
         elif t.isspace():
             out.append(("s", " ", corsivo))
         else:
-            out.append(("p", t, corsivo))
+            out.append(("p", t, "b" if grassetto else corsivo))
     return out
+
+
+def fonte(fonti, stile):
+    if stile == "b":
+        return fonti["b"]
+    return fonti["i"] if stile else fonti["r"]
 
 
 def misura(pezzo, dim, fonti):
     tipo, v, cors = pezzo
     if tipo == "i":
         return icona(v, dim * 1.18).width + 2
-    f = fonti["i"] if cors else fonti["r"]
-    return f.getlength(v)
+    return fonte(fonti, cors).getlength(v)
 
 
 def impagina(testo, larghezza, dim):
     """Divide in righe; restituisce lista di righe (liste di pezzi) per ogni paragrafo."""
-    fonti = {"r": font(TESTO, dim), "i": font(TESTO_I, dim)}
+    fonti = {"r": font(TESTO, dim), "i": font(TESTO_I, dim), "b": font(TESTO_B, dim)}
     righe = []
     for par in testo.split("\n"):
         # una parola e l'icona/punteggiatura attaccata restano insieme
@@ -184,7 +193,7 @@ def disegna_righe(img, righe, fonti, dim, cx, y, interlinea):
                 ic = icona(v, dim * 1.18)
                 img.alpha_composite(ic, (round(x + 1), round(y + dim * 0.52 - ic.height / 2 + dim * 0.08)))
             elif tipo == "p":
-                d.text((x, y), v, font=fonti["i"] if cors else fonti["r"], fill=INCHIOSTRO)
+                d.text((x, y), v, font=fonte(fonti, cors), fill=INCHIOSTRO)
             x += w
         y += interlinea
     return y
@@ -231,34 +240,34 @@ def disegna_blocco(img, testo, x0, x1, y0, y1, dim_max=33):
 # ---------------------------------------------------------------- carta
 
 def sposta_banda(bgr, banda, it, carta, ytop, ybot):
-	"""La fascia «Se hai» sta dove la voleva il testo inglese: la sposta su o giù
-	(allungando la pergamena sopra e comprimendo la fascia sotto, o viceversa)
-	perché testo e soglia abbiano caratteri il più possibile grandi."""
-	def dims(b):
-		_, d1, _, _, _ = blocco(it["testo"], 436, b - 18 - (ytop + 4))
-		_, d2, _, _, _ = blocco(it["soglia"], 436, ybot - 4 - (b + 56), 30)
-		return min(d1, d2 * 1.08), d1, d2
-	migliore, mval = banda, dims(banda)[0]
-	for b in range(max(ytop + 80, banda - 160), min(ybot - 100, banda + 180) + 1, 4):
-		v = dims(b)[0]
-		if v > mval + 0.5 or (abs(v - mval) <= 0.5 and abs(b - banda) < abs(migliore - banda) and v >= mval):
-			migliore, mval = b, v
-	if migliore == banda:
-		return bgr, banda
-	d = migliore - banda
-	sopra = bgr[ytop:banda - 14, 140:610]
-	fascia = bgr[banda - 14:banda + 18, 140:610]
-	sotto = bgr[banda + 18:ybot, 140:610]
-	n_sopra = cv2.resize(sopra, (sopra.shape[1], sopra.shape[0] + d), interpolation=cv2.INTER_LINEAR)
-	n_sotto = cv2.resize(sotto, (sotto.shape[1], sotto.shape[0] - d), interpolation=cv2.INTER_LINEAR)
-	out = bgr.copy()
-	y = ytop
-	out[y:y + n_sopra.shape[0], 140:610] = n_sopra
-	y += n_sopra.shape[0]
-	out[y:y + fascia.shape[0], 140:610] = fascia
-	y += fascia.shape[0]
-	out[y:y + n_sotto.shape[0], 140:610] = n_sotto
-	return out, migliore
+    """La fascia «Se hai» sta dove la voleva il testo inglese: la sposta su o giù
+    (allungando la pergamena sopra e comprimendo la fascia sotto, o viceversa)
+    perché testo e soglia abbiano caratteri il più possibile grandi."""
+    def dims(b):
+        _, d1, _, _, _ = blocco(it["testo"], 436, b - 18 - (ytop + 4))
+        _, d2, _, _, _ = blocco(it["soglia"], 436, ybot - 4 - (b + 56), 30)
+        return min(d1, d2 * 1.08), d1, d2
+    migliore, mval = banda, dims(banda)[0]
+    for b in range(max(ytop + 80, banda - 160), min(ybot - 100, banda + 180) + 1, 4):
+        v = dims(b)[0]
+        if v > mval + 0.5 or (abs(v - mval) <= 0.5 and abs(b - banda) < abs(migliore - banda) and v >= mval):
+            migliore, mval = b, v
+    if migliore == banda:
+        return bgr, banda
+    d = migliore - banda
+    sopra = bgr[ytop:banda - 14, 140:610]
+    fascia = bgr[banda - 14:banda + 18, 140:610]
+    sotto = bgr[banda + 18:ybot, 140:610]
+    n_sopra = cv2.resize(sopra, (sopra.shape[1], sopra.shape[0] + d), interpolation=cv2.INTER_LINEAR)
+    n_sotto = cv2.resize(sotto, (sotto.shape[1], sotto.shape[0] - d), interpolation=cv2.INTER_LINEAR)
+    out = bgr.copy()
+    y = ytop
+    out[y:y + n_sopra.shape[0], 140:610] = n_sopra
+    y += n_sopra.shape[0]
+    out[y:y + fascia.shape[0], 140:610] = fascia
+    y += fascia.shape[0]
+    out[y:y + n_sotto.shape[0], 140:610] = n_sotto
+    return out, migliore
 
 
 def testo_centrato(img, testo, f, cx, y, colore, bordo=None, larghezza_bordo=0):
@@ -330,6 +339,9 @@ def rendi(carta, it, uscita):
         m[ytop:ybot, 146:604] = maschera_scura(bgr[ytop:ybot, 146:604])
     bgr = cancella(bgr, m, 6)
 
+    if soglia:
+        bgr, banda = sposta_banda(bgr, banda, it, carta, ytop, ybot)
+
     img = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)).convert("RGBA")
     if rossi:
         reg, rosso = rossi
@@ -369,15 +381,15 @@ def rendi(carta, it, uscita):
         testo_centrato(img, "SE HAI", fe2, 376, banda - 4, (70, 44, 26))
         # elementi della soglia
         el = carta["soglie"][0]["el"]
-        dim_el = 25
-        fn = font(TESTO_B, 27)
+        dim_el = 32
+        fn = font(TESTO_B, 33)
         pezzi = []
         for e, n in el.items():
             pezzi.append(("n", str(n)))
             pezzi.append(("e", e))
         larg = sum(fn.getlength(v) + 2 if t == "n" else dim_el + 10 for t, v in pezzi) + fn.getlength(":")
         x = 376 - larg / 2
-        ye = banda + 20
+        ye = banda + 18
         for t, v in pezzi:
             if t == "n":
                 ImageDraw.Draw(img).text((x, ye - 4), v, font=fn, fill=INCHIOSTRO)
@@ -395,6 +407,35 @@ def rendi(carta, it, uscita):
     img.convert("RGB").save(uscita, quality=84, optimize=True)
 
 
+ZONE_PAURA = [(214, 352), (470, 612), (722, 852)]
+
+
+def rendi_paura(carta, it, uscita):
+    """Carta Paura: titolo e i tre livelli di Terrore."""
+    sorg = os.path.join(RADICE, carta["immagine"].replace("res://", ""))
+    bgr = cv2.imread(sorg)
+    m = np.zeros(bgr.shape[:2], bool)
+    m[38:118, 50:590] = bgr[38:118, 50:590].min(axis=2) > 175
+    for a, b in ZONE_PAURA:
+        lum = cv2.cvtColor(bgr[a:b, 50:590], cv2.COLOR_BGR2GRAY)
+        m[a:b, 50:590] = lum < 135
+    bgr = cancella(bgr, m, 6)
+    img = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)).convert("RGBA")
+    for dim in range(42, 22, -1):
+        righe, f = titolo_in_righe(it["titolo"], 520, dim)
+        if len(righe) == 1 or (len(righe) == 2 and dim <= 34):
+            break
+    il = dim * 1.1
+    y = 76 - il * len(righe) / 2 - dim * 0.1
+    for r in righe:
+        testo_centrato(img, r, f, 320, y, (255, 252, 244), (60, 36, 20), 2)
+        y += il
+    for (a, b), testo in zip(ZONE_PAURA, it["livelli"]):
+        disegna_blocco(img, testo, 70, 570, a + 4, b - 6, 34)
+    os.makedirs(os.path.dirname(uscita), exist_ok=True)
+    img.convert("RGB").save(uscita, quality=84, optimize=True)
+
+
 def main():
     carte = json.load(open(os.path.join(RADICE, "dati", "poteri_base.json")))["carte"]
     testi = json.load(open(os.path.join(RADICE, "dati", "carte_it.json")))["carte"]
@@ -408,6 +449,13 @@ def main():
         it["_banda"] = bande.get(c["id"])
         cartella = os.path.basename(os.path.dirname(c["immagine"].replace("res://", "")))
         rendi(c, it, os.path.join(RADICE, "assets", "carte_it", cartella, c["id"] + ".jpg"))
+        print("ok", c["id"])
+    mazzi = json.load(open(os.path.join(RADICE, "dati", "mazzi_base.json")))
+    testi_p = json.load(open(os.path.join(RADICE, "dati", "carte_it.json")))["paura"]
+    for c in mazzi["paura"]:
+        if scelte and c["id"] not in scelte:
+            continue
+        rendi_paura(c, testi_p[c["id"]], os.path.join(RADICE, "assets", "carte_it", "paura", c["id"] + ".jpg"))
         print("ok", c["id"])
 
 

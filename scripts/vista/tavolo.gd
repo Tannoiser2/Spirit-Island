@@ -5,7 +5,7 @@ extends Node3D
 ## lo stesso flusso serve per il replay continuo a fine partita.
 
 signal coda_vuota
-signal fase_annunciata(nome: String, terreno: String)
+signal fase_annunciata(nome: String, terreno: String, dati: Dictionary)
 
 const SHADER_ACQUA := preload("res://scripts/vista/acqua.gdshader")
 const COLORE_ELEMENTO := {
@@ -135,8 +135,11 @@ func _anima(e: Evento) -> void:
 		Evento.Tipo.EFFETTO:
 			await _anima_effetto(d)
 		Evento.Tipo.FASE:
-			fase_annunciata.emit(d["nome"], d.get("terreno", ""))
-			await get_tree().create_timer(_t(0.25 if continuo else 0.7)).timeout
+			fase_annunciata.emit(d["nome"], d.get("terreno", ""), d)
+			var attesa := 0.7
+			if d["nome"] == "paura":
+				attesa = 2.8   # la carta Paura resta in vista prima dei suoi effetti
+			await get_tree().create_timer(_t(attesa * (0.4 if continuo else 1.0))).timeout
 		_:
 			pass
 

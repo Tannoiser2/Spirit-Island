@@ -390,5 +390,127 @@
    "titolo": "Dono della Marea",
    "testo": "Lo Spirito bersaglio guadagna 2 Energia e può Spingere 1 {vil} e fino a 2 {dah} da una delle sue terre.\nSe dei {dah} vengono Spinti nel tuo Oceano, puoi spostarli in una terra Costiera qualsiasi invece di Annegarli."
   }
+ },
+ "paura": {
+  "avoid_the_dahan": {
+   "titolo": "Evitare i Dahan",
+   "livelli": [
+    "Salta tutte le Azioni di Esplorazione nelle terre con almeno 2 {dah}.",
+    "Salta tutte le Azioni di Costruzione nelle terre dove i {dah} sono più numerosi di {vil}/{cit} [anche nelle terre senza {vil}/{cit}].",
+    "Salta le Azioni di Costruzione nelle terre con {dah}."
+   ]
+  },
+  "belief_takes_root": {
+   "titolo": "La Fede Mette Radici",
+   "livelli": [
+    "Le terre con {pre} hanno Difendi 2.",
+    "Le terre con {pre} hanno Difendi 2. Ogni Spirito guadagna 1 Energia per ogni suo Luogo Sacro in terre con Invasori.",
+    "Ogni giocatore sceglie una terra diversa. *In ciascuna:* Rimuovi Invasori fino a 2 Salute per {pre}."
+   ]
+  },
+  "dahan_enheartened": {
+   "titolo": "Dahan Rincuorati",
+   "livelli": [
+    "Ogni giocatore può Spingere 1 {dah} da una terra con Invasori o Radunare 1 {dah} in una terra con Invasori.",
+    "Ogni giocatore sceglie una terra diversa. *In ciascuna:* Raduna fino a 2 {dah}. 1 Danno se ci sono {dah}.",
+    "Ogni giocatore sceglie una terra diversa. *In ciascuna:* Raduna fino a 2 {dah}. 1 Danno per {dah}."
+   ]
+  },
+  "dahan_on_their_guard": {
+   "titolo": "Dahan all'Erta",
+   "livelli": [
+    "Le terre con {dah} hanno Difendi 1 per {dah}.",
+    "Le terre con {dah} hanno Difendi 1 + Difendi 1 per {dah}.",
+    "Le terre con {dah} hanno Difendi 2 per {dah}."
+   ]
+  },
+  "dahan_raid": {
+   "titolo": "Razzia dei Dahan",
+   "livelli": [
+    "Ogni giocatore sceglie una terra diversa con {dah}. *In ciascuna:* 1 Danno.",
+    "Ogni giocatore sceglie una terra diversa con {dah}. *In ciascuna:* 1 Danno per {dah}.",
+    "Ogni giocatore sceglie una terra diversa con {dah}. *In ciascuna:* 2 Danni per {dah}."
+   ]
+  },
+  "emigration_accelerates": {
+   "titolo": "L'Emigrazione Accelera",
+   "livelli": [
+    "Ogni giocatore Rimuove 1 {esp} da una terra Costiera.",
+    "Ogni giocatore Rimuove 1 {esp}/{vil} da una terra Costiera.",
+    "Ogni giocatore Rimuove 1 {esp}/{vil} da una terra qualsiasi."
+   ]
+  },
+  "fear_of_the_unseen": {
+   "titolo": "Paura dell'Invisibile",
+   "livelli": [
+    "Ogni giocatore Rimuove 1 {esp}/{vil} da una terra con un suo Luogo Sacro.",
+    "Ogni giocatore Rimuove 1 {esp}/{vil} da una terra con la sua {pre}.",
+    "Ogni giocatore Rimuove 1 {esp}/{vil} da una terra con la sua {pre}, oppure 1 {cit} da una terra con un suo Luogo Sacro."
+   ]
+  },
+  "isolation": {
+   "titolo": "Isolamento",
+   "livelli": [
+    "Ogni giocatore Rimuove 1 {esp}/{vil} da una terra in cui è l'unico Invasore.",
+    "Ogni giocatore Rimuove 1 {esp}/{vil} da una terra con 2 Invasori o meno.",
+    "Ogni giocatore Rimuove un Invasore da una terra con 2 Invasori o meno."
+   ]
+  },
+  "overseas_trade_seem_safer": {
+   "titolo": "I Commerci d'Oltremare Sembrano Più Sicuri",
+   "livelli": [
+    "Difendi 3 in tutte le terre Costiere.",
+    "Difendi 6 in tutte le terre Costiere. Salta tutte le Azioni di Costruzione nelle terre Costiere che Aggiungerebbero {cit}.",
+    "Difendi 9 in tutte le terre Costiere. Salta tutte le Azioni di Costruzione nelle terre Costiere."
+   ]
+  },
+  "retreat": {
+   "titolo": "Ritirata!",
+   "livelli": [
+    "Ogni giocatore può Spingere fino a 2 {esp} da una terra Interna.",
+    "Ogni giocatore può Spingere fino a 3 {esp}/{vil} da una terra Interna.",
+    "Ogni giocatore può Spingere un numero qualsiasi di {esp}/{vil} da una terra."
+   ]
+  },
+  "scapegoats": {
+   "titolo": "Capri Espiatori",
+   "livelli": [
+    "In ogni terra con {vil}: Distruggi 1 {esp} per {vil}.",
+    "In ogni terra con {vil}/{cit}: Distruggi 1 {esp} per {vil} e 2 {esp} per {cit}.",
+    "In ogni terra con {vil}/{cit}: Distruggi tutti gli {esp}. Distruggi 1 {vil} per {cit}."
+   ]
+  },
+  "seek_safety": {
+   "titolo": "Cercare Riparo",
+   "livelli": [
+    "Ogni giocatore può Spingere 1 {esp} in una terra con più {vil}/{cit} di quella da cui proviene.",
+    "Ogni giocatore può Radunare 1 {esp} in una terra con {vil}/{cit}, oppure 1 {vil} in una terra con {cit}.",
+    "Ogni giocatore può Rimuovere Invasori fino a 3 Salute da una terra senza {cit}."
+   ]
+  },
+  "tall_tales_of_savagery": {
+   "titolo": "Racconti di Ferocia",
+   "livelli": [
+    "Ogni giocatore Rimuove 1 {esp} da una terra con {dah}.",
+    "Ogni giocatore Rimuove 2 {esp} oppure 1 {vil} da una terra con {dah}.",
+    "In ogni terra con {dah}, Rimuovi 2 {esp} oppure 1 {vil}. Se ci sono almeno 2 {dah}, Rimuovi anche 1 {cit}."
+   ]
+  },
+  "trade_suffers": {
+   "titolo": "Il Commercio Soffre",
+   "livelli": [
+    "Salta tutte le Azioni di Costruzione nelle terre con {cit}.",
+    "Ogni giocatore può Declassare 1 {vil} in una terra Costiera.",
+    "Ogni giocatore può Declassare 1 {vil}/{cit} in una terra Costiera."
+   ]
+  },
+  "wary_of_the_interior": {
+   "titolo": "Diffidenza verso l'Interno",
+   "livelli": [
+    "Ogni giocatore Rimuove 1 {esp} da una terra Interna.",
+    "Ogni giocatore Rimuove 1 {esp}/{vil} da una terra Interna.",
+    "Ogni giocatore Rimuove 1 {esp}/{vil} da una terra qualsiasi."
+   ]
+  }
  }
 }

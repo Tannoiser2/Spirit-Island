@@ -636,6 +636,51 @@ func _mostra_anteprima(cid: String) -> void:
 	anteprima.visible = true
 
 
+## La carta Paura guadagnata compare grande sopra la mappa, poi sfuma mentre partono i suoi effetti.
+func _mostra_carta_paura(id: String, livello := 1) -> void:
+	var img := ""
+	for c in Dati.paura:
+		if c["id"] == id:
+			img = c["immagine"]
+	if img == "":
+		return
+	var tr := TextureRect.new()
+	tr.texture = load(img)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vp := get_viewport().get_visible_rect().size
+	var h := minf(vp.y * 0.62, 560.0)
+	tr.size = Vector2(h / 1.4, h)
+	tr.pivot_offset = tr.size / 2
+	tr.position = Vector2((vp.x - 440 - tr.size.x) / 2, (vp.y - tr.size.y) / 2 - 30)
+	tr.modulate.a = 0.0
+	tr.scale = Vector2(0.7, 0.7)
+	# cornice dorata sul livello di Terrore in vigore (zone della carta, in pixel su 896)
+	var zone := [[196, 356], [452, 614], [704, 856]]
+	var z: Array = zone[clampi(livello - 1, 0, 2)]
+	var cornice := Panel.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1.0, 0.85, 0.4, 0.10)
+	sb.border_color = Color(1.0, 0.8, 0.3, 0.95)
+	sb.set_border_width_all(4)
+	sb.set_corner_radius_all(8)
+	cornice.add_theme_stylebox_override("panel", sb)
+	cornice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var k := h / 896.0
+	cornice.position = Vector2(30 * k, z[0] * k)
+	cornice.size = Vector2(580 * k, (z[1] - z[0]) * k)
+	tr.add_child(cornice)
+	radice.add_child(tr)
+	var v := maxf(0.2, tavolo.velocita)
+	var tw := create_tween()
+	tw.tween_property(tr, "modulate:a", 1.0, 0.3 / v)
+	tw.parallel().tween_property(tr, "scale", Vector2.ONE, 0.3 / v).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(2.1 / v)
+	tw.tween_property(tr, "modulate:a", 0.0, 0.4 / v)
+	tw.tween_callback(tr.queue_free)
+
+
 func _premi_carta(cid: String) -> void:
 	_premuta = cid
 	await get_tree().create_timer(0.45).timeout
@@ -699,10 +744,13 @@ func _nome_bersaglio(b: String) -> String:
 	return b
 
 
-func _annuncia_fase(nome: String, _terreno: String) -> void:
+func _annuncia_fase(nome: String, _terreno: String, dati: Dictionary = {}) -> void:
 	if banner == null:
 		return
 	var testo: String = Descrizioni.FASI.get(nome, nome)
+	if nome == "paura" and dati.has("carta"):
+		testo += " - Livello di Terrore %s" % ["I", "II", "III"][clampi(int(dati.get("livello", 1)) - 1, 0, 2)]
+		_mostra_carta_paura(dati["carta"], int(dati.get("livello", 1)))
 	if nome in ["esplora", "costruisci", "devasta"]:
 		var slot := {"esplora": partita.s().slot_esplora, "costruisci": partita.s().slot_costruisci, "devasta": partita.s().slot_devasta}
 		var terreni: Array = []

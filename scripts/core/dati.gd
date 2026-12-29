@@ -31,6 +31,13 @@ static func carica() -> void:
 	regole_speciali = s["regole_speciali"]
 	var m: Dictionary = _json("res://dati/mazzi_base.json")
 	paura = m["paura"]
+	var it_p: Dictionary = _json("res://dati/carte_it.json").get("paura", {})
+	for c in paura:
+		c["nome"] = it_p.get(c["id"], {}).get("titolo", c["nome_en"])
+		var img_p := "res://assets/carte_it/paura/%s.jpg" % c["id"]
+		if ResourceLoader.exists(img_p):
+			c["immagine_en"] = c["immagine"]
+			c["immagine"] = img_p
 	invasori = m["invasori"]
 	mazzo_invasori = m["mazzo_invasori"]
 	isole = _json("res://dati/isole_base.json")["isole"]
