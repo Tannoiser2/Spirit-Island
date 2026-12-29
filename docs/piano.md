@@ -20,6 +20,8 @@
   titolo, etichette, bersaglio, testo e soglia riscritti sulla pergamena ricostruita, con le icone delle carte.
 - Carte Paura in italiano (mostrate grandi in partita col livello di Terrore evidenziato) e plance degli 8 Spiriti
   in italiano (`tools/plance_it.py` + `dati/plance_it.json`: etichette, Innati e regole speciali).
+- Regolamento illustrato in italiano (14 pagine, menu e pulsante «Regole» in partita) e tutorial passo passo
+  (partita guidata col Fiume: spiegazione di ogni fase la prima volta e consiglio dell'IA evidenziato a ogni scelta).
 - Replay finale continuo («Rivedi la partita»): riusa tutta la coda di eventi, gli effetti non fermano il movimento.
 
 ## Semplificazioni da completare
@@ -34,5 +36,5 @@
 ## Prossimi passi
 1. Carte Invasore, Avversari e Scenari in italiano.
 2. Avversari e Scenari; disposizioni per 3-4 Spiriti.
-3. Regolamento illustrato; tutorial passo passo.
+3. Isola 3D realistica (montagne, paludi, foreste, acqua vere) ed effetti credibili; Città e Villaggi nuovi.
 4. IA più forte (dai LOG delle partite).

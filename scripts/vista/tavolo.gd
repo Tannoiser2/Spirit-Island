@@ -28,6 +28,8 @@ var _coda: Array = []
 var _in_corso := false
 ## Nel replay continuo gli effetti partono ma non fermano il movimento.
 var continuo := false
+## Tutorial: chiamato (e atteso) all'inizio di ogni fase e al primo Flagello.
+var gancio: Callable
 var effetti: EffettiVisivi
 
 
@@ -122,6 +124,8 @@ func _anima(e: Evento) -> void:
 	match e.tipo:
 		Evento.Tipo.AGGIUNGI:
 			await _anima_aggiungi(d)
+			if d["tipo"] == "flagello" and gancio.is_valid() and not continuo:
+				await gancio.call("flagello")
 		Evento.Tipo.SPOSTA:
 			await _anima_sposta(d["id"], d["verso"])
 		Evento.Tipo.DISTRUGGI, Evento.Tipo.RIMUOVI:
@@ -136,6 +140,8 @@ func _anima(e: Evento) -> void:
 			await _anima_effetto(d)
 		Evento.Tipo.FASE:
 			fase_annunciata.emit(d["nome"], d.get("terreno", ""), d)
+			if gancio.is_valid() and not continuo:
+				await gancio.call(d["nome"])
 			var attesa := 0.7
 			if d["nome"] == "paura":
 				attesa = 2.8   # la carta Paura resta in vista prima dei suoi effetti

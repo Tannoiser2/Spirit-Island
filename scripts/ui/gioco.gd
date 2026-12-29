@@ -244,9 +244,148 @@ func _mostra_menu() -> void:
 	var inizia := _bottone("Inizia la partita", _avvia_partita, 320)
 	inizia.add_theme_font_override("font", font_titolo)
 	inizia.add_theme_font_size_override("font_size", 28)
-	var c := CenterContainer.new()
+	var c := HBoxContainer.new()
+	c.alignment = BoxContainer.ALIGNMENT_CENTER
+	c.add_theme_constant_override("separation", 18)
 	c.add_child(inizia)
+	var tut := _bottone("Tutorial", _avvia_tutorial, 220)
+	tut.add_theme_font_override("font", font_titolo)
+	tut.add_theme_font_size_override("font_size", 24)
+	c.add_child(tut)
+	var reg := _bottone("Regolamento", _apri_regolamento, 240)
+	reg.add_theme_font_override("font", font_titolo)
+	reg.add_theme_font_size_override("font_size", 24)
+	c.add_child(reg)
 	v.add_child(c)
+
+
+# ---------------------------------------------------------------- tutorial
+
+signal tut_continua
+var tutorial := false
+var tut_passi: Dictionary = {}
+var tut_visti: Dictionary = {}
+var tut_box: PanelContainer
+var tut_titolo: Label
+var tut_testo: RichTextLabel
+var tut_avanti: Button
+var ia_tut: Ia
+var pannello_vd: VBoxContainer
+
+
+## Partita guidata: il Fiume, isola A, preparazione sempre uguale.
+func _avvia_tutorial() -> void:
+	tutorial = true
+	tut_passi = JSON.parse_string(FileAccess.get_file_as_string("res://dati/tutorial.json"))["passi"]
+	ia_tut = Ia.new(3)
+	_posti[0]["tipo"].selected = 0
+	_posti[0]["spirito"].selected = _posti[0]["lista"].find("river_surges_in_sunlight")
+	_posti[1]["tipo"].selected = 4
+	_avvia_partita()
+	tavolo.gancio = _tut_fase
+
+
+func _crea_tut_box() -> void:
+	tut_box = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.93, 0.86, 0.68, 0.97)
+	sb.border_color = Color(0.55, 0.36, 0.16)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 12
+	tut_box.add_theme_stylebox_override("panel", sb)
+	# nel pannello dello Spirito, sotto i comandi: non copre la mappa né le finestre di scelta
+	pannello_vd.add_child(tut_box)
+	pannello_vd.move_child(tut_box, box_azioni.get_index() + 1)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	tut_box.add_child(v)
+	tut_titolo = Label.new()
+	tut_titolo.add_theme_font_override("font", font_titolo)
+	tut_titolo.add_theme_font_size_override("font_size", 21)
+	tut_titolo.add_theme_color_override("font_color", Color(0.35, 0.18, 0.06))
+	tut_titolo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tut_titolo.custom_minimum_size = Vector2(360, 0)
+	v.add_child(tut_titolo)
+	tut_testo = RichTextLabel.new()
+	tut_testo.bbcode_enabled = true
+	tut_testo.fit_content = true
+	tut_testo.scroll_active = false
+	tut_testo.custom_minimum_size = Vector2(360, 0)
+	tut_testo.add_theme_font_override("normal_font", load("res://assets/font/Philosopher-Regular.ttf"))
+	tut_testo.add_theme_font_override("bold_font", load("res://assets/font/Philosopher-Bold.ttf"))
+	tut_testo.add_theme_font_size_override("normal_font_size", 17)
+	tut_testo.add_theme_font_size_override("bold_font_size", 17)
+	tut_testo.add_theme_color_override("default_color", Color(0.17, 0.11, 0.06))
+	v.add_child(tut_testo)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	v.add_child(h)
+	tut_avanti = _bottone("Ho capito", func(): tut_continua.emit(), 160)
+	h.add_child(tut_avanti)
+	h.add_child(_bottone("Basta consigli", _chiudi_tutorial, 190))
+
+
+func _chiudi_tutorial() -> void:
+	tutorial = false
+	tavolo.gancio = Callable()
+	if tut_box:
+		tut_box.visible = false
+	tut_continua.emit()
+
+
+## Mostra il passo (la prima volta) e l'eventuale consiglio; con attendi aspetta «Ho capito».
+func _tut(chiave: String, consiglio := "", attendi := false) -> void:
+	if not tutorial:
+		return
+	if tut_box == null:
+		_crea_tut_box()
+	var testo := ""
+	var titolo := ""
+	if tut_passi.has(chiave) and not tut_visti.has(chiave):
+		tut_visti[chiave] = true
+		titolo = tut_passi[chiave]["titolo"]
+		testo = tut_passi[chiave]["testo"]
+	if testo == "" and consiglio == "":
+		tut_box.visible = false
+		return
+	if consiglio != "":
+		testo += ("\n\n" if testo != "" else "") + "[color=#7a3d0c][b]Consiglio dell'IA:[/b][/color] " + consiglio
+	if titolo == "":
+		titolo = "Consiglio"
+	var re := RegEx.new()
+	re.compile("\\*\\*(.+?)\\*\\*")
+	tut_titolo.text = titolo
+	tut_testo.text = re.sub(testo, "[b]$1[/b]", true)
+	tut_box.visible = true
+	lbl_registro.visible = false
+	tut_avanti.visible = attendi
+	if attendi:
+		await tut_continua
+		if tut_box:
+			tut_box.visible = false
+			lbl_registro.visible = true
+
+
+func _tut_fase(nome: String) -> void:
+	if not tutorial:
+		return
+	if nome == "crescita" and partita.s().turno == 2 and not tut_visti.has("turno2"):
+		await _tut("turno2", "", true)
+	if nome in ["invasori", "esplora", "costruisci", "devasta", "paura", "tempo", "flagello"] and not tut_visti.has(nome):
+		await _tut(nome, "", true)
+
+
+func _nome_carta(cid: String) -> String:
+	return Dati.poteri[cid]["nome"] if Dati.poteri.has(cid) else cid
+
+
+func _apri_regolamento() -> void:
+	var r := Regolamento.new(font_titolo)
+	radice.add_child(r)
 
 
 func _avvia_partita() -> void:
@@ -269,11 +408,14 @@ func _avvia_partita() -> void:
 	var lettere := ["A", "B", "C", "D"]
 	lettere.shuffle()
 	lettere = lettere.slice(0, spiriti.size())
+	if tutorial:
+		lettere = ["A"]
+		seed(7)
 	partita = Partita.new()
 	tavolo.istantaneo = true
 	partita.m.evento_applicato.connect(tavolo.accoda)
 	tavolo.prepara(Dati.isole, lettere)
-	partita.prepara(spiriti, lettere)
+	partita.prepara(spiriti, lettere, 7 if tutorial else -1)
 	tavolo.istantaneo = false
 	partita.m.evento_applicato.connect(_su_evento)
 	tavolo.coda_vuota.connect(aggiorna_hud)
@@ -334,6 +476,9 @@ func _crea_hud() -> void:
 	v2.add_child(lbl_paura)
 	v2.add_child(lbl_flagello)
 	h.add_child(v2)
+	var b_reg := _bottone("Regole", _apri_regolamento, 110)
+	b_reg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(b_reg)
 
 	# pannello dello Spirito (destra)
 	var destra := PanelContainer.new()
@@ -382,6 +527,7 @@ func _crea_hud() -> void:
 	box_azioni = HBoxContainer.new()
 	box_azioni.add_theme_constant_override("separation", 8)
 	vd.add_child(box_azioni)
+	pannello_vd = vd
 	var spazio := Control.new()
 	spazio.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vd.add_child(spazio)
@@ -812,6 +958,12 @@ func _rispondi(valore) -> void:
 
 
 func chiedi_crescita(sid: String, opzioni: Array) -> int:
+	var consiglio_i := -1
+	if tutorial:
+		if not tut_visti.has("intro"):
+			await _tut("intro", "", true)
+			await _tut("mappa", "", true)
+		consiglio_i = ia_tut.scegli_crescita(partita, sid, opzioni)
 	_prepara_scelta(sid, "crescita", "Crescita: scegli un'opzione")
 	var sempre: Array = Dati.spiriti[sid].get("crescita_sempre", [])
 	if not sempre.is_empty():
@@ -824,8 +976,25 @@ func chiedi_crescita(sid: String, opzioni: Array) -> int:
 		var b := _bottone(Descrizioni.crescita(opzioni[i]), func(): _rispondi(i), 250)
 		b.custom_minimum_size = Vector2(250, 150)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if i == consiglio_i:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0.32, 0.22, 0.1, 0.95)
+			sb.border_color = Color(1.0, 0.8, 0.3)
+			sb.set_border_width_all(4)
+			sb.set_corner_radius_all(8)
+			b.add_theme_stylebox_override("normal", sb)
 		riga.add_child(b)
-	return await scelta_fatta
+	if consiglio_i >= 0:
+		_tut("crescita", "l'opzione bordata d'oro: %s." % Descrizioni.crescita(opzioni[consiglio_i]).replace("\n", ", "))
+	var r = await scelta_fatta
+	_tut_nascondi()
+	return r
+
+
+func _tut_nascondi() -> void:
+	if tut_box and not tut_avanti.visible:
+		tut_box.visible = false
+		lbl_registro.visible = true
 
 
 func chiedi_presenza(sid: String, origini: Array, terre: Array) -> Array:
@@ -838,7 +1007,14 @@ func chiedi_presenza(sid: String, origini: Array, terre: Array) -> Array:
 	_testo_presenza()
 	tavolo.isola.evidenzia(terre)
 	aggiorna_hud()
-	return await scelta_fatta
+	if tutorial:
+		var c: Array = ia_tut.scegli_presenza(partita, sid, origini, terre)
+		if c.size() == 2:
+			var tr := {"energia": "dalla traccia dell'Energia", "giocate": "dalla traccia delle carte", "distrutta": "fra le Presenze distrutte"}
+			_tut("presenza", "prendi il disco %s e mettilo in %s." % [tr.get(c[0], c[0]), _nome_bersaglio(c[1])])
+	var r = await scelta_fatta
+	_tut_nascondi()
+	return r
 
 
 func _testo_presenza() -> void:
@@ -883,7 +1059,13 @@ func chiedi_carte_da_giocare(sid: String) -> Array:
 	selezione = []
 	_prepara_scelta(sid, "carte", "Scegli le carte Potere da giocare in questo turno (tocca le carte), poi conferma")
 	box_azioni.add_child(_bottone("Gioca le carte scelte", func(): _rispondi(selezione.duplicate()), 300))
-	return await scelta_fatta
+	if tutorial:
+		var cs: Array = ia_tut.scegli_carte_da_giocare(partita, sid)
+		var nomi: Array = cs.map(func(c): return _nome_carta(c))
+		_tut("carte", ("gioca " + ", ".join(nomi) + ".") if not nomi.is_empty() else "in questo turno conviene non giocare carte.")
+	var r = await scelta_fatta
+	_tut_nascondi()
+	return r
 
 
 func chiedi_potere(sid: String, disp: Array):
@@ -893,7 +1075,16 @@ func chiedi_potere(sid: String, disp: Array):
 	poteri_disp = disp
 	box_azioni.add_child(_bottone("Fine dei Poteri %s" % fase_nome, func(): _rispondi(null), 320))
 	aggiorna_hud()
-	return await scelta_fatta
+	if tutorial:
+		var v = ia_tut.scegli_potere(partita, sid, disp)
+		var cons := "premi Fine dei Poteri %s." % fase_nome
+		if v != null:
+			var pot: Dictionary = partita.dati_potere(sid, v)
+			cons = "usa %s." % pot.get("nome", pot.get("nome_en", ""))
+		_tut("veloci" if fase_nome == "Veloci" else "lenti", cons)
+	var r = await scelta_fatta
+	_tut_nascondi()
+	return r
 
 
 func chiedi_bersaglio(sid: String, voce: Dictionary, bersagli: Array) -> String:
@@ -907,14 +1098,22 @@ func chiedi_bersaglio(sid: String, voce: Dictionary, bersagli: Array) -> String:
 		_prepara_scelta(sid, "bersaglio_terra", "%s: tocca la terra bersaglio illuminata" % nome)
 		terre_valide = bersagli
 		tavolo.isola.evidenzia(bersagli, Color(1.0, 0.6, 0.25))
-	return await scelta_fatta
+	if tutorial:
+		var b: String = ia_tut.scegli_bersaglio(partita, sid, voce, bersagli)
+		_tut("bersaglio", "%s." % _nome_bersaglio(b))
+	var r = await scelta_fatta
+	_tut_nascondi()
+	return r
 
 
 func chiedi_terra(sid: String, terre: Array, testo: String) -> String:
 	_prepara_scelta(sid, "terra_scelta", testo)
 	terre_valide = terre
 	tavolo.isola.evidenzia(terre, Color(0.55, 0.9, 1.0))
-	return await scelta_fatta
+	_tut("terra_scelta")
+	var r = await scelta_fatta
+	_tut_nascondi()
+	return r
 
 
 func chiedi_opzione(sid: String, pot: Dictionary, n: int) -> int:
