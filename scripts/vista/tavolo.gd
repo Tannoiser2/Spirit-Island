@@ -277,6 +277,8 @@ func _costruzione(n: Node3D, durata: float) -> void:
 	tw.tween_property(n, "scale", Vector3(1.08, 0.94, 1.08) * k0, _t(0.08))
 	tw.tween_property(n, "scale", Vector3.ONE * k0, _t(0.1))
 	_polvere(n.global_position, Color(0.75, 0.68, 0.55), 18)
+	if not isola.vista_2d:
+		effetti.cantiere(n.global_position, n.name == "citta")
 	await tw.finished
 
 
@@ -381,6 +383,9 @@ func _anima_danno(d: Dictionary) -> void:
 			for id in ordine_in_terra.get(terra, []):
 				if nodi.has(id) and nodi[id].name == "esploratore":
 					dur = maxf(dur, Pezzi3D.anima(nodi[id], "attacco", velocita * 1.5) * 0.6)
+		if d.get("causa", "") == "devastazione" and not isola.vista_2d:
+			effetti.velocita = velocita
+			dur = maxf(dur, effetti.devastazione(terra, int(d.get("quantita", 2))) * (0.5 if continuo else 0.8))
 		var tw := isola.lampeggia(terra, Color(0.9, 0.15, 0.1) * 0.55, _t(0.55))
 		await tw.finished
 		if dur > 0.55:

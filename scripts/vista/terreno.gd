@@ -302,12 +302,21 @@ static func _multi(mesh: Mesh, trasf: Array) -> MultiMeshInstance3D:
 
 
 ## Punti sparsi nella terra, lontani dai bordi e dalle piazzole.
+## Su iPad e telefoni meno vegetazione: stessa resa, metà degli oggetti da disegnare.
+static func mobile() -> bool:
+	return OS.has_feature("web_ios") or OS.has_feature("web_android") or OS.has_feature("mobile")
+
+
+static func fattore_densita() -> float:
+	return 0.55 if mobile() else 1.0
+
+
 static func _punti(t: Dictionary, densita: float, rng: RandomNumberGenerator, filtro: Callable = Callable()) -> Array:
 	var poli: PackedVector2Array = t["poligono"]
 	var bb := Rect2(poli[0], Vector2.ZERO)
 	for v in poli:
 		bb = bb.expand(v)
-	var quanti := int(bb.get_area() * densita)
+	var quanti := int(bb.get_area() * densita * fattore_densita())
 	var r: Array = []
 	for i in quanti:
 		var q := Vector2(rng.randf_range(bb.position.x, bb.end.x), rng.randf_range(bb.position.y, bb.end.y))

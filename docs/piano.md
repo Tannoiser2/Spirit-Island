@@ -40,12 +40,18 @@
   Dono della Marea, Potere Intrecciato, Sciogliere i Legami (soglia), Gli Alberi e le Pietre Parlano di Guerra (soglia),
   Vendetta dei Morti, Gli Spiriti Possono Ancora Sognare (rivela la prossima carta Paura).
 
+- Correzioni: il Flagello tolto dall'isola torna sulla carta Flagello (regola); cache delle simulazioni dell'IA che
+  confondeva stati diversi; l'IA guarda la carta che pescherebbe e non accumula Energia inutile.
+- Effetti: Devastazione con roghi, fumo nero e cenere; Costruzione con assi e pietre che volano; su iPad
+  metà vegetazione, ombre più leggere e niente MSAA.
+
 ## Semplificazioni da completare
 - Insurrezione dei Dahan: il Danno delle incursioni arriva a ogni spostamento (non a Potere finito); con 3-4 plance le
   terre interne di «Proteggere il cuore» sono quelle che toccano più terre delle altre plance.
 - Potere Intrecciato: le carte guadagnate sono Minori e il dono reciproco di un Potere della soglia non c'è;
   Dono della Marea spinge solo il Villaggio (i Dahan, facoltativi, restano).
-- La IA perde ancora presto: va rinforzata (log delle partite, strategie).
+- La IA perde ancora quasi sempre per Flagello in 5-8 turni (1 su 16 vince da sola): serve una ricerca su più turni
+  o un addestramento dai LOG, non bastano i ritocchi dei pesi.
 
 ## Prossimi passi
 1. Carte Invasore, Avversari e Scenari in italiano.

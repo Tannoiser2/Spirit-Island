@@ -149,6 +149,11 @@ func _crea_ambiente() -> void:
 	sole.light_energy = 0.8
 	sole.shadow_enabled = true
 	sole.shadow_blur = 2.0
+	if Terreno.mobile():
+		# su iPad: ombre più leggere (mappa più piccola) e niente MSAA, per restare fluidi
+		sole.directional_shadow_max_distance = 40.0
+		RenderingServer.directional_shadow_atlas_set_size(2048, true)
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 	sole.rotation_degrees = Vector3(-52, -35, 0)
 	add_child(sole)
 	camera = CameraTocco.new()

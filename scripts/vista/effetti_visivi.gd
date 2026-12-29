@@ -246,6 +246,61 @@ func fuoco(k: String) -> float:
 	return _t(durata)
 
 
+## Devastazione degli Invasori: campi e boschi della terra prendono fuoco attorno agli abitati,
+## colonne di fumo nero, cenere e un velo bruciato sulla terra. Più Danno, più roghi.
+func devastazione(k: String, danno: int) -> float:
+	Terreno._prepara()
+	var r := _raggio(k)
+	var c := _centro(k)
+	var durata := 1.6
+	var roghi := clampi(2 + danno, 3, 10)
+	for i in roghi:
+		var q := _punto_a_caso(k)
+		var fi := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(1, 1)
+		quad.center_offset = Vector3(0, 0.5, 0)
+		fi.mesh = quad
+		var sm := ShaderMaterial.new()
+		sm.shader = preload("res://scripts/vista/fiamma.gdshader")
+		sm.set_shader_parameter("rumore", Terreno._tex)
+		sm.set_shader_parameter("seme", randf() * 10.0)
+		fi.material_override = sm
+		fi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(fi)
+		fi.position = q
+		var dim := randf_range(0.18, 0.32)
+		fi.scale = Vector3(dim * 0.6, 0.01, 1)
+		var tw := create_tween()
+		tw.tween_interval(_t(i * 0.06))
+		tw.tween_property(fi, "scale", Vector3(dim * 0.6, dim, 1), _t(0.25)).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(_t(durata * 0.5))
+		tw.tween_property(fi, "scale", Vector3(dim * 0.3, 0.01, 1), _t(0.4))
+		tw.tween_callback(fi.queue_free)
+		# fumo nero e denso: si capisce da lontano dove si devasta
+		_particelle(q + Vector3(0, dim * 0.7, 0), Vector3(0.03, 0.02, 0.03), 12, 2.4,
+			[Color(0.08, 0.07, 0.07, 0.0), Color(0.12, 0.11, 0.1, 0.7), Color(0.3, 0.29, 0.28, 0.0)],
+			Vector2(0.18, 0.4), Vector3.UP, 10.0, Vector3(0.06, 0.04, 0), 0.08, durata, false)
+	# cenere che ricade
+	_particelle(c + Vector3(0, 0.6, 0), Vector3(r, 0.1, r), 30, 1.8,
+		[Color(0.35, 0.33, 0.3, 0.0), Color(0.3, 0.28, 0.26, 0.6), Color(0.2, 0.19, 0.18, 0.0)],
+		Vector2(0.05, 0.15), Vector3.DOWN, 40.0, Vector3(0, -0.1, 0), 0.015, durata)
+	_luce(c, Color(1, 0.4, 0.12), 0.9, _t(durata))
+	isola.lampeggia(k, Color(0.28, 0.06, 0.02), _t(durata + 0.4))
+	return _t(durata)
+
+
+## Cantiere: assi e pietre volano attorno all'edificio che sale, con un anello di polvere.
+func cantiere(pos: Vector3, citta: bool) -> void:
+	var col := [Color(0.62, 0.6, 0.56, 1), Color(0.55, 0.52, 0.48, 0.9), Color(0.4, 0.38, 0.35, 0)] if citta \
+		else [Color(0.55, 0.38, 0.2, 1), Color(0.48, 0.32, 0.16, 0.9), Color(0.35, 0.24, 0.12, 0)]
+	_particelle(pos + Vector3(0, 0.08, 0), Vector3(0.12, 0.02, 0.12), 16, 0.9, col,
+		Vector2(0.35, 0.8), Vector3.UP, 55.0, Vector3(0, -1.6, 0), 0.025, 0.9)
+	_particelle(pos + Vector3(0, 0.03, 0), Vector3(0.05, 0.01, 0.05), 22, 1.0,
+		[Color(0.78, 0.72, 0.6, 0.0), Color(0.75, 0.7, 0.6, 0.5), Color(0.7, 0.66, 0.58, 0.0)],
+		Vector2(0.3, 0.6), Vector3(0, 0.15, 0), 85.0, Vector3.ZERO, 0.06, 1.0, false)
+
+
 ## Lava: la terra si spacca e dalle crepe esce roccia fusa incandescente, con bolle, fumo e bagliore.
 func lava(k: String) -> float:
 	var durata := 2.6

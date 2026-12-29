@@ -26,7 +26,8 @@ static func valuta(st: Stato) -> float:
 			danno += st.danno_di(p["tipo"])
 			salute += st.salute_residua(p)
 		v -= salute * 0.6
-		v -= st.conta(k, "villaggio") * 1.0 + st.conta(k, "citta") * 1.8
+		# gli edifici crescono e devastano ogni turno: pesano più della loro sola Salute
+		v -= st.conta(k, "villaggio") * 2.4 + st.conta(k, "citta") * 3.8
 		if in_dev and danno > 0 and not st.salta_azione(k, "devasta"):
 			var minaccia := danno - int(st.difese.get(k, 0))
 			if minaccia >= 2:
@@ -40,13 +41,18 @@ static func valuta(st: Stato) -> float:
 		if not in_dev and not in_cos and danno >= 2:
 			v -= 0.8
 		v -= st.conta(k, "flagello") * 3.0
-		v += st.conta(k, "dahan") * 1.2
+		v += st.conta(k, "dahan") * 1.6
 		for p in st.pezzi_in(k, "presenza"):
 			v += 2.5
-	v += st.paura * 1.0 + (st.paura_risolte + st.paura_da_risolvere.size()) * st.paura_per_carta * 1.0
+	v += (st.paura + (st.paura_risolte + st.paura_da_risolvere.size()) * st.paura_per_carta) * 1.4
 	v += st.flagello_carta * 8.0
+	# con poco Flagello rimasto ogni altro Flagello pesa molto di più
+	if st.flagello_carta <= 3:
+		v -= (4 - st.flagello_carta) * 12.0
 	for sid in st.ordine_spiriti:
-		v += int(st.spiriti[sid]["energia"]) * 0.4
+		# l'Energia serve finché si spende: oltre 5 vale poco (niente accumulo inutile)
+		var e := int(st.spiriti[sid]["energia"])
+		v += mini(e, 5) * 0.35 + maxi(0, e - 5) * 0.05
 	if st.vittoria != "":
 		v += 1000.0
 	if st.sconfitta != "":
@@ -114,7 +120,11 @@ static var _cache_base := {}
 
 
 static func base_futura(p: Partita, lento: bool = false) -> float:
-	var chiave := "%d_%d_%s_%s" % [p.m.registro.size(), p.s().turno, p.s().fase, lento]
+	# la chiave deve distinguere anche le copie simulate (che non allungano il registro)
+	var en := 0
+	for x in p.s().ordine_spiriti:
+		en += int(p.s().spiriti[x]["energia"]) * 31 + p.s().terre_con_presenza(x).size()
+	var chiave := "%d_%d_%d_%d_%s_%s_%d" % [p.m.get_instance_id(), p.m.registro.size(), p.s().prossimo_id, p.s().turno, p.s().fase, lento, en]
 	if not _cache_base.has(chiave):
 		if _cache_base.size() > 8:
 			_cache_base.clear()
@@ -187,7 +197,15 @@ func _crescita_simulata(p: Partita, sid: String, opzioni: Array) -> int:
 					if not sp2["scarti"].is_empty():
 						sp2["mano"].append(sp2["scarti"].pop_back())
 				"carta_potere":
-					extra += 2.0
+					# si guarda davvero quale carta arriverebbe (si sceglie fra le prime 4 dei Minori)
+					var pesca: Array = st2.mazzo_minori.slice(0, 4)
+					if not pesca.is_empty():
+						var cm: String = pesca[0]
+						for c in pesca:
+							if valore_statico(st2, sid, c) > valore_statico(st2, sid, cm):
+								cm = c
+						sp2["mano"].append(cm)
+					extra += 1.5
 				"energia":
 					sp2["energia"] = int(sp2["energia"]) + int(a["n"])
 				"giocata_extra":
@@ -204,7 +222,12 @@ func _crescita_simulata(p: Partita, sid: String, opzioni: Array) -> int:
 		var combo := scegli_carte_da_giocare(p2, sid)
 		var v := extra + _ultimo_valore_combo + int(sp2["energia"]) * 0.1
 		# a lungo andare contano energia e carte giocabili per turno
-		v += st2.energia_per_turno(sid) * 0.6 + st2.giocate_per_turno(sid) * 0.9
+		# ogni casella scoperta sulla plancia vale per tutto il resto della partita: nei primi turni pesa molto
+		var resto: float = clampf(9.0 - float(st2.turno), 2.0, 8.0)
+		v += st2.energia_per_turno(sid) * 0.45 * resto + st2.giocate_per_turno(sid) * 0.6 * resto
+		# poche carte fra mano e scarti: una carta nuova vale di più
+		if int(sp2["mano"].size()) + int(sp2["scarti"].size()) < 7:
+			v += extra * 0.5
 		v += randf() * 0.2
 		if v > best:
 			best = v
@@ -359,7 +382,7 @@ func scegli_carte_da_giocare(p: Partita, sid: String) -> Array:
 		if costo > energia:
 			continue
 		tot += _bonus_innati(p, sid, combo, cache_innati)
-		tot += (energia - costo) * 0.15
+		tot += mini(energia - costo, 3) * 0.08
 		if tot > best:
 			best = tot
 			migliore = combo

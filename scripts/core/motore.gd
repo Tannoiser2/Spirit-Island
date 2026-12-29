@@ -32,6 +32,9 @@ func applica(e: Evento) -> void:
 				"danno": 0, "spirito": d.get("spirito", "")}
 		Evento.Tipo.RIMUOVI, Evento.Tipo.DISTRUGGI:
 			stato.pezzi.erase(d["id"])
+			# il Flagello tolto dall'isola torna sulla carta Flagello
+			if d.get("tipo", "") == "flagello" and stato.fase != "preparazione":
+				stato.flagello_carta += 1
 		Evento.Tipo.SPOSTA:
 			stato.pezzi[d["id"]]["terra"] = d["verso"]
 		Evento.Tipo.DANNO:
