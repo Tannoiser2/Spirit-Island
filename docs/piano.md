@@ -45,6 +45,15 @@
 - Effetti: Devastazione con roghi, fumo nero e cenere; Costruzione con assi e pietre che volano; su iPad
   metà vegetazione, ombre più leggere e niente MSAA.
 
+- Branch & Claw (prima parte): segnalini Bestie, Malattia, Terre Selvagge, Discordia, Terre Aride con le loro regole e
+  miniature 3D; 30 Minori, 21 Maggiori, 15 carte Paura, Custode delle Terre Selvagge Proibite e Zanne Affilate dietro
+  le Foglie (Crescita a due scelte, regole speciali, innati); opzione nel menu. Dati: `tools/bc/*.py` → `dati/bc.json`.
+  Prove: `tools/prova_bc.gd`, `tools/prova_carte_bc.gd`.
+
+## Da fare per Branch & Claw
+- Carte in italiano (immagini), Eventi, carte Flagello, Avversario Francia, Scenari (Ward the Shores, Powers Long
+  Forgotten, Rituals of the Destroying Flame, Second Wave), plance dei 2 Spiriti in italiano, miniature Meshy dei segnalini.
+
 ## Semplificazioni da completare
 - Insurrezione dei Dahan: il Danno delle incursioni arriva a ogni spostamento (non a Potere finito); con 3-4 plance le
   terre interne di «Proteggere il cuore» sono quelle che toccano più terre delle altre plance.

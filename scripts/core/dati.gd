@@ -43,6 +43,32 @@ static func carica() -> void:
 		if ResourceLoader.exists(img_p):
 			c["immagine_en"] = c["immagine"]
 			c["immagine"] = img_p
+	# Branch & Claw: carte, Spiriti e regole in più (si usano solo se l'espansione è attiva)
+	if FileAccess.file_exists("res://dati/bc.json"):
+		var bc: Dictionary = _json("res://dati/bc.json")
+		var it_bc: Dictionary = bc.get("italiano", {})
+		for c in bc["poteri"]:
+			c["espansione"] = "bc"
+			c["nome"] = it_bc.get(c["id"], {}).get("titolo", c["nome_en"])
+			c["immagine_en"] = c["immagine"]
+			var img_bc := "res://assets/carte_it/bc/%s.jpg" % c["id"]
+			if ResourceLoader.exists(img_bc):
+				c["immagine"] = img_bc
+			poteri[c["id"]] = c
+		for c in bc["paura"]:
+			c["espansione"] = "bc"
+			c["nome"] = it_bc.get(c["id"], {}).get("titolo", c["nome_en"])
+			var img_p := "res://assets/carte_it/bc/%s.jpg" % c["id"]
+			if ResourceLoader.exists(img_p):
+				c["immagine_en"] = c["immagine"]
+				c["immagine"] = img_p
+			paura.append(c)
+		for sid in bc["spiriti"]:
+			var sp: Dictionary = bc["spiriti"][sid]
+			sp["id"] = sid
+			sp["espansione"] = "bc"
+			spiriti[sid] = sp
+		regole_speciali.merge(bc.get("regole_speciali", {}))
 	invasori = m["invasori"]
 	for c in invasori:
 		var img_i := "res://assets/carte_it/invasori/%s.jpg" % c["id"]
@@ -57,10 +83,10 @@ static func _json(percorso: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(percorso))
 
 
-static func carte_di_tipo(tipo: String) -> Array:
+static func carte_di_tipo(tipo: String, espansioni: Array = []) -> Array:
 	var r: Array = []
 	for c in poteri.values():
-		if c["tipo"] == tipo:
+		if c["tipo"] == tipo and (c.get("espansione", "") == "" or c["espansione"] in espansioni):
 			r.append(c["id"])
 	r.sort()
 	return r

@@ -1,0 +1,4087 @@
+{
+ "poteri": [
+  {
+   "id": "absorb_corruption",
+   "nome_en": "Absorb Corruption",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "terra",
+    "pianta"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "raduna",
+        "pezzi": [
+         "flagello"
+        ],
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "paga",
+        "n": 1,
+        "eff": [
+         {
+          "op": "rimuovi",
+          "pezzi": [
+           "flagello"
+          ],
+          "n": 1
+         }
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "pianta": 2
+     },
+     "invece": true,
+     "eff": [
+      {
+       "op": "raduna",
+       "pezzi": [
+        "flagello"
+       ],
+       "n": 1
+      },
+      {
+       "op": "paga",
+       "n": 1,
+       "eff": [
+        {
+         "op": "rimuovi",
+         "pezzi": [
+          "flagello"
+         ],
+         "n": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/absorb_corruption.jpg"
+  },
+  {
+   "id": "animated_wrackroot",
+   "nome_en": "Animated Wrackroot",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "pianta"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "paura",
+        "n": 1
+       },
+       {
+        "op": "distruggi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "aggiungi",
+        "pezzo": "selvaggio",
+        "n": 1
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/animated_wrackroot.jpg"
+  },
+  {
+   "id": "call_to_ferocity",
+   "nome_en": "Call to Ferocity",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "invasori",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "raduna",
+        "pezzi": [
+         "dahan"
+        ],
+        "n": 3,
+        "fino": true
+       }
+      ],
+      [
+       {
+        "op": "se_presente",
+        "pezzo": "dahan",
+        "eff": [
+         {
+          "op": "paura",
+          "n": 1
+         },
+         {
+          "op": "spingi",
+          "pezzi": [
+           "esploratore"
+          ],
+          "n": 1
+         },
+         {
+          "op": "spingi",
+          "pezzi": [
+           "villaggio"
+          ],
+          "n": 1
+         }
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/call_to_ferocity.jpg"
+  },
+  {
+   "id": "call_to_trade",
+   "nome_en": "Call to Trade",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "aria",
+    "acqua",
+    "terra",
+    "pianta"
+   ],
+   "gittata": 2,
+   "da": "presenza",
+   "bersaglio": "dahan",
+   "effetti": [
+    {
+     "op": "raduna",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 1,
+     "fino": true
+    },
+    {
+     "op": "se_terrore_max",
+     "n": 2,
+     "eff": [
+      {
+       "op": "raduna",
+       "pezzi": [
+        "villaggio"
+       ],
+       "n": 1
+      },
+      {
+       "op": "speciale",
+       "id": "commercio"
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/call_to_trade.jpg"
+  },
+  {
+   "id": "confounding_mists",
+   "nome_en": "Confounding Mists",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "aria",
+    "acqua"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "difesa",
+        "n": 4
+       }
+      ],
+      [
+       {
+        "op": "speciale",
+        "id": "nebbie"
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/confounding_mists.jpg"
+  },
+  {
+   "id": "cycles_of_time_and_tide",
+   "nome_en": "Cycles of Time and Tide",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "acqua"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "costiera",
+   "effetti": [
+    {
+     "op": "se_presente",
+     "pezzo": "dahan",
+     "eff": [
+      {
+       "op": "aggiungi",
+       "pezzo": "dahan",
+       "n": 1
+      }
+     ],
+     "altrimenti": [
+      {
+       "op": "rimuovi",
+       "pezzi": [
+        "flagello"
+       ],
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/cycles_of_time_and_tide.jpg"
+  },
+  {
+   "id": "disorienting_landscape",
+   "nome_en": "Disorienting Landscape",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "aria",
+    "pianta"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "spingi",
+     "pezzi": [
+      "esploratore"
+     ],
+     "n": 1
+    },
+    {
+     "op": "se_terreno",
+     "terreni": [
+      "montagna",
+      "giungla"
+     ],
+     "eff": [
+      {
+       "op": "aggiungi",
+       "pezzo": "selvaggio",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/disorienting_landscape.jpg"
+  },
+  {
+   "id": "elusive_ambushes",
+   "nome_en": "Elusive Ambushes",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "acqua"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "dahan",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "danno",
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "difesa",
+        "n": 4
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/elusive_ambushes.jpg"
+  },
+  {
+   "id": "fire_in_the_sky",
+   "nome_en": "Fire in the Sky",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "aria"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 2
+    },
+    {
+     "op": "discordia",
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/fire_in_the_sky.jpg"
+  },
+  {
+   "id": "fleshrot_fever",
+   "nome_en": "Fleshrot Fever",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "acqua",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": [
+    "giungla",
+    "deserto"
+   ],
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "malattia",
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/fleshrot_fever.jpg"
+  },
+  {
+   "id": "gold_s_allure",
+   "nome_en": "Gold's Allure",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "terra",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": [
+    "montagna"
+   ],
+   "effetti": [
+    {
+     "op": "raduna",
+     "pezzi": [
+      "esploratore"
+     ],
+     "n": 1
+    },
+    {
+     "op": "raduna",
+     "pezzi": [
+      "villaggio"
+     ],
+     "n": 1
+    },
+    {
+     "op": "discordia",
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/gold_s_allure.jpg"
+  },
+  {
+   "id": "guardian_serpents",
+   "nome_en": "Guardian Serpents",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "terra",
+    "animale"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "serpenti_guardiani"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/guardian_serpents.jpg"
+  },
+  {
+   "id": "here_there_be_monsters",
+   "nome_en": "Here There Be Monsters",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "aria",
+    "animale"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "interna",
+   "effetti": [
+    {
+     "op": "spingi",
+     "pezzi": [
+      "esploratore",
+      "villaggio",
+      "dahan"
+     ],
+     "n": 1,
+     "fino": true
+    },
+    {
+     "op": "paura",
+     "n": 2
+    },
+    {
+     "op": "se_presente",
+     "pezzo": "bestia",
+     "eff": [
+      {
+       "op": "paura",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/here_there_be_monsters.jpg"
+  },
+  {
+   "id": "infested_aquifers",
+   "nome_en": "Infested Aquifers",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "acqua",
+    "terra",
+    "animale"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "se_presente",
+        "pezzo": "malattia",
+        "eff": [
+         {
+          "op": "danno_ciascuno",
+          "pezzi": [
+           "esploratore",
+           "villaggio",
+           "citta"
+          ],
+          "n": 1
+         }
+        ]
+       }
+      ],
+      [
+       {
+        "op": "se_terreno",
+        "terreni": [
+         "montagna",
+         "palude"
+        ],
+        "eff": [
+         {
+          "op": "paura",
+          "n": 1
+         },
+         {
+          "op": "aggiungi",
+          "pezzo": "malattia",
+          "n": 1
+         }
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/infested_aquifers.jpg"
+  },
+  {
+   "id": "inflame_the_fires_of_life",
+   "nome_en": "Inflame the Fires of Life",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "aggiungi",
+        "pezzo": "malattia",
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "paura",
+        "n": 1
+       },
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "animale": 3
+     },
+     "invece": true,
+     "eff": [
+      {
+       "op": "aggiungi",
+       "pezzo": "malattia",
+       "n": 1
+      },
+      {
+       "op": "paura",
+       "n": 1
+      },
+      {
+       "op": "discordia",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/inflame_the_fires_of_life.jpg"
+  },
+  {
+   "id": "pact_of_the_joined_hunt",
+   "nome_en": "Pact of the Joined Hunt",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "pianta",
+    "animale"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "caccia_congiunta"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/pact_of_the_joined_hunt.jpg"
+  },
+  {
+   "id": "poisoned_dew",
+   "nome_en": "Poisoned Dew",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "acqua",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "distruggi",
+     "pezzi": [
+      "esploratore"
+     ],
+     "n": 1
+    },
+    {
+     "op": "se_terreno",
+     "terreni": [
+      "giungla",
+      "palude"
+     ],
+     "eff": [
+      {
+       "op": "distruggi",
+       "pezzi": [
+        "esploratore"
+       ],
+       "n": 99
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/poisoned_dew.jpg"
+  },
+  {
+   "id": "portents_of_disaster",
+   "nome_en": "Portents of Disaster",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "aria"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "invasori",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 2
+    },
+    {
+     "op": "speciale",
+     "id": "presagi"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/portents_of_disaster.jpg"
+  },
+  {
+   "id": "promises_of_protection",
+   "nome_en": "Promises of Protection",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "terra",
+    "animale"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "raduna",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 2,
+     "fino": true
+    },
+    {
+     "op": "speciale",
+     "id": "dahan_salute_piu2"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/promises_of_protection.jpg"
+  },
+  {
+   "id": "prowling_panthers",
+   "nome_en": "Prowling Panthers",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": [
+    "montagna",
+    "giungla"
+   ],
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "paura",
+        "n": 1
+       },
+       {
+        "op": "aggiungi",
+        "pezzo": "bestia",
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "se_presente",
+        "pezzo": "bestia",
+        "eff": [
+         {
+          "op": "distruggi",
+          "pezzi": [
+           "esploratore",
+           "villaggio"
+          ],
+          "n": 1
+         }
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/prowling_panthers.jpg"
+  },
+  {
+   "id": "razor_sharp_undergrowth",
+   "nome_en": "Razor-Sharp Undergrowth",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "pianta"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "senza_dahan",
+   "effetti": [
+    {
+     "op": "distruggi",
+     "pezzi": [
+      "esploratore"
+     ],
+     "n": 1
+    },
+    {
+     "op": "distruggi",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "selvaggio",
+     "n": 1
+    },
+    {
+     "op": "difesa",
+     "n": 2
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/razor_sharp_undergrowth.jpg"
+  },
+  {
+   "id": "renewing_rain",
+   "nome_en": "Renewing Rain",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "acqua",
+    "terra",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "se_terreno",
+     "terreni": [
+      "giungla",
+      "deserto"
+     ],
+     "eff": [
+      {
+       "op": "rimuovi",
+       "pezzi": [
+        "flagello"
+       ],
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "pianta": 3
+     },
+     "eff": [
+      {
+       "op": "aggiungi",
+       "pezzo": "selvaggio",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/renewing_rain.jpg"
+  },
+  {
+   "id": "rites_of_the_land_s_rejection",
+   "nome_en": "Rites of the Land's Rejection",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "terra"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "dahan",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "speciale",
+        "id": "salta_costruzione"
+       },
+       {
+        "op": "paura",
+        "per": "min_edifici_dahan",
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "spingi",
+        "pezzi": [
+         "dahan"
+        ],
+        "n": 3,
+        "fino": true
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/rites_of_the_land_s_rejection.jpg"
+  },
+  {
+   "id": "scour_the_land",
+   "nome_en": "Scour the Land",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "aria",
+    "terra"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "distruggi",
+     "pezzi": [
+      "villaggio"
+     ],
+     "n": 3
+    },
+    {
+     "op": "distruggi",
+     "pezzi": [
+      "esploratore"
+     ],
+     "n": 99
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "flagello",
+     "n": 1
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "aria": 3
+     },
+     "veloce": true,
+     "eff": []
+    }
+   ],
+   "immagine": "res://assets/carte/bc/scour_the_land.jpg"
+  },
+  {
+   "id": "sky_stretches_to_shore",
+   "nome_en": "Sky Stretches to Shore",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "aria",
+    "acqua",
+    "terra"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "cielo_alla_costa"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/sky_stretches_to_shore.jpg"
+  },
+  {
+   "id": "spur_on_with_words_of_fire",
+   "nome_en": "Spur on with Words of Fire",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "aria"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "se_altro_spirito",
+     "eff": [
+      {
+       "op": "energia",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "op": "speciale",
+     "id": "sprona"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/spur_on_with_words_of_fire.jpg"
+  },
+  {
+   "id": "swarming_wasps",
+   "nome_en": "Swarming Wasps",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "senza_dahan",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "aggiungi",
+        "pezzo": "bestia",
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "se_presente",
+        "pezzo": "bestia",
+        "eff": [
+         {
+          "op": "spingi",
+          "pezzi": [
+           "esploratore"
+          ],
+          "n": 2,
+          "fino": true
+         }
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/swarming_wasps.jpg"
+  },
+  {
+   "id": "teeming_rivers",
+   "nome_en": "Teeming Rivers",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "acqua",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": [
+    "montagna",
+    "palude"
+   ],
+   "effetti": [
+    {
+     "op": "se_presente",
+     "pezzo": "flagello",
+     "eff": [],
+     "altrimenti": [
+      {
+       "op": "aggiungi",
+       "pezzo": "bestia",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "op": "se_esattamente",
+     "pezzo": "flagello",
+     "n": 1,
+     "eff": [
+      {
+       "op": "rimuovi",
+       "pezzi": [
+        "flagello"
+       ],
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/teeming_rivers.jpg"
+  },
+  {
+   "id": "tormenting_rotflies",
+   "nome_en": "Tormenting Rotflies",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "aria",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 2,
+   "da": "presenza",
+   "bersaglio": [
+    "deserto",
+    "palude"
+   ],
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "aggiungi",
+        "pezzo": "malattia",
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "se_invasori",
+        "eff": [
+         {
+          "op": "paura",
+          "n": 2
+         },
+         {
+          "op": "se_presente",
+          "pezzo": "malattia",
+          "eff": [
+           {
+            "op": "paura",
+            "n": 1
+           }
+          ]
+         },
+         {
+          "op": "se_presente",
+          "pezzo": "flagello",
+          "eff": [
+           {
+            "op": "paura",
+            "n": 1
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/tormenting_rotflies.jpg"
+  },
+  {
+   "id": "twilight_fog_brings_madness",
+   "nome_en": "Twilight Fog Brings Madness",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "luna",
+    "aria",
+    "acqua"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "discordia",
+     "n": 1
+    },
+    {
+     "op": "spingi",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 1
+    },
+    {
+     "op": "danno_dahan_ciascuno",
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/twilight_fog_brings_madness.jpg"
+  },
+  {
+   "id": "bloodwrack_plague",
+   "nome_en": "Bloodwrack Plague",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "veloce",
+   "elementi": [
+    "acqua",
+    "terra",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "aggiungi",
+     "pezzo": "malattia",
+     "n": 2
+    },
+    {
+     "op": "difesa_area",
+     "per": "malattia",
+     "n": 1
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "terra": 2,
+      "animale": 4
+     },
+     "eff": [
+      {
+       "op": "paura",
+       "n": 2
+      },
+      {
+       "op": "danno",
+       "per": "malattia",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "effetto_visivo": "flagello",
+   "immagine": "res://assets/carte/bc/bloodwrack_plague.jpg"
+  },
+  {
+   "id": "cast_down_into_the_briny_deep",
+   "nome_en": "Cast Down into the Briny Deep",
+   "tipo": "maggiore",
+   "costo": 9,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "luna",
+    "acqua",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "costiera",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 6
+    },
+    {
+     "op": "distruggi",
+     "pezzi": [
+      "esploratore",
+      "villaggio",
+      "citta"
+     ],
+     "n": 99
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 2,
+      "luna": 2,
+      "acqua": 4,
+      "terra": 4
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "affonda_plancia"
+      }
+     ]
+    }
+   ],
+   "effetto_visivo": "tsunami",
+   "immagine": "res://assets/carte/bc/cast_down_into_the_briny_deep.jpg"
+  },
+  {
+   "id": "death_falls_gently_from_open_blossoms",
+   "nome_en": "Death Falls Gently from Open Blossoms",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "aria",
+    "pianta"
+   ],
+   "gittata": 3,
+   "da": "presenza",
+   "bersaglio": [
+    "giungla",
+    "deserto"
+   ],
+   "effetti": [
+    {
+     "op": "danno",
+     "n": 4
+    },
+    {
+     "op": "se_invasori",
+     "eff": [
+      {
+       "op": "aggiungi",
+       "pezzo": "malattia",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "aria": 3,
+      "pianta": 3
+     },
+     "eff": [
+      {
+       "op": "paura",
+       "n": 3
+      },
+      {
+       "op": "aggiungi_adiacenti",
+       "pezzo": "malattia",
+       "terre": 2,
+       "filtro": "invasori"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/death_falls_gently_from_open_blossoms.jpg"
+  },
+  {
+   "id": "fire_and_flood",
+   "nome_en": "Fire and Flood",
+   "tipo": "maggiore",
+   "costo": 7,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "acqua"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "danno",
+     "n": 4
+    },
+    {
+     "op": "speciale",
+     "id": "seconda_terra",
+     "danno": 4
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "fuoco": 3
+     },
+     "eff": [
+      {
+       "op": "danno",
+       "n": 4
+      }
+     ]
+    },
+    {
+     "el": {
+      "acqua": 3
+     },
+     "eff": [
+      {
+       "op": "danno",
+       "n": 4
+      }
+     ]
+    }
+   ],
+   "effetto_visivo": "lava",
+   "immagine": "res://assets/carte/bc/fire_and_flood.jpg"
+  },
+  {
+   "id": "flow_like_water_reach_like_air",
+   "nome_en": "Flow Like Water, Reach Like Air",
+   "tipo": "maggiore",
+   "costo": 2,
+   "velocita": "veloce",
+   "elementi": [
+    "aria",
+    "acqua"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "gittata_extra",
+     "n": 2
+    },
+    {
+     "op": "speciale",
+     "id": "sposta_presenza_con_pezzi",
+     "pezzi": [
+      "esploratore",
+      "villaggio",
+      "dahan"
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "aria": 2,
+      "acqua": 2
+     },
+     "invece": true,
+     "eff": [
+      {
+       "op": "gittata_extra",
+       "n": 2
+      },
+      {
+       "op": "speciale",
+       "id": "sposta_presenza_con_pezzi",
+       "pezzi": [
+        "esploratore",
+        "villaggio",
+        "dahan",
+        "citta",
+        "flagello"
+       ]
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/flow_like_water_reach_like_air.jpg"
+  },
+  {
+   "id": "grant_hatred_a_ravenous_form",
+   "nome_en": "Grant Hatred a Ravenous Form",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "fuoco"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "per": "discordia_o_flagello",
+     "n": 1
+    },
+    {
+     "op": "danno",
+     "per": "discordia_o_flagello",
+     "n": 2
+    },
+    {
+     "op": "se_senza_invasori",
+     "eff": [
+      {
+       "op": "aggiungi",
+       "pezzo": "bestia",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "luna": 4,
+      "fuoco": 2
+     },
+     "eff": [
+      {
+       "op": "discordia_adiacenti",
+       "terre": 3
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/grant_hatred_a_ravenous_form.jpg"
+  },
+  {
+   "id": "insatiable_hunger_of_the_swarm",
+   "nome_en": "Insatiable Hunger of the Swarm",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "veloce",
+   "elementi": [
+    "aria",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "aggiungi",
+     "pezzo": "flagello",
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "bestia",
+     "n": 2
+    },
+    {
+     "op": "raduna",
+     "pezzi": [
+      "bestia"
+     ],
+     "n": 2,
+     "fino": true
+    },
+    {
+     "op": "paura",
+     "per": "bestia",
+     "n": 1
+    },
+    {
+     "op": "danno",
+     "per": "bestia",
+     "n": 2
+    },
+    {
+     "op": "danno_dahan",
+     "per": "bestia",
+     "n": 2
+    },
+    {
+     "op": "rimuovi",
+     "pezzi": [
+      "bestia"
+     ],
+     "n": 1
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "aria": 2,
+      "animale": 4
+     },
+     "eff": [
+      {
+       "op": "ripeti_adiacente"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/insatiable_hunger_of_the_swarm.jpg"
+  },
+  {
+   "id": "instruments_of_their_own_ruin",
+   "nome_en": "Instruments of Their Own Ruin",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "aria",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "discordia",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "discordia_infligge"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 4,
+      "fuoco": 2,
+      "animale": 2
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "devastazione_rivolta"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/instruments_of_their_own_ruin.jpg"
+  },
+  {
+   "id": "manifest_incarnation",
+   "nome_en": "Manifest Incarnation",
+   "tipo": "maggiore",
+   "costo": 6,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "luna",
+    "terra",
+    "animale"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "citta",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 6
+    },
+    {
+     "op": "paura",
+     "per": "edifici_e_mia_presenza",
+     "n": 1
+    },
+    {
+     "op": "rimuovi",
+     "pezzi": [
+      "citta"
+     ],
+     "n": 1
+    },
+    {
+     "op": "rimuovi",
+     "pezzi": [
+      "villaggio"
+     ],
+     "n": 1
+    },
+    {
+     "op": "rimuovi",
+     "pezzi": [
+      "esploratore"
+     ],
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "devasta_qui"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 3,
+      "luna": 3
+     },
+     "prima": true,
+     "eff": [
+      {
+       "op": "paura",
+       "n": 3
+      },
+      {
+       "op": "speciale",
+       "id": "devastazione_meno",
+       "n": 6
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/manifest_incarnation.jpg"
+  },
+  {
+   "id": "pent_up_calamity",
+   "nome_en": "Pent-Up Calamity",
+   "tipo": "maggiore",
+   "costo": 3,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "terra",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 2,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "aggiungi",
+        "pezzo": "malattia",
+        "n": 1
+       },
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "speciale",
+        "id": "calamita"
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "luna": 2,
+      "fuoco": 3
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "calamita_ritorno"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/pent_up_calamity.jpg"
+  },
+  {
+   "id": "pyroclastic_flow",
+   "nome_en": "Pyroclastic Flow",
+   "tipo": "maggiore",
+   "costo": 3,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "presenza_montagna",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "danno",
+     "n": 2
+    },
+    {
+     "op": "distruggi",
+     "pezzi": [
+      "esploratore"
+     ],
+     "n": 99
+    },
+    {
+     "op": "se_terreno",
+     "terreni": [
+      "giungla",
+      "palude"
+     ],
+     "eff": [
+      {
+       "op": "aggiungi",
+       "pezzo": "flagello",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "fuoco": 2,
+      "aria": 3,
+      "terra": 2
+     },
+     "eff": [
+      {
+       "op": "danno",
+       "n": 4
+      },
+      {
+       "op": "aggiungi",
+       "pezzo": "selvaggio",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "effetto_visivo": "lava",
+   "immagine": "res://assets/carte/bc/pyroclastic_flow.jpg"
+  },
+  {
+   "id": "savage_transformation",
+   "nome_en": "Savage Transformation",
+   "tipo": "maggiore",
+   "costo": 2,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 2
+    },
+    {
+     "op": "sostituisci",
+     "da": [
+      "esploratore"
+     ],
+     "a": "bestia",
+     "n": 1
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "luna": 2,
+      "animale": 3
+     },
+     "eff": [
+      {
+       "op": "sostituisci_qui_o_adiacente",
+       "da": [
+        "esploratore"
+       ],
+       "a": "bestia"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/savage_transformation.jpg"
+  },
+  {
+   "id": "sea_monsters",
+   "nome_en": "Sea Monsters",
+   "tipo": "maggiore",
+   "costo": 5,
+   "velocita": "lenta",
+   "elementi": [
+    "acqua",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "costiera_o_palude",
+   "effetti": [
+    {
+     "op": "aggiungi",
+     "pezzo": "bestia",
+     "n": 1
+    },
+    {
+     "op": "se_invasori",
+     "eff": [
+      {
+       "op": "paura",
+       "per": "bestia",
+       "n": 2,
+       "max": 8
+      }
+     ]
+    },
+    {
+     "op": "danno",
+     "per": "bestia",
+     "n": 3
+    },
+    {
+     "op": "danno",
+     "per": "flagello",
+     "n": 1
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "acqua": 3,
+      "animale": 3
+     },
+     "eff": [
+      {
+       "op": "ripeti"
+      }
+     ]
+    }
+   ],
+   "effetto_visivo": "tsunami",
+   "immagine": "res://assets/carte/bc/sea_monsters.jpg"
+  },
+  {
+   "id": "smothering_infestation",
+   "nome_en": "Smothering Infestation",
+   "tipo": "maggiore",
+   "costo": 3,
+   "velocita": "lenta",
+   "elementi": [
+    "acqua",
+    "pianta"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "aggiungi",
+     "pezzo": "malattia",
+     "n": 1
+    },
+    {
+     "op": "se_terreno",
+     "terreni": [
+      "giungla",
+      "palude"
+     ],
+     "eff": [
+      {
+       "op": "paura",
+       "n": 2
+      },
+      {
+       "op": "danno",
+       "n": 3
+      }
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "acqua": 2,
+      "pianta": 2
+     },
+     "eff": [
+      {
+       "op": "danno_ciascuno",
+       "pezzi": [
+        "esploratore",
+        "villaggio",
+        "citta"
+       ],
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/smothering_infestation.jpg"
+  },
+  {
+   "id": "strangling_firevine",
+   "nome_en": "Strangling Firevine",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "presenza_deserto",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "distruggi",
+     "pezzi": [
+      "esploratore"
+     ],
+     "n": 99
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "selvaggio",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "liana_di_fuoco",
+     "n": 1
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "fuoco": 2,
+      "pianta": 3
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "liana_di_fuoco_extra",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "effetto_visivo": "fuoco",
+   "immagine": "res://assets/carte/bc/strangling_firevine.jpg"
+  },
+  {
+   "id": "sweep_into_the_sea",
+   "nome_en": "Sweep into the Sea",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "aria",
+    "acqua"
+   ],
+   "gittata": 2,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "speciale",
+        "id": "verso_il_mare"
+       }
+      ],
+      [
+       {
+        "op": "se_costiera",
+        "eff": [
+         {
+          "op": "distruggi",
+          "pezzi": [
+           "esploratore"
+          ],
+          "n": 99
+         },
+         {
+          "op": "distruggi",
+          "pezzi": [
+           "villaggio"
+          ],
+          "n": 99
+         }
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 3,
+      "acqua": 2
+     },
+     "eff": [
+      {
+       "op": "ripeti_adiacente"
+      }
+     ]
+    }
+   ],
+   "effetto_visivo": "tsunami",
+   "immagine": "res://assets/carte/bc/sweep_into_the_sea.jpg"
+  },
+  {
+   "id": "tigers_hunting",
+   "nome_en": "Tigers Hunting",
+   "tipo": "maggiore",
+   "costo": 2,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza_giungla",
+   "bersaglio": "senza_dahan",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 2
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "bestia",
+     "n": 1
+    },
+    {
+     "op": "raduna",
+     "pezzi": [
+      "bestia"
+     ],
+     "n": 1,
+     "fino": true
+    },
+    {
+     "op": "danno",
+     "per": "bestia",
+     "n": 1
+    },
+    {
+     "op": "spingi",
+     "pezzi": [
+      "bestia"
+     ],
+     "n": 2,
+     "fino": true
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 2,
+      "luna": 2,
+      "animale": 3
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "tigri_adiacente"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/tigers_hunting.jpg"
+  },
+  {
+   "id": "twisted_flowers_murmur_ultimatums",
+   "nome_en": "Twisted Flowers Murmur Ultimatums",
+   "tipo": "maggiore",
+   "costo": 5,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "luna",
+    "aria",
+    "terra",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "invasori",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 4
+    },
+    {
+     "op": "discordia",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "ultimatum"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "luna": 3,
+      "aria": 2,
+      "pianta": 3
+     },
+     "prima": true,
+     "eff": [
+      {
+       "op": "paura",
+       "n": 3
+      },
+      {
+       "op": "danno",
+       "n": 3
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/twisted_flowers_murmur_ultimatums.jpg"
+  },
+  {
+   "id": "unlock_the_gates_of_deepest_power",
+   "nome_en": "Unlock the Gates of Deepest Power",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "fuoco",
+    "aria",
+    "acqua",
+    "terra",
+    "pianta",
+    "animale"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "maggiore_senza_dimenticare"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/unlock_the_gates_of_deepest_power.jpg"
+  },
+  {
+   "id": "unrelenting_growth",
+   "nome_en": "Unrelenting Growth",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "acqua",
+    "pianta"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "crescita_inarrestabile"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 3,
+      "pianta": 3
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "crescita_inarrestabile_extra"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/unrelenting_growth.jpg"
+  },
+  {
+   "id": "volcanic_eruption",
+   "nome_en": "Volcanic Eruption",
+   "tipo": "maggiore",
+   "costo": 8,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "presenza_montagna",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 6
+    },
+    {
+     "op": "danno",
+     "n": 20
+    },
+    {
+     "op": "distruggi",
+     "pezzi": [
+      "dahan",
+      "bestia"
+     ],
+     "n": 99
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "flagello",
+     "n": 1
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "fuoco": 4,
+      "terra": 3
+     },
+     "eff": [
+      {
+       "op": "distruggi",
+       "pezzi": [
+        "esploratore",
+        "villaggio",
+        "citta"
+       ],
+       "n": 99
+      },
+      {
+       "op": "aggiungi",
+       "pezzo": "selvaggio",
+       "n": 1
+      },
+      {
+       "op": "speciale",
+       "id": "eruzione_adiacenti"
+      }
+     ]
+    }
+   ],
+   "effetto_visivo": "lava",
+   "immagine": "res://assets/carte/bc/volcanic_eruption.jpg"
+  },
+  {
+   "id": "boon_of_growing_power",
+   "nome_en": "Boon of Growing Power",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "luna",
+    "pianta"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "carta_potere"
+    },
+    {
+     "op": "se_altro_spirito",
+     "eff": [
+      {
+       "op": "energia",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/boon_of_growing_power.jpg"
+  },
+  {
+   "id": "regrow_from_roots",
+   "nome_en": "Regrow from Roots",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "acqua",
+    "terra",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": [
+    "giungla",
+    "palude"
+   ],
+   "effetti": [
+    {
+     "op": "se_al_massimo",
+     "pezzo": "flagello",
+     "n": 2,
+     "eff": [
+      {
+       "op": "rimuovi",
+       "pezzi": [
+        "flagello"
+       ],
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/regrow_from_roots.jpg"
+  },
+  {
+   "id": "sacrosanct_wilderness",
+   "nome_en": "Sacrosanct Wilderness",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "terra",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "senza_flagello",
+   "effetti": [
+    {
+     "op": "spingi",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 2
+    },
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "danno",
+        "per": "selvaggio",
+        "n": 2
+       }
+      ],
+      [
+       {
+        "op": "aggiungi",
+        "pezzo": "selvaggio",
+        "n": 1
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/sacrosanct_wilderness.jpg"
+  },
+  {
+   "id": "towering_wrath",
+   "nome_en": "Towering Wrath",
+   "tipo": "unica",
+   "costo": 3,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 2
+    },
+    {
+     "op": "danno",
+     "per": "luoghi_sacri_vicini",
+     "n": 2
+    },
+    {
+     "op": "distruggi",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 99
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/towering_wrath.jpg"
+  },
+  {
+   "id": "prey_on_the_builders",
+   "nome_en": "Prey on the Builders",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "animale"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "raduna",
+     "pezzi": [
+      "bestia"
+     ],
+     "n": 1,
+     "fino": true
+    },
+    {
+     "op": "se_presente",
+     "pezzo": "bestia",
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "salta_costruzione"
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/prey_on_the_builders.jpg"
+  },
+  {
+   "id": "teeth_gleam_from_darkness",
+   "nome_en": "Teeth Gleam from Darkness",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza_giungla",
+   "bersaglio": "senza_flagello",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "paura",
+        "n": 1
+       },
+       {
+        "op": "aggiungi",
+        "pezzo": "bestia",
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "se_presente",
+        "pezzo": "bestia",
+        "eff": [
+         {
+          "op": "se_invasori",
+          "eff": [
+           {
+            "op": "paura",
+            "n": 3
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/teeth_gleam_from_darkness.jpg"
+  },
+  {
+   "id": "terrifying_chase",
+   "nome_en": "Terrifying Chase",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "animale"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "caccia_terrificante"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/terrifying_chase.jpg"
+  },
+  {
+   "id": "too_near_the_jungle",
+   "nome_en": "Too Near the Jungle",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "pianta",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza_giungla",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "distruggi",
+     "pezzi": [
+      "esploratore"
+     ],
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/too_near_the_jungle.jpg"
+  }
+ ],
+ "paura": [
+  {
+   "id": "dahan_attack",
+   "nome_en": "Dahan Attack",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_dahan",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_dahan",
+      "eff": [
+       {
+        "op": "danno",
+        "per": "dahan",
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_edifici",
+      "eff": [
+       {
+        "op": "raduna",
+        "pezzi": [
+         "dahan"
+        ],
+        "n": 1
+       },
+       {
+        "op": "danno",
+        "per": "dahan",
+        "n": 2
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/bc/dahan_attack.jpg"
+  },
+  {
+   "id": "dahan_threaten",
+   "nome_en": "Dahan Threaten",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_dahan",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_dahan",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "op": "salute_meno_discordia"
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_dahan",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "op": "ogni_terra",
+      "filtro": "con_discordia",
+      "eff": [
+       {
+        "op": "danno",
+        "per": "dahan",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/bc/dahan_threaten.jpg"
+  },
+  {
+   "id": "demoralized",
+   "nome_en": "Demoralized",
+   "livelli": [
+    [
+     {
+      "op": "difesa_terre",
+      "filtro": "tutte",
+      "n": 1
+     }
+    ],
+    [
+     {
+      "op": "difesa_terre",
+      "filtro": "tutte",
+      "n": 2
+     }
+    ],
+    [
+     {
+      "op": "difesa_terre",
+      "filtro": "tutte",
+      "n": 3
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/bc/demoralized.jpg"
+  },
+  {
+   "id": "depart_the_dangerous_land",
+   "nome_en": "Depart the Dangerous Land",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "pericolosa",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "pericolosa",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore",
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "pericolosa",
+      "eff": [
+       {
+        "op": "rimuovi_salute",
+        "n": 4
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/bc/depart_the_dangerous_land.jpg"
+  },
+  {
+   "id": "discord",
+   "nome_en": "Discord",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "almeno_2_invasori",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "almeno_2_invasori",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "op": "danno_per_discordia"
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "almeno_2_invasori",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "op": "discordia_infligge_ovunque"
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/bc/discord.jpg"
+  },
+  {
+   "id": "explorers_are_reluctant",
+   "nome_en": "Explorers are Reluctant",
+   "livelli": [
+    [
+     {
+      "op": "salta_minima",
+      "azione": "esplora"
+     }
+    ],
+    [
+     {
+      "op": "salta_prossima",
+      "azione": "esplora"
+     }
+    ],
+    [
+     {
+      "op": "salta_prossima",
+      "azione": "esplora"
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/bc/explorers_are_reluctant.jpg"
+  },
+  {
+   "id": "flee_the_pestilent_land",
+   "nome_en": "Flee the Pestilent Land",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_malattia",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore",
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_malattia",
+      "eff": [
+       {
+        "op": "rimuovi_salute",
+        "n": 3
+       }
+      ],
+      "oppure": {
+       "filtro": "interna_con_esploratori",
+       "eff": [
+        {
+         "op": "rimuovi",
+         "pezzi": [
+          "esploratore"
+         ],
+         "n": 1
+        }
+       ]
+      }
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_malattia",
+      "eff": [
+       {
+        "op": "rimuovi_salute",
+        "n": 5
+       }
+      ],
+      "oppure": {
+       "filtro": "interna_con_invasori",
+       "eff": [
+        {
+         "op": "rimuovi",
+         "pezzi": [
+          "villaggio",
+          "esploratore"
+         ],
+         "n": 1
+        }
+       ]
+      }
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/bc/flee_the_pestilent_land.jpg"
+  },
+  {
+   "id": "immigration_slows",
+   "nome_en": "Immigration Slows",
+   "livelli": [
+    [
+     {
+      "op": "salta_minima",
+      "azione": "costruisci"
+     }
+    ],
+    [
+     {
+      "op": "salta_prossima",
+      "azione": "costruisci"
+     }
+    ],
+    [
+     {
+      "op": "salta_prossima",
+      "azione": "costruisci"
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/bc/immigration_slows.jpg"
+  },
+  {
+   "id": "panic",
+   "nome_en": "Panic",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "bestie_malattia_dahan",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "bestie_malattia_dahan",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "op": "salute_meno_discordia"
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_invasori",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "op": "salute_meno_discordia"
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/bc/panic.jpg"
+  },
+  {
+   "id": "panicked_by_wild_beasts",
+   "nome_en": "Panicked by Wild Beasts",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "vicino_bestie",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "vicino_bestie",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "op": "salta",
+      "azione": "esplora",
+      "filtro": "con_bestie"
+     },
+     {
+      "op": "salta",
+      "azione": "costruisci",
+      "filtro": "con_bestie"
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "vicino_bestie",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "op": "salta",
+      "azione": "tutte",
+      "filtro": "con_bestie"
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/bc/panicked_by_wild_beasts.jpg"
+  },
+  {
+   "id": "plan_for_departure",
+   "nome_en": "Plan for Departure",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "costiera",
+      "eff": [
+       {
+        "op": "raduna",
+        "pezzi": [
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "costiera",
+      "eff": [
+       {
+        "op": "raduna",
+        "pezzi": [
+         "villaggio",
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ]
+     },
+     {
+      "op": "difesa_terre",
+      "filtro": "costiera",
+      "n": 2
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "costiera",
+      "eff": [
+       {
+        "op": "raduna",
+        "pezzi": [
+         "villaggio",
+         "esploratore"
+        ],
+        "n": 2
+       }
+      ]
+     },
+     {
+      "op": "difesa_terre",
+      "filtro": "costiera",
+      "n": 4
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/bc/plan_for_departure.jpg"
+  },
+  {
+   "id": "quarantine",
+   "nome_en": "Quarantine",
+   "livelli": [
+    [
+     {
+      "op": "salta",
+      "azione": "esplora",
+      "filtro": "costiera"
+     }
+    ],
+    [
+     {
+      "op": "salta",
+      "azione": "esplora",
+      "filtro": "costiera"
+     },
+     {
+      "op": "malattia_non_fonte"
+     }
+    ],
+    [
+     {
+      "op": "salta",
+      "azione": "esplora",
+      "filtro": "costiera"
+     },
+     {
+      "op": "salta",
+      "azione": "tutte",
+      "filtro": "con_malattia"
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/bc/quarantine.jpg"
+  },
+  {
+   "id": "too_many_monsters",
+   "nome_en": "Too Many Monsters",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_bestie",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore",
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_bestie",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "n": 1
+       },
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ],
+      "oppure": {
+       "filtro": "vicino_bestie",
+       "eff": [
+        {
+         "op": "rimuovi",
+         "pezzi": [
+          "esploratore"
+         ],
+         "n": 1
+        }
+       ]
+      }
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_bestie",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "n": 2
+       },
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "villaggio"
+        ],
+        "n": 2
+       }
+      ],
+      "oppure": {
+       "filtro": "vicino_bestie",
+       "eff": [
+        {
+         "op": "rimuovi",
+         "pezzi": [
+          "villaggio",
+          "esploratore"
+         ],
+         "n": 1
+        }
+       ]
+      }
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/bc/too_many_monsters.jpg"
+  },
+  {
+   "id": "tread_carefully",
+   "nome_en": "Tread Carefully",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "dahan_vicini_5",
+      "eff": [
+       {
+        "op": "salta_azione",
+        "azione": "devasta"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "dahan_vicini_3",
+      "eff": [
+       {
+        "op": "salta_azione",
+        "azione": "devasta"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "dahan_vicini_1",
+      "eff": [
+       {
+        "op": "salta_azione",
+        "azione": "devasta"
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/bc/tread_carefully.jpg"
+  },
+  {
+   "id": "unrest",
+   "nome_en": "Unrest",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_villaggio",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1,
+        "pezzi": [
+         "villaggio"
+        ]
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_villaggio",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1,
+        "pezzi": [
+         "villaggio"
+        ]
+       }
+      ]
+     },
+     {
+      "op": "salute_meno_discordia"
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_invasori",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "op": "salute_meno_discordia"
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/bc/unrest.jpg"
+  }
+ ],
+ "spiriti": {
+  "keeper_of_the_forbidden_wilds": {
+   "nome_en": "Keeper of the Forbidden Wilds",
+   "nome": "Il Custode delle Terre Selvagge Proibite",
+   "nome_breve": "Custode Selvaggio",
+   "colore": "#6f8f2f",
+   "crescita_scelte": 2,
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "energia",
+      "n": 1
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 3,
+      "terreni": "selvaggio_o_presenza"
+     },
+     {
+      "op": "energia",
+      "n": 1
+     }
+    ],
+    [
+     {
+      "op": "costo",
+      "n": 3
+     },
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 3,
+      "terreni": "senza_flagello"
+     }
+    ]
+   ],
+   "energia": [
+    2,
+    "sole",
+    4,
+    5,
+    "pianta",
+    7,
+    8,
+    9
+   ],
+   "giocate": [
+    1,
+    2,
+    2,
+    3,
+    4,
+    "5r"
+   ],
+   "regole_speciali": [
+    "terreno_proibito"
+   ],
+   "carte_uniche": [
+    "boon_of_growing_power",
+    "regrow_from_roots",
+    "sacrosanct_wilderness",
+    "towering_wrath"
+   ],
+   "preparazione": [
+    {
+     "terreno": "giungla",
+     "scelta": "piu_alta",
+     "segnalino": "selvaggio"
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Punish Those Who Trespass",
+     "nome": "Punire Chi Oltrepassa",
+     "velocita": "lenta",
+     "gittata": 0,
+     "da": "presenza",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "sole": 2,
+        "fuoco": 1,
+        "pianta": 2
+       },
+       "eff": [
+        {
+         "op": "danno",
+         "n": 2
+        },
+        {
+         "op": "distruggi",
+         "pezzi": [
+          "dahan"
+         ],
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 2,
+        "fuoco": 2,
+        "pianta": 3
+       },
+       "eff": [
+        {
+         "op": "danno",
+         "per": "coppie_sole_pianta",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "pianta": 4
+       },
+       "eff": []
+      }
+     ]
+    },
+    {
+     "nome_en": "Spreading Wilds",
+     "nome": "Terre Selvagge che Dilagano",
+     "velocita": "lenta",
+     "gittata": 1,
+     "da": "presenza",
+     "bersaglio": "senza_flagello",
+     "livelli": [
+      {
+       "el": {
+        "sole": 2
+       },
+       "eff": [
+        {
+         "op": "spingi",
+         "pezzi": [
+          "esploratore"
+         ],
+         "per_elemento_diviso": [
+          "sole",
+          2
+         ],
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "pianta": 1
+       },
+       "eff": [
+        {
+         "op": "se_assente",
+         "pezzo": "esploratore",
+         "eff": [
+          {
+           "op": "aggiungi",
+           "pezzo": "selvaggio",
+           "n": 1
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "el": {
+        "pianta": 3
+       },
+       "eff": [
+        {
+         "op": "gittata",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "aria": 1
+       },
+       "eff": [
+        {
+         "op": "gittata",
+         "n": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/keeper_of_the_forbidden_wilds/plancia.webp"
+  },
+  "sharp_fangs_behind_the_leaves": {
+   "nome_en": "Sharp Fangs Behind the Leaves",
+   "nome": "Zanne Affilate dietro le Foglie",
+   "nome_breve": "Zanne Affilate",
+   "colore": "#b3262b",
+   "crescita_scelte": 2,
+   "crescita": [
+    [
+     {
+      "op": "costo",
+      "n": 1
+     },
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "carta_potere"
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 3,
+      "terreni": "giungla_o_bestie"
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "energia",
+      "n": 1
+     }
+    ],
+    [
+     {
+      "op": "energia",
+      "n": 3
+     }
+    ]
+   ],
+   "energia": [
+    1,
+    "animale",
+    "pianta",
+    2,
+    "animale",
+    3,
+    4
+   ],
+   "giocate": [
+    2,
+    2,
+    3,
+    "recupera_una",
+    4,
+    "5r"
+   ],
+   "regole_speciali": [
+    "alleato_delle_bestie",
+    "richiamo_dei_predatori"
+   ],
+   "carte_uniche": [
+    "prey_on_the_builders",
+    "teeth_gleam_from_darkness",
+    "terrifying_chase",
+    "too_near_the_jungle"
+   ],
+   "preparazione": [
+    {
+     "terreno": "giungla",
+     "scelta": "piu_alta",
+     "segnalino": "bestia"
+    },
+    {
+     "terreno": "",
+     "scelta": "con_bestie_ovunque"
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Ranging Hunt",
+     "nome": "Caccia Errante",
+     "velocita": "veloce",
+     "gittata": 1,
+     "da": "presenza",
+     "bersaglio": "senza_flagello",
+     "livelli": [
+      {
+       "el": {
+        "animale": 2
+       },
+       "eff": [
+        {
+         "op": "raduna",
+         "pezzi": [
+          "bestia"
+         ],
+         "n": 1,
+         "fino": true
+        }
+       ]
+      },
+      {
+       "el": {
+        "pianta": 2,
+        "animale": 3
+       },
+       "eff": [
+        {
+         "op": "danno",
+         "per": "bestia",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "animale": 2
+       },
+       "eff": [
+        {
+         "op": "spingi",
+         "pezzi": [
+          "bestia"
+         ],
+         "n": 2,
+         "fino": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Frenzied Assault",
+     "nome": "Assalto Frenetico",
+     "velocita": "lenta",
+     "gittata": 1,
+     "da": "presenza",
+     "bersaglio": "bestie",
+     "livelli": [
+      {
+       "el": {
+        "luna": 1,
+        "fuoco": 1,
+        "animale": 4
+       },
+       "eff": [
+        {
+         "op": "paura",
+         "n": 1
+        },
+        {
+         "op": "danno",
+         "n": 2
+        },
+        {
+         "op": "rimuovi",
+         "pezzi": [
+          "bestia"
+         ],
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 1,
+        "fuoco": 2,
+        "animale": 5
+       },
+       "eff": [
+        {
+         "op": "paura",
+         "n": 1
+        },
+        {
+         "op": "danno",
+         "n": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/sharp_fangs_behind_the_leaves/plancia.webp"
+  }
+ },
+ "regole_speciali": {
+  "terreno_proibito": "Ogni volta che crei un tuo Luogo Sacro, Spingi via tutti i Dahan da quella terra. Gli Eventi non spostano mai i Dahan nei tuoi Luoghi Sacri, ma i Poteri sì.",
+  "alleato_delle_bestie": "La tua Presenza può muoversi con le Bestie: quando una Bestia lascia una tua terra per un'altra, porti con lei 1 tua Presenza.",
+  "richiamo_dei_predatori": "In ogni fase degli Spiriti puoi sostituire 1 tua Presenza con 1 Bestia. La Presenza sostituita esce dal gioco."
+ },
+ "italiano": {
+  "absorb_corruption": {
+   "titolo": "Assorbire la Corruzione"
+  },
+  "animated_wrackroot": {
+   "titolo": "Radici Animate"
+  },
+  "call_to_ferocity": {
+   "titolo": "Richiamo alla Ferocia"
+  },
+  "call_to_trade": {
+   "titolo": "Richiamo al Commercio"
+  },
+  "confounding_mists": {
+   "titolo": "Nebbie Confondenti"
+  },
+  "cycles_of_time_and_tide": {
+   "titolo": "Cicli del Tempo e della Marea"
+  },
+  "disorienting_landscape": {
+   "titolo": "Paesaggio Disorientante"
+  },
+  "elusive_ambushes": {
+   "titolo": "Imboscate Sfuggenti"
+  },
+  "fire_in_the_sky": {
+   "titolo": "Fuoco nel Cielo"
+  },
+  "fleshrot_fever": {
+   "titolo": "Febbre della Carne Marcia"
+  },
+  "gold_s_allure": {
+   "titolo": "Il Richiamo dell'Oro"
+  },
+  "guardian_serpents": {
+   "titolo": "Serpenti Guardiani"
+  },
+  "here_there_be_monsters": {
+   "titolo": "Qui Ci Sono Mostri"
+  },
+  "infested_aquifers": {
+   "titolo": "Falde Infestate"
+  },
+  "inflame_the_fires_of_life": {
+   "titolo": "Infiammare i Fuochi della Vita"
+  },
+  "pact_of_the_joined_hunt": {
+   "titolo": "Patto della Caccia Comune"
+  },
+  "poisoned_dew": {
+   "titolo": "Rugiada Avvelenata"
+  },
+  "portents_of_disaster": {
+   "titolo": "Presagi di Disastro"
+  },
+  "promises_of_protection": {
+   "titolo": "Promesse di Protezione"
+  },
+  "prowling_panthers": {
+   "titolo": "Pantere in Agguato"
+  },
+  "razor_sharp_undergrowth": {
+   "titolo": "Sottobosco Tagliente"
+  },
+  "renewing_rain": {
+   "titolo": "Pioggia Rigeneratrice"
+  },
+  "rites_of_the_land_s_rejection": {
+   "titolo": "Riti del Rifiuto della Terra"
+  },
+  "scour_the_land": {
+   "titolo": "Spazzare la Terra"
+  },
+  "sky_stretches_to_shore": {
+   "titolo": "Il Cielo si Allunga fino alla Riva"
+  },
+  "spur_on_with_words_of_fire": {
+   "titolo": "Incitare con Parole di Fuoco"
+  },
+  "swarming_wasps": {
+   "titolo": "Sciami di Vespe"
+  },
+  "teeming_rivers": {
+   "titolo": "Fiumi Brulicanti"
+  },
+  "tormenting_rotflies": {
+   "titolo": "Mosche della Putrefazione"
+  },
+  "twilight_fog_brings_madness": {
+   "titolo": "La Nebbia del Crepuscolo Porta la Follia"
+  },
+  "bloodwrack_plague": {
+   "titolo": "Pestilenza del Sangue"
+  },
+  "cast_down_into_the_briny_deep": {
+   "titolo": "Sprofondare negli Abissi Salati"
+  },
+  "death_falls_gently_from_open_blossoms": {
+   "titolo": "La Morte Cade Lieve dai Fiori Aperti"
+  },
+  "fire_and_flood": {
+   "titolo": "Fuoco e Diluvio"
+  },
+  "flow_like_water_reach_like_air": {
+   "titolo": "Scorrere come l'Acqua, Arrivare come l'Aria"
+  },
+  "grant_hatred_a_ravenous_form": {
+   "titolo": "Dare all'Odio una Forma Famelica"
+  },
+  "insatiable_hunger_of_the_swarm": {
+   "titolo": "Fame Insaziabile dello Sciame"
+  },
+  "instruments_of_their_own_ruin": {
+   "titolo": "Strumenti della Loro Rovina"
+  },
+  "manifest_incarnation": {
+   "titolo": "Incarnazione Manifesta"
+  },
+  "pent_up_calamity": {
+   "titolo": "Calamità Repressa"
+  },
+  "pyroclastic_flow": {
+   "titolo": "Colata Piroclastica"
+  },
+  "savage_transformation": {
+   "titolo": "Trasformazione Selvaggia"
+  },
+  "sea_monsters": {
+   "titolo": "Mostri Marini"
+  },
+  "smothering_infestation": {
+   "titolo": "Infestazione Soffocante"
+  },
+  "strangling_firevine": {
+   "titolo": "Liana di Fuoco Strangolatrice"
+  },
+  "sweep_into_the_sea": {
+   "titolo": "Spazzati in Mare"
+  },
+  "tigers_hunting": {
+   "titolo": "Tigri a Caccia"
+  },
+  "twisted_flowers_murmur_ultimatums": {
+   "titolo": "Fiori Contorti Mormorano Ultimatum"
+  },
+  "unlock_the_gates_of_deepest_power": {
+   "titolo": "Aprire le Porte del Potere più Profondo"
+  },
+  "unrelenting_growth": {
+   "titolo": "Crescita Inarrestabile"
+  },
+  "volcanic_eruption": {
+   "titolo": "Eruzione Vulcanica"
+  },
+  "boon_of_growing_power": {
+   "titolo": "Dono del Potere Crescente"
+  },
+  "regrow_from_roots": {
+   "titolo": "Ricrescere dalle Radici"
+  },
+  "sacrosanct_wilderness": {
+   "titolo": "Natura Sacrosanta"
+  },
+  "towering_wrath": {
+   "titolo": "Ira Torreggiante"
+  },
+  "prey_on_the_builders": {
+   "titolo": "Predare i Costruttori"
+  },
+  "teeth_gleam_from_darkness": {
+   "titolo": "Denti che Brillano nel Buio"
+  },
+  "terrifying_chase": {
+   "titolo": "Inseguimento Terrificante"
+  },
+  "too_near_the_jungle": {
+   "titolo": "Troppo Vicini alla Giungla"
+  },
+  "dahan_attack": {
+   "titolo": "Attacco dei Dahan"
+  },
+  "dahan_threaten": {
+   "titolo": "Minaccia dei Dahan"
+  },
+  "demoralized": {
+   "titolo": "Demoralizzati"
+  },
+  "depart_the_dangerous_land": {
+   "titolo": "Lasciare la Terra Pericolosa"
+  },
+  "discord": {
+   "titolo": "Discordia"
+  },
+  "explorers_are_reluctant": {
+   "titolo": "Esploratori Riluttanti"
+  },
+  "flee_the_pestilent_land": {
+   "titolo": "Fuggire dalla Terra Pestilente"
+  },
+  "immigration_slows": {
+   "titolo": "L'Immigrazione Rallenta"
+  },
+  "panic": {
+   "titolo": "Panico"
+  },
+  "panicked_by_wild_beasts": {
+   "titolo": "Terrorizzati dalle Bestie"
+  },
+  "plan_for_departure": {
+   "titolo": "Piani di Partenza"
+  },
+  "quarantine": {
+   "titolo": "Quarantena"
+  },
+  "too_many_monsters": {
+   "titolo": "Troppi Mostri"
+  },
+  "tread_carefully": {
+   "titolo": "Passi Prudenti"
+  },
+  "unrest": {
+   "titolo": "Disordini"
+  }
+ }
+}

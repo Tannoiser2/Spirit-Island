@@ -42,6 +42,9 @@ static func valuta(st: Stato) -> float:
 			v -= 0.8
 		v -= st.conta(k, "flagello") * 3.0
 		v += st.conta(k, "dahan") * 1.6
+		# segnalini di Branch & Claw: fermano Costruzioni ed Esplorazioni, le Bestie cacciano
+		v += st.conta(k, "malattia") * (1.6 if in_cos else 0.8) + st.conta(k, "selvaggio") * 0.9 + st.conta(k, "bestia") * 0.8
+		v += st.conta_discordia(k) * (1.5 if in_dev else 0.6)
 		for p in st.pezzi_in(k, "presenza"):
 			v += 2.5
 	v += (st.paura + (st.paura_risolte + st.paura_da_risolvere.size()) * st.paura_per_carta) * 1.4
@@ -210,6 +213,8 @@ func _crescita_simulata(p: Partita, sid: String, opzioni: Array) -> int:
 					sp2["energia"] = int(sp2["energia"]) + int(a["n"])
 				"giocata_extra":
 					sp2["giocate_extra"] = int(sp2["giocate_extra"]) + 1
+				"costo":
+					sp2["energia"] = int(sp2["energia"]) - int(a["n"])
 				"presenza":
 					var terre := p2.terre_per_presenza(sid, a)
 					var origini := Effetti.origini_presenza(st2, sid)

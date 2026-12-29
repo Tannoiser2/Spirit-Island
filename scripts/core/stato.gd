@@ -5,6 +5,8 @@ extends RefCounted
 const SALUTE := {"esploratore": 1, "villaggio": 2, "citta": 3, "dahan": 2}
 const DANNO_INFLITTO := {"esploratore": 1, "villaggio": 2, "citta": 3}
 const INVASORI := ["esploratore", "villaggio", "citta"]
+## Segnalini di Branch & Claw (pezzi senza salute: Bestie, Malattia, Terre Selvagge, Terre Aride).
+const SEGNALINI := ["bestia", "malattia", "selvaggio", "terre_aride"]
 const ELEMENTI := ["sole", "luna", "fuoco", "aria", "acqua", "terra", "pianta", "animale"]
 
 ## chiave "A3" -> {chiave, isola, n, terreno, costiera, adiacenti:Array}
@@ -35,6 +37,9 @@ var riquadro_immigrazione: bool = false
 var paura_risolta_fase: bool = false
 var terre_interne: Array = []           # Scenario «Proteggere il cuore dell'isola»
 var rituali: int = 0                    # Scenario «Rituali del Terrore»
+var espansioni: Array = []              # "bc" = Branch & Claw
+var salute_meno_discordia: bool = false
+var salta_prossima: Dictionary = {}     # carte Paura: «salta la prossima Costruzione/Esplorazione normale» # carte Paura: Invasori con -1 Salute per Discordia (fino a fine turno)
 var fase: String = "preparazione"
 var sconfitta: String = ""
 var vittoria: String = ""
@@ -242,8 +247,22 @@ func costo_carta(c: String) -> int:
 	return k
 
 
+## Segnalini Discordia su un Invasore (Branch & Claw).
+func discordia_di(p: Dictionary) -> int:
+	return int(p.get("discordia", 0))
+
+
+func conta_discordia(terra: String) -> int:
+	var n := 0
+	for p in invasori_in(terra):
+		n += discordia_di(p)
+	return n
+
+
 func salute_residua(p: Dictionary) -> int:
 	var base := salute_di(p["tipo"])
+	if salute_meno_discordia and p["tipo"] in INVASORI:
+		base = maxi(1, base - discordia_di(p))
 	if p["tipo"] == "dahan":
 		base += int(salute_extra_dahan.get(p["terra"], 0))
 	return base - int(p.get("danno", 0))
@@ -277,13 +296,16 @@ func giocate_per_turno(id: String) -> int:
 	for i in range(0, int(s["rivelate_giocate"]) + 1):
 		if traccia[i] is float or traccia[i] is int:
 			m = maxi(m, int(traccia[i]))
+		elif str(traccia[i]).ends_with("r"):
+			# casella «5 e recupera una»
+			m = maxi(m, int(str(traccia[i]).trim_suffix("r")))
 	return m + int(s.get("giocate_extra", 0))
 
 
 func recupera_una_rivelata(id: String) -> bool:
 	var traccia: Array = Dati.spiriti[id]["giocate"]
 	for i in range(0, int(spiriti[id]["rivelate_giocate"]) + 1):
-		if str(traccia[i]) == "recupera_una":
+		if str(traccia[i]) == "recupera_una" or str(traccia[i]).ends_with("r"):
 			return true
 	return false
 

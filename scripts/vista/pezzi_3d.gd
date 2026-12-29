@@ -5,6 +5,8 @@ extends RefCounted
 ## Nessuna miniatura ruota verso la camera: restano ferme sul tavolo.
 
 const COLORI_SPIRITO := {
+	"keeper_of_the_forbidden_wilds": Color(0.45, 0.62, 0.2),
+	"sharp_fangs_behind_the_leaves": Color(0.78, 0.12, 0.14),
 	"river_surges_in_sunlight": Color(0.25, 0.65, 0.95),
 	"lightning_s_swift_strike": Color(0.95, 0.85, 0.25),
 	"shadows_flicker_like_flame": Color(0.55, 0.3, 0.75),
@@ -63,10 +65,15 @@ static var usa_modelli := true
 
 ## Vista 2D: gettoni piatti con l'icona delle carte al posto delle miniature.
 static var vista_2d := false
-const ICONE_2D := {"esploratore": "esp", "villaggio": "vil", "citta": "cit", "dahan": "dah", "flagello": "fla", "presenza": "pre"}
+const ICONE_2D := {"esploratore": "esp", "villaggio": "vil", "citta": "cit", "dahan": "dah", "flagello": "fla", "presenza": "pre",
+	"bestia": "bes", "malattia": "mal", "selvaggio": "sel", "terre_aride": "ari"}
 const FONDO_2D := {"esploratore": Color(0.86, 0.8, 0.66), "villaggio": Color(0.86, 0.8, 0.66), "citta": Color(0.86, 0.8, 0.66),
-	"dahan": Color(0.78, 0.62, 0.42), "flagello": Color(0.42, 0.3, 0.45)}
-const RAGGIO_2D := {"esploratore": 0.1, "villaggio": 0.12, "citta": 0.14, "dahan": 0.11, "flagello": 0.11, "presenza": 0.11}
+	"dahan": Color(0.78, 0.62, 0.42), "flagello": Color(0.42, 0.3, 0.45),
+	"bestia": Color(0.95, 0.62, 0.55), "malattia": Color(0.92, 0.86, 0.4), "selvaggio": Color(0.35, 0.55, 0.3), "terre_aride": Color(0.45, 0.35, 0.28)}
+const RAGGIO_2D := {"esploratore": 0.1, "villaggio": 0.12, "citta": 0.14, "dahan": 0.11, "flagello": 0.11, "presenza": 0.11,
+	"bestia": 0.1, "malattia": 0.1, "selvaggio": 0.1, "terre_aride": 0.1}
+## le icone dei segnalini sono già colorate: niente tinta scura sopra
+const ICONE_A_COLORI := ["bestia", "malattia", "selvaggio", "terre_aride"]
 
 
 static func crea(tipo: String, spirito: String = "") -> Node3D:
@@ -199,7 +206,7 @@ static func _gettone(tipo: String, spirito: String) -> Node3D:
 	ic.rotation = Vector3(-PI / 2, 0, 0)
 	ic.pixel_size = r * 1.45 / maxf(ic.texture.get_width(), ic.texture.get_height())
 	ic.position.y = 0.027
-	ic.modulate = Color(0.95, 0.93, 0.88) if tipo in ["flagello", "presenza"] else Color(0.12, 0.08, 0.05)
+	ic.modulate = Color.WHITE if tipo in ICONE_A_COLORI else (Color(0.95, 0.93, 0.88) if tipo in ["flagello", "presenza"] else Color(0.12, 0.08, 0.05))
 	ic.shaded = false
 	ic.double_sided = false
 	n.add_child(ic)
@@ -276,6 +283,10 @@ static func _procedurale(tipo: String, spirito: String = "") -> Node3D:
 		"dahan": _dahan(n)
 		"flagello": _flagello(n)
 		"presenza": _presenza(n, COLORI_SPIRITO.get(spirito, Color(0.8, 0.9, 1.0)))
+		"bestia": _bestia(n)
+		"selvaggio": _selvaggio(n)
+		"malattia": _malattia(n)
+		"terre_aride": _terre_aride(n)
 		_:
 			_parte(n, BoxMesh.new(), _mat("ignoto", Color.MAGENTA), Vector3(0, 0.1, 0), Vector3.ZERO, Vector3.ONE * 0.2)
 	n.rotation.y = randf() * TAU
@@ -370,6 +381,103 @@ static func _flagello(n: Node3D) -> void:
 		var a: float = angoli[i]
 		var r := 0.0 if i == 0 else 0.09
 		_parte(n, c, cristallo, Vector3(cos(a) * r, c.height * 0.45, sin(a) * r), Vector3(sin(a) * 0.35, a, cos(a) * 0.35))
+
+
+# Bestia: pantera nera della giungla che si acquatta, con strisce rosse e occhi accesi.
+static func _bestia(n: Node3D) -> void:
+	var pelo := _mat("pantera", Color(0.08, 0.075, 0.09), 0.55)
+	var striscia := _mat("striscia", Color(0.62, 0.08, 0.07), 0.6)
+	var occhio := _mat("occhio_b", Color(1.0, 0.85, 0.3), 0.3, 0.0, Color(1.0, 0.7, 0.1))
+	var corpo := CapsuleMesh.new(); corpo.radius = 0.06; corpo.height = 0.3
+	_parte(n, corpo, pelo, Vector3(0, 0.12, 0), Vector3(0, 0, PI / 2))
+	var spalle := SphereMesh.new(); spalle.radius = 0.07; spalle.height = 0.13
+	_parte(n, spalle, pelo, Vector3(0.09, 0.14, 0))
+	for x in [-0.06, 0.04]:
+		var fascia := TorusMesh.new(); fascia.inner_radius = 0.058; fascia.outer_radius = 0.066
+		_parte(n, fascia, striscia, Vector3(x, 0.12, 0), Vector3(0, 0, PI / 2))
+	var testa := SphereMesh.new(); testa.radius = 0.05; testa.height = 0.09
+	_parte(n, testa, pelo, Vector3(0.18, 0.16, 0), Vector3.ZERO, Vector3(1.25, 1, 1))
+	var muso := SphereMesh.new(); muso.radius = 0.028; muso.height = 0.05
+	_parte(n, muso, pelo, Vector3(0.23, 0.145, 0))
+	for z in [-0.022, 0.022]:
+		var o := SphereMesh.new(); o.radius = 0.009; o.height = 0.018
+		_parte(n, o, occhio, Vector3(0.222, 0.172, z))
+		var orecchio := CylinderMesh.new(); orecchio.top_radius = 0.0; orecchio.bottom_radius = 0.016; orecchio.height = 0.035
+		_parte(n, orecchio, pelo, Vector3(0.17, 0.21, z * 1.4), Vector3(z * 8.0, 0, -0.3))
+	var zampa := CylinderMesh.new(); zampa.top_radius = 0.02; zampa.bottom_radius = 0.016; zampa.height = 0.1
+	for p in [Vector3(0.11, 0.05, 0.035), Vector3(0.11, 0.05, -0.035), Vector3(-0.1, 0.05, 0.035), Vector3(-0.1, 0.05, -0.035)]:
+		_parte(n, zampa, pelo, p)
+	# coda che si alza a uncino
+	var coda := CylinderMesh.new(); coda.top_radius = 0.009; coda.bottom_radius = 0.016; coda.height = 0.13
+	_parte(n, coda, pelo, Vector3(-0.2, 0.15, 0), Vector3(0, 0, 0.9))
+	_parte(n, coda, pelo, Vector3(-0.26, 0.23, 0), Vector3(0, 0, -0.2), Vector3(0.8, 0.7, 0.8))
+
+
+# Terre Selvagge: un intrico di rovi, felci e radici attorcigliate.
+static func _selvaggio(n: Node3D) -> void:
+	var foglia := _mat("felce", Color(0.16, 0.42, 0.14), 0.75)
+	var chiara := _mat("felce_c", Color(0.3, 0.58, 0.2), 0.7, 0.0, Color(0.05, 0.18, 0.02))
+	var legno := _mat("radice", Color(0.28, 0.18, 0.1), 0.85)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in 7:
+		var a := float(i) / 7.0 * TAU
+		var f := CylinderMesh.new(); f.top_radius = 0.0; f.bottom_radius = 0.05; f.height = 0.22 + rng.randf() * 0.08
+		f.radial_segments = 4
+		_parte(n, f, foglia if i % 2 == 0 else chiara, Vector3(cos(a) * 0.07, f.height * 0.45, sin(a) * 0.07), Vector3(sin(a) * 0.5, a, cos(a) * 0.5), Vector3(1, 1, 0.3))
+	for i in 4:
+		var a := float(i) / 4.0 * TAU + 0.4
+		var r := TorusMesh.new(); r.inner_radius = 0.05; r.outer_radius = 0.065
+		_parte(n, r, legno, Vector3(cos(a) * 0.06, 0.04, sin(a) * 0.06), Vector3(PI / 2, a, 0.4), Vector3(1, 1, 0.6))
+	var cuore := SphereMesh.new(); cuore.radius = 0.07; cuore.height = 0.1
+	_parte(n, cuore, foglia, Vector3(0, 0.06, 0))
+
+
+# Malattia: funghi marci viola e giallo-verdi che rilasciano spore.
+static func _malattia(n: Node3D) -> void:
+	var gambo := _mat("gambo", Color(0.78, 0.74, 0.55), 0.8)
+	var cappello := _mat("cappello_m", Color(0.42, 0.16, 0.45), 0.5, 0.0, Color(0.16, 0.02, 0.18))
+	var macchia := _mat("macchia_m", Color(0.72, 0.8, 0.22), 0.5, 0.0, Color(0.3, 0.38, 0.02))
+	var pos := [Vector3(0, 0, 0), Vector3(0.07, 0, 0.04), Vector3(-0.06, 0, 0.05), Vector3(0.01, 0, -0.07)]
+	var alti := [0.17, 0.11, 0.09, 0.12]
+	for i in pos.size():
+		var h: float = alti[i]
+		var g := CylinderMesh.new(); g.top_radius = 0.012; g.bottom_radius = 0.02; g.height = h
+		_parte(n, g, gambo, pos[i] + Vector3(0, h * 0.5, 0))
+		var c := SphereMesh.new(); c.radius = 0.045 + h * 0.15; c.height = c.radius
+		c.is_hemisphere = true
+		_parte(n, c, cappello if i % 2 == 0 else macchia, pos[i] + Vector3(0, h, 0))
+	var base := SphereMesh.new(); base.radius = 0.1; base.height = 0.05
+	_parte(n, base, _mat("muffa", Color(0.3, 0.28, 0.12), 0.9), Vector3(0, 0.01, 0))
+
+
+# Terre Aride: terreno bruciato e spaccato con rocce scure aguzze.
+static func _terre_aride(n: Node3D) -> void:
+	var roccia := _mat("roccia_a", Color(0.18, 0.15, 0.14), 0.95)
+	var brace := _mat("brace_a", Color(0.5, 0.18, 0.06), 0.6, 0.0, Color(0.5, 0.12, 0.02))
+	var disco := CylinderMesh.new(); disco.top_radius = 0.15; disco.bottom_radius = 0.17; disco.height = 0.02
+	_parte(n, disco, _mat("terra_bruciata", Color(0.28, 0.2, 0.15), 1.0), Vector3(0, 0.01, 0))
+	for i in 5:
+		var a := float(i) * 1.3
+		var r := 0.0 if i == 0 else 0.09
+		var c := CylinderMesh.new(); c.top_radius = 0.0; c.bottom_radius = 0.04; c.height = 0.1 + 0.04 * (i % 3)
+		c.radial_segments = 4
+		_parte(n, c, roccia, Vector3(cos(a) * r, c.height * 0.45, sin(a) * r), Vector3(sin(a) * 0.3, a, cos(a) * 0.3))
+	for i in 3:
+		var a := float(i) * 2.1 + 0.5
+		var crepa := BoxMesh.new(); crepa.size = Vector3(0.12, 0.004, 0.01)
+		_parte(n, crepa, brace, Vector3(cos(a) * 0.06, 0.022, sin(a) * 0.06), Vector3(0, a, 0))
+
+
+# Discordia: un pugno rosso sollevato su un'asta, sopra l'Invasore che ne ha.
+static func segno_discordia() -> Node3D:
+	var n := Node3D.new()
+	n.name = "discordia"
+	var asta := CylinderMesh.new(); asta.top_radius = 0.006; asta.bottom_radius = 0.006; asta.height = 0.16
+	_parte(n, asta, _mat("asta", Color(0.3, 0.2, 0.12)), Vector3(0, 0.08, 0))
+	var drappo := BoxMesh.new(); drappo.size = Vector3(0.09, 0.06, 0.006)
+	_parte(n, drappo, _mat("drappo", Color(0.75, 0.1, 0.08), 0.6, 0.0, Color(0.25, 0.02, 0.0)), Vector3(0.047, 0.13, 0))
+	return n
 
 
 # Presenza: anello di luce con gemma nel colore dello Spirito.

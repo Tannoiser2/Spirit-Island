@@ -76,8 +76,11 @@ func cambia_vista(v2d: bool) -> void:
 		n.position = _posizione(id)
 		n.rotation = vecchio.rotation
 		Pezzi3D.ferma(n)
+		var dis := int(vecchio.get_meta("discordia", 0))
 		vecchio.queue_free()
 		nodi[id] = n
+		if dis > 0:
+			_segna_discordia(id, dis)
 
 
 func _crea_mare() -> void:
@@ -153,6 +156,9 @@ func _applica_subito(e: Evento) -> void:
 				for id in ordine_in_terra.get(terra, []):
 					nodi[id].position = _posizione(id)
 				_aggiorna_conteggi(terra)
+		Evento.Tipo.EFFETTO:
+			if d.get("nome", "") in ["discordia", "discordia_usata"] and d.has("id"):
+				_segna_discordia(int(d["id"]), 1 if d["nome"] == "discordia" else -1)
 		Evento.Tipo.SPOSTA:
 			if nodi.has(d["id"]):
 				var da: String = terra_di[d["id"]]
@@ -392,11 +398,49 @@ func _anima_danno(d: Dictionary) -> void:
 			await get_tree().create_timer(dur - 0.55).timeout
 
 
+## Discordia: bandierine rosse sopra l'Invasore, una per segnalino.
+func _segna_discordia(id: int, delta: int) -> void:
+	if not nodi.has(id):
+		return
+	var n: Node3D = nodi[id]
+	var k: int = maxi(0, int(n.get_meta("discordia", 0)) + delta)
+	n.set_meta("discordia", k)
+	for c in n.get_children():
+		if c.name.begins_with("discordia"):
+			c.queue_free()
+	for i in k:
+		var f := Pezzi3D.segno_discordia()
+		f.name = "discordia_%d" % i
+		n.add_child(f)
+		f.position = Vector3(0.05 + i * 0.05, 0.55 if n.name == "esploratore" else 0.62, 0)
+		f.scale = Vector3.ONE * 0.9
+		if delta > 0 and i == k - 1 and not istantaneo:
+			f.scale = Vector3.ONE * 0.01
+			create_tween().tween_property(f, "scale", Vector3.ONE * 0.9, _t(0.3)).set_trans(Tween.TRANS_BACK)
+
+
 func _anima_effetto(d: Dictionary) -> void:
 	var terra: String = d.get("terra", "")
+	if d["nome"] in ["discordia", "discordia_usata"] and d.has("id"):
+		_segna_discordia(int(d["id"]), 1 if d["nome"] == "discordia" else -1)
+		if d["nome"] == "discordia" and isola.terre.has(terra) and not continuo:
+			isola.lampeggia(terra, Color(0.7, 0.1, 0.05), _t(0.4))
+			await get_tree().create_timer(_t(0.4)).timeout
+		return
 	if terra == "" or not isola.terre.has(terra):
 		return
 	match d["nome"]:
+		"selvaggio_ferma", "malattia_ferma":
+			# le Terre Selvagge o la Malattia fermano gli Invasori: lampo verde o giallo
+			var col := Color(0.2, 0.7, 0.15) if d["nome"] == "selvaggio_ferma" else Color(0.75, 0.7, 0.1)
+			var tw := isola.lampeggia(terra, col * 0.6, _t(0.7))
+			effetti.velocita = velocita
+			if d["nome"] == "selvaggio_ferma":
+				effetti.pianta(terra)
+			else:
+				effetti.flagello(terra)
+			if not continuo:
+				await tw.finished
 		"inondazione":
 			var origine := isola.punto_costa(terra)
 			var tw := isola.inonda(terra, origine, _t(2.6))

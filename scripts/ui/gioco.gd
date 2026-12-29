@@ -249,7 +249,7 @@ func _mostra_menu() -> void:
 	v.add_child(sotto)
 	# misure dei posti calcolate sullo schermo: tutto in una pagina, senza scorrere
 	var lw: float = clamp((dim.x - 120) / 4.0 - 18, 200, 300)
-	var lh: float = min(lw * 0.95, dim.y - 545)
+	var lh: float = min(lw * 0.95, dim.y - 600)
 	lh = max(lh, 140)
 	var riga := HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 16)
@@ -313,6 +313,18 @@ func _mostra_menu() -> void:
 		_posti.append(po)
 	for i in 4:
 		_aggiorna_posto(i)
+	# Espansioni
+	var re := HBoxContainer.new()
+	re.alignment = BoxContainer.ALIGNMENT_CENTER
+	re.add_theme_constant_override("separation", 10)
+	v.add_child(re)
+	re.add_child(_etichetta("Espansioni", 19, true, COL_ORO))
+	sel_bc = CheckButton.new()
+	sel_bc.text = "Branch & Claw  (Bestie, Malattia, Discordia, Terre Selvagge, 2 Spiriti, carte nuove)"
+	sel_bc.add_theme_font_size_override("font_size", 17)
+	sel_bc.add_theme_color_override("font_color", COL_TESTO)
+	sel_bc.toggled.connect(func(_on): _espansioni_cambiate())
+	re.add_child(sel_bc)
 	# Avversario, livello e Scenario
 	var rs := HBoxContainer.new()
 	rs.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -366,6 +378,7 @@ func _mostra_menu() -> void:
 	v.add_child(h)
 
 
+var sel_bc: CheckButton
 var sel_avv: OptionButton
 var sel_liv: OptionButton
 var sel_scen: OptionButton
@@ -411,6 +424,30 @@ func _apri_schede_menu() -> void:
 		_apri_schede(sc)
 
 
+func _espansioni_scelte() -> Array:
+	return ["bc"] if sel_bc and sel_bc.button_pressed else []
+
+
+## Spiriti scelgibili: quelli del base più quelli delle espansioni attive.
+func _spiriti_disponibili() -> Array:
+	var r: Array = COMPLESSITA.keys()
+	if "bc" in _espansioni_scelte():
+		r += ["keeper_of_the_forbidden_wilds", "sharp_fangs_behind_the_leaves"]
+	return r
+
+
+func _espansioni_cambiate() -> void:
+	# un posto con uno Spirito di un'espansione tolta torna a uno del base libero
+	var ok := _spiriti_disponibili()
+	for i in 4:
+		if not _posti[i]["sid"] in ok:
+			for sid in ok:
+				if _chi_ha(sid, i) < 0 and not _posti.any(func(po): return po["sid"] == sid):
+					_posti[i]["sid"] = sid
+					break
+		_aggiorna_posto(i)
+
+
 func _attivo(i: int) -> bool:
 	return _posti[i]["tipo"].selected != 4
 
@@ -420,7 +457,7 @@ func _posto_cambiato(i: int) -> void:
 	if _attivo(i):
 		for j in 4:
 			if j != i and _attivo(j) and _posti[j]["sid"] == _posti[i]["sid"]:
-				for sid in COMPLESSITA:
+				for sid in _spiriti_disponibili():
 					if _chi_ha(sid, i) < 0:
 						_scambia_spirito(i, sid)
 						break
@@ -490,14 +527,15 @@ func _apri_galleria(i: int) -> void:
 	var t := _etichetta("Scegli lo Spirito di %s" % _posti[i]["nome"].text, 26, true, Color(1, 0.86, 0.55))
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
+	var ids := _spiriti_disponibili()
+	var colonne := 4 if ids.size() <= 8 else 5
 	var g := GridContainer.new()
-	g.columns = 4
+	g.columns = colonne
 	g.add_theme_constant_override("h_separation", 12)
 	g.add_theme_constant_override("v_separation", 12)
 	v.add_child(g)
-	var cw: float = clamp((dim.x - 140) / 4.0 - 12, 170, 260)
-	var ch: float = clamp((dim.y - 300) / 2.0 - 78, 110, cw * 0.95)
-	var ids := COMPLESSITA.keys()
+	var cw: float = clamp((dim.x - 140) / float(colonne) - 12, 150, 260)
+	var ch: float = clamp((dim.y - 300) / 2.0 - 78, 100, cw * 0.95)
 	for sid in ids:
 		var sp: Dictionary = Dati.spiriti[sid]
 		var chi := _chi_ha(sid, i)
@@ -529,7 +567,7 @@ func _apri_galleria(i: int) -> void:
 		n.custom_minimum_size = Vector2(cw - 24, 42)
 		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		cv.add_child(n)
-		var info: String = ("Già scelto da %s" % _posti[chi]["nome"].text) if chi >= 0 else ("Complessità " + COMPLESSITA[sid])
+		var info: String = ("Già scelto da %s" % _posti[chi]["nome"].text) if chi >= 0 else ("Complessità " + COMPLESSITA.get(sid, "media"))
 		var l := _etichetta(info, 14, false, Color(0.82, 0.76, 0.62) if chi < 0 else Color(0.85, 0.5, 0.4))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.custom_minimum_size = Vector2(cw - 24, 0)
@@ -777,7 +815,7 @@ func _avvia_partita() -> void:
 	tavolo.prepara(Dati.isole, lettere)
 	var opzioni := {}
 	if not tutorial:
-		opzioni = {"avversario": _avv_scelto(), "livello": maxi(0, sel_liv.selected), "scenario": _scen_scelto()}
+		opzioni = {"avversario": _avv_scelto(), "livello": maxi(0, sel_liv.selected), "scenario": _scen_scelto(), "espansioni": _espansioni_scelte()}
 	partita.prepara(spiriti, lettere, 7 if tutorial else -1, opzioni)
 	tavolo.istantaneo = false
 	partita.m.evento_applicato.connect(_su_evento)

@@ -33,7 +33,7 @@ func applica(e: Evento) -> void:
 		Evento.Tipo.RIMUOVI, Evento.Tipo.DISTRUGGI:
 			stato.pezzi.erase(d["id"])
 			# il Flagello tolto dall'isola torna sulla carta Flagello
-			if d.get("tipo", "") == "flagello" and stato.fase != "preparazione":
+			if d.get("tipo", "") == "flagello" and stato.fase != "preparazione" and not d.get("scatola", false):
 				stato.flagello_carta += 1
 		Evento.Tipo.SPOSTA:
 			stato.pezzi[d["id"]]["terra"] = d["verso"]
@@ -48,6 +48,11 @@ func applica(e: Evento) -> void:
 			stato.flagello_carta = int(d["carta_rimasti"])
 		Evento.Tipo.ENERGIA:
 			stato.spiriti[d["spirito"]]["energia"] = int(d["totale"])
+		Evento.Tipo.EFFETTO:
+			# la Discordia è l'unico segnalino che sta su un pezzo: si aggiunge e si toglie con questi effetti
+			if d.get("nome", "") in ["discordia", "discordia_usata"] and stato.pezzi.has(d.get("id", -1)):
+				var p: Dictionary = stato.pezzi[d["id"]]
+				p["discordia"] = maxi(0, int(p.get("discordia", 0)) + (1 if d["nome"] == "discordia" else -1))
 	if simula:
 		return
 	registro.append(e.a_dizionario())
@@ -76,6 +81,14 @@ func aggiungi(tipo: String, terra: String, da: String = "", spirito: String = ""
 	if spirito != "":
 		d["spirito"] = spirito
 	applica(Evento.new(Evento.Tipo.AGGIUNGI, d))
+	if tipo == "presenza" and spirito != "":
+		_terreno_proibito(spirito, terra)
+	# Nebbie Confondenti: ogni Invasore aggiunto qui in questo turno viene subito Spinto via
+	if tipo in Stato.INVASORI and "nebbie" in stato.salta.get(terra, []) and stato.fase != "preparazione":
+		var vie: Array = stato.terre[terra]["adiacenti"].filter(func(a): return not stato.e_oceano(a))
+		if not vie.is_empty():
+			vie.sort_custom(func(x, y): return stato.invasori_in(x).size() < stato.invasori_in(y).size())
+			sposta(id, vie[0])
 	return id
 
 
@@ -90,6 +103,14 @@ func sposta(id: int, verso: String) -> void:
 		if stato.ha_invasori(verso):
 			effetto("incursione_dahan", verso)
 			danneggia_invasori(verso, 1, "incursione")
+	# Zanne Affilate: la Presenza si muove con le Bestie
+	if tipo == "bestia":
+		for sid in stato.ordine_spiriti:
+			if stato._ha_regola(sid, "alleato_delle_bestie") and stato.presenza_di(sid, da) > 0 and not stato.e_oceano(verso):
+				for p in stato.pezzi_in(da, "presenza"):
+					if p["spirito"] == sid:
+						applica(Evento.new(Evento.Tipo.SPOSTA, {"id": p["id"], "da": da, "verso": verso, "tipo": "presenza"}))
+						break
 	# Voce del Tuono: la Presenza può accompagnare i Dahan
 	if tipo == "dahan":
 		for sid in stato.ordine_spiriti:
@@ -98,6 +119,23 @@ func sposta(id: int, verso: String) -> void:
 					if p["spirito"] == sid:
 						applica(Evento.new(Evento.Tipo.SPOSTA, {"id": p["id"], "da": da, "verso": verso, "tipo": "presenza"}))
 						break
+
+
+## Custode delle Terre Selvagge: quando nasce un suo Luogo Sacro, i Dahan se ne vanno.
+func _terreno_proibito(sid: String, terra: String) -> void:
+	if not stato._ha_regola(sid, "terreno_proibito") or stato.e_oceano(terra) or stato.fase == "preparazione":
+		return
+	if stato.presenza_di(sid, terra) != 2:
+		return
+	var vie: Array = stato.terre[terra]["adiacenti"].filter(func(a): return not stato.e_oceano(a) and not stato.e_luogo_sacro(sid, a))
+	if vie.is_empty():
+		return
+	# vanno dove ci sono più Invasori: lì combattono
+	vie.sort_custom(func(a, b): return stato.invasori_in(a).size() > stato.invasori_in(b).size())
+	var i := 0
+	for p in stato.pezzi_in(terra, "dahan"):
+		sposta(p["id"], vie[i % vie.size()])
+		i += 1
 
 
 func rimuovi(id: int) -> void:
@@ -118,6 +156,10 @@ func distruggi(id: int, causa: String = "") -> void:
 		aggiungi_paura(1)
 	elif tipo == "citta":
 		aggiungi_paura(2)
+	# Presagi di Disastro: la prossima volta che un Invasore viene distrutto qui, 1 Paura
+	if tipo in Stato.INVASORI and "presagi" in stato.salta.get(terra, []):
+		stato.salta[terra].erase("presagi")
+		aggiungi_paura(1)
 	# Vendetta dei Morti: ogni Villaggio, Città o Dahan distrutto nella terra fa 1 Danno
 	if tipo in ["villaggio", "citta", "dahan"] and "vendetta" in stato.salta.get(terra, []):
 		var dove := terra
@@ -172,6 +214,7 @@ func energia(spirito: String, n: int) -> void:
 func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: Array = Stato.INVASORI) -> int:
 	if quantita <= 0:
 		return 0
+	quantita += stato.conta(terra, "terre_aride")
 	var resto := quantita
 	var distrutti := 0
 	applica(Evento.new(Evento.Tipo.DANNO, {"terra": terra, "quantita": quantita, "causa": causa}))
@@ -200,6 +243,8 @@ func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: 
 
 ## Danno ai Dahan (li distrugge quando la salute finisce).
 func danneggia_dahan(terra: String, quantita: int, causa: String) -> int:
+	if quantita > 0:
+		quantita += stato.conta(terra, "terre_aride")
 	var resto := quantita
 	var morti := 0
 	for p in stato.pezzi_in(terra, "dahan"):
@@ -263,6 +308,11 @@ func esplora(terreni: Array) -> Array:
 			if stato.salta_azione(terra, "esplora"):
 				continue
 			var f := _fonte_esplorazione(terra)
+			if f != "" and stato.conta(terra, "selvaggio") > 0:
+				# le Terre Selvagge fermano l'Esplorazione e se ne va un segnalino
+				effetto("selvaggio_ferma", terra, ["pianta"])
+				rimuovi(stato.pezzi_in(terra, "selvaggio")[0]["id"])
+				continue
 			if f != "":
 				fonti[terra] = f
 	var chiavi := fonti.keys()
@@ -305,6 +355,11 @@ func costruisci_terra(terra: String) -> void:
 		return
 	if _soffoca_col_verde(terra):
 		return
+	if stato.conta(terra, "malattia") > 0:
+		# la Malattia ferma la Costruzione e se ne va un segnalino
+		effetto("malattia_ferma", terra, ["animale"])
+		rimuovi(stato.pezzi_in(terra, "malattia")[0]["id"])
+		return
 	aggiungi("citta" if citta else "villaggio", terra)
 
 
@@ -319,16 +374,36 @@ func devasta_terra(terra: String) -> void:
 	var invasori := stato.invasori_in(terra)
 	if invasori.is_empty() or stato.salta_azione(terra, "devasta"):
 		return
+	# Richiamo al Commercio: la prima Devastazione diventa una Costruzione
+	if "devasta_diventa_costruzione" in stato.salta.get(terra, []):
+		stato.salta[terra].erase("devasta_diventa_costruzione")
+		costruisci_terra(terra)
+		return
 	if _soffoca_col_verde(terra):
 		return
 	var danno := 0
 	for p in invasori:
+		# chi ha la Discordia non infligge Danno, e perde 1 Discordia
+		if stato.discordia_di(p) > 0:
+			applica(Evento.new(Evento.Tipo.EFFETTO, {"nome": "discordia_usata", "terra": terra, "id": p["id"]}))
+			continue
 		danno += stato.danno_di(p["tipo"])
+	danno += int(stato.salta.get(terra + "#danno_extra", 0))
 	var difesa := int(stato.difese.get(terra, 0))
 	for sid in stato.ordine_spiriti:
 		if stato._ha_regola(sid, "vitalita_della_terra") and stato.e_luogo_sacro(sid, terra):
 			difesa += 3
 	danno = maxi(0, danno - difesa)
+	# Strumenti della Loro Rovina (soglia): gli Invasori colpiscono quelli delle terre vicine
+	if "rivolta" in stato.salta.get(terra, []):
+		var vicina := ""
+		for a in stato.terre[terra]["adiacenti"]:
+			if not stato.e_oceano(a) and stato.ha_invasori(a) and (vicina == "" or stato.invasori_in(a).size() > stato.invasori_in(vicina).size()):
+				vicina = a
+		if vicina != "" and danno > 0:
+			effetto("discordia", vicina, ["fuoco"])
+			danneggia_invasori(vicina, danno, "discordia")
+		return
 	var dahan_simultanei: bool = "dahan_simultanei" in stato.salta.get(terra, [])
 	var dahan_prima := stato.conta(terra, "dahan")
 	if danno > 0:
@@ -385,6 +460,7 @@ func _giurato_ai_dahan(terra: String, morti: int) -> void:
 
 
 func fine_turno() -> void:
+	stato.salute_meno_discordia = false
 	stato.difese.clear()
 	stato.salta.clear()
 	stato.salute_extra_dahan.clear()
@@ -430,10 +506,11 @@ func _destinazione_cascata(terra: String) -> String:
 func _fonte_esplorazione(terra: String) -> String:
 	if stato.e_oceano(terra):
 		return ""
-	if stato.conta(terra, "villaggio") + stato.conta(terra, "citta") > 0:
+	var no_malattia: bool = stato.salta_prossima.get("malattia_non_fonte", false)
+	if stato.conta(terra, "villaggio") + stato.conta(terra, "citta") > 0 and not (no_malattia and stato.conta(terra, "malattia") > 0):
 		return terra
 	for a in stato.terre[terra]["adiacenti"]:
-		if not stato.e_oceano(a) and stato.conta(a, "villaggio") + stato.conta(a, "citta") > 0:
+		if not stato.e_oceano(a) and stato.conta(a, "villaggio") + stato.conta(a, "citta") > 0 and not (no_malattia and stato.conta(a, "malattia") > 0):
 			return a
 	if stato.terre[terra]["costiera"]:
 		return "%s0" % stato.terre[terra]["isola"]

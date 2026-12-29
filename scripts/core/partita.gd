@@ -50,6 +50,7 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 	avversario = opzioni.get("avversario", "")
 	livello_avv = int(opzioni.get("livello", 0)) if avversario != "" else 0
 	scenario = opzioni.get("scenario", "")
+	st.espansioni = opzioni.get("espansioni", []).duplicate()
 	st.avversario = avversario
 	st.livello_avv = livello_avv
 	st.scenario = scenario
@@ -69,11 +70,11 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 			"ripeti_costo_max": -1, "ripeti_pagando": 0, "usati": [],
 		}
 	# mazzi
-	st.mazzo_minori = Dati.carte_di_tipo("minore")
+	st.mazzo_minori = Dati.carte_di_tipo("minore", st.espansioni)
 	st.mazzo_minori.shuffle()
-	st.mazzo_maggiori = Dati.carte_di_tipo("maggiore")
+	st.mazzo_maggiori = Dati.carte_di_tipo("maggiore", st.espansioni)
 	st.mazzo_maggiori.shuffle()
-	var paura := Dati.paura.map(func(c): return c["id"])
+	var paura := Dati.paura.filter(func(c): return c.get("espansione", "") == "" or c["espansione"] in st.espansioni).map(func(c): return c["id"])
 	paura.shuffle()
 	var soglie: Array = PAURA_AVV.get(avversario, PAURA_AVV[""])[mini(livello_avv, PAURA_AVV.get(avversario, PAURA_AVV[""]).size() - 1)]
 	st.soglie_terrore = soglie.duplicate()
@@ -97,6 +98,9 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 			var chiave := "%s%d" % [lettera, int(t["n"])]
 			for pezzo in t["preparazione"]:
 				if pezzo.begins_with("bc_"):
+					# icone di Branch & Claw stampate sulle plance: Bestie e Malattia
+					if "bc" in st.espansioni and pezzo in ["bc_bestie", "bc_spirale"]:
+						m.aggiungi({"bc_bestie": "bestia", "bc_spirale": "malattia"}[pezzo], chiave)
 					continue
 				if pezzo == "flagello":
 					m.aggiungi("flagello", chiave)
@@ -111,6 +115,8 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 			var dove := _terra_preparazione(lettera, regola)
 			if dove != "":
 				m.aggiungi("presenza", dove, "", sid)
+				if regola.has("segnalino"):
+					m.aggiungi(regola["segnalino"], dove)
 	# Svezia 4: si scarta la prima carta Invasore e si aggiunge un Villaggio per plancia
 	if st.avv("svezia", 4) and not st.mazzo_invasori.is_empty():
 		var scartata: String = st.mazzo_invasori.pop_front()
@@ -252,6 +258,11 @@ func _terra_preparazione(lettera: String, regola: Dictionary) -> String:
 		if terreno != "" and terreno != "costiera" and t["terreno"] != terreno:
 			continue
 		candidati.append(k)
+	if regola.get("scelta", "") == "con_bestie_ovunque":
+		# Zanne Affilate: la seconda Presenza va in una terra con Bestie, ovunque sull'isola
+		var con: Array = st.terre_di_gioco().filter(func(k): return st.conta(k, "bestia") > 0)
+		con.sort_custom(func(a, b): return st.invasori_in(a).size() > st.invasori_in(b).size())
+		return con[0] if not con.is_empty() else ""
 	match regola.get("scelta", "piu_alta"):
 		"senza_dahan":
 			candidati = candidati.filter(func(k): return st.conta(k, "dahan") == 0)
@@ -340,8 +351,33 @@ func _crescita(sid: String) -> void:
 	var sp: Dictionary = st.spiriti[sid]
 	var dati: Dictionary = Dati.spiriti[sid]
 	var azioni: Array = dati.get("crescita_sempre", []).duplicate()
-	var i: int = await decisori[sid].scegli_crescita(self, sid, dati["crescita"])
-	azioni.append_array(dati["crescita"][clampi(i, 0, dati["crescita"].size() - 1)])
+	# alcune opzioni costano Energia (si possono scegliere solo se la si ha); alcuni Spiriti ne scelgono due
+	var disponibili: Array = []
+	for o in dati["crescita"]:
+		var costo := 0
+		for a in o:
+			if a["op"] == "costo":
+				costo += int(a["n"])
+		if costo <= int(sp["energia"]):
+			disponibili.append(o)
+	for volta in int(dati.get("crescita_scelte", 1)):
+		if disponibili.is_empty():
+			break
+		var i: int = await decisori[sid].scegli_crescita(self, sid, disponibili)
+		var scelta_o: Array = disponibili[clampi(i, 0, disponibili.size() - 1)]
+		disponibili.erase(scelta_o)
+		azioni.append_array(scelta_o)
+		# l'Energia per la seconda scelta va ricontata
+		var spesa := 0
+		for a in scelta_o:
+			if a["op"] == "costo":
+				spesa += int(a["n"])
+		disponibili = disponibili.filter(func(o):
+			var c := 0
+			for a in o:
+				if a["op"] == "costo":
+					c += int(a["n"])
+			return c <= int(sp["energia"]) - spesa)
 	if st.recupera_una_rivelata(sid) and not sp["scarti"].is_empty():
 		var c: String = await decisori[sid].scegli_carta_da_recuperare(self, sid)
 		_recupera(sid, c)
@@ -359,6 +395,8 @@ func _crescita(sid: String) -> void:
 				await guadagna_carta(sid, "")
 			"energia":
 				m.energia(sid, int(a["n"]))
+			"costo":
+				m.energia(sid, -int(a["n"]))
 			"giocata_extra":
 				sp["giocate_extra"] = int(sp["giocate_extra"]) + 1
 			"presenza":
@@ -390,7 +428,38 @@ func _crescita(sid: String) -> void:
 								if not costa.is_empty():
 									m.sposta(p["id"], costa[0])
 								break
+	await _richiamo_predatori(sid)
 	aggiornata.emit()
+
+
+## Zanne Affilate: una volta per fase degli Spiriti può sostituire 1 sua Presenza con 1 Bestia.
+func _richiamo_predatori(sid: String) -> void:
+	var st := s()
+	if not st._ha_regola(sid, "richiamo_dei_predatori"):
+		return
+	var cand: Array = st.terre_con_presenza(sid).filter(func(k): return not st.e_oceano(k) and st.presenza_di(sid, k) >= 1)
+	if cand.is_empty() or st.pezzi.values().filter(func(p): return p["tipo"] == "presenza" and p["spirito"] == sid).size() < 3:
+		return
+	var dove := ""
+	if decisori[sid].has_method("scegli_tra_testi"):
+		var testi: Array = cand.map(func(k): return "Bestia al posto della Presenza in %s" % k)
+		testi.append("Non ora")
+		var i: int = await decisori[sid].scegli_tra_testi(self, sid, "Richiamo dei Predatori", testi)
+		if i < cand.size():
+			dove = cand[i]
+	else:
+		# l'IA lo fa dove ci sono Invasori e nessuna Bestia, se ha Presenza da parte
+		for k in cand:
+			if st.ha_invasori(k) and st.conta(k, "bestia") == 0 and st.presenza_di(sid, k) >= 2:
+				dove = k
+				break
+	if dove == "":
+		return
+	for p in st.pezzi_in(dove, "presenza"):
+		if p["spirito"] == sid:
+			m.applica(Evento.new(Evento.Tipo.RIMUOVI, {"id": p["id"], "tipo": "presenza", "terra": dove}))
+			m.aggiungi("bestia", dove)
+			break
 
 
 func _recupera(sid: String, c: String) -> void:
@@ -431,6 +500,9 @@ func terre_per_presenza(sid: String, a: Dictionary) -> Array:
 					"costiera": if not t["costiera"]: continue
 					"dahan": if st.conta(k, "dahan") == 0: continue
 					"dahan_o_invasori": if st.conta(k, "dahan") == 0 and not st.ha_invasori(k): continue
+					"selvaggio_o_presenza": if st.conta(k, "selvaggio") == 0 and st.presenza_di(sid, k) == 0: continue
+					"senza_flagello": if st.conta(k, "flagello") > 0: continue
+					"giungla_o_bestie": if t["terreno"] != "giungla" and st.conta(k, "bestia") == 0: continue
 		r.append(k)
 	r.sort()
 	return r
@@ -440,13 +512,16 @@ func guadagna_carta(sid: String, tipo: String) -> void:
 	var st := s()
 	if tipo == "":
 		tipo = await decisori[sid].scegli_tipo_carta(self, sid)
+	var libero := tipo == "maggiore_libero"
+	if libero:
+		tipo = "maggiore"
 	var mazzo: Array = st.mazzo_minori if tipo == "minore" else st.mazzo_maggiori
 	var scarti: Array = st.scarti_minori if tipo == "minore" else st.scarti_maggiori
 	if mazzo.size() < 4:
 		scarti.shuffle()
 		mazzo.append_array(scarti)
 		scarti.clear()
-	var pescate: Array = mazzo.slice(0, 4)
+	var pescate: Array = mazzo.slice(0, 2 if libero else 4)
 	for c in pescate:
 		mazzo.erase(c)
 	if pescate.is_empty():
@@ -457,7 +532,7 @@ func guadagna_carta(sid: String, tipo: String) -> void:
 			scarti.append(c)
 	st.spiriti[sid]["mano"].append(scelta)
 	m.messaggio("carta_guadagnata", {"spirito": sid, "carta": scelta})
-	if tipo == "maggiore":
+	if tipo == "maggiore" and not libero:
 		var dim: String = await decisori[sid].scegli_carta_da_dimenticare(self, sid)
 		dimentica(sid, dim)
 
@@ -506,6 +581,9 @@ func poteri_usabili(sid: String, velocita: String) -> Array:
 		if c in sp["usati"]:
 			continue
 		var v: String = Dati.poteri[c]["velocita"]
+		for so in Dati.poteri[c].get("soglie", []):
+			if so.get("veloce", false) and st.soddisfa(sid, so["el"]):
+				v = "veloce"
 		if st.scenario == "blitz":
 			v = "veloce"
 		if v == velocita or (velocita == "veloce" and v == "lenta" and lente_ok > 0):
@@ -520,7 +598,7 @@ func poteri_usabili(sid: String, velocita: String) -> Array:
 			continue
 		var v: String = inn["velocita"]
 		for lv in inn["livelli"]:
-			if lv["eff"][0]["op"] == "diventa_veloce" and st.soddisfa(sid, lv["el"]):
+			if not lv["eff"].is_empty() and lv["eff"][0]["op"] == "diventa_veloce" and st.soddisfa(sid, lv["el"]):
 				v = "veloce"
 		if st.scenario == "blitz":
 			v = "veloce"
@@ -587,6 +665,20 @@ func usa_potere(sid: String, voce: Dictionary) -> void:
 		ef.esegui_innato(pot)
 	for x in ef.non_automatizzati:
 		m.messaggio("effetto_non_automatizzato", {"potere": voce["id"], "parte": x})
+	# Incitare con Parole di Fuoco: lo Spirito bersaglio gioca subito un'altra carta pagandola
+	for altro in st.ordine_spiriti:
+		var sa: Dictionary = st.spiriti[altro]
+		while int(sa.get("gioca_subito", 0)) > 0:
+			sa["gioca_subito"] = int(sa["gioca_subito"]) - 1
+			var pagabili: Array = sa["mano"].filter(func(c): return st.costo_carta(c) <= int(sa["energia"]))
+			if pagabili.is_empty():
+				break
+			var c: String = await decisori[altro].scegli_tra_carte(self, altro, pagabili)
+			if st.costo_carta(c) > 0:
+				m.energia(altro, -st.costo_carta(c))
+			sa["mano"].erase(c)
+			sa["giocate"].append(c)
+			m.messaggio("carta_giocata", {"spirito": altro, "carta": c})
 	# carte guadagnate da un Potere
 	while not sp["carte_da_guadagnare"].is_empty():
 		var tipo: String = sp["carte_da_guadagnare"].pop_front()
@@ -666,6 +758,8 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 		"luogo_sacro": origini = st.luoghi_sacri(sid)
 		"presenza_palude": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "palude")
 		"presenza_giungla": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "giungla")
+		"presenza_montagna": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "montagna")
+		"presenza_deserto": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "deserto")
 		_: origini = st.terre_con_presenza(sid)
 	# Potere Intrecciato: si usano anche le Presenze dello Spirito alleato
 	for alleato in sp.get("presenza_alleata", []):
@@ -674,6 +768,11 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 				if not k in origini:
 					origini.append(k)
 	var g := int(pot["gittata"]) + int(sp["gittata_extra"])
+	# Innati con livelli che allungano la gittata (es. Terre Selvagge che Dilagano)
+	for lv in pot.get("livelli", []):
+		for e in lv["eff"]:
+			if e["op"] == "gittata" and st.soddisfa(sid, lv["el"]):
+				g += int(e.get("n", 1))
 	var cand := st.entro(origini, g)
 	var r: Array = []
 	var oceano_ok := st._ha_regola(sid, "oceano_in_gioco")
@@ -702,6 +801,11 @@ func _filtro_bersaglio(k: String, b) -> bool:
 		"senza_flagello": return st.conta(k, "flagello") == 0
 		"flagello": return st.conta(k, "flagello") > 0
 		"costiera": return t["costiera"] or t["terreno"] == "oceano"
+		"interna": return not t["costiera"] and t["terreno"] != "oceano"
+		"senza_dahan": return st.conta(k, "dahan") == 0
+		"costiera_o_palude": return t["costiera"] or t["terreno"] in ["palude", "oceano"]
+		"bestie": return st.conta(k, "bestia") > 0
+		"citta": return st.conta(k, "citta") > 0
 	return true
 
 
@@ -735,7 +839,14 @@ func _fase_invasori() -> void:
 	if _controlla_fine():
 		return
 	if st.slot_costruisci != "":
-		m.costruisci(terreni_carta(st.slot_costruisci))
+		if st.salta_prossima.get("costruisci", false):
+			st.salta_prossima.erase("costruisci")
+			m.messaggio("azione_saltata", {"azione": "costruisci"})
+		else:
+			if st.salta_prossima.get("costruisci_minima", false):
+				st.salta_prossima.erase("costruisci_minima")
+				_salta_minima(terreni_carta(st.slot_costruisci), "costruisci")
+			m.costruisci(terreni_carta(st.slot_costruisci))
 	if _controlla_fine():
 		return
 	if st.mazzo_invasori.is_empty():
@@ -745,7 +856,16 @@ func _fase_invasori() -> void:
 	var escalation := st.slot_esplora.length() == 2 and st.slot_esplora.ends_with("e")
 	if escalation:
 		_escalation_prima()
-	var esplorate: Array = m.esplora(terreni_carta(st.slot_esplora))
+	var esplorate: Array = []
+	if st.salta_prossima.get("esplora", false):
+		st.salta_prossima.erase("esplora")
+		m.messaggio("azione_saltata", {"azione": "esplora"})
+	else:
+		if st.salta_prossima.get("esplora_minima", false):
+			st.salta_prossima.erase("esplora_minima")
+			_salta_minima(terreni_carta(st.slot_esplora), "esplora")
+		esplorate = m.esplora(terreni_carta(st.slot_esplora))
+	st.salta_prossima.erase("malattia_non_fonte")
 	if escalation:
 		_escalation_dopo(esplorate)
 	_avanza_carte_invasori()
@@ -828,6 +948,18 @@ func celebra_rituale(k: String) -> void:
 			i += 1
 
 
+## Carte Paura: in ogni plancia salta la terra col numero più basso fra quelle della carta.
+func _salta_minima(terreni: Array, azione: String) -> void:
+	var st := s()
+	for lettera in lettere:
+		var cand: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and _terra_di(k, terreni))
+		cand.sort_custom(func(a, b): return st.terre[a]["n"] < st.terre[b]["n"])
+		if not cand.is_empty():
+			if not st.salta.has(cand[0]):
+				st.salta[cand[0]] = []
+			st.salta[cand[0]].append(azione)
+
+
 ## Escalation delle carte di fase II, prima dell'Esplorazione (Prussia: corsa alla terra).
 func _escalation_prima() -> void:
 	var st := s()
@@ -893,6 +1025,25 @@ func _terre_filtro(filtro: String) -> Array:
 			"senza_citta": ok = st.conta(k, "citta") == 0 and st.ha_invasori(k)
 			"unico_invasore_ev": ok = st.invasori_in(k).size() == 1 and st.conta(k, "citta") == 0
 			"max_2_invasori": ok = st.invasori_in(k).size() in [1, 2]
+			# Branch & Claw
+			"tutte": ok = true
+			"con_invasori": ok = st.ha_invasori(k)
+			"con_malattia": ok = st.conta(k, "malattia") > 0
+			"con_bestie": ok = st.conta(k, "bestia") > 0
+			"con_discordia": ok = st.conta_discordia(k) > 0
+			"almeno_2_invasori": ok = st.invasori_in(k).size() >= 2
+			"pericolosa": ok = st.ha_invasori(k) and (st.conta(k, "bestia") > 0 or st.conta(k, "malattia") > 0 or st.conta(k, "dahan") >= 2)
+			"bestie_malattia_dahan": ok = st.ha_invasori(k) and (st.conta(k, "bestia") > 0 or st.conta(k, "malattia") > 0 or st.conta(k, "dahan") > 0)
+			"vicino_bestie":
+				ok = st.ha_invasori(k) and ([k] + st.terre[k]["adiacenti"]).any(func(a): return st.conta(a, "bestia") > 0)
+			"interna_con_esploratori": ok = not st.terre[k]["costiera"] and st.conta(k, "esploratore") > 0
+			"interna_con_invasori": ok = not st.terre[k]["costiera"] and st.ha_invasori(k)
+			"dahan_vicini_5", "dahan_vicini_3", "dahan_vicini_1":
+				var soglia := int(filtro.right(1))
+				var vicini := 0
+				for a in st.terre[k]["adiacenti"]:
+					vicini += st.conta(a, "dahan")
+				ok = st.ha_invasori(k) and (st.conta(k, "dahan") > 0 or vicini >= soglia)
 		if ok:
 			r.append(k)
 	return r
@@ -939,6 +1090,34 @@ func _paura_op(op: Dictionary) -> void:
 		"ogni_terra":
 			for k in _terre_filtro(op["filtro"]):
 				_paura_effetti(st.ordine_spiriti[0], k, op["eff"])
+		# Branch & Claw
+		"salute_meno_discordia":
+			st.salute_meno_discordia = true
+		"danno_per_discordia":
+			for k in st.terre_di_gioco():
+				for p in st.invasori_in(k):
+					var d := st.discordia_di(p)
+					if d > 0 and st.pezzi.has(p["id"]):
+						if st.salute_residua(p) <= d:
+							m.distruggi(p["id"], "discordia")
+						else:
+							m.applica(Evento.new(Evento.Tipo.DANNO, {"terra": k, "quantita": d, "bersaglio_id": p["id"]}))
+		"discordia_infligge_ovunque":
+			for k in st.terre_di_gioco():
+				var forza := 0
+				for p in st.invasori_in(k):
+					if st.discordia_di(p) > 0:
+						forza += st.danno_di(p["tipo"])
+				if forza > 0:
+					m.effetto("discordia", k, ["fuoco"])
+					m.danneggia_invasori(k, forza, "discordia")
+		"salta_minima":
+			# nella prossima azione normale salta la terra col numero più basso di ogni plancia
+			st.salta_prossima[op["azione"] + "_minima"] = true
+		"salta_prossima":
+			st.salta_prossima[op["azione"]] = true
+		"malattia_non_fonte":
+			st.salta_prossima["malattia_non_fonte"] = true
 
 
 func _paura_effetti(sid: String, k: String, eff: Array) -> void:

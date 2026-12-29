@@ -72,6 +72,11 @@
    "testo": "Dal menu iniziale puoi aggiungere un **Avversario** (Brandeburgo-Prussia, Inghilterra o Svezia) con il suo **livello** da 0 a 6, e uno **Scenario** (Blitz, Proteggere il cuore dell'isola, Rituali del Terrore, Insurrezione dei Dahan). La difficoltà complessiva è la somma delle due.\n\nAl livello 0 l'Avversario porta solo la sua **Escalation**, che scatta quando esce una carta Invasore di fase II con la torre. Ogni livello aggiunge le regole dei livelli precedenti e cambia il numero di carte Paura.\n\nIn partita il pulsante **Schede** mostra le schede in italiano. Con l'Inghilterra dal livello 3 compare il riquadro **Immigrazione** accanto alle carte Invasore."
   },
   {
+   "titolo": "Branch & Claw",
+   "immagine": "res://assets/carte/bc/insatiable_hunger_of_the_swarm.jpg",
+   "testo": "Con l'espansione **Branch & Claw** attiva nel menu entrano 30 Poteri Minori, 21 Maggiori, 15 carte Paura, due Spiriti nuovi (il **Custode delle Terre Selvagge Proibite** e **Zanne Affilate dietro le Foglie**, che scelgono **due** opzioni di Crescita) e i segnalini:\n\n**Bestie**: non fanno nulla da sole, ma tanti Poteri le usano per cacciare.\n**Malattia**: la prossima Costruzione nella terra non avviene e se ne va un segnalino.\n**Terre Selvagge**: la prossima Esplorazione nella terra non avviene e se ne va un segnalino.\n**Discordia** (bandierina rossa sull'Invasore): in Devastazione quell'Invasore non fa Danno, poi ne perde una.\n**Terre Aride**: ogni volta che si fa Danno nella terra, +1 Danno per segnalino.\n\nLe icone di Bestie e Malattia stampate sulle plance vengono messe in preparazione."
+  },
+  {
    "titolo": "Comandi",
    "immagine": "res://assets/regolamento/interfaccia.jpg",
    "testo": "**Mappa**: trascina con un dito per spostarla, pizzica con due dita per lo zoom, ruota due dita per girarla e muovile in su o in giù per inclinarla. Col mouse: tasto sinistro per spostare, destro per ruotare, rotella per lo zoom.\n\n**Carte**: tienile premute (o passa sopra col mouse) per vederle in grande.\n\n**Velocità**: il cursore in basso nel pannello regola la velocità delle animazioni.\n\n**Vista 2D**: il pulsante in alto passa alle plance originali viste dall'alto con i gettoni, e torna al 3D.\n\nA fine partita puoi **rivedere tutta la partita** in un replay continuo e **scaricare il LOG**."

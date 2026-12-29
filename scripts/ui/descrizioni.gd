@@ -3,9 +3,11 @@ extends RefCounted
 ## Testi italiani generati dai dati (opzioni delle carte, Crescita, fasi, esiti).
 
 const NOMI_PEZZI := {"esploratore": "Esploratore", "villaggio": "Villaggio", "citta": "Città",
-	"dahan": "Dahan", "flagello": "Flagello", "presenza": "Presenza"}
+	"dahan": "Dahan", "flagello": "Flagello", "presenza": "Presenza",
+	"bestia": "Bestia", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride"}
 const NOMI_PEZZI_PL := {"esploratore": "Esploratori", "villaggio": "Villaggi", "citta": "Città",
-	"dahan": "Dahan", "flagello": "Flagello", "presenza": "Presenze"}
+	"dahan": "Dahan", "flagello": "Flagello", "presenza": "Presenze",
+	"bestia": "Bestie", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride"}
 const TERRENI := {"montagna": "Montagna", "giungla": "Giungla", "palude": "Palude", "deserto": "Deserto",
 	"costiera": "Costiere", "oceano": "Oceano"}
 const FASI := {"preparazione": "Preparazione", "crescita": "Crescita", "energia": "Energia",
@@ -88,6 +90,7 @@ static func crescita(azioni: Array) -> String:
 			"recupera_una": parti.append("Recupera una carta")
 			"carta_potere": parti.append("Guadagna un Potere")
 			"energia": parti.append("+%d Energia" % int(a["n"]))
+			"costo": parti.append("Costa %d Energia" % int(a["n"]))
 			"giocata_extra": parti.append("+1 carta giocabile")
 			"raduna_presenza_oceani": parti.append("Raduna 1 Presenza in ogni Oceano")
 			"spingi_presenza_oceani": parti.append("Spingi 1 Presenza da ogni Oceano")
@@ -99,6 +102,8 @@ static func crescita(azioni: Array) -> String:
 				if f is Array:
 					t += " in " + "/".join(f.map(func(x): return TERRENI.get(x, x)))
 				elif f is String:
-					t += " in " + {"costiera": "terra Costiera", "dahan": "terra con Dahan", "dahan_o_invasori": "terra con Dahan o Invasori"}.get(f, f)
+					t += " in " + {"costiera": "terra Costiera", "dahan": "terra con Dahan", "dahan_o_invasori": "terra con Dahan o Invasori",
+						"selvaggio_o_presenza": "terra con Terre Selvagge o tua Presenza", "senza_flagello": "terra senza Flagello",
+						"giungla_o_bestie": "Giungla o terra con Bestie"}.get(f, f)
 				parti.append(t)
 	return "\n".join(parti)
