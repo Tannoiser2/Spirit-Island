@@ -191,68 +191,274 @@ func _bottone(testo: String, azione: Callable, larghezza := 0) -> Button:
 # ---------------------------------------------------------------- menu dei posti
 
 var _posti: Array = []
+var _galleria: Control
+const COMPLESSITA := {
+	"river_surges_in_sunlight": "bassa", "lightning_s_swift_strike": "bassa",
+	"shadows_flicker_like_flame": "bassa", "vital_strength_of_the_earth": "bassa",
+	"a_spread_of_rampant_green": "media", "thunderspeaker": "media",
+	"bringer_of_dreams_and_nightmares": "alta", "ocean_s_hungry_grasp": "alta",
+}
+
+
+func _ritratto(sid: String) -> Texture2D:
+	return load("res://assets/spiriti/%s/ritratto.webp" % sid)
+
+
+func _cornice(bordo: Color, fondo := Color(0.11, 0.09, 0.06, 0.94), spessore := 3) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = fondo
+	sb.border_color = bordo
+	sb.set_border_width_all(spessore)
+	sb.set_corner_radius_all(12)
+	sb.shadow_color = Color(0, 0, 0, 0.45)
+	sb.shadow_size = 8
+	for lato in ["left", "right", "top", "bottom"]:
+		sb.set("content_margin_" + lato, 12)
+	return sb
 
 
 func _mostra_menu() -> void:
-	menu = CenterContainer.new()
+	menu = Control.new()
 	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 	radice.add_child(menu)
-	var p := PanelContainer.new()
-	menu.add_child(p)
+	# sfondo a tema: gli Spiriti sfumati nella penombra
+	var velo := TextureRect.new()
+	velo.texture = load("res://assets/ui/sfondi/menu.jpg")
+	velo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	velo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.add_child(velo)
+	var dim := get_viewport().get_visible_rect().size
+	var c := CenterContainer.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.add_child(c)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
-	p.add_child(v)
-	var titolo := _etichetta("Spirit Island", 56, true, Color(1, 0.88, 0.6))
+	v.add_theme_constant_override("separation", int(clamp(dim.y * 0.018, 8, 18)))
+	c.add_child(v)
+	var titolo := _etichetta("Spirit Island", int(clamp(dim.y * 0.075, 40, 72)), true, Color(1, 0.86, 0.55))
 	titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titolo.add_theme_constant_override("outline_size", 8)
 	v.add_child(titolo)
-	var sotto := _etichetta("Gioco base - scegli chi siede a ogni posto", 22)
+	var sotto := _etichetta("Gli Spiriti dell'isola si risvegliano. Chi siede a ogni posto?", 21, false, Color(0.9, 0.85, 0.72))
 	sotto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sotto)
-	var spiriti := Dati.spiriti.keys()
-	spiriti.sort()
+	# misure dei posti calcolate sullo schermo: tutto in una pagina, senza scorrere
+	var lw: float = clamp((dim.x - 120) / 4.0 - 18, 200, 300)
+	var lh: float = min(lw * 0.95, dim.y - 470)
+	lh = max(lh, 140)
+	var riga := HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 16)
+	riga.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(riga)
+	var ordine := ["river_surges_in_sunlight", "lightning_s_swift_strike", "vital_strength_of_the_earth", "shadows_flicker_like_flame"]
 	_posti.clear()
 	for i in 4:
-		var riga := HBoxContainer.new()
-		riga.add_theme_constant_override("separation", 10)
-		v.add_child(riga)
-		riga.add_child(_etichetta("Posto %d" % (i + 1), 22, true, COL_ORO))
+		var po := {"sid": ordine[i]}
+		var carta := PanelContainer.new()
+		carta.custom_minimum_size = Vector2(lw, 0)
+		riga.add_child(carta)
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 8)
+		carta.add_child(cv)
+		var testa := _etichetta("Posto %d" % (i + 1), 20, true, COL_ORO)
+		testa.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cv.add_child(testa)
+		# il ritratto è il comando: si tocca per scegliere lo Spirito
+		var rit := TextureButton.new()
+		rit.ignore_texture_size = true
+		rit.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_COVERED
+		rit.custom_minimum_size = Vector2(lw - 24, lh)
+		rit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		rit.pressed.connect(_apri_galleria.bind(i))
+		cv.add_child(rit)
+		# fascia scura in fondo al ritratto con l'invito a cambiarlo, leggibile su qualsiasi disegno
+		var cambia := ColorRect.new()
+		cambia.color = Color(0.05, 0.04, 0.03, 0.72)
+		cambia.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rit.add_child(cambia)
+		cambia.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		cambia.offset_top = -30
+		var lc := _etichetta("Tocca per cambiare Spirito", 15, false, Color(0.95, 0.88, 0.7))
+		lc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lc.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cambia.add_child(lc)
+		lc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var nome_sp := _etichetta("", 19, true, COL_TESTO)
+		nome_sp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nome_sp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nome_sp.custom_minimum_size = Vector2(lw - 24, 52)
+		nome_sp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cv.add_child(nome_sp)
 		var nome := LineEdit.new()
 		nome.text = "Giocatore %d" % (i + 1)
-		nome.custom_minimum_size = Vector2(220, 52)
-		riga.add_child(nome)
+		nome.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nome.custom_minimum_size = Vector2(lw - 24, 46)
+		nome.add_theme_font_size_override("font_size", 19)
+		cv.add_child(nome)
 		var tipo := OptionButton.new()
 		for t in TIPI_POSTO:
 			tipo.add_item(t)
-		tipo.custom_minimum_size = Vector2(230, 52)
+		tipo.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tipo.custom_minimum_size = Vector2(lw - 24, 46)
+		tipo.add_theme_font_size_override("font_size", 19)
 		tipo.selected = 0 if i == 0 else 4
-		riga.add_child(tipo)
-		var sp := OptionButton.new()
-		for sid in spiriti:
-			sp.add_item(Dati.spiriti[sid]["nome_breve"])
-		sp.custom_minimum_size = Vector2(260, 52)
-		sp.selected = (spiriti.find("river_surges_in_sunlight") + i * 2) % spiriti.size()
-		riga.add_child(sp)
-		_posti.append({"nome": nome, "tipo": tipo, "spirito": sp, "lista": spiriti})
-	var nota := _etichetta("Da 1 a 4 Spiriti, una plancia ciascuno, con gli Oceani sempre verso l'esterno.", 18)
+		tipo.item_selected.connect(func(_x): _posto_cambiato(i))
+		cv.add_child(tipo)
+		po.merge({"carta": carta, "ritratto": rit, "nome_sp": nome_sp, "nome": nome, "tipo": tipo, "cambia": cambia})
+		_posti.append(po)
+	for i in 4:
+		_aggiorna_posto(i)
+	var nota := _etichetta("Da 1 a 4 Spiriti, una plancia ciascuno. Ogni Spirito può sedere a un solo posto.", 17, false, Color(0.85, 0.8, 0.68))
+	nota.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	nota.custom_minimum_size = Vector2(900, 0)
+	nota.custom_minimum_size = Vector2(min(dim.x - 80, 900), 0)
 	v.add_child(nota)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 18)
 	var inizia := _bottone("Inizia la partita", _avvia_partita, 320)
 	inizia.add_theme_font_override("font", font_titolo)
-	inizia.add_theme_font_size_override("font_size", 28)
-	var c := HBoxContainer.new()
-	c.alignment = BoxContainer.ALIGNMENT_CENTER
-	c.add_theme_constant_override("separation", 18)
-	c.add_child(inizia)
-	var tut := _bottone("Tutorial", _avvia_tutorial, 220)
+	inizia.add_theme_font_size_override("font_size", 26)
+	h.add_child(inizia)
+	var tut := _bottone("Tutorial", _avvia_tutorial, 200)
 	tut.add_theme_font_override("font", font_titolo)
-	tut.add_theme_font_size_override("font_size", 24)
-	c.add_child(tut)
-	var reg := _bottone("Regolamento", _apri_regolamento, 240)
+	tut.add_theme_font_size_override("font_size", 22)
+	h.add_child(tut)
+	var reg := _bottone("Regolamento", _apri_regolamento, 230)
 	reg.add_theme_font_override("font", font_titolo)
-	reg.add_theme_font_size_override("font_size", 24)
-	c.add_child(reg)
-	v.add_child(c)
+	reg.add_theme_font_size_override("font_size", 22)
+	h.add_child(reg)
+	v.add_child(h)
+
+
+func _attivo(i: int) -> bool:
+	return _posti[i]["tipo"].selected != 4
+
+
+## Chi siede al posto i è cambiato: se ora è attivo e il suo Spirito è già preso, gliene tocca uno libero.
+func _posto_cambiato(i: int) -> void:
+	if _attivo(i):
+		for j in 4:
+			if j != i and _attivo(j) and _posti[j]["sid"] == _posti[i]["sid"]:
+				for sid in COMPLESSITA:
+					if _chi_ha(sid, i) < 0:
+						_scambia_spirito(i, sid)
+						break
+				break
+	_aggiorna_posto(i)
+
+
+## Indice del posto attivo (diverso da escluso) che ha già quello Spirito, -1 se nessuno.
+func _chi_ha(sid: String, escluso: int) -> int:
+	for j in 4:
+		if j != escluso and _attivo(j) and _posti[j]["sid"] == sid:
+			return j
+	return -1
+
+
+## Dà lo Spirito al posto i; un posto vuoto che lo teneva prende quello lasciato.
+func _scambia_spirito(i: int, sid: String) -> void:
+	for j in 4:
+		if j != i and _posti[j]["sid"] == sid:
+			_posti[j]["sid"] = _posti[i]["sid"]
+			_aggiorna_posto(j)
+	_posti[i]["sid"] = sid
+	_aggiorna_posto(i)
+
+
+func _aggiorna_posto(i: int) -> void:
+	var po: Dictionary = _posti[i]
+	var sp: Dictionary = Dati.spiriti[po["sid"]]
+	var col := Color(sp["colore"])
+	var attivo := _attivo(i)
+	po["ritratto"].texture_normal = _ritratto(po["sid"])
+	po["ritratto"].modulate = Color.WHITE if attivo else Color(0.35, 0.35, 0.35)
+	po["ritratto"].disabled = not attivo
+	po["cambia"].visible = attivo
+	po["nome_sp"].text = sp["nome"] if attivo else "Posto vuoto"
+	po["nome_sp"].add_theme_color_override("font_color", COL_TESTO if attivo else Color(0.6, 0.56, 0.48))
+	po["nome"].editable = attivo
+	po["nome"].modulate = Color.WHITE if attivo else Color(1, 1, 1, 0.45)
+	po["carta"].add_theme_stylebox_override("panel", _cornice(col.lerp(COL_ORO, 0.25) if attivo else Color(0.3, 0.27, 0.22), Color(0.11, 0.09, 0.06, 0.94), 4 if attivo else 2))
+
+
+## Galleria degli Spiriti per il posto i: quelli già scelti da altri posti non si possono prendere.
+func _apri_galleria(i: int) -> void:
+	if _galleria:
+		_galleria.queue_free()
+	var dim := get_viewport().get_visible_rect().size
+	_galleria = Control.new()
+	_galleria.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.add_child(_galleria)
+	var velo := ColorRect.new()
+	velo.color = Color(0, 0, 0, 0.7)
+	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	velo.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed:
+			_galleria.queue_free())
+	_galleria.add_child(velo)
+	var c := CenterContainer.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_galleria.add_child(c)
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", _cornice(COL_ORO, Color(0.1, 0.08, 0.055, 0.97), 3))
+	c.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	p.add_child(v)
+	var t := _etichetta("Scegli lo Spirito di %s" % _posti[i]["nome"].text, 26, true, Color(1, 0.86, 0.55))
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var g := GridContainer.new()
+	g.columns = 4
+	g.add_theme_constant_override("h_separation", 12)
+	g.add_theme_constant_override("v_separation", 12)
+	v.add_child(g)
+	var cw: float = clamp((dim.x - 140) / 4.0 - 12, 170, 260)
+	var ch: float = clamp((dim.y - 300) / 2.0 - 78, 110, cw * 0.95)
+	var ids := COMPLESSITA.keys()
+	for sid in ids:
+		var sp: Dictionary = Dati.spiriti[sid]
+		var chi := _chi_ha(sid, i)
+		var scelto: bool = sid == _posti[i]["sid"]
+		var cella := PanelContainer.new()
+		var bordo := Color(sp["colore"]) if chi < 0 else Color(0.3, 0.28, 0.24)
+		cella.add_theme_stylebox_override("panel", _cornice(COL_ORO if scelto else bordo, Color(0.13, 0.1, 0.07, 1), 4 if scelto else 2))
+		g.add_child(cella)
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 4)
+		cella.add_child(cv)
+		var b := TextureButton.new()
+		b.texture_normal = _ritratto(sid)
+		b.ignore_texture_size = true
+		b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_COVERED
+		b.custom_minimum_size = Vector2(cw - 24, ch)
+		if chi >= 0:
+			b.modulate = Color(0.3, 0.3, 0.3)
+			b.disabled = true
+		else:
+			b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			b.pressed.connect(func():
+				_scambia_spirito(i, sid)
+				_galleria.queue_free())
+		cv.add_child(b)
+		var n := _etichetta(sp["nome"], 16, true, COL_TESTO if chi < 0 else Color(0.55, 0.52, 0.45))
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		n.custom_minimum_size = Vector2(cw - 24, 42)
+		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cv.add_child(n)
+		var info: String = ("Già scelto da %s" % _posti[chi]["nome"].text) if chi >= 0 else ("Complessità " + COMPLESSITA[sid])
+		var l := _etichetta(info, 14, false, Color(0.82, 0.76, 0.62) if chi < 0 else Color(0.85, 0.5, 0.4))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size = Vector2(cw - 24, 0)
+		cv.add_child(l)
+	var chiudi := _bottone("Annulla", func(): _galleria.queue_free(), 200)
+	var hc := HBoxContainer.new()
+	hc.alignment = BoxContainer.ALIGNMENT_CENTER
+	hc.add_child(chiudi)
+	v.add_child(hc)
 
 
 # ---------------------------------------------------------------- tutorial
@@ -275,7 +481,7 @@ func _avvia_tutorial() -> void:
 	tut_passi = JSON.parse_string(FileAccess.get_file_as_string("res://dati/tutorial.json"))["passi"]
 	ia_tut = Ia.new(3)
 	_posti[0]["tipo"].selected = 0
-	_posti[0]["spirito"].selected = _posti[0]["lista"].find("river_surges_in_sunlight")
+	_scambia_spirito(0, "river_surges_in_sunlight")
 	_posti[1]["tipo"].selected = 4
 	_avvia_partita()
 	tavolo.gancio = _tut_fase
@@ -410,7 +616,7 @@ func _avvia_partita() -> void:
 		var t: int = po["tipo"].selected
 		if t == 4 or po["tipo"].disabled:
 			continue
-		var sid: String = po["lista"][po["spirito"].selected]
+		var sid: String = po["sid"]
 		if sid in spiriti:
 			continue
 		spiriti.append(sid)

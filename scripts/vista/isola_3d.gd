@@ -256,20 +256,25 @@ func _riempi_giunture() -> void:
 ## di schiuma, così non si confonde con il mare aperto attorno all'isola.
 func _segna_oceano(t: Dictionary, mi: MeshInstance3D) -> void:
 	var velo := MeshInstance3D.new()
-	velo.mesh = _mesh_superficie(t["poligono"], 0.006)
+	# sopra le onde del mare e disegnato dopo di lui: si vede da qualsiasi inclinazione
+	velo.mesh = _mesh_superficie(t["poligono"], 0.03)
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.2, 0.62, 0.66, 0.38)
+	m.albedo_color = Color(0.2, 0.62, 0.66, 0.4)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.render_priority = 2
+	m.no_depth_test = false
 	velo.material_override = m
 	velo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.add_child(velo)
 	var bordo := MeshInstance3D.new()
 	bordo.mesh = _mesh_bordo(t, 0.05)
+	bordo.position.y = 0.01
 	var mb := StandardMaterial3D.new()
 	mb.albedo_color = Color(0.85, 0.95, 0.97, 0.75)
 	mb.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mb.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mb.render_priority = 3
 	mb.cull_mode = BaseMaterial3D.CULL_DISABLED
 	bordo.material_override = mb
 	mi.add_child(bordo)
@@ -281,7 +286,8 @@ func _segna_oceano(t: Dictionary, mi: MeshInstance3D) -> void:
 	lab.outline_modulate = Color(0.05, 0.2, 0.28, 0.8)
 	lab.outline_size = 16
 	lab.rotation = Vector3(-PI / 2, 0, 0)
-	lab.position = Vector3(t["cuore"].x, 0.02, t["cuore"].y)
+	lab.position = Vector3(t["cuore"].x, 0.045, t["cuore"].y)
+	lab.render_priority = 4
 	mi.add_child(lab)
 
 
@@ -456,8 +462,30 @@ func _mesh_superficie(poli: PackedVector2Array, h: float) -> ArrayMesh:
 	return st.commit()
 
 
-## Punto della costa della terra più vicino all'Oceano della stessa plancia.
+## Punto da cui arriva il mare: per le terre costiere il punto della loro costa più vicino
+## al centro della terra (l'acqua entra dal mare verso l'interno); per le terre interne
+## il punto di costa più vicino di tutta l'isola.
 func punto_costa(chiave: String) -> Vector2:
+	var t: Dictionary = terre[chiave]
+	var c: Vector2 = t["cuore"]
+	var segmenti: Array = t.get("coste", [])
+	if segmenti.is_empty():
+		for k in terre:
+			segmenti += terre[k].get("coste", [])
+	var migliore := c
+	var dm := INF
+	for s in segmenti:
+		var q := Geometry2D.get_closest_point_to_segment(c, s[0], s[1])
+		var d := q.distance_squared_to(c)
+		if d < dm:
+			dm = d
+			migliore = q
+	if dm < INF:
+		return migliore
+	return _punto_costa_oceano(chiave)
+
+
+func _punto_costa_oceano(chiave: String) -> Vector2:
 	var lettera := chiave.substr(0, 1)
 	var oceano := "%s0" % lettera
 	if not terre.has(oceano):
