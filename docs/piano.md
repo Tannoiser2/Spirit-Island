@@ -16,6 +16,8 @@
 - Effetti dei Poteri sulla mappa (`scripts/vista/effetti_visivi.gd`): uno per elemento (Fuoco fiamme, Acqua cerchi
   e spruzzi, Aria vortice, Terra scossa, Pianta radici, Animale artigliate, Sole raggio, Luna nebbia) e speciali
   (Tsunami muro d'acqua, inondazione dalla costa, fulmine, tempesta, vortice che inghiotte, incubi, spettri della Paura).
+- Carte Potere in italiano con la grafica originale (90 carte, `tools/carte_it.py` + `dati/carte_it.json`):
+  titolo, etichette, bersaglio, testo e soglia riscritti sulla pergamena ricostruita, con le icone delle carte.
 - Replay finale continuo («Rivedi la partita»): riusa tutta la coda di eventi, gli effetti non fermano il movimento.
 
 ## Semplificazioni da completare
@@ -27,7 +29,7 @@
 - La IA perde ancora presto: va rinforzata (log delle partite, strategie).
 
 ## Prossimi passi
-1. Carte e testi in italiano con grafica originale.
+1. Carte Paura e plance degli Spiriti in italiano.
 2. Scelte manuali per Spingi/Raduna e carte Paura; Avversari e Scenari.
 3. Regolamento illustrato; tutorial passo passo.
 4. IA più forte (dai LOG delle partite).

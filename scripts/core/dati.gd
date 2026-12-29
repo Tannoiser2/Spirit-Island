@@ -17,8 +17,15 @@ static func carica() -> void:
 		return
 	_caricati = true
 	var p: Dictionary = _json("res://dati/poteri_base.json")
+	# testi e immagini italiane (tools/carte_it.py); l'originale inglese resta in nome_en / immagine_en
+	var it: Dictionary = _json("res://dati/carte_it.json")["carte"]
 	for c in p["carte"]:
 		poteri[c["id"]] = c
+		c["nome"] = it.get(c["id"], {}).get("titolo", c["nome_en"])
+		c["immagine_en"] = c["immagine"]
+		var img_it: String = "res://assets/carte_it/%s/%s.jpg" % [c["immagine"].get_base_dir().get_file(), c["id"]]
+		if ResourceLoader.exists(img_it):
+			c["immagine"] = img_it
 	var s: Dictionary = _json("res://dati/spiriti_base.json")
 	spiriti = s["spiriti"]
 	regole_speciali = s["regole_speciali"]

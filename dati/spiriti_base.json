@@ -104,7 +104,8 @@
         }
        ]
       }
-     ]
+     ],
+     "nome": "I Rampicanti Spaccano la Malta"
     },
     {
      "nome_en": "All-Enveloping Green",
@@ -154,7 +155,8 @@
         }
        ]
       }
-     ]
+     ],
+     "nome": "Il Verde che Tutto Avvolge"
     }
    ],
    "regole_speciali": [
@@ -271,7 +273,8 @@
         }
        ]
       }
-     ]
+     ],
+     "nome": "Gli Spiriti Possono Ancora Sognare"
     },
     {
      "nome_en": "Night Terrors",
@@ -317,7 +320,8 @@
         }
        ]
       }
-     ]
+     ],
+     "nome": "Terrori Notturni"
     }
    ],
    "regole_speciali": [
@@ -475,7 +479,8 @@
         }
        ]
       }
-     ]
+     ],
+     "nome": "Distruzione Tonante"
     }
    ],
    "id": "lightning_s_swift_strike",
@@ -619,7 +624,8 @@
         }
        ]
       }
-     ]
+     ],
+     "nome": "Riduci le Navi in Schegge"
     },
     {
      "nome_en": "Ocean Breaks the Shore",
@@ -675,7 +681,8 @@
         }
        ]
       }
-     ]
+     ],
+     "nome": "L'Oceano Infrange la Riva"
     }
    ],
    "id": "ocean_s_hungry_grasp",
@@ -822,7 +829,8 @@
         }
        ]
       }
-     ]
+     ],
+     "nome": "Inondazione Devastante"
     }
    ],
    "id": "river_surges_in_sunlight",
@@ -947,7 +955,8 @@
         }
        ]
       }
-     ]
+     ],
+     "nome": "L'Oscurità Inghiotte gli Incauti"
     }
    ],
    "id": "shadows_flicker_like_flame",
@@ -1075,7 +1084,8 @@
         }
        ]
       }
-     ]
+     ],
+     "nome": "Raduna i Guerrieri"
     },
     {
      "nome_en": "Lead the Furious Assault",
@@ -1125,7 +1135,8 @@
         }
        ]
       }
-     ]
+     ],
+     "nome": "Guida l'Assalto Furioso"
     }
    ],
    "id": "thunderspeaker",
@@ -1250,7 +1261,8 @@
         }
        ]
       }
-     ]
+     ],
+     "nome": "Dono di Forza"
     }
    ],
    "id": "vital_strength_of_the_earth",

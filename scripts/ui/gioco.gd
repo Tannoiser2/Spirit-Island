@@ -505,7 +505,7 @@ func _aggiorna_spirito() -> void:
 		var inn: Dictionary = innati[i]
 		var lv := Effetti.livello_innato(st, sid, inn)
 		var voce = _voce_innato(i)
-		var b := _bottone("%s  (livello %d)" % [inn["nome_en"], lv], func(): _usa_voce(_voce_innato(i)), 400)
+		var b := _bottone("%s  (livello %d)" % [inn.get("nome", inn["nome_en"]), lv], func(): _usa_voce(_voce_innato(i)), 400)
 		b.disabled = voce == null
 		box_innati.add_child(b)
 
@@ -671,14 +671,14 @@ func _su_evento(e: Evento) -> void:
 	var d := e.dati
 	var testo := ""
 	match d["testo"]:
-		"carta_giocata": testo = "Giocata: %s" % Dati.poteri[d["carta"]]["nome_en"]
-		"carta_guadagnata": testo = "Nuovo Potere: %s" % Dati.poteri[d["carta"]]["nome_en"]
+		"carta_giocata": testo = "Giocata: %s" % Dati.poteri[d["carta"]]["nome"]
+		"carta_guadagnata": testo = "Nuovo Potere: %s" % Dati.poteri[d["carta"]]["nome"]
 		"potere_usato":
 			var nome: String = d["potere"]
 			if Dati.poteri.has(nome):
-				nome = Dati.poteri[nome]["nome_en"]
+				nome = Dati.poteri[nome]["nome"]
 			else:
-				nome = Dati.spiriti[d["spirito"]]["innati"][int(nome.split("_")[1])]["nome_en"]
+				nome = Dati.spiriti[d["spirito"]]["innati"][int(nome.split("_")[1])].get("nome", "")
 			testo = "%s su %s" % [nome, _nome_bersaglio(d["bersaglio"])]
 		"carta_paura_guadagnata": testo = "Hai guadagnato una carta Paura"
 		"recupero_carte": testo = "Carte recuperate in mano"
@@ -850,7 +850,7 @@ func chiedi_potere(sid: String, disp: Array):
 
 func chiedi_bersaglio(sid: String, voce: Dictionary, bersagli: Array) -> String:
 	var pot: Dictionary = partita.dati_potere(sid, voce)
-	var nome: String = pot.get("nome_en", "")
+	var nome: String = pot.get("nome", pot.get("nome_en", ""))
 	if pot.get("gittata") == null:
 		_prepara_scelta(sid, "bersaglio_spirito", "%s: scegli lo Spirito bersaglio" % nome)
 		for b in bersagli:
@@ -863,7 +863,7 @@ func chiedi_bersaglio(sid: String, voce: Dictionary, bersagli: Array) -> String:
 
 
 func chiedi_opzione(sid: String, pot: Dictionary, n: int) -> int:
-	_prepara_scelta(sid, "opzione", "%s: scegli un'opzione" % pot.get("nome_en", ""))
+	_prepara_scelta(sid, "opzione", "%s: scegli un'opzione" % pot.get("nome", pot.get("nome_en", "")))
 	var testi: Array = []
 	for op in pot.get("effetti", []):
 		if op["op"] == "scelta":

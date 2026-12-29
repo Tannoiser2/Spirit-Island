@@ -1,0 +1,394 @@
+{
+ "nota": "Testi italiani delle carte Potere del gioco base (traduzione della ludoteca). Segni: {esp} Esploratore, {vil} Villaggio, {cit} Città, {dah} Dahan, {fla} Flagello, {pau} Paura, {pre} Presenza; [testo] corsivo; || separa le due scelte (oppure).",
+ "carte": {
+  "call_of_the_dahan_ways": {
+   "titolo": "Richiamo delle Usanze Dahan",
+   "testo": "Sostituisci 1 {esp} con 1 {dah}.",
+   "soglia": "Puoi invece Sostituire 1 {vil} con 1 {dah}."
+  },
+  "call_to_bloodshed": {
+   "titolo": "Richiamo al Sangue",
+   "testo": "1 Danno per {dah}.||Raduna fino a 3 {dah}."
+  },
+  "call_to_isolation": {
+   "titolo": "Richiamo all'Isolamento",
+   "testo": "Spingi 1 {esp}/{vil} per {dah}.||Spingi 1 {dah}."
+  },
+  "call_to_migrate": {
+   "titolo": "Richiamo alla Migrazione",
+   "testo": "Raduna fino a 3 {dah}.\nSpingi fino a 3 {dah}."
+  },
+  "call_to_tend": {
+   "titolo": "Richiamo alla Cura",
+   "testo": "Rimuovi 1 {fla}.||Spingi fino a 3 {dah}."
+  },
+  "dark_and_tangled_woods": {
+   "titolo": "Boschi Oscuri e Intricati",
+   "testo": "2 {pau}.\nSe la terra bersaglio è Montagna o Giungla, Difendi 3."
+  },
+  "delusions_of_danger": {
+   "titolo": "Illusioni di Pericolo",
+   "testo": "Spingi 1 {esp}.||2 {pau}."
+  },
+  "devouring_ants": {
+   "titolo": "Formiche Divoratrici",
+   "testo": "1 {pau}. 1 Danno.\nDistruggi 1 {dah}.\nSe la terra bersaglio è Giungla o Deserto, +1 Danno."
+  },
+  "drift_down_into_slumber": {
+   "titolo": "Scivolare nel Sonno",
+   "testo": "Difendi 1.\nSe la terra bersaglio è Giungla o Deserto, invece Difendi 4."
+  },
+  "drought": {
+   "titolo": "Siccità",
+   "testo": "Distruggi 3 {vil}.\n1 Danno a ogni {vil}/{cit}.\nAggiungi 1 {fla}.",
+   "soglia": "Distruggi 1 {cit}."
+  },
+  "elemental_boon": {
+   "titolo": "Dono degli Elementi",
+   "testo": "Lo Spirito bersaglio guadagna 3 Elementi diversi a sua scelta.\nSe bersagli un altro Spirito, guadagni anche tu gli Elementi scelti."
+  },
+  "encompassing_ward": {
+   "titolo": "Protezione Avvolgente",
+   "testo": "Lo Spirito bersaglio fornisce Difendi 2 in ognuna delle sue terre."
+  },
+  "enticing_splendor": {
+   "titolo": "Splendore Seducente",
+   "testo": "Raduna 1 {esp}/{vil}.||Raduna fino a 2 {dah}."
+  },
+  "entrancing_apparitions": {
+   "titolo": "Apparizioni Ammalianti",
+   "testo": "Difendi 2.\nSe non ci sono Invasori, Raduna fino a 2 {esp}."
+  },
+  "gift_of_constancy": {
+   "titolo": "Dono della Costanza",
+   "testo": "Lo Spirito bersaglio guadagna 2 Energia. Durante Il tempo passa, lo Spirito bersaglio può Recuperare 1 carta Potere invece di scartarla.\nSe bersagli un altro Spirito, anche tu puoi Recuperare 1 carta Potere invece di scartarla."
+  },
+  "gift_of_living_energy": {
+   "titolo": "Dono dell'Energia Vitale",
+   "testo": "Lo Spirito bersaglio guadagna 1 Energia.\nSe hai almeno 2 Luoghi Sacri, lo Spirito bersaglio guadagna 1 Energia.\nSe bersagli un altro Spirito, guadagna 1 Energia."
+  },
+  "gift_of_power": {
+   "titolo": "Dono del Potere",
+   "testo": "Lo Spirito bersaglio guadagna una carta Potere Minore."
+  },
+  "gnawing_rootbiters": {
+   "titolo": "Rosicaradici Voraci",
+   "testo": "Spingi fino a 2 {esp}/{vil}."
+  },
+  "land_of_haunts_and_embers": {
+   "titolo": "Terra di Spettri e Braci",
+   "testo": "2 {pau}. Spingi fino a 2 {esp}/{vil}.\nSe c'è {fla}, +2 {pau} e Spingi fino ad altri 2 {esp}/{vil}.\nAggiungi 1 {fla}."
+  },
+  "lure_of_the_unknown": {
+   "titolo": "Richiamo dell'Ignoto",
+   "testo": "Raduna 1 {esp}/{vil}."
+  },
+  "nature_s_resilience": {
+   "titolo": "Resilienza della Natura",
+   "testo": "Difendi 6.",
+   "soglia": "Puoi invece Rimuovere 1 {fla}."
+  },
+  "pull_beneath_the_hungry_earth": {
+   "titolo": "Trascinati nella Terra Affamata",
+   "testo": "Se c'è la tua {pre}, 1 {pau} e 1 Danno.\nSe la terra bersaglio è Deserto o Palude, 1 Danno."
+  },
+  "purifying_flame": {
+   "titolo": "Fiamma Purificatrice",
+   "testo": "1 Danno per {fla}.\nSe la terra bersaglio è Montagna o Deserto, puoi invece Rimuovere 1 {fla}."
+  },
+  "quicken_the_earth_s_struggles": {
+   "titolo": "Risveglia la Lotta della Terra",
+   "testo": "1 Danno a ogni {vil}/{cit}.||Difendi 10."
+  },
+  "rain_of_blood": {
+   "titolo": "Pioggia di Sangue",
+   "testo": "2 {pau}.\nSe la terra bersaglio ha almeno 2 {vil}/{cit}, +1 {pau}."
+  },
+  "reaching_grasp": {
+   "titolo": "Presa Lontana",
+   "testo": "Lo Spirito bersaglio ottiene +2 Gittata con tutti i suoi Poteri."
+  },
+  "rouse_the_trees_and_stones": {
+   "titolo": "Desta Alberi e Pietre",
+   "testo": "2 Danni.\nSpingi 1 {esp}."
+  },
+  "sap_the_strength_of_multitudes": {
+   "titolo": "Prosciuga la Forza delle Moltitudini",
+   "testo": "Difendi 5.",
+   "soglia": "Aumenta di 1 la Gittata di questo Potere."
+  },
+  "savage_mawbeasts": {
+   "titolo": "Belve dalle Fauci Selvagge",
+   "testo": "Se la terra bersaglio è Giungla o Montagna, 1 {pau} e 1 Danno.",
+   "soglia": "+1 Danno."
+  },
+  "shadow_of_the_burning_forest": {
+   "titolo": "Ombra della Foresta in Fiamme",
+   "testo": "2 {pau}.\nSe la terra bersaglio è Montagna o Deserto, Spingi 1 {esp} e 1 {vil}."
+  },
+  "song_of_sanctity": {
+   "titolo": "Canto di Santità",
+   "testo": "Se ci sono {esp}, Spingi tutti gli {esp}.\nAltrimenti, Rimuovi 1 {fla}."
+  },
+  "steam_vents": {
+   "titolo": "Getti di Vapore",
+   "testo": "Distruggi 1 {esp}.",
+   "soglia": "Puoi invece Distruggere 1 {vil}."
+  },
+  "uncanny_melting": {
+   "titolo": "Disgelo Inquietante",
+   "testo": "Se ci sono Invasori, 1 {pau}.\nSe la terra bersaglio è Deserto o Palude, Rimuovi 1 {fla}."
+  },
+  "veil_the_night_s_hunt": {
+   "titolo": "Il Velo della Caccia Notturna",
+   "testo": "Per ogni {dah}, scegli un Invasore diverso. 1 Danno a ognuno di quegli Invasori.||Spingi fino a 3 {dah}."
+  },
+  "visions_of_fiery_doom": {
+   "titolo": "Visioni di Rovina Ardente",
+   "testo": "1 {pau}.\nSpingi 1 {esp}/{vil}.",
+   "soglia": "+1 {pau}."
+  },
+  "voracious_growth": {
+   "titolo": "Crescita Vorace",
+   "testo": "2 Danni.||Rimuovi 1 {fla}."
+  },
+  "accelerated_rot": {
+   "titolo": "Putrefazione Accelerata",
+   "testo": "2 {pau}.\n4 Danni.",
+   "soglia": "+5 Danni. Rimuovi 1 {fla}."
+  },
+  "blazing_renewal": {
+   "titolo": "Rinascita Ardente",
+   "testo": "In una sola terra entro 2 dalla tua {pre}, lo Spirito bersaglio Aggiunge 2 sue {pre} Distrutte. Se ne Aggiunge almeno 1, 2 Danni a ogni {vil}/{cit} lì.",
+   "soglia": "Se ha Aggiunto almeno 1 {pre}, +4 Danni."
+  },
+  "cleansing_floods": {
+   "titolo": "Inondazioni Purificatrici",
+   "testo": "4 Danni.\nRimuovi 1 {fla}.",
+   "soglia": "+10 Danni."
+  },
+  "dissolve_the_bonds_of_kinship": {
+   "titolo": "Sciogliere i Legami di Parentela",
+   "testo": "Sostituisci 1 {cit} con 2 {esp}, 1 {vil} con 1 {esp} e 1 {dah} con 1 {esp}. Spingi tutti gli {esp} nel maggior numero possibile di terre diverse.",
+   "soglia": "Prima di Spingere, {esp} e {dah} si infliggono Danni a vicenda."
+  },
+  "entwined_power": {
+   "titolo": "Poteri Intrecciati",
+   "testo": "Tu e lo Spirito bersaglio potete usare l'uno la {pre} dell'altro per bersagliare i Poteri.\nLo Spirito bersaglio guadagna una carta Potere; tu ne guadagni una di quelle che non ha tenuto.",
+   "soglia": "Ognuno di voi guadagna 3 Energia e può regalare all'altro 1 carta Potere dalla mano."
+  },
+  "indomitable_claim": {
+   "titolo": "Pretesa Indomabile",
+   "testo": "Aggiungi 1 {pre} nella terra bersaglio anche se normalmente non potresti per il tipo di terra. Difendi 20.",
+   "soglia": "3 {pau} se ci sono Invasori. Salta tutte le Azioni degli Invasori [qui non si Devasta, non si Costruisce e non si Esplora]."
+  },
+  "infinite_vitality": {
+   "titolo": "Vitalità Infinita",
+   "testo": "I {dah} hanno +4 Salute [nella terra bersaglio].\nNon si può Aggiungere {fla} [resta nella riserva].",
+   "soglia": "I {dah} non possono essere Danneggiati né Distrutti [nella terra bersaglio]. Rimuovi 1 {fla} da questa terra o da una adiacente."
+  },
+  "mists_of_oblivion": {
+   "titolo": "Nebbie dell'Oblio",
+   "testo": "1 {pau} per ogni {vil}/{cit} che questo Potere Distrugge [massimo 4 {pau}].\n1 Danno a ogni Invasore.",
+   "soglia": "+3 Danni."
+  },
+  "paralyzing_fright": {
+   "titolo": "Terrore Paralizzante",
+   "testo": "4 {pau}.\nSalta tutte le Azioni degli Invasori [qui non si Devasta, non si Costruisce e non si Esplora].",
+   "soglia": "+4 {pau}."
+  },
+  "pillar_of_living_flame": {
+   "titolo": "Colonna di Fiamma Viva",
+   "testo": "3 {pau}. 5 Danni.\nSe la terra bersaglio è Giungla o Palude, Aggiungi 1 {fla}.",
+   "soglia": "+2 {pau} e +5 Danni."
+  },
+  "poisoned_land": {
+   "titolo": "Terra Avvelenata",
+   "testo": "1 {pau}. 7 Danni.\nAggiungi 1 {fla}.\nDistruggi tutti i {dah}.",
+   "soglia": "Per ogni {fla} [compreso quello appena aggiunto], 1 {pau} e 4 Danni."
+  },
+  "powerstorm": {
+   "titolo": "Tempesta di Potere",
+   "testo": "Lo Spirito bersaglio guadagna 3 Energia. Una volta in questo turno può Ripetere una carta Potere pagandone di nuovo il costo.",
+   "soglia": "Può Ripetere fino ad altre 2 carte Potere pagandone il costo."
+  },
+  "talons_of_lightning": {
+   "titolo": "Artigli di Fulmine",
+   "testo": "3 {pau}.\n5 Danni.",
+   "soglia": "Distruggi 1 {vil} in ogni terra adiacente. Aumenta a 3 la Gittata di questo Potere."
+  },
+  "terrifying_nightmares": {
+   "titolo": "Incubi Terrificanti",
+   "testo": "2 {pau}.\nSpingi fino a 4 {esp}/{vil}.",
+   "soglia": "+4 {pau}."
+  },
+  "the_jungle_hungers": {
+   "titolo": "La Giungla ha Fame",
+   "testo": "Distruggi tutti gli {esp} e tutti i {vil}.\nDistruggi tutti i {dah}.",
+   "soglia": "Distruggi 1 {cit}. Non Distruggere nessun {dah}."
+  },
+  "the_land_thrashes_in_furious_pain": {
+   "titolo": "La Terra si Dibatte nel Dolore",
+   "testo": "2 Danni per {fla}.\nPer ogni {fla} nelle terre adiacenti, 1 Danno [nella terra bersaglio].",
+   "soglia": "Ripeti questo Potere in una terra adiacente [ignorando Gittata e restrizioni del Bersaglio]."
+  },
+  "the_trees_and_stones_speak_of_war": {
+   "titolo": "Alberi e Pietre Parlano di Guerra",
+   "testo": "Per ogni {dah}, 1 Danno e Difendi 2.",
+   "soglia": "Puoi Spingere fino a 2 {dah}, portando con ognuno Difendi 2."
+  },
+  "tsunami": {
+   "titolo": "Tsunami",
+   "testo": "2 {pau}.\n8 Danni.\nDistruggi 2 {dah}.",
+   "soglia": "In ogni altra terra Costiera della stessa plancia: 1 {pau}, 4 Danni e Distruggi 1 {dah}."
+  },
+  "vengeance_of_the_dead": {
+   "titolo": "Vendetta dei Morti",
+   "testo": "3 {pau}.\nQuando dei {dah} vengono Distrutti nella terra bersaglio, 1 Danno per ogni {dah} Distrutto. [Non può attivarsi da solo.]",
+   "soglia": "I Danni di questo Potere possono essere inflitti nelle terre adiacenti."
+  },
+  "vigor_of_the_breaking_dawn": {
+   "titolo": "Vigore dell'Alba Nascente",
+   "testo": "2 Danni per {dah}.",
+   "soglia": "Puoi Spingere fino a 2 {dah}. Nelle terre dove li hai Spinti, 2 Danni per {dah} presente."
+  },
+  "winds_of_rust_and_atrophy": {
+   "titolo": "Venti di Ruggine e Atrofia",
+   "testo": "1 {pau} e Difendi 6.\nDeclassa 1 {vil}/{cit}.",
+   "soglia": "Ripeti questo Potere."
+  },
+  "wrap_in_wings_of_sunlight": {
+   "titolo": "Avvolti in Ali di Luce",
+   "testo": "Sposta fino a 5 {dah} in una terra qualsiasi [anche di nuovo nella terra bersaglio].\nSe hai spostato almeno 1 {dah}, Difendi 5 in quella terra.",
+   "soglia": "Prima, Raduna fino a 3 {dah}."
+  },
+  "flash_floods": {
+   "titolo": "Piene Improvvise",
+   "testo": "1 Danno.\nSe la terra bersaglio è Costiera, +1 Danno."
+  },
+  "wash_away": {
+   "titolo": "Spazzare Via",
+   "testo": "Spingi fino a 3 {esp}/{vil}."
+  },
+  "boon_of_vigor": {
+   "titolo": "Dono di Vigore",
+   "testo": "Se bersagli te stesso, guadagni 1 Energia.\nSe bersagli un altro Spirito, guadagna 1 Energia per ogni carta Potere giocata in questo turno."
+  },
+  "river_s_bounty": {
+   "titolo": "Abbondanza del Fiume",
+   "testo": "Raduna fino a 2 {dah}.\nSe ora ci sono almeno 2 {dah}, aggiungi 1 {dah} e guadagni 1 Energia."
+  },
+  "shatter_homesteads": {
+   "titolo": "Distruggi le Fattorie",
+   "testo": "1 {pau}.\nDistruggi 1 {vil}."
+  },
+  "raging_storm": {
+   "titolo": "Tempesta Furiosa",
+   "testo": "1 Danno a ogni Invasore."
+  },
+  "lightning_s_boon": {
+   "titolo": "Dono del Fulmine",
+   "testo": "Lo Spirito bersaglio può usare fino a 2 Poteri Lenti come se fossero Veloci in questo turno."
+  },
+  "harbingers_of_the_lightning": {
+   "titolo": "Araldi del Fulmine",
+   "testo": "Spingi fino a 2 {dah}.\n1 {pau} se hai Spinto almeno 1 {dah} in una terra con {vil}/{cit}."
+  },
+  "favors_called_due": {
+   "titolo": "Favori da Riscuotere",
+   "testo": "Raduna fino a 4 {dah}.\nSe ci sono Invasori e ora i {dah} sono più numerosi di loro, 3 {pau}."
+  },
+  "mantle_of_dread": {
+   "titolo": "Manto di Terrore",
+   "testo": "2 {pau}.\nLo Spirito bersaglio può Spingere 1 {esp} e 1 {vil} da una terra in cui ha {pre}."
+  },
+  "crops_wither_and_fade": {
+   "titolo": "I Raccolti Avvizziscono",
+   "testo": "2 {pau}.\nSostituisci 1 {vil} con 1 {esp}.||Sostituisci 1 {cit} con 1 {vil}."
+  },
+  "concealing_shadows": {
+   "titolo": "Ombre Celanti",
+   "testo": "1 {pau}.\nI {dah} non subiscono Danni dagli Invasori che Devastano in questo turno."
+  },
+  "guard_the_healing_land": {
+   "titolo": "Proteggi la Terra che Guarisce",
+   "testo": "Rimuovi 1 {fla}.\nDifendi 4."
+  },
+  "a_year_of_perfect_stillness": {
+   "titolo": "Un Anno di Quiete Perfetta",
+   "testo": "In questo turno gli Invasori saltano tutte le Azioni nella terra bersaglio."
+  },
+  "rituals_of_destruction": {
+   "titolo": "Rituali di Distruzione",
+   "testo": "2 Danni.\nSe la terra bersaglio ha almeno 3 {dah}, +3 Danni e 2 {pau}."
+  },
+  "draw_of_the_fruitful_earth": {
+   "titolo": "Richiamo della Terra Feconda",
+   "testo": "Raduna fino a 2 {esp}.\nRaduna fino a 2 {dah}."
+  },
+  "manifestation_of_power_and_glory": {
+   "titolo": "Manifestazione di Potenza e Gloria",
+   "testo": "1 {pau}.\nOgni {dah} infligge Danni pari al numero delle tue {pre} nella terra bersaglio."
+  },
+  "words_of_warning": {
+   "titolo": "Parole di Avvertimento",
+   "testo": "Difendi 3.\nDurante la Devastazione, i {dah} nella terra bersaglio infliggono Danni insieme agli Invasori."
+  },
+  "sudden_ambush": {
+   "titolo": "Imboscata Improvvisa",
+   "testo": "Puoi Radunare 1 {dah}.\nOgni {dah} distrugge 1 {esp}."
+  },
+  "voice_of_thunder": {
+   "titolo": "Voce del Tuono",
+   "testo": "Spingi fino a 4 {dah}.||Se ci sono Invasori, 2 {pau}."
+  },
+  "overgrow_in_a_night": {
+   "titolo": "Ricoprire in una Notte",
+   "testo": "Aggiungi 1 {pre}.||Se la terra bersaglio ha la tua {pre} e degli Invasori, 3 {pau}."
+  },
+  "fields_choked_with_growth": {
+   "titolo": "Campi Soffocati dal Verde",
+   "testo": "Spingi 1 {vil}.||Spingi 3 {dah}."
+  },
+  "gift_of_proliferation": {
+   "titolo": "Dono della Proliferazione",
+   "testo": "Lo Spirito bersaglio aggiunge 1 {pre} entro 1 da una sua {pre}."
+  },
+  "stem_the_flow_of_fresh_water": {
+   "titolo": "Arrestare l'Acqua Dolce",
+   "testo": "1 Danno a 1 {vil}/{cit}.\nSe la terra bersaglio è Montagna o Deserto, invece 1 Danno a ogni {vil}/{cit}."
+  },
+  "dread_apparitions": {
+   "titolo": "Apparizioni Spaventose",
+   "testo": "Quando i Poteri generano {pau} nella terra bersaglio, Difendi 1 per {pau}.\n1 {pau}.\n[Conta la {pau} di Sognare Mille Morti, non quella per la distruzione di {vil}/{cit}.]"
+  },
+  "call_on_midnight_s_dream": {
+   "titolo": "Invocare il Sogno di Mezzanotte",
+   "testo": "Se la terra bersaglio ha {dah}, guadagni un Potere Maggiore. Se Dimentichi questo Potere, guadagni Energia pari ai {dah} e puoi giocare subito il Potere Maggiore pagandone il costo.||Se ci sono Invasori, 2 {pau}."
+  },
+  "dreams_of_the_dahan": {
+   "titolo": "Sogni dei Dahan",
+   "testo": "Raduna fino a 2 {dah}.||Se la terra bersaglio ha {vil}/{cit}, 1 {pau} per ogni {dah}, fino a un massimo di 3 {pau}."
+  },
+  "predatory_nightmares": {
+   "titolo": "Incubi Predatori",
+   "testo": "2 Danni.\nSpingi fino a 2 {dah}.\n[Quando i tuoi Poteri distruggerebbero degli Invasori, invece generano {pau} e/o Spingono quegli Invasori.]"
+  },
+  "call_of_the_deeps": {
+   "titolo": "Richiamo degli Abissi",
+   "testo": "Raduna 1 {esp}.\nSe la terra bersaglio è l'Oceano, puoi Radunare un altro {esp}."
+  },
+  "grasping_tide": {
+   "titolo": "Marea Afferrante",
+   "testo": "2 {pau}.\nDifendi 4."
+  },
+  "swallow_the_land_dwellers": {
+   "titolo": "Inghiottire gli Abitanti della Terra",
+   "testo": "Annega 1 {esp}, 1 {vil} e 1 {dah}."
+  },
+  "tidal_boon": {
+   "titolo": "Dono della Marea",
+   "testo": "Lo Spirito bersaglio guadagna 2 Energia e può Spingere 1 {vil} e fino a 2 {dah} da una delle sue terre.\nSe dei {dah} vengono Spinti nel tuo Oceano, puoi spostarli in una terra Costiera qualsiasi invece di Annegarli."
+  }
+ }
+}
