@@ -35,13 +35,16 @@
   dell'isola, Rituali del Terrore, Insurrezione dei Dahan) selezionabili; schede in italiano (`tools/schede_it.py`) e carte
   Invasore con le iniziali italiane (`tools/invasori_it.py`). Prova automatica: `tools/prova_sfide.gd`.
 
+- Spingi / Raduna «fino a»: il giocatore può lasciare un pezzo dov'è toccando la terra di partenza (o la terra
+  bersaglio, per Radunare). Poteri speciali completati: Apparizioni Spaventose, Rinascita Ardente (soglia),
+  Dono della Marea, Potere Intrecciato, Sciogliere i Legami (soglia), Gli Alberi e le Pietre Parlano di Guerra (soglia),
+  Vendetta dei Morti, Gli Spiriti Possono Ancora Sognare (rivela la prossima carta Paura).
+
 ## Semplificazioni da completare
 - Insurrezione dei Dahan: il Danno delle incursioni arriva a ogni spostamento (non a Potere finito); con 3-4 plance le
   terre interne di «Proteggere il cuore» sono quelle che toccano più terre delle altre plance.
-- Spingi / Raduna e terre delle carte Paura si scelgono a mano (terre illuminate); nei «fino a» il numero
-  di pezzi è ancora il massimo possibile.
-- Alcuni Poteri Maggiori con effetti molto particolari sono semplificati o segnalati «da completare a mano»
-  (es. Powerstorm, Entwined Power, Vengeance of the Dead, Dread Apparitions).
+- Potere Intrecciato: le carte guadagnate sono Minori e il dono reciproco di un Potere della soglia non c'è;
+  Dono della Marea spinge solo il Villaggio (i Dahan, facoltativi, restano).
 - La IA perde ancora presto: va rinforzata (log delle partite, strategie).
 
 ## Prossimi passi

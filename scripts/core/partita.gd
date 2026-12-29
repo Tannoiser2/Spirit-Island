@@ -608,6 +608,9 @@ func _chiedi_spinte_e_raduni(sid: String, voce: Dictionary, pot: Dictionary, b: 
 		prova.esegui_innato(pot)
 	var nome: String = pot.get("nome", pot.get("nome_en", ""))
 	for r in prova.registro_scelte:
+		# «fino a»: la terra di partenza (o quella bersaglio, per Radunare) vuol dire «questo no»
+		if r.get("fino", false):
+			r["opzioni"].append(r["da"] if r["tipo"] == "spingi" else r["verso"])
 		if r["opzioni"].size() < 2:
 			if r["tipo"] == "spingi":
 				ef.destinazioni.append(r["opzioni"][0])
@@ -616,9 +619,13 @@ func _chiedi_spinte_e_raduni(sid: String, voce: Dictionary, pot: Dictionary, b: 
 			continue
 		if r["tipo"] == "spingi":
 			var testo := "%s: Spingi %s da %s, tocca la terra di arrivo" % [nome, Descrizioni.NOMI_PEZZI.get(r["pezzo"], r["pezzo"]), Descrizioni.nome_terra(s(), r["da"])]
+			if r.get("fino", false):
+				testo += " (o la stessa terra per lasciarlo lì)"
 			ef.destinazioni.append(await decisori[sid].scegli_terra(self, sid, r["opzioni"], testo))
 		else:
 			var testo := "%s: Raduna %s in %s, tocca la terra da cui prenderlo" % [nome, Descrizioni.pezzi(r["pezzi"]), Descrizioni.nome_terra(s(), r["verso"])]
+			if r.get("fino", false):
+				testo += " (o la terra bersaglio per non prenderlo)"
 			ef.sorgenti.append(await decisori[sid].scegli_terra(self, sid, r["opzioni"], testo))
 
 
@@ -660,6 +667,12 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 		"presenza_palude": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "palude")
 		"presenza_giungla": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "giungla")
 		_: origini = st.terre_con_presenza(sid)
+	# Potere Intrecciato: si usano anche le Presenze dello Spirito alleato
+	for alleato in sp.get("presenza_alleata", []):
+		if pot.get("da", "presenza") == "presenza":
+			for k in st.terre_con_presenza(alleato):
+				if not k in origini:
+					origini.append(k)
 	var g := int(pot["gittata"]) + int(sp["gittata_extra"])
 	var cand := st.entro(origini, g)
 	var r: Array = []
@@ -981,6 +994,7 @@ func _tempo_passa() -> void:
 		sp["lente_come_veloci"] = 0
 		sp["ripeti_costo_max"] = -1
 		sp["ripeti_pagando"] = 0
+		sp["presenza_alleata"] = []
 	m.fine_turno()
 
 

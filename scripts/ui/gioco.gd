@@ -1242,6 +1242,7 @@ func _su_evento(e: Evento) -> void:
 				nome = Dati.spiriti[d["spirito"]]["innati"][int(nome.split("_")[1])].get("nome", "")
 			testo = "%s su %s" % [nome, _nome_bersaglio(d["bersaglio"])]
 		"carta_paura_guadagnata": testo = "Hai guadagnato una carta Paura"
+		"paura_rivelata": testo = "Prossima carta Paura: %s" % _nome_paura(d["carta"])
 		"rituale_celebrato": testo = "Rituale del Terrore in %s (%d / 3)" % [d["terra"], int(d["rituali"])]
 		"recupero_carte": testo = "Carte recuperate in mano"
 		"nessun_bersaglio": testo = "Nessun bersaglio valido"
@@ -1251,6 +1252,13 @@ func _su_evento(e: Evento) -> void:
 		registro_righe = registro_righe.slice(-5)
 		if lbl_registro:
 			lbl_registro.text = "\n".join(registro_righe)
+
+
+func _nome_paura(id: String) -> String:
+	for c in Dati.paura:
+		if c["id"] == id:
+			return c["nome"]
+	return id
 
 
 func _nome_bersaglio(b: String) -> String:

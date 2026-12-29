@@ -115,6 +115,16 @@ func distruggi(id: int, causa: String = "") -> void:
 		aggiungi_paura(1)
 	elif tipo == "citta":
 		aggiungi_paura(2)
+	# Vendetta dei Morti: ogni Villaggio, Città o Dahan distrutto nella terra fa 1 Danno
+	if tipo in ["villaggio", "citta", "dahan"] and "vendetta" in stato.salta.get(terra, []):
+		var dove := terra
+		if not stato.ha_invasori(terra) and "vendetta_adiacenti" in stato.salta.get(terra, []):
+			for a in stato.terre[terra]["adiacenti"]:
+				if not stato.e_oceano(a) and stato.ha_invasori(a):
+					dove = a
+					break
+		if stato.ha_invasori(dove):
+			danneggia_invasori(dove, 1, "vendetta")
 	# Insurrezione dei Dahan: risposta militare
 	if stato.scenario == "insurrezione" and tipo in ["villaggio", "citta"]:
 		var dove := _terra_piu_vicina_con(terra, "dahan")
