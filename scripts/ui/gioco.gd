@@ -232,12 +232,8 @@ func _mostra_menu() -> void:
 		sp.custom_minimum_size = Vector2(260, 52)
 		sp.selected = (spiriti.find("river_surges_in_sunlight") + i * 2) % spiriti.size()
 		riga.add_child(sp)
-		if i >= 2:
-			tipo.disabled = true
-			sp.disabled = true
-			nome.editable = false
 		_posti.append({"nome": nome, "tipo": tipo, "spirito": sp, "lista": spiriti})
-	var nota := _etichetta("Per ora fino a 2 Spiriti (una plancia ciascuno). I posti 3 e 4 arriveranno con le loro disposizioni.", 18)
+	var nota := _etichetta("Da 1 a 4 Spiriti, una plancia ciascuno: con 3 e 4 le plance continuano in fila.", 18)
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nota.custom_minimum_size = Vector2(900, 0)
 	v.add_child(nota)
@@ -383,6 +379,24 @@ func _nome_carta(cid: String) -> String:
 	return Dati.poteri[cid]["nome"] if Dati.poteri.has(cid) else cid
 
 
+var b_vista: Button
+var _becc_3d := 0.0
+
+
+func _cambia_vista() -> void:
+	var v2d := not tavolo.isola.vista_2d
+	await attendi_animazioni()
+	if v2d:
+		_becc_3d = camera.beccheggio
+	tavolo.cambia_vista(v2d)
+	camera.imposta_ortogonale(v2d)
+	if not v2d:
+		camera.beccheggio = _becc_3d
+		camera._aggiorna()
+	b_vista.text = "Vista 3D" if v2d else "Vista 2D"
+	aggiorna_hud()
+
+
 func _apri_regolamento() -> void:
 	var r := Regolamento.new(font_titolo)
 	radice.add_child(r)
@@ -431,6 +445,7 @@ func _avvia_partita() -> void:
 			break
 	var dim: Vector2 = tavolo.isola.dimensioni
 	camera.limiti_xz = Rect2(-dim.x * 0.7, -dim.y * 0.8, dim.x * 1.4, dim.y * 1.6)
+	camera.distanza_max = maxf(30.0, dim.x * 1.9)
 	var vp := get_viewport().get_visible_rect().size
 	var fattore := clampf(1.6 / (vp.x / vp.y), 1.0, 1.5)
 	camera.inquadra(Vector3(dim.x * 0.24, 0, dim.y * 0.22), maxf(13.0, dim.x * 1.15) * fattore)
@@ -476,6 +491,9 @@ func _crea_hud() -> void:
 	v2.add_child(lbl_paura)
 	v2.add_child(lbl_flagello)
 	h.add_child(v2)
+	b_vista = _bottone("Vista 2D", _cambia_vista, 130)
+	b_vista.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(b_vista)
 	var b_reg := _bottone("Regole", _apri_regolamento, 110)
 	b_reg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(b_reg)

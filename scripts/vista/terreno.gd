@@ -101,7 +101,7 @@ static func altezza(t: Dictionary, p: Vector2) -> float:
 	var hp: float = QUOTA_PIAZZOLA.get(tipo, 0.1)
 	var w := 0.0
 	for q in t["piazzole"]:
-		w = maxf(w, 1.0 - smoothstep(0.12, 0.23, p.distance_to(q)))
+		w = maxf(w, 1.0 - smoothstep(0.17, 0.29, p.distance_to(q)))
 	return lerpf(h, hp, w)
 
 
@@ -309,7 +309,7 @@ static func _punti(t: Dictionary, densita: float, rng: RandomNumberGenerator, fi
 			continue
 		var libero := true
 		for pz in t["piazzole"]:
-			if q.distance_to(pz) < 0.19:
+			if q.distance_to(pz) < 0.25:
 				libero = false
 				break
 		if not libero:

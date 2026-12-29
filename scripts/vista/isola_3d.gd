@@ -7,6 +7,8 @@ const LARGHEZZA := 10.0
 const ALTEZZE := {"montagna": 0.42, "giungla": 0.2, "palude": 0.1, "deserto": 0.14, "oceano": 0.02}
 const SHADER_ACQUA := preload("res://scripts/vista/acqua.gdshader")
 
+var vista_2d := false
+const QUOTA_2D := 0.012
 var terre: Dictionary = {}     # chiave -> {mesh, materiale, poligono(PackedVector2Array), altezza, cuore, slot}
 
 
@@ -40,6 +42,56 @@ var centro_norm := Vector2(0.5, 0.33)
 var dimensioni := Vector2(10, 6.7)
 
 
+## Maschera della costa per il mare: R = vicinanza alla costa (sfumata), G = terra.
+## Restituisce {texture, origine (Vector2), dimensioni (Vector2)} in coordinate del mondo.
+func maschera_costa() -> Dictionary:
+	var bb := Rect2()
+	var primo := true
+	for k in terre:
+		if terre[k]["terreno"] == "oceano":
+			continue
+		for v in terre[k]["poligono"]:
+			if primo:
+				bb = Rect2(v, Vector2.ZERO)
+				primo = false
+			else:
+				bb = bb.expand(v)
+	bb = bb.grow(2.0)
+	var w := 320
+	var h := maxi(32, int(w * bb.size.y / bb.size.x))
+	var img := Image.create(w, h, false, Image.FORMAT_RGB8)
+	var poligoni: Array = []
+	for k in terre:
+		if terre[k]["terreno"] != "oceano":
+			var r := Rect2(terre[k]["poligono"][0], Vector2.ZERO)
+			for v in terre[k]["poligono"]:
+				r = r.expand(v)
+			poligoni.append([r, terre[k]["poligono"]])
+	for y in h:
+		for x in w:
+			var q := bb.position + Vector2((x + 0.5) / w * bb.size.x, (y + 0.5) / h * bb.size.y)
+			var dentro := false
+			for pr in poligoni:
+				if pr[0].has_point(q) and Geometry2D.is_point_in_polygon(q, pr[1]):
+					dentro = true
+					break
+			if dentro:
+				img.set_pixel(x, y, Color(1, 1, 0))
+	# sfumatura a due scale: una fascia vicina alla costa e una coda più lunga
+	var a := img.duplicate()
+	a.resize(w / 10, h / 10, Image.INTERPOLATE_BILINEAR)
+	a.resize(w, h, Image.INTERPOLATE_CUBIC)
+	var b := img.duplicate()
+	b.resize(w / 24, maxi(2, h / 24), Image.INTERPOLATE_BILINEAR)
+	b.resize(w, h, Image.INTERPOLATE_CUBIC)
+	for y in h:
+		for x in w:
+			var t := img.get_pixel(x, y).g
+			var r := clampf(maxf(a.get_pixel(x, y).r, t) * 0.65 + b.get_pixel(x, y).r * 0.35, 0.0, 1.0)
+			img.set_pixel(x, y, Color(r, t, 0))
+	return {"texture": ImageTexture.create_from_image(img), "origine": bb.position, "dimensioni": bb.size}
+
+
 func _mondo(n: Vector2) -> Vector2:
 	return (n - centro_norm) * LARGHEZZA
 
@@ -55,7 +107,9 @@ func _costruisci_plancia(lettera: String, isola: Dictionary, xf: Transform2D) ->
 			poli.append(_mondo(xf * Vector2(p[0], p[1])))
 		var h: float = Terreno.QUOTA_PIAZZOLA.get(t["terreno"], 0.0)
 		var cuore: Vector2 = _mondo(xf * Vector2(t["cuore"][0], t["cuore"][1]))
-		terre[chiave] = {"poligono": poli, "uv": uv, "altezza": h, "n": int(t["n"]),
+		if vista_2d:
+			h = QUOTA_2D
+		terre[chiave] = {"poligono": poli, "uv": uv, "altezza": h, "n": int(t["n"]), "lettera": lettera,
 			"cuore": cuore, "slot": _calcola_slot(poli, cuore), "terreno": t["terreno"], "coste": []}
 
 
@@ -99,6 +153,18 @@ func _costruisci_terra(chiave: String) -> void:
 	mi.name = chiave
 	add_child(mi)
 	t["mesh"] = mi
+	if vista_2d:
+		# plancia originale stesa sul tavolo
+		mi.mesh = _mesh_terra(t["poligono"], t["uv"], QUOTA_2D)
+		var mat2 := StandardMaterial3D.new()
+		mat2.albedo_texture = load("res://assets/isole/isola_%s.webp" % t["lettera"].to_lower())
+		mat2.roughness = 0.9
+		mat2.emission_enabled = true
+		mat2.emission = Color.BLACK
+		mi.material_override = mat2
+		t["materiale"] = mat2
+		t["slot_h"] = t["slot"].map(func(_q): return QUOTA_2D)
+		return
 	if t["terreno"] == "oceano":
 		t["materiale"] = null
 		t["slot_h"] = t["slot"].map(func(_q): return 0.0)
@@ -195,7 +261,7 @@ func _calcola_slot(poli: PackedVector2Array, cuore: Vector2) -> Array:
 	var bb := Rect2(poli[0], Vector2.ZERO)
 	for p in poli:
 		bb = bb.expand(p)
-	var passo := 0.36
+	var passo := 0.42
 	var punti: Array = []
 	var y := bb.position.y + passo * 0.5
 	var riga := 0
@@ -203,7 +269,7 @@ func _calcola_slot(poli: PackedVector2Array, cuore: Vector2) -> Array:
 		var x := bb.position.x + passo * (0.5 if riga % 2 == 0 else 1.0)
 		while x < bb.end.x:
 			var q := Vector2(x, y)
-			if Geometry2D.is_point_in_polygon(q, poli) and _distanza_bordo(q, poli) > 0.17:
+			if Geometry2D.is_point_in_polygon(q, poli) and _distanza_bordo(q, poli) > 0.2:
 				punti.append(q)
 			x += passo
 		y += passo * 0.87
@@ -238,10 +304,14 @@ func centro(chiave: String) -> Vector3:
 
 ## Bagliore temporaneo della terra (danno, bersaglio, selezione).
 func lampeggia(chiave: String, colore: Color, durata := 0.6) -> Tween:
-	var mat: ShaderMaterial = terre[chiave].get("materiale")
+	var mat = terre[chiave].get("materiale")
 	var tw := create_tween()
 	if mat == null:
 		tw.tween_interval(durata)
+		return tw
+	if mat is StandardMaterial3D:
+		tw.tween_property(mat, "emission", colore, durata * 0.35)
+		tw.tween_property(mat, "emission", Color.BLACK, durata * 0.65)
 		return tw
 	var c := Vector3(colore.r, colore.g, colore.b)
 	tw.tween_method(func(v): mat.set_shader_parameter("bagliore", v), Vector3.ZERO, c, durata * 0.35)
@@ -267,8 +337,10 @@ func inonda(chiave: String, origine: Vector2, durata := 2.4) -> Tween:
 	mi.material_override = sm
 	mi.add_to_group("acque_inondazione")
 	add_child(mi)
+	mi.position.y = -0.06
 	var tw := create_tween()
-	tw.tween_method(func(v): sm.set_shader_parameter("progresso", v), 0.0, 1.0, durata * 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mi, "position:y", 0.0, durata * 0.45).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_method(func(v): sm.set_shader_parameter("progresso", v), 0.0, 1.0, durata * 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(durata * 0.25)
 	tw.tween_method(func(v): sm.set_shader_parameter("progresso", v), 1.0, 0.0, durata * 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tw.tween_callback(mi.queue_free)
@@ -279,8 +351,11 @@ func togli_acque() -> void:
 	for n in get_tree().get_nodes_in_group("acque_inondazione"):
 		n.queue_free()
 	for k in terre:
-		if terre[k].get("materiale") != null:
-			terre[k]["materiale"].set_shader_parameter("bagliore", Vector3.ZERO)
+		var mt = terre[k].get("materiale")
+		if mt is ShaderMaterial:
+			mt.set_shader_parameter("bagliore", Vector3.ZERO)
+		elif mt is StandardMaterial3D:
+			mt.emission = Color.BLACK
 
 
 func _mesh_superficie(poli: PackedVector2Array, h: float) -> ArrayMesh:
@@ -378,7 +453,14 @@ func _mesh_bordo(t: Dictionary, larghezza: float) -> ArrayMesh:
 	return st.commit()
 
 
+## Quota del terreno in un punto della terra (per pezzi, bordi ed effetti).
+func quota(chiave: String, p: Vector2) -> float:
+	return _quota(terre[chiave], p)
+
+
 func _quota(t: Dictionary, p: Vector2) -> float:
+	if vista_2d:
+		return QUOTA_2D
 	if t["terreno"] == "oceano":
 		return 0.0
 	return maxf(0.005, Terreno.altezza(t, p))

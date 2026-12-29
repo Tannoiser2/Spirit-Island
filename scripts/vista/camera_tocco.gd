@@ -114,7 +114,20 @@ func _zoom(f: float, aggiorna := true) -> void:
 		_aggiorna()
 
 
+## Vista 2D: proiezione ortogonale dall'alto (si può ancora ruotare e zoomare, non inclinare).
+var ortogonale := false
+
+
+func imposta_ortogonale(v: bool) -> void:
+	ortogonale = v
+	projection = Camera3D.PROJECTION_ORTHOGONAL if v else Camera3D.PROJECTION_PERSPECTIVE
+	_aggiorna()
+
+
 func _aggiorna() -> void:
+	if ortogonale:
+		beccheggio = deg_to_rad(89.0)
+		size = distanza * 0.8
 	var dir := Vector3(sin(imbardata) * cos(beccheggio), sin(beccheggio), cos(imbardata) * cos(beccheggio))
 	global_position = bersaglio + dir * distanza
 	look_at(bersaglio, Vector3.UP)

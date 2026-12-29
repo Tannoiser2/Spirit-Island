@@ -26,6 +26,9 @@
   paludi con pozze e canneti, dune), radure piane per i pezzi, spiagge e mare con onde e riflessi; alberi riusati da
   Stone Age; Villaggio e Città nuovi fatti con Meshy (30 crediti). Fuoco con lingue di fiamma e fumo, pioggia vera,
   terremoto con crepe, polvere e camera che trema.
+- Da 1 a 4 Spiriti (plance in fila alternate, adiacenze calcolate); vista 2D con le plance originali e i gettoni
+  (pulsante «Vista 2D»); Villaggi e Città senza basetta e più grandi; onde che arrivano a riva; tsunami con
+  un'onda vera che si abbatte sulla terra; particelle morbide per fumo, polvere e spruzzi.
 - Replay finale continuo («Rivedi la partita»): riusa tutta la coda di eventi, gli effetti non fermano il movimento.
 
 ## Semplificazioni da completare
@@ -33,12 +36,11 @@
   di pezzi è ancora il massimo possibile.
 - Alcuni Poteri Maggiori con effetti molto particolari sono semplificati o segnalati «da completare a mano»
   (es. Powerstorm, Entwined Power, Vengeance of the Dead, Dread Apparitions).
-- 3-4 Spiriti: mancano le disposizioni delle plance.
 - Avversari e Scenari del base non ancora selezionabili.
 - La IA perde ancora presto: va rinforzata (log delle partite, strategie).
 
 ## Prossimi passi
 1. Carte Invasore, Avversari e Scenari in italiano.
-2. Avversari e Scenari; disposizioni per 3-4 Spiriti.
+2. Avversari e Scenari.
 3. Rifinire gli effetti (fuoco, pioggia, terremoto, tsunami) secondo le osservazioni di Stefano.
 4. IA più forte (dai LOG delle partite).

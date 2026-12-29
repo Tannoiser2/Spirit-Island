@@ -33,13 +33,44 @@ var gancio: Callable
 var effetti: EffettiVisivi
 
 
+var _dati_isole: Dictionary
+var _lettere: Array
+
+
 func prepara(dati_isole: Dictionary, lettere: Array) -> void:
+	_dati_isole = dati_isole
+	_lettere = lettere
 	isola.costruisci(dati_isole, lettere)
 	_crea_mare()
 	effetti = EffettiVisivi.new()
 	effetti.name = "Effetti"
 	effetti.isola = isola
 	add_child(effetti)
+
+
+## Passa dalla vista 3D (terreno vero e miniature) alla 2D (plance originali e gettoni) e viceversa.
+func cambia_vista(v2d: bool) -> void:
+	isola.vista_2d = v2d
+	Pezzi3D.vista_2d = v2d
+	var evidenziate: Array = isola._evidenziate.keys()
+	var colore := Color(1.0, 0.8, 0.3)
+	if isola._mat_bordo:
+		colore = isola._mat_bordo.albedo_color
+		colore.a = 1.0
+	isola.togli_evidenza()
+	isola.costruisci(_dati_isole, _lettere)
+	if not evidenziate.is_empty():
+		isola.evidenzia(evidenziate, colore)
+	for id in nodi.keys():
+		var vecchio: Node3D = nodi[id]
+		var n := Pezzi3D.crea(vecchio.get_meta("tipo", "esploratore"), vecchio.get_meta("spirito", ""))
+		n.scale = Vector3.ONE * SCALA_PEZZI
+		pezzi_radice.add_child(n)
+		n.position = _posizione(id)
+		n.rotation = vecchio.rotation
+		Pezzi3D.ferma(n)
+		vecchio.queue_free()
+		nodi[id] = n
 
 
 func _crea_mare() -> void:
@@ -55,6 +86,11 @@ func _crea_mare() -> void:
 	sm.set_shader_parameter("inondazione", false)
 	sm.set_shader_parameter("scala_onde", 0.55)
 	sm.set_shader_parameter("schiuma_mare", 0.08)
+	var mc := isola.maschera_costa()
+	sm.set_shader_parameter("costa", mc["texture"])
+	sm.set_shader_parameter("costa_origine", mc["origine"])
+	sm.set_shader_parameter("costa_dimensioni", mc["dimensioni"])
+	sm.set_shader_parameter("usa_costa", true)
 	mare.material_override = sm
 	mare.position.y = -0.005
 	add_child(mare)

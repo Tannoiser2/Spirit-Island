@@ -49,8 +49,8 @@ static func _parte(radice: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot 
 const MODELLI := {
 	"esploratore": ["res://assets/modelli/esploratore_rig.glb", 0.46, "altezza"],
 	"dahan": ["res://assets/modelli/dahan_rig.glb", 0.48, "altezza"],
-	"villaggio": ["res://assets/modelli/villaggio.glb", 0.36, "larghezza"],
-	"citta": ["res://assets/modelli/citta.glb", 0.5, "larghezza"],
+	"villaggio": ["res://assets/modelli/villaggio.glb", 0.52, "larghezza"],
+	"citta": ["res://assets/modelli/citta.glb", 0.68, "larghezza"],
 	"presenza": ["res://assets/modelli/presenza.glb", 0.27, "larghezza"],
 	"flagello": ["res://assets/modelli/flagello.glb", 0.36, "larghezza"],
 	"nave": ["res://assets/modelli/nave.glb", 0.9, "larghezza"],
@@ -61,7 +61,24 @@ static var _librerie: Dictionary = {}
 static var usa_modelli := true
 
 
+## Vista 2D: gettoni piatti con l'icona delle carte al posto delle miniature.
+static var vista_2d := false
+const ICONE_2D := {"esploratore": "esp", "villaggio": "vil", "citta": "cit", "dahan": "dah", "flagello": "fla", "presenza": "pre"}
+const FONDO_2D := {"esploratore": Color(0.86, 0.8, 0.66), "villaggio": Color(0.86, 0.8, 0.66), "citta": Color(0.86, 0.8, 0.66),
+	"dahan": Color(0.78, 0.62, 0.42), "flagello": Color(0.42, 0.3, 0.45)}
+const RAGGIO_2D := {"esploratore": 0.1, "villaggio": 0.12, "citta": 0.14, "dahan": 0.11, "flagello": 0.11, "presenza": 0.11}
+
+
 static func crea(tipo: String, spirito: String = "") -> Node3D:
+	var n := _crea(tipo, spirito)
+	n.set_meta("tipo", tipo)
+	n.set_meta("spirito", spirito)
+	return n
+
+
+static func _crea(tipo: String, spirito: String = "") -> Node3D:
+	if vista_2d and ICONE_2D.has(tipo):
+		return _gettone(tipo, spirito)
 	if usa_modelli and MODELLI.has(tipo):
 		var m := _da_modello(tipo, spirito)
 		if m:
@@ -117,6 +134,35 @@ static func _libreria(tipo: String) -> AnimationLibrary:
 
 
 ## Avvia un'animazione della miniatura (se ne ha); restituisce la durata.
+static func _gettone(tipo: String, spirito: String) -> Node3D:
+	var n := Node3D.new()
+	n.name = tipo
+	var r: float = RAGGIO_2D.get(tipo, 0.1)
+	var disco := MeshInstance3D.new()
+	var cil := CylinderMesh.new()
+	cil.top_radius = r
+	cil.bottom_radius = r
+	cil.height = 0.025
+	cil.radial_segments = 24
+	disco.mesh = cil
+	var m := StandardMaterial3D.new()
+	m.albedo_color = COLORI_SPIRITO.get(spirito, Color(0.8, 0.9, 1.0)) if tipo == "presenza" else FONDO_2D.get(tipo, Color.WHITE)
+	m.roughness = 0.8
+	disco.material_override = m
+	disco.position.y = 0.0125
+	n.add_child(disco)
+	var ic := Sprite3D.new()
+	ic.texture = load("res://assets/ui/icone/%s.png" % ICONE_2D[tipo])
+	ic.rotation = Vector3(-PI / 2, 0, 0)
+	ic.pixel_size = r * 1.45 / maxf(ic.texture.get_width(), ic.texture.get_height())
+	ic.position.y = 0.027
+	ic.modulate = Color(0.95, 0.93, 0.88) if tipo in ["flagello", "presenza"] else Color(0.12, 0.08, 0.05)
+	ic.shaded = false
+	ic.double_sided = false
+	n.add_child(ic)
+	return n
+
+
 static func anima(n: Node3D, nome: String, velocita := 1.0) -> float:
 	if n == null or not n.has_meta("animazioni"):
 		return 0.0

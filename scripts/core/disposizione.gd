@@ -3,10 +3,13 @@ extends RefCounted
 ## Disposizione delle plance sul tavolo (coordinate normalizzate sulla larghezza della plancia)
 ## e terre confinanti tra plance diverse, calcolate dalla geometria.
 ## 1 giocatore: una plancia. 2 giocatori: la seconda ruotata di 180 gradi e incastrata
-## lungo il lato interno, come nella disposizione ufficiale.
+## lungo il lato interno, come nella disposizione ufficiale. 3 e 4 giocatori: le plance
+## continuano in fila alternando il verso (costa una volta sopra e una sotto).
 
 const CENTRO := Vector2(0.4643, 0.3333)
 const SCARTO_2 := Vector2(0.74, 0.01)
+## passo della fila: la terza plancia è la prima spostata di tanto (trovato con la geometria dei contorni)
+const PASSO_FILA := Vector2(1.354, 0.014)
 const TOLLERANZA := 0.009
 
 
@@ -14,6 +17,10 @@ static func trasformazioni(n: int) -> Array:
 	var r: Array = [Transform2D.IDENTITY]
 	if n >= 2:
 		r.append(Transform2D(Vector2(-1, 0), Vector2(0, -1), CENTRO * 2.0 + SCARTO_2))
+	if n >= 3:
+		r.append(Transform2D(Vector2(1, 0), Vector2(0, 1), PASSO_FILA))
+	if n >= 4:
+		r.append(Transform2D(Vector2(-1, 0), Vector2(0, -1), CENTRO * 2.0 + SCARTO_2 + PASSO_FILA))
 	return r
 
 

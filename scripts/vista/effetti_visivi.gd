@@ -111,15 +111,19 @@ func _particelle(pos: Vector3, estensione: Vector3, quante: int, vita: float, co
 	p.gravity = gravita
 	p.scale_amount_min = 0.6
 	p.scale_amount_max = 1.4
-	var sfera := SphereMesh.new()
-	sfera.radius = dim
-	sfera.height = dim * 2
-	sfera.radial_segments = 6
-	sfera.rings = 3
+	# particella morbida: quadratino sempre rivolto alla camera con un alone sfumato
+	# (solo per fumo, polvere, spruzzi e scintille: le pedine non girano mai verso la camera)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(dim * 2.6, dim * 2.6)
 	var m := _mat(Color.WHITE, additivo)
 	m.vertex_color_use_as_albedo = true
-	sfera.material = m
-	p.mesh = sfera
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.albedo_texture = _alone()
+	quad.material = m
+	p.mesh = quad
+	p.angle_min = 0.0
+	p.angle_max = 360.0
+	p.scale_amount_curve = _curva_crescita()
 	var g := Gradient.new()
 	g.colors = PackedColorArray(colori)
 	var offs := PackedFloat32Array()
@@ -133,6 +137,35 @@ func _particelle(pos: Vector3, estensione: Vector3, quante: int, vita: float, co
 	get_tree().create_timer(_t(durata)).timeout.connect(func(): p.emitting = false)
 	get_tree().create_timer(_t(durata) + vita + 0.5).timeout.connect(p.queue_free)
 	return p
+
+
+static var _tex_alone: Texture2D
+static var _curva: Curve
+
+
+static func _alone() -> Texture2D:
+	if _tex_alone == null:
+		var gt := GradientTexture2D.new()
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.5)
+		gt.fill_to = Vector2(1.0, 0.5)
+		gt.width = 64
+		gt.height = 64
+		var g := Gradient.new()
+		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)])
+		g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+		gt.gradient = g
+		_tex_alone = gt
+	return _tex_alone
+
+
+## Le particelle crescono un poco mentre vivono (fumo e polvere che si allargano).
+static func _curva_crescita() -> Curve:
+	if _curva == null:
+		_curva = Curve.new()
+		_curva.add_point(Vector2(0, 0.6))
+		_curva.add_point(Vector2(1, 1.4))
+	return _curva
 
 
 func _luce(pos: Vector3, colore: Color, energia: float, durata: float) -> void:
@@ -209,7 +242,7 @@ func _punto_a_caso(k: String) -> Vector3:
 	for i in 30:
 		var q := c + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _raggio(k) * 1.2
 		if Geometry2D.is_point_in_polygon(q, poli):
-			var h := Terreno.altezza(t, q) if t.get("materiale") != null else 0.0
+			var h := isola.quota(k, q)
 			return Vector3(q.x, h, q.y)
 	return _centro(k)
 
@@ -319,7 +352,7 @@ func _crepe(k: String) -> void:
 			var st := SurfaceTool.new()
 			st.begin(Mesh.PRIMITIVE_TRIANGLES)
 			for v in [p - nor, p + nor, q + nor * 0.5, p - nor, q + nor * 0.5, q - nor * 0.5]:
-				st.add_vertex(Vector3(v.x, Terreno.altezza(t, v) + 0.012, v.y))
+				st.add_vertex(Vector3(v.x, isola.quota(k, v) + 0.012, v.y))
 			st.generate_normals()
 			var mi := MeshInstance3D.new()
 			mi.mesh = st.commit()
@@ -511,7 +544,8 @@ func onda(k: String, lenta: bool) -> float:
 	return _t(durata)
 
 
-## Tsunami: un muro d'acqua arriva dal mare e travolge la terra costiera.
+## Tsunami: un'onda enorme si alza dal mare, avanza arricciandosi, si abbatte sulla terra
+## con spruzzi altissimi, la camera trema e l'acqua torbida invade tutto.
 func tsunami(k: String) -> float:
 	var costa2 := isola.punto_costa(k)
 	var costa := Vector3(costa2.x, 0.0, costa2.y)
@@ -519,31 +553,95 @@ func tsunami(k: String) -> float:
 	var dir := (centro - costa)
 	dir.y = 0
 	dir = dir.normalized() if dir.length() > 0.01 else Vector3.RIGHT
-	var muro := BoxMesh.new()
-	muro.size = Vector3(_raggio(k) * 3.2, 1.0, 0.25)
-	var sm := ShaderMaterial.new()
-	sm.shader = preload("res://scripts/vista/acqua.gdshader")
-	sm.set_shader_parameter("inondazione", false)
-	sm.set_shader_parameter("schiuma_mare", 0.6)
-	var mi := MeshInstance3D.new()
-	mi.mesh = muro
-	mi.material_override = sm
-	add_child(mi)
-	var partenza := costa - dir * 2.5
-	mi.position = partenza + Vector3(0, 0.1, 0)
-	mi.look_at_from_position(mi.position, mi.position + dir, Vector3.UP)
-	mi.scale = Vector3(1, 0.2, 1)
+	var largh := _raggio(k) * 4.0
+	var onda_mi := MeshInstance3D.new()
+	onda_mi.mesh = _mesh_onda(largh)
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.08
+	mat.specular = 0.6
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	onda_mi.material_override = mat
+	onda_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var perno := Node3D.new()
+	add_child(perno)
+	perno.add_child(onda_mi)
+	perno.position = costa - dir * 3.2
+	perno.look_at(perno.position + dir, Vector3.UP)
+	perno.rotate_object_local(Vector3.UP, PI)
+	perno.scale = Vector3(1, 0.15, 1)
+	var t_arrivo := 1.4
 	var tw := create_tween()
-	tw.tween_property(mi, "scale", Vector3(1, 1.0, 1), _t(0.6))
-	tw.parallel().tween_property(mi, "position", costa + Vector3(0, 0.5, 0), _t(0.8)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(mi, "position", centro + dir * 1.0 + Vector3(0, 0.2, 0), _t(0.7))
-	tw.parallel().tween_property(mi, "scale", Vector3(1, 0.05, 1), _t(0.7))
-	tw.tween_callback(mi.queue_free)
-	get_tree().create_timer(_t(0.8)).timeout.connect(func():
-		isola.inonda(k, costa2, _t(2.4))
-		_particelle(costa + Vector3(0, 0.15, 0), Vector3(0.6, 0.05, 0.6), 260, 1.0,
-			[Color(0.92, 0.96, 1, 0.9), Color(0.7, 0.85, 0.95, 0)], Vector2(1.0, 2.2), Vector3.UP, 40.0, Vector3(0, -3.5, 0), 0.014, 0.5, false))
-	return _t(2.6)
+	tw.tween_property(perno, "position", costa - dir * 0.15, _t(t_arrivo)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(perno, "scale", Vector3(1, 1.25, 1.2), _t(t_arrivo)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# si abbatte: la cresta cade in avanti e l'onda si appiattisce sulla terra
+	tw.tween_property(perno, "position", costa + dir * 0.55, _t(0.55)).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(perno, "scale", Vector3(1.05, 0.12, 1.6), _t(0.55)).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(mat, "albedo_color:a", 0.0, _t(0.6)).set_delay(_t(0.2))
+	tw.tween_callback(perno.queue_free)
+	# schiuma sulla cresta mentre avanza
+	var schiuma := _particelle(costa - dir * 1.6 + Vector3(0, 0.6, 0), Vector3(largh * 0.4, 0.05, 0.2), 120, 0.7,
+		[Color(0.95, 0.97, 1, 0.9), Color(0.85, 0.92, 0.97, 0)], Vector2(0.2, 0.6), Vector3.UP, 50.0, Vector3(0, -1.5, 0), 0.03, t_arrivo, false)
+	var tws := create_tween()
+	tws.tween_property(schiuma, "position", costa + Vector3(0, 0.75, 0), _t(t_arrivo))
+	get_tree().create_timer(_t(t_arrivo + 0.25)).timeout.connect(func():
+		# impatto: spruzzi altissimi, camera che trema, inondazione torbida
+		_particelle(costa + dir * 0.2 + Vector3(0, 0.25, 0), Vector3(largh * 0.45, 0.08, 0.25), 420, 1.3,
+			[Color(0.95, 0.97, 1, 1), Color(0.8, 0.88, 0.94, 0.7), Color(0.7, 0.8, 0.9, 0)], Vector2(1.2, 2.6), Vector3.UP, 38.0, Vector3(0, -2.6, 0), 0.045, 0.35, false)
+		_particelle(costa + dir * 0.5 + Vector3(0, 0.1, 0), Vector3(largh * 0.4, 0.04, 0.4), 160, 1.8,
+			[Color(0.85, 0.9, 0.95, 0.0), Color(0.85, 0.9, 0.95, 0.55), Color(0.9, 0.93, 0.97, 0)], Vector2(0.15, 0.45), Vector3.UP, 80.0, Vector3.ZERO, 0.12, 0.5, false)
+		_scuoti_camera(0.07, 0.6)
+		isola.inonda(k, costa2, _t(3.0)))
+	return _t(t_arrivo + 2.6)
+
+
+## Mesh dell'onda: profilo che sale, cresta che si arriccia in avanti, schiuma bianca in cima.
+func _mesh_onda(largh: float) -> ArrayMesh:
+	var profilo := [Vector2(-2.2, -0.03), Vector2(-1.5, 0.02), Vector2(-0.95, 0.1), Vector2(-0.55, 0.24),
+		Vector2(-0.25, 0.42), Vector2(-0.05, 0.6), Vector2(0.08, 0.72), Vector2(0.2, 0.78), Vector2(0.3, 0.74),
+		Vector2(0.36, 0.64), Vector2(0.34, 0.54)]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var seg := 36
+	var col_fondo := Color(0.05, 0.22, 0.3, 0.0)
+	var col_corpo := Color(0.08, 0.36, 0.44, 0.9)
+	var col_vetro := Color(0.25, 0.6, 0.62, 0.82)
+	var col_cresta := Color(0.93, 0.96, 0.98, 0.95)
+	for i in seg:
+		for j in profilo.size() - 1:
+			var quad: Array = []
+			for di in [0, 1]:
+				var u := float(i + di) / seg
+				var x := (u - 0.5) * largh
+				var var_alt := (0.8 + 0.12 * sin(x * 3.1) + 0.08 * sin(x * 7.3)) * sin(u * PI) ** 0.35
+				var bordo_x := smoothstep(0.0, 0.12, u) * smoothstep(1.0, 0.88, u)
+				for dj in [0, 1]:
+					var pr: Vector2 = profilo[j + dj]
+					var y := pr.y * var_alt
+					var f := float(j + dj) / (profilo.size() - 1)
+					var c := col_fondo.lerp(col_corpo, smoothstep(0.0, 0.3, f)).lerp(col_vetro, smoothstep(0.45, 0.65, f) * 0.6).lerp(col_cresta, smoothstep(0.7, 0.9, f))
+					c.a *= bordo_x
+					quad.append([Vector3(x, y, pr.x * (0.7 + 0.3 * var_alt)), c])
+			for q in [quad[0], quad[2], quad[3], quad[0], quad[3], quad[1]]:
+				st.set_color(q[1])
+				st.add_vertex(q[0])
+	st.generate_normals()
+	return st.commit()
+
+
+func _scuoti_camera(forza: float, durata: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var tc := create_tween()
+	var n := int(durata / 0.05)
+	for i in n:
+		var f := 1.0 - float(i) / n
+		tc.tween_property(cam, "h_offset", randf_range(-forza, forza) * f, _t(0.05))
+		tc.parallel().tween_property(cam, "v_offset", randf_range(-forza, forza) * f * 0.8, _t(0.05))
+	tc.tween_property(cam, "h_offset", 0.0, _t(0.05))
+	tc.parallel().tween_property(cam, "v_offset", 0.0, _t(0.05))
 
 
 ## Vortice: l'acqua inghiotte i pezzi (Swallow the Land-Dwellers, annegamenti).

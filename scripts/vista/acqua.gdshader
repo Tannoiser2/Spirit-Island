@@ -16,6 +16,11 @@ uniform float velocita = 0.6;
 uniform bool inondazione = false;
 uniform float torbida = 0.0;      // inondazioni: acqua fangosa
 uniform float schiuma_mare = 0.35;
+// mare: onde che arrivano a riva (maschera della costa)
+uniform bool usa_costa = false;
+uniform sampler2D costa : filter_linear, repeat_disable;
+uniform vec2 costa_origine = vec2(0.0);
+uniform vec2 costa_dimensioni = vec2(1.0);
 
 varying vec3 pos_mondo;
 
@@ -58,6 +63,23 @@ void fragment() {
 		increspatura *= 1.6;
 	}
 	col = mix(col, colore_schiuma.rgb, clamp(increspatura * schiuma_mare, 0.0, 1.0));
+	if (usa_costa) {
+		vec2 uvc = (pos_mondo.xz - costa_origine) / costa_dimensioni;
+		vec2 mc = texture(costa, uvc).rg;
+		float vic = mc.r;
+		// acqua bassa più chiara e turchese vicino alla riva
+		col = mix(col, vec3(0.12, 0.45, 0.48), smoothstep(0.15, 0.85, vic) * 0.7);
+		a = mix(a, 0.6, smoothstep(0.5, 0.95, vic));
+		// file di piccole onde che avanzano verso la riva e si rompono in schiuma
+		float rumore_onda = onda(p * 1.3, t * 0.7) * 0.06;
+		float fronte = fract(vic * 9.0 - TIME * 0.35 + rumore_onda);
+		float cresta = smoothstep(0.86, 0.97, fronte) * (1.0 - smoothstep(0.97, 1.0, fronte));
+		float fascia = smoothstep(0.12, 0.35, vic) * (1.0 - smoothstep(0.9, 0.99, vic));
+		col = mix(col, colore_schiuma.rgb, cresta * fascia * 0.75);
+		// battigia: schiuma che va e viene sulla riva
+		float riva = smoothstep(0.84, 0.95, vic) * (0.55 + 0.45 * sin(TIME * 1.3 + vic * 20.0 + rumore_onda * 30.0));
+		col = mix(col, colore_schiuma.rgb, clamp(riva, 0.0, 1.0) * 0.8);
+	}
 	ALBEDO = col;
 	ALPHA = a;
 	ROUGHNESS = 0.08;
