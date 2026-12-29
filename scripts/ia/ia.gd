@@ -30,7 +30,7 @@ static func valuta(st: Stato) -> float:
 		if in_dev and danno > 0 and not st.salta_azione(k, "devasta"):
 			var minaccia := danno - int(st.difese.get(k, 0))
 			if minaccia >= 2:
-				v -= 6.0
+				v -= 9.0
 			v -= maxf(0, minaccia) * 0.8
 		if in_cos and danno > 0 and not st.salta_azione(k, "costruisci"):
 			v -= 2.5
@@ -39,12 +39,12 @@ static func valuta(st: Stato) -> float:
 				v -= 2.0
 		if not in_dev and not in_cos and danno >= 2:
 			v -= 0.8
-		v -= st.conta(k, "flagello") * 4.0
+		v -= st.conta(k, "flagello") * 3.0
 		v += st.conta(k, "dahan") * 1.2
 		for p in st.pezzi_in(k, "presenza"):
 			v += 2.5
 	v += st.paura * 1.0 + (st.paura_risolte + st.paura_da_risolvere.size()) * st.paura_per_carta * 1.0
-	v += st.flagello_carta * 2.0
+	v += st.flagello_carta * 8.0
 	for sid in st.ordine_spiriti:
 		v += int(st.spiriti[sid]["energia"]) * 0.4
 	if st.vittoria != "":
@@ -73,21 +73,71 @@ static func _corrisponde(t: Dictionary, terreni: Array) -> bool:
 	return false
 
 
+## Simula sulla copia le azioni degli Invasori che verranno: se siamo prima della fase
+## Invasori la Devastazione e la Costruzione di questo turno, dopo quelle del turno seguente.
+static func simula_invasori(m2: Motore) -> void:
+	var st := m2.stato
+	if st.slot_devasta != "":
+		m2.devasta(Partita.terreni_carta(st.slot_devasta))
+	if st.slot_costruisci != "" and st.sconfitta == "":
+		m2.costruisci(Partita.terreni_carta(st.slot_costruisci))
+	# dopo questa fase la Costruzione diventa la prossima Devastazione (l'Esplorazione è coperta)
+	st.slot_devasta = st.slot_costruisci
+	st.slot_costruisci = ""
+
+
+static func valuta_futuro(m2: Motore) -> float:
+	simula_invasori(m2)
+	return valuta(m2.stato)
+
+
+static func _prima_degli_invasori(st: Stato) -> bool:
+	return st.fase in ["preparazione", "crescita", "energia", "carte", "veloci"]
+
+
+## Simula: (Potere) -> Invasori di questo turno -> (Potere lento) -> Invasori del turno dopo.
+static func _futuro(m2: Motore, applica: Callable, lento: bool) -> float:
+	var st := m2.stato
+	if _prima_degli_invasori(st):
+		if not lento:
+			applica.call(m2)
+		simula_invasori(m2)
+		if lento:
+			applica.call(m2)
+	else:
+		applica.call(m2)
+	simula_invasori(m2)
+	return valuta(m2.stato)
+
+
+static var _cache_base := {}
+
+
+static func base_futura(p: Partita, lento: bool = false) -> float:
+	var chiave := "%d_%d_%s_%s" % [p.m.registro.size(), p.s().turno, p.s().fase, lento]
+	if not _cache_base.has(chiave):
+		if _cache_base.size() > 8:
+			_cache_base.clear()
+		_cache_base[chiave] = _futuro(p.m.copia_per_simulazione(), func(_m): pass, lento)
+	return _cache_base[chiave]
+
+
 static func valuta_potere(p: Partita, sid: String, voce: Dictionary, b: String, scelte: Array) -> float:
-	var base := valuta(p.s())
-	var m2 := p.m.copia_per_simulazione()
+	var lento: bool = voce.get("velocita", "veloce") == "lenta" and p.s().fase != "veloci"
+	var base := base_futura(p, lento)
 	var pot := p.dati_potere(sid, voce)
-	var ef := Effetti.new(m2, sid)
-	if pot.get("gittata") == null:
-		ef.bersaglio_spirito = b
-	else:
-		ef.terra = b
-	ef.scelte = scelte.duplicate()
-	if voce["tipo"] == "carta":
-		ef.esegui_carta(pot)
-	else:
-		ef.esegui_innato(pot)
-	return valuta(m2.stato) - base
+	var applica := func(m2: Motore):
+		var ef := Effetti.new(m2, sid)
+		if pot.get("gittata") == null:
+			ef.bersaglio_spirito = b
+		else:
+			ef.terra = b
+		ef.scelte = scelte.duplicate()
+		if voce["tipo"] == "carta":
+			ef.esegui_carta(pot)
+		else:
+			ef.esegui_innato(pot)
+	return _futuro(p.m.copia_per_simulazione(), applica, lento) - base
 
 
 static func migliore_terra_per(p: Partita, sid: String, cand: Array, eff: Array) -> String:
@@ -110,6 +160,59 @@ static func migliore_terra_per(p: Partita, sid: String, cand: Array, eff: Array)
 # ---------------------------------------------------------------- decisioni
 
 func scegli_crescita(p: Partita, sid: String, opzioni: Array) -> int:
+	if forza >= 2:
+		return _crescita_simulata(p, sid, opzioni)
+	return _crescita_euristica(p, sid, opzioni)
+
+
+## Prova ogni opzione di Crescita su una copia: applica Crescita ed Energia, poi stima
+## il valore delle carte che potrebbe giocare in questo turno.
+func _crescita_simulata(p: Partita, sid: String, opzioni: Array) -> int:
+	var migliore := 0
+	var best := -INF
+	var sempre: Array = Dati.spiriti[sid].get("crescita_sempre", [])
+	for i in opzioni.size():
+		var p2 := Partita.new()
+		p2.m = p.m.copia_per_simulazione()
+		p2.lettere = p.lettere
+		var st2 := p2.s()
+		var sp2: Dictionary = st2.spiriti[sid]
+		var extra := 0.0
+		for a in sempre + opzioni[i]:
+			match a["op"]:
+				"recupera_carte":
+					sp2["mano"].append_array(sp2["scarti"])
+					sp2["scarti"].clear()
+				"recupera_una":
+					if not sp2["scarti"].is_empty():
+						sp2["mano"].append(sp2["scarti"].pop_back())
+				"carta_potere":
+					extra += 2.0
+				"energia":
+					sp2["energia"] = int(sp2["energia"]) + int(a["n"])
+				"giocata_extra":
+					sp2["giocate_extra"] = int(sp2["giocate_extra"]) + 1
+				"presenza":
+					var terre := p2.terre_per_presenza(sid, a)
+					var origini := Effetti.origini_presenza(st2, sid)
+					if terre.is_empty() or origini.is_empty():
+						continue
+					var sc := scegli_presenza(p2, sid, origini, terre)
+					Effetti.new(p2.m, sid).aggiungi_presenza_da_traccia(sid, sc[1], sc[0])
+					extra += 1.0
+		sp2["energia"] = int(sp2["energia"]) + st2.energia_per_turno(sid)
+		var combo := scegli_carte_da_giocare(p2, sid)
+		var v := extra + _ultimo_valore_combo + int(sp2["energia"]) * 0.1
+		# a lungo andare contano energia e carte giocabili per turno
+		v += st2.energia_per_turno(sid) * 0.6 + st2.giocate_per_turno(sid) * 0.9
+		v += randf() * 0.2
+		if v > best:
+			best = v
+			migliore = i
+	return migliore
+
+
+func _crescita_euristica(p: Partita, sid: String, opzioni: Array) -> int:
 	var st := p.s()
 	var sp: Dictionary = st.spiriti[sid]
 	var migliore := 0
@@ -142,20 +245,26 @@ func scegli_presenza(p: Partita, sid: String, origini: Array, terre: Array) -> A
 		origine = origini[0]
 	var migliore: String = terre[0]
 	var best := -INF
+	var minacciate := _terre_minacciate(st)
+	var coperte := st.entro(st.terre_con_presenza(sid), 1)
 	for k in terre:
 		var v := 0.0
-		if st.presenza_di(sid, k) == 1:
-			v += 2.5
+		var n := st.presenza_di(sid, k)
+		if n == 1:
+			v += 1.5
+		v -= maxf(0, n - 1) * 3.0
 		v -= st.conta(k, "flagello") * 3.0
 		for vic in st.entro([k], 1):
-			v += st.invasori_in(vic).size() * 0.4
-		v += st.conta(k, "dahan") * 0.4
-		var minacciate := _terre_minacciate(st)
-		for vic in st.entro([k], 1):
+			if st.e_oceano(vic):
+				continue
+			var nuova: bool = not vic in coperte
+			if st.ha_invasori(vic):
+				v += 1.5 if nuova else 0.3
 			if vic in minacciate:
-				v += 1.2
-		if st.e_oceano(k):
-			v += 0.5
+				v += 1.2 if nuova else 0.4
+			elif nuova:
+				v += 0.3
+		v += st.conta(k, "dahan") * 0.3
 		v += randf() * (2.0 if forza == 1 else 0.2)
 		if v > best:
 			best = v
@@ -226,26 +335,72 @@ static func valore_statico(st: Stato, sid: String, c: String) -> float:
 func scegli_carte_da_giocare(p: Partita, sid: String) -> Array:
 	var st := p.s()
 	var sp: Dictionary = st.spiriti[sid]
-	var stime: Array = []
+	var guadagno := {}
 	for c in sp["mano"]:
 		var voce := {"tipo": "carta", "id": c, "velocita": Dati.poteri[c]["velocita"]}
-		var g: float = _miglior_uso(p, sid, voce)[1]
-		g += valore_statico(st, sid, c) * 0.25
+		var uso: Array = _miglior_uso(p, sid, voce)
+		if uso[0] == "" and Dati.poteri[c]["velocita"] == "veloce":
+			continue      # Potere veloce senza bersagli: inutile giocarlo ora
+		var g: float = uso[1]
 		if forza == 1:
 			g += randf() * 4.0
-		stime.append([c, g])
-	stime.sort_custom(func(a, b): return a[1] / (1.0 + Dati.poteri[a[0]]["costo"] * 0.3) > b[1] / (1.0 + Dati.poteri[b[0]]["costo"] * 0.3))
-	var energia := int(sp["energia"])
+		guadagno[c] = g
 	var max_g := st.giocate_per_turno(sid)
-	var scelte: Array = []
-	for x in stime:
-		if scelte.size() >= max_g:
-			break
-		var costo := int(Dati.poteri[x[0]]["costo"])
-		if costo <= energia and x[1] > -0.5:
-			scelte.append(x[0])
-			energia -= costo
-	return scelte
+	var energia := int(sp["energia"])
+	var migliore: Array = []
+	var best := -INF
+	var cache_innati := {}
+	for combo in _combinazioni(guadagno.keys(), max_g):
+		var costo := 0
+		var tot := 0.0
+		for c in combo:
+			costo += int(Dati.poteri[c]["costo"])
+			tot += maxf(-0.5, guadagno[c])
+		if costo > energia:
+			continue
+		tot += _bonus_innati(p, sid, combo, cache_innati)
+		tot += (energia - costo) * 0.15
+		if tot > best:
+			best = tot
+			migliore = combo
+	_ultimo_valore_combo = maxf(0.0, best)
+	return migliore
+
+
+var _ultimo_valore_combo := 0.0
+
+
+static func _combinazioni(lista: Array, k: int) -> Array:
+	var r: Array = [[]]
+	for x in lista:
+		var nuove: Array = []
+		for c in r:
+			if c.size() < k:
+				nuove.append(c + [x])
+		r.append_array(nuove)
+	return r
+
+
+## Valore aggiunto dagli Innati grazie agli elementi delle carte scelte.
+func _bonus_innati(p: Partita, sid: String, combo: Array, cache: Dictionary) -> float:
+	var st := p.s()
+	var sp: Dictionary = st.spiriti[sid]
+	var salvate: Array = sp["giocate"]
+	sp["giocate"] = salvate + combo
+	var livelli: Array = []
+	var innati: Array = Dati.spiriti[sid]["innati"]
+	for inn in innati:
+		livelli.append(Effetti.livello_innato(st, sid, inn))
+	var chiave := str(livelli)
+	if not cache.has(chiave):
+		var v := 0.0
+		for i in innati.size():
+			if livelli[i] > 0:
+				var voce := {"tipo": "innato", "id": "innato_%d" % i, "indice": i, "velocita": innati[i]["velocita"]}
+				v += maxf(0.0, _miglior_uso(p, sid, voce)[1])
+		cache[chiave] = v
+	sp["giocate"] = salvate
+	return cache[chiave]
 
 
 func scegli_potere(p: Partita, sid: String, disp: Array):

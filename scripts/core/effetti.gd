@@ -421,6 +421,11 @@ func _destinazione_spinta(p: Dictionary, da: String) -> String:
 	var best := -INF
 	for a in opzioni:
 		var v := _valore_destinazione(p, a)
+		if not m.simula and p["tipo"] in Stato.INVASORI and not s.e_oceano(a):
+			# fuori dalle simulazioni: prova davvero lo spostamento e guarda cosa faranno gli Invasori
+			var m2 := m.copia_per_simulazione()
+			m2.stato.pezzi[p["id"]]["terra"] = a
+			v = Ia._futuro(m2, func(_x): pass, false) + randf() * 0.01
 		if v > best:
 			best = v
 			migliore = a
@@ -439,12 +444,17 @@ func _valore_destinazione(p: Dictionary, a: String) -> float:
 		return 100.0
 	var v := 0.0
 	if p["tipo"] in Stato.INVASORI:
-		# lontano da Dahan e Presenza, verso terre che non saranno devastate subito
-		v -= s.conta(a, "dahan") * 2.0
-		v -= s.terre_con_presenza(spirito).count(a) * 3.0
-		v -= s.conta(a, "flagello") * 1.5
-		if s.ha_invasori(a):
-			v += 1.0
+		# verso terre dove non costruiranno né devasteranno subito, senza Presenza
+		var t: Dictionary = s.terre[a]
+		for slot in [s.slot_devasta, s.slot_costruisci]:
+			if slot == "":
+				continue
+			for terreno in Partita.terreni_carta(slot):
+				if terreno == t["terreno"] or (terreno == "costiera" and t["costiera"]):
+					v -= 3.0
+		v -= s.presenza_di(spirito, a) * 2.0
+		v -= s.conta(a, "flagello") * 1.0
+		v += s.conta(a, "dahan") * 0.8
 	elif p["tipo"] == "dahan":
 		v += s.invasori_in(a).size() * 1.5
 	return v + randf() * 0.01

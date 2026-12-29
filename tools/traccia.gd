@@ -4,7 +4,7 @@ func _initialize() -> void:
 	var sid := "river_surges_in_sunlight"
 	var p := Partita.new()
 	p.prepara([sid], ["A"], 1004)
-	p.decisori[sid] = Ia.new(2)
+	p.decisori[sid] = Ia.new(3)
 	var st := p.s()
 	print("mazzo inv ", st.mazzo_invasori, " slot C ", st.slot_costruisci, " E ", st.slot_esplora)
 	var da := 0

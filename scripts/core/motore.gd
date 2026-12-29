@@ -335,7 +335,7 @@ func aggiungi_flagello(terra: String, a_cascata: bool = true) -> void:
 	# se lo spazio Flagello si svuota, gli Spiriti perdono
 	if rimasti <= 0 and stato.sconfitta == "":
 		stato.sconfitta = "flagello"
-	if gia_flagellata and a_cascata:
+	if gia_flagellata and a_cascata and stato.sconfitta == "":
 		var dest := _destinazione_cascata(terra)
 		if dest != "":
 			effetto("cascata_flagello", terra)
