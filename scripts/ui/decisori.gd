@@ -52,6 +52,11 @@ class Umano:
 		await g.attendi_animazioni()
 		return await g.chiedi_opzione(sid, p.dati_potere(sid, voce), n)
 
+	## Spingi / Raduna / terra di una carta Paura: tocca una delle terre illuminate.
+	func scegli_terra(_p, sid, terre, testo):
+		await g.attendi_animazioni()
+		return await g.chiedi_terra(sid, terre, testo)
+
 
 class IaVisibile:
 	extends RefCounted

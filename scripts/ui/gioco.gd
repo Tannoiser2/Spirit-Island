@@ -910,6 +910,13 @@ func chiedi_bersaglio(sid: String, voce: Dictionary, bersagli: Array) -> String:
 	return await scelta_fatta
 
 
+func chiedi_terra(sid: String, terre: Array, testo: String) -> String:
+	_prepara_scelta(sid, "terra_scelta", testo)
+	terre_valide = terre
+	tavolo.isola.evidenzia(terre, Color(0.55, 0.9, 1.0))
+	return await scelta_fatta
+
+
 func chiedi_opzione(sid: String, pot: Dictionary, n: int) -> int:
 	_prepara_scelta(sid, "opzione", "%s: scegli un'opzione" % pot.get("nome", pot.get("nome_en", "")))
 	var testi: Array = []
@@ -996,7 +1003,7 @@ func _tocca_terra(k: String) -> void:
 			lbl_prompt.text = "Prima tocca il disco sulla traccia da cui prendere la Presenza"
 			return
 		_rispondi([origine_scelta, k])
-	elif modo == "bersaglio_terra":
+	elif modo == "bersaglio_terra" or modo == "terra_scelta":
 		_rispondi(k)
 
 

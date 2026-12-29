@@ -379,6 +379,15 @@ func _registra_distrutti(prima: Dictionary, dopo: Dictionary) -> void:
 
 # ---------------------------------------------------------------- spingere e radunare
 
+## Scelte del giocatore umano, decise prima (Partita le chiede su una prova simulata):
+## destinazioni delle spinte e terre di provenienza dei raduni, consumate in ordine.
+## Una scelta non più valida viene sostituita da quella automatica.
+var destinazioni: Array = []
+var sorgenti: Array = []
+## Durante la prova simulata: elenco delle scelte che il Potere richiede.
+var registro_scelte: Array = []
+
+
 ## Spinge fino a n pezzi dei tipi dati dalla terra (invasori: i più pericolosi prima).
 func spingi(tipi: Array, n: int, da: String) -> void:
 	var ordine := ["citta", "villaggio", "esploratore", "dahan", "flagello", "presenza"]
@@ -400,16 +409,22 @@ func spingi(tipi: Array, n: int, da: String) -> void:
 
 ## Raduna fino a n pezzi dalle terre adiacenti nella terra bersaglio.
 func raduna(tipi: Array, n: int, verso: String) -> void:
-	var k := 0
-	var fonti: Array = s.terre[verso]["adiacenti"].duplicate()
-	fonti.sort_custom(func(a, b): return s.conta_tipi(a, tipi) > s.conta_tipi(b, tipi))
-	for f in fonti:
+	for _k in n:
+		var fonti: Array = s.terre[verso]["adiacenti"].filter(func(a): return s.conta_tipi(a, tipi) > 0)
+		if fonti.is_empty():
+			return
+		fonti.sort_custom(func(a, b): return s.conta_tipi(a, tipi) > s.conta_tipi(b, tipi))
+		registro_scelte.append({"tipo": "raduna", "pezzi": tipi, "verso": verso, "opzioni": fonti.duplicate()})
+		var f: String = fonti[0]
+		if not sorgenti.is_empty():
+			var voluta: String = sorgenti.pop_front()
+			if voluta in fonti:
+				f = voluta
 		for t in tipi:
-			for p in s.pezzi_in(f, t):
-				if k >= n:
-					return
-				m.sposta(p["id"], verso)
-				k += 1
+			var lista := s.pezzi_in(f, t)
+			if not lista.is_empty():
+				m.sposta(lista[0]["id"], verso)
+				break
 
 
 func _destinazione_spinta(p: Dictionary, da: String) -> String:
@@ -423,6 +438,11 @@ func _destinazione_spinta(p: Dictionary, da: String) -> String:
 		opzioni.append(a)
 	if opzioni.is_empty():
 		return ""
+	registro_scelte.append({"tipo": "spingi", "pezzo": p["tipo"], "da": da, "opzioni": opzioni.duplicate()})
+	if not destinazioni.is_empty():
+		var voluta: String = destinazioni.pop_front()
+		if voluta in opzioni:
+			return voluta
 	var migliore := ""
 	var best := -INF
 	for a in opzioni:

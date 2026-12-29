@@ -23,6 +23,12 @@ const ESITI := {
 }
 
 
+static func nome_terra(st: Stato, k: String) -> String:
+	if not st.terre.has(k):
+		return k
+	return "%s (%s)" % [k, TERRENI.get(st.terre[k]["terreno"], st.terre[k]["terreno"])]
+
+
 static func pezzi(tipi: Array, plurale := false) -> String:
 	var nomi: Array = []
 	for t in tipi:

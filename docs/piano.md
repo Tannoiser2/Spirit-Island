@@ -23,7 +23,8 @@
 - Replay finale continuo («Rivedi la partita»): riusa tutta la coda di eventi, gli effetti non fermano il movimento.
 
 ## Semplificazioni da completare
-- Le carte Paura e le destinazioni di Spingi/Raduna sono decise in automatico anche per il giocatore umano.
+- Spingi / Raduna e terre delle carte Paura si scelgono a mano (terre illuminate); nei «fino a» il numero
+  di pezzi è ancora il massimo possibile.
 - Alcuni Poteri Maggiori con effetti molto particolari sono semplificati o segnalati «da completare a mano»
   (es. Powerstorm, Entwined Power, Vengeance of the Dead, Dread Apparitions).
 - 3-4 Spiriti: mancano le disposizioni delle plance.
@@ -32,6 +33,6 @@
 
 ## Prossimi passi
 1. Carte Invasore, Avversari e Scenari in italiano.
-2. Scelte manuali per Spingi/Raduna e carte Paura; Avversari e Scenari.
+2. Avversari e Scenari; disposizioni per 3-4 Spiriti.
 3. Regolamento illustrato; tutorial passo passo.
 4. IA più forte (dai LOG delle partite).

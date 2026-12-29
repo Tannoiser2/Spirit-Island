@@ -416,6 +416,8 @@ func usa_potere(sid: String, voce: Dictionary) -> void:
 		scelte.append(await decisori[sid].scegli_opzione(self, sid, voce, b, n))
 	var ef := crea_effetti(sid, pot, b)
 	ef.scelte = scelte
+	if decisori[sid].has_method("scegli_terra"):
+		await _chiedi_spinte_e_raduni(sid, voce, pot, b, scelte, ef)
 	m.applica(Evento.new(Evento.Tipo.MESSAGGIO, {"testo": "potere_usato", "spirito": sid, "potere": voce["id"], "bersaglio": b}))
 	if voce["tipo"] == "carta":
 		ef.esegui_carta(pot)
@@ -432,8 +434,34 @@ func usa_potere(sid: String, voce: Dictionary) -> void:
 			await guadagna_carta(altro, st.spiriti[altro]["carte_da_guadagnare"].pop_front())
 
 
-func crea_effetti(sid: String, pot: Dictionary, b: String) -> Effetti:
-	var ef := Effetti.new(m, sid)
+## Giocatore umano: prova il Potere su una copia dello stato per sapere quali pezzi
+## verranno spinti o radunati, poi chiede dove (solo quando c'è più di una possibilità).
+func _chiedi_spinte_e_raduni(sid: String, voce: Dictionary, pot: Dictionary, b: String, scelte: Array, ef: Effetti) -> void:
+	var m2 := m.copia_per_simulazione()
+	var prova := crea_effetti(sid, pot, b, m2)
+	prova.scelte = scelte.duplicate()
+	if voce["tipo"] == "carta":
+		prova.esegui_carta(pot)
+	else:
+		prova.esegui_innato(pot)
+	var nome: String = pot.get("nome", pot.get("nome_en", ""))
+	for r in prova.registro_scelte:
+		if r["opzioni"].size() < 2:
+			if r["tipo"] == "spingi":
+				ef.destinazioni.append(r["opzioni"][0])
+			else:
+				ef.sorgenti.append(r["opzioni"][0])
+			continue
+		if r["tipo"] == "spingi":
+			var testo := "%s: Spingi %s da %s, tocca la terra di arrivo" % [nome, Descrizioni.NOMI_PEZZI.get(r["pezzo"], r["pezzo"]), Descrizioni.nome_terra(s(), r["da"])]
+			ef.destinazioni.append(await decisori[sid].scegli_terra(self, sid, r["opzioni"], testo))
+		else:
+			var testo := "%s: Raduna %s in %s, tocca la terra da cui prenderlo" % [nome, Descrizioni.pezzi(r["pezzi"]), Descrizioni.nome_terra(s(), r["verso"])]
+			ef.sorgenti.append(await decisori[sid].scegli_terra(self, sid, r["opzioni"], testo))
+
+
+func crea_effetti(sid: String, pot: Dictionary, b: String, motore: Motore = null) -> Effetti:
+	var ef := Effetti.new(motore if motore != null else m, sid)
 	if pot.get("gittata") == null:
 		ef.bersaglio_spirito = b
 	else:
@@ -513,7 +541,7 @@ func _fase_invasori() -> void:
 		st.carte_paura_guadagnate = st.paura_da_risolvere.size()
 		var livello := st.livello_terrore()
 		m.fase("paura", {"carta": id, "livello": livello})
-		risolvi_paura(id, livello)
+		await risolvi_paura(id, livello)
 		st.paura_risolte += 1
 		aggiornata.emit()
 		if _controlla_fine():
@@ -542,7 +570,7 @@ func risolvi_paura(id: String, livello: int) -> void:
 		return
 	var lista: Array = carta["livelli"][clampi(livello - 1, 0, 2)]
 	for op in lista:
-		_paura_op(op)
+		await _paura_op(op)
 
 
 func _terre_filtro(filtro: String) -> Array:
@@ -598,7 +626,11 @@ func _paura_op(op: Dictionary) -> void:
 				var cand := _terre_filtro(op["filtro"]).filter(func(k): return not k in usate)
 				if cand.is_empty() and op.has("oppure"):
 					cand = _terre_filtro(op["oppure"]["filtro"])
-				var migliore := Ia.migliore_terra_per(self, sid, cand, op["eff"])
+				var migliore := ""
+				if decisori.has(sid) and decisori[sid].has_method("scegli_terra") and cand.size() > 1:
+					migliore = await decisori[sid].scegli_terra(self, sid, cand, "Carta Paura: scegli la terra in cui applicarla")
+				else:
+					migliore = Ia.migliore_terra_per(self, sid, cand, op["eff"])
 				if migliore == "":
 					continue
 				usate.append(migliore)
