@@ -56,7 +56,7 @@ func _crea_mare() -> void:
 	sm.set_shader_parameter("scala_onde", 0.55)
 	sm.set_shader_parameter("schiuma_mare", 0.08)
 	mare.material_override = sm
-	mare.position.y = -0.03
+	mare.position.y = -0.005
 	add_child(mare)
 
 

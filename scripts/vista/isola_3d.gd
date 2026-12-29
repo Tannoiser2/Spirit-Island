@@ -1,7 +1,7 @@
 class_name Isola3D
 extends Node3D
-## Costruisce le terre in 3D dalle plance originali: ogni terra è un rilievo
-## estruso dal suo contorno, con la grafica della plancia come texture.
+## Costruisce le terre in 3D dai contorni delle plance originali: ogni terra ha un rilievo
+## realistico secondo il suo tipo (Terreno), con vegetazione, rocce, pozze e il suo numero.
 
 const LARGHEZZA := 10.0
 const ALTEZZE := {"montagna": 0.42, "giungla": 0.2, "palude": 0.1, "deserto": 0.14, "oceano": 0.02}
@@ -31,6 +31,9 @@ func costruisci(dati_isole: Dictionary, lettere: Array) -> void:
 	dimensioni = bb.size * LARGHEZZA
 	for i in lettere.size():
 		_costruisci_plancia(lettere[i], dati_isole[lettere[i]], xfs[i])
+	_trova_coste()
+	for chiave in terre:
+		_costruisci_terra(chiave)
 
 
 var centro_norm := Vector2(0.5, 0.33)
@@ -43,7 +46,6 @@ func _mondo(n: Vector2) -> Vector2:
 
 func _costruisci_plancia(lettera: String, isola: Dictionary, xf: Transform2D) -> void:
 	var prop: float = isola["proporzioni"]
-	var tex: Texture2D = load("res://assets/isole/isola_%s.webp" % lettera.to_lower())
 	for t in isola["terre"]:
 		var chiave := "%s%d" % [lettera, int(t["n"])]
 		var poli := PackedVector2Array()
@@ -51,20 +53,105 @@ func _costruisci_plancia(lettera: String, isola: Dictionary, xf: Transform2D) ->
 		for p in t["poligono"]:
 			uv.append(Vector2(p[0], p[1] / prop))
 			poli.append(_mondo(xf * Vector2(p[0], p[1])))
-		var h: float = ALTEZZE.get(t["terreno"], 0.1)
-		var mat := StandardMaterial3D.new()
-		mat.albedo_texture = tex
-		mat.roughness = 0.92
-		mat.emission_enabled = true
-		mat.emission = Color.BLACK
-		var mi := MeshInstance3D.new()
-		mi.name = chiave
-		mi.mesh = _mesh_terra(poli, uv, h)
-		mi.material_override = mat
-		add_child(mi)
+		var h: float = Terreno.QUOTA_PIAZZOLA.get(t["terreno"], 0.0)
 		var cuore: Vector2 = _mondo(xf * Vector2(t["cuore"][0], t["cuore"][1]))
-		terre[chiave] = {"mesh": mi, "materiale": mat, "poligono": poli, "uv": uv, "altezza": h,
-			"cuore": cuore, "slot": _calcola_slot(poli, cuore), "terreno": t["terreno"]}
+		terre[chiave] = {"poligono": poli, "uv": uv, "altezza": h, "n": int(t["n"]),
+			"cuore": cuore, "slot": _calcola_slot(poli, cuore), "terreno": t["terreno"], "coste": []}
+
+
+## Lati delle terre che danno sul mare (nessun'altra terra subito oltre).
+func _trova_coste() -> void:
+	for chiave in terre:
+		var t: Dictionary = terre[chiave]
+		if t["terreno"] == "oceano":
+			continue
+		var poli: PackedVector2Array = t["poligono"]
+		var orario := Geometry2D.is_polygon_clockwise(poli)
+		var n := poli.size()
+		for i in n:
+			var a := poli[i]
+			var b := poli[(i + 1) % n]
+			if a.distance_to(b) < 0.001:
+				continue
+			var dir := (b - a).normalized()
+			var fuori := Vector2(dir.y, -dir.x) * (1.0 if orario else -1.0)
+			# guarda oltre il lato (anche oltre il solco fra le terre della plancia) in tre punti
+			var interno := false
+			for f in [0.25, 0.5, 0.75]:
+				var m := a.lerp(b, f) + fuori * 0.06
+				if Geometry2D.is_point_in_polygon(m, poli):
+					m = a.lerp(b, f) - fuori * 0.06
+				for altra in terre:
+					if altra == chiave or terre[altra]["terreno"] == "oceano":
+						continue
+					if Geometry2D.is_point_in_polygon(m, terre[altra]["poligono"]):
+						interno = true
+						break
+				if interno:
+					break
+			if not interno:
+				t["coste"].append([a, b])
+
+
+func _costruisci_terra(chiave: String) -> void:
+	var t: Dictionary = terre[chiave]
+	var mi := MeshInstance3D.new()
+	mi.name = chiave
+	add_child(mi)
+	t["mesh"] = mi
+	if t["terreno"] == "oceano":
+		t["materiale"] = null
+		t["slot_h"] = t["slot"].map(func(_q): return 0.0)
+		return
+	# il contorno si allarga un poco verso le terre vicine per chiudere il solco della plancia
+	t["indice"] = terre.keys().find(chiave)
+	var largo := Geometry2D.offset_polygon(t["poligono"], 0.035)
+	if not largo.is_empty():
+		t["poligono_mesh"] = largo[0]
+	var slot: Array = t["slot"]
+	t["piazzole"] = slot.slice(0, Terreno.PIAZZOLE)
+	# il numero della terra su una piazzola in più, lontana dal centro
+	var pos_num: Vector2 = slot[mini(slot.size() - 1, Terreno.PIAZZOLE)] if slot.size() > 1 else t["cuore"] + Vector2(0.2, 0.2)
+	if slot.size() <= Terreno.PIAZZOLE:
+		pos_num = _punto_libero(t)
+	t["piazzole"].append(pos_num)
+	mi.mesh = Terreno.costruisci_mesh(t)
+	var mat := Terreno.materiale(t["terreno"])
+	mi.material_override = mat
+	t["materiale"] = mat
+	t["slot_h"] = slot.map(func(q): return Terreno.altezza(t, q))
+	mi.add_child(Terreno.vegetazione(t, hash(chiave)))
+	if t["terreno"] == "palude":
+		mi.add_child(Terreno.pozze(t))
+	var lab := Label3D.new()
+	lab.text = str(t["n"])
+	lab.font_size = 96
+	lab.pixel_size = 0.0022
+	lab.modulate = Color(0.95, 0.9, 0.78)
+	lab.outline_modulate = Color(0.18, 0.12, 0.06)
+	lab.outline_size = 22
+	lab.rotation = Vector3(-PI / 2, 0, 0)
+	lab.position = Vector3(pos_num.x, Terreno.altezza(t, pos_num) + 0.012, pos_num.y)
+	lab.double_sided = false
+	mi.add_child(lab)
+
+
+## Punto interno lontano dalle piazzole (terre piccole).
+func _punto_libero(t: Dictionary) -> Vector2:
+	var poli: PackedVector2Array = t["poligono"]
+	var migliore: Vector2 = t["cuore"]
+	var best := -1.0
+	for i in 60:
+		var q: Vector2 = t["cuore"] + Vector2.from_angle(i * 0.7) * (0.1 + i * 0.012)
+		if not Geometry2D.is_point_in_polygon(q, poli):
+			continue
+		var d := _distanza_bordo(q, poli)
+		for pz in t["piazzole"]:
+			d = minf(d, q.distance_to(pz) * 0.8)
+		if d > best:
+			best = d
+			migliore = q
+	return migliore
 
 
 func _mesh_terra(poli: PackedVector2Array, uv: PackedVector2Array, h: float) -> ArrayMesh:
@@ -140,7 +227,8 @@ func posizione_slot(chiave: String, i: int) -> Vector3:
 	var s: Array = t["slot"]
 	var p: Vector2 = s[i % s.size()]
 	var extra := float(i / s.size()) * 0.12
-	return Vector3(p.x, t["altezza"] + extra, p.y)
+	var h: float = t["slot_h"][i % s.size()] if t.has("slot_h") else t["altezza"]
+	return Vector3(p.x, h + extra, p.y)
 
 
 func centro(chiave: String) -> Vector3:
@@ -150,10 +238,14 @@ func centro(chiave: String) -> Vector3:
 
 ## Bagliore temporaneo della terra (danno, bersaglio, selezione).
 func lampeggia(chiave: String, colore: Color, durata := 0.6) -> Tween:
-	var mat: StandardMaterial3D = terre[chiave]["materiale"]
+	var mat: ShaderMaterial = terre[chiave].get("materiale")
 	var tw := create_tween()
-	tw.tween_property(mat, "emission", colore, durata * 0.35)
-	tw.tween_property(mat, "emission", Color.BLACK, durata * 0.65)
+	if mat == null:
+		tw.tween_interval(durata)
+		return tw
+	var c := Vector3(colore.r, colore.g, colore.b)
+	tw.tween_method(func(v): mat.set_shader_parameter("bagliore", v), Vector3.ZERO, c, durata * 0.35)
+	tw.tween_method(func(v): mat.set_shader_parameter("bagliore", v), c, Vector3.ZERO, durata * 0.65)
 	return tw
 
 
@@ -161,10 +253,11 @@ func lampeggia(chiave: String, colore: Color, durata := 0.6) -> Tween:
 func inonda(chiave: String, origine: Vector2, durata := 2.4) -> Tween:
 	var t: Dictionary = terre[chiave]
 	var mi := MeshInstance3D.new()
-	mi.mesh = _mesh_superficie(t["poligono"], t["altezza"] + 0.06)
+	mi.mesh = _mesh_superficie(t["poligono"], t["altezza"] + 0.07)
 	var sm := ShaderMaterial.new()
 	sm.shader = SHADER_ACQUA
 	sm.set_shader_parameter("inondazione", true)
+	sm.set_shader_parameter("torbida", 0.3)
 	sm.set_shader_parameter("origine", origine)
 	var r := 0.0
 	for p in t["poligono"]:
@@ -186,7 +279,8 @@ func togli_acque() -> void:
 	for n in get_tree().get_nodes_in_group("acque_inondazione"):
 		n.queue_free()
 	for k in terre:
-		terre[k]["materiale"].emission = Color.BLACK
+		if terre[k].get("materiale") != null:
+			terre[k]["materiale"].set_shader_parameter("bagliore", Vector3.ZERO)
 
 
 func _mesh_superficie(poli: PackedVector2Array, h: float) -> ArrayMesh:
@@ -259,13 +353,14 @@ func evidenzia(chiavi: Array, colore: Color = Color(1.0, 0.8, 0.3)) -> void:
 			continue
 		var t: Dictionary = terre[k]
 		var mi := MeshInstance3D.new()
-		mi.mesh = _mesh_bordo(t["poligono"], t["altezza"] + 0.025, 0.1)
+		mi.mesh = _mesh_bordo(t, 0.1)
 		mi.material_override = _mat_bordo
 		add_child(mi)
 		_evidenziate[k] = mi
 
 
-func _mesh_bordo(poli: PackedVector2Array, h: float, larghezza: float) -> ArrayMesh:
+func _mesh_bordo(t: Dictionary, larghezza: float) -> ArrayMesh:
+	var poli: PackedVector2Array = t["poligono"]
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := poli.size()
@@ -279,8 +374,14 @@ func _mesh_bordo(poli: PackedVector2Array, h: float, larghezza: float) -> ArrayM
 		var a2 := a + nor
 		var b2 := b + nor
 		for v in [a, b, b2, a, b2, a2]:
-			st.add_vertex(Vector3(v.x, h, v.y))
+			st.add_vertex(Vector3(v.x, _quota(t, v) + 0.03, v.y))
 	return st.commit()
+
+
+func _quota(t: Dictionary, p: Vector2) -> float:
+	if t["terreno"] == "oceano":
+		return 0.0
+	return maxf(0.005, Terreno.altezza(t, p))
 
 
 func togli_evidenza() -> void:

@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://by1fd0v0jdkjj"
-path="res://.godot/imported/villaggio_2.png-f00b3043de4c6793e80d7c51e711ca70.ctex"
+uid="uid://cndfl6vysrxwu"
+path="res://.godot/imported/albero_a_texture_0.jpg-c18351715f4e93a31afa00a18703f803.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "040973dfece695bdf488ee06d184efac"
+"md5": "2526fcf418c2b280b45b59553c5baa9c"
 }
 
 [deps]
 
-source_file="res://assets/modelli/villaggio_2.png"
-dest_files=["res://.godot/imported/villaggio_2.png-f00b3043de4c6793e80d7c51e711ca70.ctex"]
+source_file="res://assets/modelli/natura/albero_a_texture_0.jpg"
+dest_files=["res://.godot/imported/albero_a_texture_0.jpg-c18351715f4e93a31afa00a18703f803.ctex"]
 
 [params]
 

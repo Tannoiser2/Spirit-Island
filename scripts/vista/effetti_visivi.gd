@@ -161,21 +161,62 @@ func _svanisci(n: Node3D, mat: StandardMaterial3D, dentro: float, resta: float, 
 
 # ---------------------------------------------------------------- elementi
 
-## Fuoco: fiamme e braci che salgono dalla terra, bagliore arancio.
+## Fuoco: lingue di fuoco che si alzano qua e là sulla terra (sugli alberi), fumo, braci, bagliore.
 func fuoco(k: String) -> float:
+	Terreno._prepara()
 	var r := _raggio(k)
 	var c := _centro(k)
-	_particelle(c + Vector3(0, 0.05, 0), Vector3(r, 0.02, r), 90, 0.9,
-		[Color(1, 0.85, 0.3, 0.9), Color(1, 0.4, 0.05, 0.8), Color(0.4, 0.05, 0.02, 0.0)],
-		Vector2(0.5, 1.1), Vector3.UP, 12.0, Vector3(0, 0.6, 0), 0.045, 1.0)
-	_particelle(c + Vector3(0, 0.1, 0), Vector3(r, 0.05, r), 30, 1.6,
-		[Color(1, 0.6, 0.2, 1), Color(0.3, 0.1, 0.05, 0)], Vector2(0.3, 0.8), Vector3.UP, 40.0, Vector3(0, 0.2, 0), 0.02, 1.0)
-	_luce(c, Color(1, 0.5, 0.15), 1.8, _t(1.6))
-	return _t(1.5)
+	var durata := 2.2
+	for i in 14:
+		var q := _punto_a_caso(k)
+		var fi := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(1, 1)
+		quad.center_offset = Vector3(0, 0.5, 0)
+		fi.mesh = quad
+		var sm := ShaderMaterial.new()
+		sm.shader = preload("res://scripts/vista/fiamma.gdshader")
+		sm.set_shader_parameter("rumore", Terreno._tex)
+		sm.set_shader_parameter("seme", randf() * 10.0)
+		fi.material_override = sm
+		fi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(fi)
+		fi.position = q
+		var dim := randf_range(0.3, 0.55)
+		fi.scale = Vector3(dim * 0.6, 0.01, 1)
+		var tw := create_tween()
+		tw.tween_interval(_t(i * 0.08))
+		tw.tween_property(fi, "scale", Vector3(dim * 0.6, dim, 1), _t(0.35)).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(_t(durata * 0.55))
+		tw.tween_property(fi, "scale", Vector3(dim * 0.4, 0.01, 1), _t(0.5))
+		tw.tween_callback(fi.queue_free)
+		# fumo grigio che sale e si allarga
+		_particelle(q + Vector3(0, dim * 0.8, 0), Vector3(0.03, 0.02, 0.03), 14, 2.2,
+			[Color(0.25, 0.23, 0.22, 0.0), Color(0.3, 0.28, 0.27, 0.55), Color(0.45, 0.44, 0.43, 0.0)],
+			Vector2(0.15, 0.35), Vector3.UP, 12.0, Vector3(0.05, 0.05, 0), 0.07, durata, false)
+	_particelle(c + Vector3(0, 0.08, 0), Vector3(r, 0.05, r), 40, 1.4,
+		[Color(1, 0.7, 0.25, 1), Color(0.9, 0.3, 0.05, 0.8), Color(0.2, 0.05, 0.0, 0)],
+		Vector2(0.3, 0.9), Vector3.UP, 35.0, Vector3(0, 0.25, 0), 0.012, durata)
+	_luce(c, Color(1, 0.48, 0.15), 1.6, _t(durata + 0.6))
+	isola.lampeggia(k, Color(0.12, 0.035, 0.0), _t(durata))
+	return _t(durata)
 
 
-## Acqua: cerchi d'acqua che si allargano e spruzzi.
+func _punto_a_caso(k: String) -> Vector3:
+	var t: Dictionary = isola.terre[k]
+	var poli: PackedVector2Array = t["poligono"]
+	var c: Vector2 = t["cuore"]
+	for i in 30:
+		var q := c + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _raggio(k) * 1.2
+		if Geometry2D.is_point_in_polygon(q, poli):
+			var h := Terreno.altezza(t, q) if t.get("materiale") != null else 0.0
+			return Vector3(q.x, h, q.y)
+	return _centro(k)
+
+
+## Acqua: un breve acquazzone con cerchi che si allargano sulle pozze.
 func acqua(k: String) -> float:
+	pioggia(k, 1.3)
 	var c := _centro(k)
 	for i in 3:
 		var t := TorusMesh.new()
@@ -228,18 +269,69 @@ func aria(k: String) -> float:
 	return _t(1.6)
 
 
-## Terra: la terra trema e si alzano detriti.
+## Terra: terremoto. La terra sobbalza sempre meno, la camera trema, si aprono crepe,
+## si alza la polvere e rotolano sassi.
 func terra_trema(k: String) -> float:
 	var mi: MeshInstance3D = isola.terre[k]["mesh"]
 	var base := mi.position
 	var tw := create_tween()
-	for i in 10:
-		tw.tween_property(mi, "position", base + Vector3(randf_range(-0.03, 0.03), randf_range(0.0, 0.05), randf_range(-0.03, 0.03)), _t(0.05))
+	for i in 16:
+		var f := 1.0 - i / 16.0
+		tw.tween_property(mi, "position", base + Vector3(randf_range(-0.035, 0.035) * f, randf_range(0.0, 0.05) * f, randf_range(-0.035, 0.035) * f), _t(0.05))
 	tw.tween_property(mi, "position", base, _t(0.08))
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		var tc := create_tween()
+		for i in 12:
+			var f := 1.0 - i / 12.0
+			tc.tween_property(cam, "h_offset", randf_range(-0.05, 0.05) * f, _t(0.05))
+			tc.parallel().tween_property(cam, "v_offset", randf_range(-0.04, 0.04) * f, _t(0.05))
+		tc.tween_property(cam, "h_offset", 0.0, _t(0.06))
+		tc.parallel().tween_property(cam, "v_offset", 0.0, _t(0.06))
+	_crepe(k)
 	var r := _raggio(k)
-	_particelle(_centro(k), Vector3(r, 0.02, r), 40, 0.9, [Color(0.55, 0.42, 0.3, 1), Color(0.35, 0.28, 0.2, 0)],
-		Vector2(0.8, 1.6), Vector3.UP, 30.0, Vector3(0, -4.0, 0), 0.05, 0.4, false)
-	return _t(0.9)
+	_particelle(_centro(k), Vector3(r, 0.02, r), 60, 1.6, [Color(0.5, 0.42, 0.32, 0.0), Color(0.55, 0.47, 0.36, 0.9), Color(0.6, 0.55, 0.45, 0)],
+		Vector2(0.2, 0.5), Vector3.UP, 70.0, Vector3(0, -0.1, 0), 0.1, 0.9, false)
+	_particelle(_centro(k), Vector3(r, 0.02, r), 30, 0.9, [Color(0.4, 0.36, 0.3, 1), Color(0.35, 0.3, 0.26, 1)],
+		Vector2(0.6, 1.3), Vector3.UP, 35.0, Vector3(0, -4.0, 0), 0.025, 0.5, false)
+	return _t(1.3)
+
+
+## Crepe scure che si aprono nel terreno dal centro della terra.
+func _crepe(k: String) -> void:
+	var t: Dictionary = isola.terre[k]
+	if t.get("materiale") == null:
+		return
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.06, 0.04, 0.03)
+	mat.roughness = 1.0
+	var c: Vector2 = t["cuore"]
+	for ramo in 3:
+		var dir := Vector2.from_angle(randf() * TAU)
+		var p := c + dir * 0.05
+		for seg in 9:
+			dir = dir.rotated(randf_range(-0.6, 0.6))
+			var q := p + dir * randf_range(0.05, 0.09)
+			if not Geometry2D.is_point_in_polygon(q, t["poligono"]):
+				break
+			var larg := 0.03 * (1.0 - seg / 11.0)
+			var nor := Vector2(-dir.y, dir.x) * larg
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for v in [p - nor, p + nor, q + nor * 0.5, p - nor, q + nor * 0.5, q - nor * 0.5]:
+				st.add_vertex(Vector3(v.x, Terreno.altezza(t, v) + 0.012, v.y))
+			st.generate_normals()
+			var mi := MeshInstance3D.new()
+			mi.mesh = st.commit()
+			mi.material_override = mat
+			add_child(mi)
+			mi.visible = false
+			var tw := create_tween()
+			tw.tween_interval(_t(0.05 * seg + 0.1))
+			tw.tween_callback(func(): mi.visible = true)
+			tw.tween_interval(_t(2.5))
+			tw.tween_callback(mi.queue_free)
+			p = q
 
 
 ## Pianta: radici e rampicanti che spuntano e poi si ritirano.
@@ -365,16 +457,51 @@ func fulmine(k: String) -> float:
 	return _t(0.8)
 
 
-## Tempesta: pioggia fitta e più fulmini sulla terra.
+## Tempesta: nuvola scura, pioggia a gocce sottili con spruzzi a terra, lampi.
 func tempesta(k: String) -> float:
 	var c := _centro(k)
 	var r := _raggio(k)
-	_particelle(c + Vector3(0, 2.5, 0), Vector3(r, 0.1, r), 220, 0.6, [Color(0.7, 0.8, 1, 0.7), Color(0.6, 0.7, 1, 0.3)],
-		Vector2(5.0, 6.0), Vector3.DOWN, 3.0, Vector3.ZERO, 0.015, 1.6)
-	luna(k, true)
+	pioggia(k, 2.2)
 	fulmine(k)
-	get_tree().create_timer(_t(0.6)).timeout.connect(func(): fulmine(k))
-	return _t(1.8)
+	get_tree().create_timer(_t(0.9)).timeout.connect(func(): fulmine(k))
+	return _t(2.2)
+
+
+func pioggia(k: String, durata: float) -> void:
+	var c := _centro(k)
+	var r := _raggio(k) * 1.3
+	# nuvola: dischi scuri sovrapposti in alto
+	for i in 5:
+		var s := SphereMesh.new()
+		s.radius = r * randf_range(0.5, 0.8)
+		s.height = s.radius * 0.45
+		var m := _mat(Color(0.3, 0.31, 0.34, 0.0), false)
+		var mi := _mesh(s, m, c + Vector3(randf_range(-r, r) * 0.5, 1.6 + randf() * 0.15, randf_range(-r, r) * 0.5))
+		_svanisci(mi, m, 0.4, durata - 0.6, 0.6, 0.35)
+	var p := CPUParticles3D.new()
+	p.amount = 420
+	p.lifetime = 0.45
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(r, 0.05, r)
+	p.direction = Vector3.DOWN
+	p.spread = 4.0
+	p.initial_velocity_min = 3.2
+	p.initial_velocity_max = 3.8
+	p.gravity = Vector3.ZERO
+	var goccia := BoxMesh.new()
+	goccia.size = Vector3(0.004, 0.1, 0.004)
+	var mg := _mat(Color(0.75, 0.82, 0.9, 0.45), false)
+	goccia.material = mg
+	p.mesh = goccia
+	add_child(p)
+	p.global_position = c + Vector3(0, 1.55, 0)
+	p.emitting = true
+	get_tree().create_timer(_t(durata)).timeout.connect(func(): p.emitting = false)
+	get_tree().create_timer(_t(durata) + 1.0).timeout.connect(p.queue_free)
+	# spruzzi a terra
+	_particelle(c + Vector3(0, 0.12, 0), Vector3(r * 0.8, 0.01, r * 0.8), 120, 0.25,
+		[Color(0.85, 0.9, 0.95, 0.7), Color(0.8, 0.85, 0.9, 0)], Vector2(0.2, 0.4), Vector3.UP, 60.0, Vector3(0, -3.0, 0), 0.008, durata, false)
+	isola.lampeggia(k, Color(-0.05, -0.05, -0.04), _t(durata))
 
 
 ## Onda / marea: l'acqua invade la terra dalla costa (Wash Away, Grasping Tide).
@@ -414,8 +541,8 @@ func tsunami(k: String) -> float:
 	tw.tween_callback(mi.queue_free)
 	get_tree().create_timer(_t(0.8)).timeout.connect(func():
 		isola.inonda(k, costa2, _t(2.4))
-		_particelle(costa + Vector3(0, 0.2, 0), Vector3(0.6, 0.1, 0.6), 120, 1.0,
-			[Color(0.95, 0.98, 1, 1), Color(0.6, 0.8, 1, 0)], Vector2(1.5, 3.0), Vector3.UP, 45.0, Vector3(0, -4.0, 0), 0.05, 0.4))
+		_particelle(costa + Vector3(0, 0.15, 0), Vector3(0.6, 0.05, 0.6), 260, 1.0,
+			[Color(0.92, 0.96, 1, 0.9), Color(0.7, 0.85, 0.95, 0)], Vector2(1.0, 2.2), Vector3.UP, 40.0, Vector3(0, -3.5, 0), 0.014, 0.5, false))
 	return _t(2.6)
 
 

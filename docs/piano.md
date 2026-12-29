@@ -22,6 +22,10 @@
   in italiano (`tools/plance_it.py` + `dati/plance_it.json`: etichette, Innati e regole speciali).
 - Regolamento illustrato in italiano (14 pagine, menu e pulsante «Regole» in partita) e tutorial passo passo
   (partita guidata col Fiume: spiegazione di ogni fase la prima volta e consiglio dell'IA evidenziato a ogni scelta).
+- Isola 3D realistica (`scripts/vista/terreno.gd`): rilievi veri per tipo di terra (montagne rocciose, giungla fitta,
+  paludi con pozze e canneti, dune), radure piane per i pezzi, spiagge e mare con onde e riflessi; alberi riusati da
+  Stone Age; Villaggio e Città nuovi fatti con Meshy (30 crediti). Fuoco con lingue di fiamma e fumo, pioggia vera,
+  terremoto con crepe, polvere e camera che trema.
 - Replay finale continuo («Rivedi la partita»): riusa tutta la coda di eventi, gli effetti non fermano il movimento.
 
 ## Semplificazioni da completare
@@ -36,5 +40,5 @@
 ## Prossimi passi
 1. Carte Invasore, Avversari e Scenari in italiano.
 2. Avversari e Scenari; disposizioni per 3-4 Spiriti.
-3. Isola 3D realistica (montagne, paludi, foreste, acqua vere) ed effetti credibili; Città e Villaggi nuovi.
+3. Rifinire gli effetti (fuoco, pioggia, terremoto, tsunami) secondo le osservazioni di Stefano.
 4. IA più forte (dai LOG delle partite).
