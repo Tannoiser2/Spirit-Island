@@ -35,6 +35,12 @@ var paura_usate: Array = []
 var ondata := 0                        # Seconda Ondata: numero dell'ondata (0 = partita normale)
 var assistenza: Array = []             # carte messe da parte dagli Spiriti della partita prima
 var flagello_dopo_giro := -1           # Flagello rimasto accanto alla carta (si usa quando si gira)           # carte Paura già risolte (Custodire le Coste le rimescola)
+var spigoli: Array = []               # Invocazione Elementale: spigoli delle terre
+var elementi_spigoli: Dictionary = {}  # id spigolo -> elemento del segnalino
+var terra_elementi := ""               # terra bersaglio del Potere in corso (i suoi spigoli contano per le soglie)
+var ladri_riserva: Array = []          # Furto Spregevole: valori dei Ladri coperti nella riserva
+var ladri_usciti: Array = []           # Ladri usciti dall'isola in questo turno
+var fiume_fuggiti := 0                 # Il Grande Fiume: Villaggi fuggiti dal bordo est
 var mod_turno: Dictionary = {}         # modifiche degli Eventi che valgono fino a fine turno
 var mod_persistenti: Dictionary = {}   # modifiche degli Eventi che valgono fino alla prossima Devastazione
 ## Carte Flagello: Flagello per giocatore sul lato Flagellata e regola
@@ -518,6 +524,10 @@ func elementi_tracce(id: String) -> Dictionary:
 ## Vero se gli elementi soddisfano la soglia (gli elementi "qualsiasi" coprono le mancanze).
 func soddisfa(id: String, soglia: Dictionary) -> bool:
 	var e := elementi(id)
+	if terra_elementi != "" and not elementi_spigoli.is_empty() and terre.has(terra_elementi):
+		var extra := ScenariFF.elementi_terra(self, terra_elementi)
+		for el in extra:
+			e[el] = int(e.get(el, 0)) + int(extra[el])
 	var jolly: int = e["qualsiasi"]
 	for el in soglia.keys():
 		var manca: int = int(soglia[el]) - int(e.get(el, 0))

@@ -87,6 +87,9 @@ func applica(e: Evento) -> void:
 		Evento.Tipo.AGGIUNGI:
 			stato.pezzi[d["id"]] = {"id": d["id"], "tipo": d["tipo"], "terra": d["terra"],
 				"danno": 0, "spirito": d.get("spirito", "")}
+			for k in ["valore", "spigolo", "pos", "elemento"]:
+				if d.has(k):
+					stato.pezzi[d["id"]][k] = d[k]
 		Evento.Tipo.RIMUOVI, Evento.Tipo.DISTRUGGI:
 			stato.pezzi.erase(d["id"])
 			# il Flagello tolto dall'isola torna sulla carta Flagello
@@ -140,10 +143,11 @@ func fase(nome: String, extra: Dictionary = {}) -> void:
 	applica(Evento.new(Evento.Tipo.FASE, d))
 
 
-func aggiungi(tipo: String, terra: String, da: String = "", spirito: String = "") -> int:
+func aggiungi(tipo: String, terra: String, da: String = "", spirito: String = "", extra: Dictionary = {}) -> int:
 	var id := stato.prossimo_id
 	stato.prossimo_id += 1
 	var d := {"id": id, "tipo": tipo, "terra": terra}
+	d.merge(extra)
 	if da != "":
 		d["da"] = da
 	if spirito != "":
@@ -337,6 +341,15 @@ func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: 
 		_contesto_extra["fuoco_bonus"] = true
 		quantita += 1
 	quantita += stato.conta(terra, "terre_aride")
+	# Furto Spregevole: per le azioni dei giocatori i Ladri contano come Esploratori con 1 Salute;
+	# si catturano solo senza Villaggi/Città e con 2+ Dahan (prima o dopo l'azione), altrimenti sfuggono
+	var ladri: Array = stato.pezzi_in(terra, "ladro") if pagante != "" and "esploratore" in tipi else []
+	if not ladri.is_empty() and ScenariFF.catturabili(stato, terra):
+		while quantita > 0 and not ladri.is_empty():
+			ScenariFF.cattura(self, ladri.pop_front())
+			quantita -= 1
+		if quantita <= 0:
+			return 0
 	var resto := quantita
 	var distrutti := 0
 	applica(Evento.new(Evento.Tipo.DANNO, {"terra": terra, "quantita": quantita, "causa": causa}))
@@ -355,11 +368,19 @@ func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: 
 				continue
 			for p in stato.pezzi_in(terra, tipo):
 				if resto <= 0:
-					return distrutti
+					break
 				var colpo := mini(resto, stato.salute_residua(p) - 1)
 				if colpo > 0:
 					resto -= colpo
 					applica(Evento.new(Evento.Tipo.DANNO, {"terra": terra, "quantita": colpo, "bersaglio_id": p["id"]}))
+	# Danno avanzato sui Ladri rimasti: catturati se ora si può, altrimenti sfuggono
+	ladri = ladri.filter(func(x): return stato.pezzi.has(x["id"]))
+	while resto > 0 and not ladri.is_empty():
+		if ScenariFF.catturabili(stato, terra):
+			ScenariFF.cattura(self, ladri.pop_front())
+		else:
+			ScenariFF.sfugge(self, ladri.pop_front())
+		resto -= 1
 	return distrutti
 
 
@@ -463,6 +484,8 @@ func esplora(terreni: Array) -> Array:
 			aggiungi("villaggio", terra, fonti[terra])
 		else:
 			aggiungi("esploratore", terra, fonti[terra])
+		# Furto Spregevole: nelle terre 6+ arriva anche un Ladro
+		ScenariFF.furto_arrivo(self, terra)
 		# Francia 1, esploratori di frontiera: 1 Esploratore in più dove non c'erano Villaggi né Città
 		if stato.avv("francia", 1) and stato.fase != "preparazione" and senza_edifici[terra]:
 			aggiungi("esploratore", terra, fonti[terra])
@@ -673,6 +696,7 @@ func fine_turno() -> void:
 		if guariscono or not p["tipo"] in Stato.INVASORI:
 			p["danno"] = 0
 	stato.turno += 1
+	ScenariFF.furto_fine_turno(stato)
 
 
 # ---------------------------------------------------------------- Flagello

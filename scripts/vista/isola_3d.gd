@@ -456,6 +456,27 @@ func posizione_slot(chiave: String, i: int) -> Vector3:
 	return Vector3(p.x, h + extra, p.y)
 
 
+## Punto del tavolo da coordinate normalizzate (spigoli delle terre), appoggiato al terreno più alto lì intorno.
+func punto_tavolo(n: Vector2) -> Vector3:
+	var w := _mondo(n)
+	var h := 0.0
+	for k in terre:
+		var t: Dictionary = terre[k]
+		if t["terreno"] == "oceano":
+			continue
+		var poli: PackedVector2Array = t["poligono"]
+		var vicino := Geometry2D.is_point_in_polygon(w, poli)
+		if not vicino:
+			for i in poli.size():
+				var q := Geometry2D.get_closest_point_to_segment(w, poli[i], poli[(i + 1) % poli.size()])
+				if q.distance_to(w) < 0.25:
+					vicino = true
+					break
+		if vicino:
+			h = maxf(h, _quota(t, w))
+	return Vector3(w.x, h + 0.01, w.y)
+
+
 func centro(chiave: String) -> Vector3:
 	var t: Dictionary = terre[chiave]
 	return Vector3(t["cuore"].x, t["altezza"], t["cuore"].y)

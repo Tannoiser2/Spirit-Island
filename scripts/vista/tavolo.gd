@@ -139,7 +139,7 @@ func _applica_subito(e: Evento) -> void:
 	var d := e.dati
 	match e.tipo:
 		Evento.Tipo.AGGIUNGI:
-			var n := Pezzi3D.crea(d["tipo"], d.get("spirito", ""))
+			var n := _crea_nodo(d)
 			n.scale = Vector3.ONE * SCALA_PEZZI
 			pezzi_radice.add_child(n)
 			Pezzi3D.ferma(n)
@@ -211,7 +211,7 @@ func _anima(e: Evento) -> void:
 
 func _anima_aggiungi(d: Dictionary) -> void:
 	var id: int = d["id"]
-	var n := Pezzi3D.crea(d["tipo"], d.get("spirito", ""))
+	var n := _crea_nodo(d)
 	n.scale = Vector3.ONE * SCALA_PEZZI
 	pezzi_radice.add_child(n)
 	Pezzi3D.ferma(n)
@@ -523,6 +523,14 @@ func in_replay() -> bool:
 
 # ---------------------------------------------------------------- disposizione
 
+## Miniatura di un pezzo aggiunto; i segnalini Elemento (Invocazione Elementale) stanno su uno spigolo.
+func _crea_nodo(d: Dictionary) -> Node3D:
+	var n := Pezzi3D.crea(d["tipo"], d.get("spirito", d.get("elemento", "")))
+	if d.has("pos"):
+		n.set_meta("pos_norm", Vector2(d["pos"][0], d["pos"][1]))
+	return n
+
+
 func _inserisci(id: int, terra: String) -> void:
 	terra_di[id] = terra
 	if not ordine_in_terra.has(terra):
@@ -556,6 +564,8 @@ func _edifici(terra: String, tipo: String) -> Array:
 ## attorno al loro posto (la prima al centro, le altre in cerchio, quasi a contatto), e così i
 ## Villaggi. Ogni pezzo resta una miniatura a sé, quindi danni e distruzioni restano animati.
 func _posizione(id: int) -> Vector3:
+	if nodi.has(id) and nodi[id].has_meta("pos_norm"):
+		return isola.punto_tavolo(nodi[id].get_meta("pos_norm"))
 	var terra: String = terra_di[id]
 	var slot: Array = isola.terre[terra]["slot"]
 	var tipo := _tipo(id)
@@ -569,7 +579,7 @@ func _posizione(id: int) -> Vector3:
 		var ang: float = float(i) * TAU / 5.0 + 0.4
 		return base + Vector3(cos(ang) * r, 0.0, sin(ang) * r)
 	# gli altri pezzi: posti liberi fuori dagli abitati
-	var altri: Array = ordine_in_terra[terra].filter(func(j): return not POSTO_EDIFICIO.has(_tipo(j)))
+	var altri: Array = ordine_in_terra[terra].filter(func(j): return not POSTO_EDIFICIO.has(_tipo(j)) and not (nodi.has(j) and nodi[j].has_meta("pos_norm")))
 	var liberi: Array = []
 	for k in range(2, slot.size()):
 		var ok := true

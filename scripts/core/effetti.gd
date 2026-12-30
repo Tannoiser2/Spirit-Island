@@ -28,6 +28,13 @@ func _init(motore: Motore, chi: String) -> void:
 ## Esegue un Potere (carta o innato). `livelli` per gli innati, `soglie` per le carte.
 func esegui_carta(carta: Dictionary) -> void:
 	m.nuovo_contesto(spirito, carta.get("elementi", []))
+	# Invocazione Elementale: gli Elementi sugli spigoli della terra bersaglio aiutano le soglie
+	s.terra_elementi = terra
+	_esegui_carta(carta)
+	s.terra_elementi = ""
+
+
+func _esegui_carta(carta: Dictionary) -> void:
 	var soglie: Array = carta.get("soglie", [])
 	var prima: Array = []
 	var invece: Dictionary = {}
@@ -70,6 +77,12 @@ func esegui_carta(carta: Dictionary) -> void:
 
 
 func esegui_innato(innato: Dictionary) -> void:
+	s.terra_elementi = terra
+	_esegui_innato(innato)
+	s.terra_elementi = ""
+
+
+func _esegui_innato(innato: Dictionary) -> void:
 	var el_innato: Array = []
 	for lv in innato["livelli"]:
 		if s.soddisfa(spirito, lv["el"]):

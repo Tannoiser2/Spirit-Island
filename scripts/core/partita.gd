@@ -64,6 +64,7 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 	st.livello_avv = livello_avv
 	st.scenario = scenario
 	st.carica_isole(Dati.isole, isole)
+	Disposizione.modo = "fiume" if scenario == "fiume" else ""
 	Disposizione.collega(st, Dati.isole, isole)
 	st.paura_per_carta = 4 * spiriti_scelti.size()
 	# carta Flagello a caso, lato «Isola Sana»: 2 per giocatore più 1 (errata ufficiale)
@@ -110,6 +111,10 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 	paura.shuffle()
 	var soglie: Array = PAURA_AVV.get(avversario, PAURA_AVV[""])[mini(livello_avv, PAURA_AVV.get(avversario, PAURA_AVV[""]).size() - 1)]
 	st.soglie_terrore = soglie.duplicate()
+	if scenario == "invocazione":
+		# Invocazione Elementale: 1 carta Paura in più nel Livello di Terrore I
+		st.soglie_terrore[0] += 1
+		soglie = st.soglie_terrore
 	if scenario == "rituali" or scenario == "coste":
 		# Rituali del Terrore: tutte le carte Paura nel mazzo, il Terrore sale solo coi Rituali.
 		# Custodire le Coste: le carte rimaste vanno in fondo al mazzo (che si rimescola se finisce).
@@ -176,6 +181,14 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 				m.aggiungi("villaggio", cand[0])
 	if scenario == "dimenticati":
 		Reliquie.prepara(m, lettere)
+	if scenario == "furto":
+		ScenariFF.prepara_furto(st)
+	if scenario == "invocazione":
+		# 1 Villaggio nella terra 6 di ogni plancia, mazzo Invasori accelerato, spigoli delle terre
+		for lettera in lettere:
+			m.aggiungi("villaggio", "%s6" % lettera)
+		ScenariFF.accelera(st)
+		ScenariFF.calcola_spigoli(st, lettere)
 	# prima Esplorazione
 	m.fase("preparazione")
 	var prima: String = st.mazzo_invasori.pop_front()
@@ -431,6 +444,9 @@ func turno() -> void:
 			bonus += 2
 		st.spiriti[sid]["ha_recuperato"] = false
 		m.energia(sid, st.energia_per_turno(sid) + bonus)
+	# Invocazione Elementale: segnalini Elemento sugli spigoli
+	if scenario == "invocazione":
+		await ScenariFF.invocazione_spiriti(self)
 	# 3. Carte Potere
 	m.fase("carte")
 	for sid in st.ordine_spiriti:
@@ -455,6 +471,12 @@ func turno() -> void:
 	await _fase_poteri("lenta")
 	if _controlla_fine():
 		return
+	# Il Grande Fiume: i Villaggi migrano verso est
+	if scenario == "fiume":
+		ScenariFF.fiume_migrazione(self)
+		aggiornata.emit()
+		if _controlla_fine():
+			return
 	# 7. Il tempo passa
 	m.fase("tempo")
 	_tempo_passa()
@@ -1192,6 +1214,10 @@ func _fase_invasori() -> void:
 			m.costruisci(terreni_carta(st.alta_immigrazione), "alta_immigrazione")
 		if _controlla_fine():
 			return
+	# Furto Spregevole: i Ladri cercano di fuggire per mare prima della Devastazione
+	if scenario == "furto":
+		ScenariFF.furto_fuga(self)
+		aggiornata.emit()
 	if st.slot_devasta != "":
 		if st.mod_persistenti.get("devasta_diventa_costruzione", false):
 			# Istruire gli Invasori (Evento): la prossima Devastazione normale diventa una Costruzione
@@ -1222,6 +1248,8 @@ func _fase_invasori() -> void:
 				st.salta_prossima.erase("costruisci_minima")
 				_salta_minima(terreni_carta(st.slot_costruisci), "costruisci")
 			m.costruisci(terreni_carta(st.slot_costruisci))
+	if scenario == "fiume":
+		ScenariFF.fiume_costruisci(self)
 	if _controlla_fine():
 		return
 	if st.mazzo_invasori.is_empty():
@@ -1248,6 +1276,8 @@ func _fase_invasori() -> void:
 				var vuote: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and st.conta(k, "esploratore") == 0)
 				if not vuote.is_empty():
 					m.aggiungi("esploratore", vuote[0])
+	if scenario == "fiume":
+		ScenariFF.fiume_esplora(self)
 	st.salta_prossima.erase("malattia_non_fonte")
 	if escalation:
 		_escalation_dopo(esplorate)

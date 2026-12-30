@@ -770,11 +770,12 @@ const NOMI_AVVERSARI := {"": "Nessuno", "prussia": "Brandeburgo-Prussia", "inghi
 	"francia": "Francia", "scozia": "Scozia"}
 const NOMI_SCENARI := {"": "Nessuno", "blitz": "Blitz", "cuore_isola": "Proteggere il cuore dell'isola",
 	"rituali": "Rituali del Terrore", "insurrezione": "Insurrezione dei Dahan", "coste": "Custodire le Coste",
-	"fiamma": "Rituali della Fiamma Distruttrice", "dimenticati": "Poteri Dimenticati", "seconda_ondata": "Seconda Ondata"}
+	"fiamma": "Rituali della Fiamma Distruttrice", "dimenticati": "Poteri Dimenticati", "seconda_ondata": "Seconda Ondata",
+	"invocazione": "Invocazione Elementale", "furto": "Furto Spregevole", "fiume": "Il Grande Fiume"}
 ## Difficoltà dei livelli degli Avversari (0 = solo l'Escalation).
 const DIFF_AVV := {"prussia": [1, 2, 4, 6, 7, 9, 10], "inghilterra": [1, 3, 4, 6, 7, 9, 11], "svezia": [1, 2, 3, 5, 6, 7, 8],
 	"francia": [2, 3, 5, 7, 8, 9, 10], "scozia": [1, 3, 4, 6, 7, 8, 10]}
-const DIFF_SCEN := {"": 0, "blitz": 0, "cuore_isola": 0, "rituali": 3, "insurrezione": 4, "coste": 2, "fiamma": 3, "dimenticati": 1, "seconda_ondata": 0}
+const DIFF_SCEN := {"": 0, "blitz": 0, "cuore_isola": 0, "rituali": 3, "insurrezione": 4, "coste": 2, "fiamma": 3, "dimenticati": 1, "seconda_ondata": 0, "invocazione": 1, "furto": 2, "fiume": 3}
 
 
 ## Schede in italiano di Avversario e Scenario, grandi a tutto schermo.
@@ -896,6 +897,8 @@ func _avvia_partita() -> void:
 	partita = Partita.new()
 	tavolo.istantaneo = true
 	partita.m.evento_applicato.connect(tavolo.accoda)
+	# Il Grande Fiume: le plance stanno una sotto l'altra (va deciso prima di costruire il tavolo)
+	Disposizione.modo = "fiume" if (not tutorial and _scen_scelto() == "fiume") else ""
 	tavolo.prepara(Dati.isole, lettere)
 	var opzioni := {}
 	if not tutorial:
@@ -1457,6 +1460,9 @@ func _su_evento(e: Evento) -> void:
 			var lato := "dagli Spiriti" if d["lato"] == "spiriti" else "dagli Invasori"
 			testo = "Trovata %s in %s" % [Reliquie.NOMI[int(d["numero"])].to_lower(), _nome_bersaglio(d["terra"])]
 			_mostra_evento("Reliquia trovata %s: %s" % [lato, Reliquie.NOMI[int(d["numero"])]], Reliquie.EFFETTI[int(d["numero"])][d["lato"]])
+		"migrazione": testo = "Il Grande Fiume: i Villaggi migrano verso l'interno"
+		"ladro_fugge": testo = "Un Ladro fugge per mare da %s%s" % [_nome_bersaglio(d["terra"]), (": il mazzo Invasori accelera di %d" % int(d["valore"])) if int(d["valore"]) > 0 else ""]
+		"elemento_spigolo": testo = "Segnalino %s tra %s" % [String(d["elemento"]).capitalize(), d["terre"]]
 		"responsabilita": testo = "Responsabilità verso i Morti: il Cercatore perde una Presenza"
 		"vie_aperte": testo = "Aprire le Vie: %s e %s ora sono adiacenti" % [_nome_bersaglio(d["a"]), _nome_bersaglio(d["b"])]
 		"carta_ripetuta": testo = "Pioggia di Potere: %s si può usare di nuovo" % Dati.poteri[d["carta"]]["nome"]

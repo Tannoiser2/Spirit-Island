@@ -1,0 +1,712 @@
+{
+ "nota": "Generato da tools/spigoli.py",
+ "spigoli": {
+  "A": [
+   {
+    "pos": [
+     0.3015,
+     0.1544
+    ],
+    "terre": [
+     1,
+     2
+    ],
+    "oceano": true,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.3398,
+     0.3703
+    ],
+    "terre": [
+     1,
+     2,
+     4
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.429,
+     0.3453
+    ],
+    "terre": [
+     1,
+     4,
+     5
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.4921,
+     0.2733
+    ],
+    "terre": [
+     1,
+     5,
+     6
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.5034,
+     0.085
+    ],
+    "terre": [
+     1,
+     6
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.1458,
+     0.4902
+    ],
+    "terre": [
+     2,
+     3
+    ],
+    "oceano": true,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.2825,
+     0.4994
+    ],
+    "terre": [
+     2,
+     3,
+     4
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.3269,
+     0.6225
+    ],
+    "terre": [
+     3,
+     4
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.5006,
+     0.5859
+    ],
+    "terre": [
+     4,
+     5
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.6625,
+     0.2072
+    ],
+    "terre": [
+     5,
+     6,
+     8
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.5984,
+     0.6388
+    ],
+    "terre": [
+     5,
+     7
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.7547,
+     0.2544
+    ],
+    "terre": [
+     5,
+     7,
+     8
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.6965,
+     0.0462
+    ],
+    "terre": [
+     6,
+     8
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.8612,
+     0.2773
+    ],
+    "terre": [
+     7,
+     8
+    ],
+    "oceano": false,
+    "bordo": true
+   }
+  ],
+  "B": [
+   {
+    "pos": [
+     0.5145,
+     0.1827
+    ],
+    "terre": [
+     1,
+     5,
+     6
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.4136,
+     0.0312
+    ],
+    "terre": [
+     1,
+     6
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.2344,
+     0.2373
+    ],
+    "terre": [
+     1,
+     2
+    ],
+    "oceano": true,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.3382,
+     0.2651
+    ],
+    "terre": [
+     1,
+     2,
+     4
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.4354,
+     0.2654
+    ],
+    "terre": [
+     1,
+     4,
+     5
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.1379,
+     0.4816
+    ],
+    "terre": [
+     2,
+     3
+    ],
+    "oceano": true,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.3748,
+     0.5105
+    ],
+    "terre": [
+     2,
+     3,
+     4
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.4129,
+     0.6108
+    ],
+    "terre": [
+     3,
+     4
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.5887,
+     0.6391
+    ],
+    "terre": [
+     4,
+     7
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.6029,
+     0.4582
+    ],
+    "terre": [
+     4,
+     5,
+     7
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.6763,
+     0.3097
+    ],
+    "terre": [
+     5,
+     6,
+     7
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.7648,
+     0.2642
+    ],
+    "terre": [
+     6,
+     7,
+     8
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.6953,
+     0.0462
+    ],
+    "terre": [
+     6,
+     8
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.8619,
+     0.2667
+    ],
+    "terre": [
+     7,
+     8
+    ],
+    "oceano": false,
+    "bordo": true
+   }
+  ],
+  "C": [
+   {
+    "pos": [
+     0.2597,
+     0.2128
+    ],
+    "terre": [
+     1,
+     2
+    ],
+    "oceano": true,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.3848,
+     0.2723
+    ],
+    "terre": [
+     1,
+     2,
+     5
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.4896,
+     0.2458
+    ],
+    "terre": [
+     1,
+     5,
+     6
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.5134,
+     0.0881
+    ],
+    "terre": [
+     1,
+     6
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.1479,
+     0.4678
+    ],
+    "terre": [
+     2,
+     3
+    ],
+    "oceano": true,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.3416,
+     0.5393
+    ],
+    "terre": [
+     2,
+     3,
+     4
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.4015,
+     0.4526
+    ],
+    "terre": [
+     2,
+     4,
+     5
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.3128,
+     0.6231
+    ],
+    "terre": [
+     3,
+     4
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.7538,
+     0.521
+    ],
+    "terre": [
+     4,
+     7
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.6805,
+     0.4416
+    ],
+    "terre": [
+     4,
+     5,
+     7
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.609,
+     0.2508
+    ],
+    "terre": [
+     5,
+     6,
+     7
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.7046,
+     0.0466
+    ],
+    "terre": [
+     6,
+     8
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.7545,
+     0.2053
+    ],
+    "terre": [
+     6,
+     7,
+     8
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.8278,
+     0.3494
+    ],
+    "terre": [
+     7,
+     8
+    ],
+    "oceano": false,
+    "bordo": true
+   }
+  ],
+  "D": [
+   {
+    "pos": [
+     0.8714,
+     0.0281
+    ],
+    "terre": [
+     1,
+     8
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.289,
+     0.1592
+    ],
+    "terre": [
+     1,
+     2
+    ],
+    "oceano": true,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.4157,
+     0.1786
+    ],
+    "terre": [
+     1,
+     2,
+     5
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.6099,
+     0.173
+    ],
+    "terre": [
+     1,
+     5,
+     7
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.7214,
+     0.1496
+    ],
+    "terre": [
+     1,
+     7,
+     8
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.1418,
+     0.4559
+    ],
+    "terre": [
+     2,
+     3
+    ],
+    "oceano": true,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.2931,
+     0.5079
+    ],
+    "terre": [
+     2,
+     3,
+     4
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.3979,
+     0.4386
+    ],
+    "terre": [
+     2,
+     4,
+     5
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.2327,
+     0.6665
+    ],
+    "terre": [
+     3,
+     4
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.5041,
+     0.4193
+    ],
+    "terre": [
+     4,
+     5,
+     6
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.5034,
+     0.5869
+    ],
+    "terre": [
+     4,
+     6
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.6442,
+     0.3384
+    ],
+    "terre": [
+     5,
+     6,
+     7
+    ],
+    "oceano": false,
+    "bordo": false
+   },
+   {
+    "pos": [
+     0.7703,
+     0.5103
+    ],
+    "terre": [
+     6,
+     7
+    ],
+    "oceano": false,
+    "bordo": true
+   },
+   {
+    "pos": [
+     0.8616,
+     0.275
+    ],
+    "terre": [
+     7,
+     8
+    ],
+    "oceano": false,
+    "bordo": true
+   }
+  ]
+ }
+}

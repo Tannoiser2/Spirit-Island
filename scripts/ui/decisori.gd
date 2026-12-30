@@ -54,6 +54,13 @@ class Umano:
 		await g.attendi_animazioni()
 		return await g.chiedi_carta(sid, p.s().spiriti[sid]["mano"], "Scegli la carta da giocare coperta")
 
+	func scegli_spigolo(p, sid, opzioni):
+		await g.attendi_animazioni()
+		var st = p.s()
+		var testi: Array = opzioni.map(func(o): return "%s tra %s (%d Energia)" % [String(o[0]).capitalize(), ScenariFF.descrivi_spigolo(st, st.spigoli[int(o[1])]), int(o[2])])
+		testi.append("Non ora")
+		return await g.chiedi_tra_testi(sid, "Invocazione Elementale: metti un segnalino Elemento su uno spigolo?", testi)
+
 	func scegli_vie(_p, sid, coppie):
 		await g.attendi_animazioni()
 		var testi: Array = coppie.map(func(c): return "Collega %s e %s" % [g._nome_bersaglio(c[1]), g._nome_bersaglio(c[2])])

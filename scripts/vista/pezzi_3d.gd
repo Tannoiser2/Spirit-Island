@@ -305,6 +305,8 @@ static func _procedurale(tipo: String, spirito: String = "") -> Node3D:
 		"protezione": _protezione(n)
 		"fiamma": _fiamma(n)
 		"reliquia": _reliquia(n)
+		"ladro": _ladro(n)
+		"elemento": _elemento(n, spirito)
 		_:
 			_parte(n, BoxMesh.new(), _mat("ignoto", Color.MAGENTA), Vector3(0, 0.1, 0), Vector3.ZERO, Vector3.ONE * 0.2)
 	n.rotation.y = randf() * TAU
@@ -465,6 +467,38 @@ static func _protezione(n: Node3D) -> void:
 		var m := CylinderMesh.new(); m.top_radius = 0.012; m.bottom_radius = 0.022; m.height = 0.11
 		m.radial_segments = 5
 		_parte(n, m, pietra, Vector3(cos(a) * 0.15, 0.055, sin(a) * 0.15), Vector3(0.08, a, 0.05))
+
+
+# Ladro (Furto Spregevole): figura incappucciata con mantello scuro e un sacco del bottino in spalla.
+static func _ladro(n: Node3D) -> void:
+	var manto := _mat("manto_la", Color(0.16, 0.15, 0.18), 0.95)
+	var sacco := _mat("sacco_la", Color(0.55, 0.43, 0.26), 0.95)
+	var pelle := _mat("pelle_la", Color(0.78, 0.62, 0.5))
+	var corpo := CylinderMesh.new(); corpo.top_radius = 0.035; corpo.bottom_radius = 0.075; corpo.height = 0.24
+	_parte(n, corpo, manto, Vector3(0, 0.12, 0))
+	var viso := SphereMesh.new(); viso.radius = 0.034; viso.height = 0.068
+	_parte(n, viso, pelle, Vector3(0, 0.27, 0.012))
+	var cappuccio := CylinderMesh.new(); cappuccio.top_radius = 0.0; cappuccio.bottom_radius = 0.05; cappuccio.height = 0.12
+	_parte(n, cappuccio, manto, Vector3(0, 0.3, -0.01), Vector3(-0.15, 0, 0))
+	var bottino := SphereMesh.new(); bottino.radius = 0.05; bottino.height = 0.09
+	_parte(n, bottino, sacco, Vector3(-0.05, 0.22, -0.06))
+
+
+# Segnalino Elemento (Invocazione Elementale): disco di pietra con l'icona dell'elemento, steso sul terreno.
+static func _elemento(n: Node3D, elemento: String) -> void:
+	var pietra := _mat("pietra_el", Color(0.42, 0.38, 0.32), 0.9)
+	var disco := CylinderMesh.new(); disco.top_radius = 0.19; disco.bottom_radius = 0.2; disco.height = 0.035
+	disco.radial_segments = 24
+	_parte(n, disco, pietra, Vector3(0, 0.015, 0))
+	var percorso := "res://assets/ui/elementi/%s.png" % elemento
+	if ResourceLoader.exists(percorso):
+		var ic := Sprite3D.new()
+		ic.texture = load(percorso)
+		ic.rotation = Vector3(-PI / 2, 0, 0)
+		ic.pixel_size = 0.32 / maxf(ic.texture.get_width(), ic.texture.get_height())
+		ic.position.y = 0.037
+		ic.shaded = false
+		n.add_child(ic)
 
 
 # Segnalino di Poteri Dimenticati: tavoletta d'osso coperta, con un segno inciso, ancora da scoprire.
