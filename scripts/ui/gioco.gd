@@ -338,6 +338,13 @@ func _mostra_menu() -> void:
 	sel_ff.add_theme_color_override("font_color", COL_TESTO)
 	sel_ff.toggled.connect(func(_on): _espansioni_cambiate())
 	re.add_child(sel_ff)
+	sel_je = CheckButton.new()
+	sel_je.text = "Jagged Earth"
+	sel_je.tooltip_text = "Terre Aride e Isolamento, 33 Poteri Minori, 23 Maggiori, carte Paura e Flagello nuove"
+	sel_je.add_theme_font_size_override("font_size", 17)
+	sel_je.add_theme_color_override("font_color", COL_TESTO)
+	sel_je.toggled.connect(func(_on): _espansioni_cambiate())
+	re.add_child(sel_je)
 	# Avversario, livello e Scenario
 	var rs := HBoxContainer.new()
 	rs.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -393,6 +400,7 @@ func _mostra_menu() -> void:
 
 var sel_bc: CheckButton
 var sel_ff: CheckButton
+var sel_je: CheckButton
 var sel_avv: OptionButton
 var sel_liv: OptionButton
 var sel_scen: OptionButton
@@ -448,6 +456,8 @@ func _espansioni_scelte() -> Array:
 		r.append("bc")
 	if sel_ff and sel_ff.button_pressed:
 		r.append("ff")
+	if sel_je and sel_je.button_pressed:
+		r.append("je")
 	return r
 
 
@@ -754,6 +764,10 @@ const NOMI_FLAGELLO := {
 	"back_against_the_wall": "Spalle al Muro", "promising_farmlands": "Terre Promettenti",
 	"disintegrating_ecosystem": "Ecosistema in Disfacimento", "aid_from_lesser_spirits": "Aiuto dagli Spiriti Minori",
 	"erosion_of_will": "Erosione della Volontà", "a_pall_upon_the_land": "Un Velo Funebre sulla Terra",
+	"all_things_weaken": "Tutto si Indebolisce", "invaders_find_the_land_to_their_liking": "Agli Invasori Piace questa Terra",
+	"power_corrodes_the_spirit": "Il Potere Corrode lo Spirito", "strong_earth_shatters_slowly": "La Terra Forte si Spezza Piano",
+	"thriving_communities": "Comunità Fiorenti", "unnatural_proliferation": "Proliferazione Innaturale",
+	"untended_land_crumbles": "La Terra Abbandonata si Sgretola",
 }
 ## Cosa succede quando l'Isola diventa Flagellata (carta Flagello girata).
 const TESTI_FLAGELLO := {
@@ -765,6 +779,13 @@ const TESTI_FLAGELLO := {
 	"aid_from_lesser_spirits": "Gli Spiriti Minori accorrono: ogni Spirito riceve un Potere Minore che può usare ogni turno senza costo.",
 	"erosion_of_will": "Subito: 2 Paura per giocatore; ogni Spirito distrugge 1 Presenza e perde 1 Energia.",
 	"a_pall_upon_the_land": "Subito, su ogni plancia: distruggi 1 Presenza e rimuovi 1 Città.",
+	"all_things_weaken": "Dal prossimo turno Invasori e Dahan hanno -1 Salute (minimo 1).",
+	"invaders_find_the_land_to_their_liking": "L'isola è ancora sana, per ora: servono più segnalini Paura per ogni carta. Quando finisce il Flagello arriva un'altra carta, già girata.",
+	"power_corrodes_the_spirit": "All'inizio di ogni fase degli Invasori chi ha 3 o più Poteri in gioco, o uno da 4 o più Energia, distrugge 1 Presenza.",
+	"strong_earth_shatters_slowly": "L'isola è ancora sana, per ora: ogni giocatore aggiunge 1 Flagello accanto al Flagello. Quando finisce arriva un'altra carta, già girata.",
+	"thriving_communities": "Subito, su ogni plancia: in 4 terre un Villaggio diventa Città o un Esploratore diventa Villaggio.",
+	"unnatural_proliferation": "Subito: ogni Spirito aggiunge 1 Presenza; su ogni plancia 1 Dahan e 2 Città.",
+	"untended_land_crumbles": "All'inizio di ogni fase degli Invasori, su ogni plancia, 1 Flagello accanto al Flagello (a meno che uno Spirito paghi 3 Energia).",
 }
 const NOMI_AVVERSARI := {"": "Nessuno", "prussia": "Brandeburgo-Prussia", "inghilterra": "Inghilterra", "svezia": "Svezia",
 	"francia": "Francia", "scozia": "Scozia"}

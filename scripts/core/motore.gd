@@ -160,6 +160,9 @@ func aggiungi(tipo: String, terra: String, da: String = "", spirito: String = ""
 	if tipo == "presenza" and spirito != "":
 		_terreno_proibito(spirito, terra)
 		_presenza_ardente(spirito, terra)
+	# Chiamata alla Guardia: ogni Invasore che arriva qui subisce 1 Danno
+	if tipo in Stato.INVASORI and stato.fase != "preparazione":
+		_arrivo_sorvegliato(id, terra)
 	# Nebbie Confondenti: ogni Invasore aggiunto qui in questo turno viene subito Spinto via
 	if tipo in Stato.INVASORI and "nebbie" in stato.salta.get(terra, []) and stato.fase != "preparazione":
 		var vie: Array = stato.terre[terra]["adiacenti"].filter(func(a): return not stato.e_oceano(a))
@@ -178,6 +181,16 @@ func sposta(id: int, verso: String) -> void:
 	if da != verso and tipo != "presenza" and (stato.isolata(da) or stato.isolata(verso)):
 		return
 	applica(Evento.new(Evento.Tipo.SPOSTA, {"id": id, "da": da, "verso": verso, "tipo": tipo}))
+	if da != verso and (tipo in Stato.INVASORI or tipo == "dahan"):
+		# Sabbie Mobili: chi vi entra viene distrutto
+		if "sabbie_mobili" in stato.salta.get(verso, []):
+			effetto("sabbie_mobili", verso, ["terra"])
+			distruggi(id, "sabbie_mobili")
+			return
+		if tipo in Stato.INVASORI:
+			_arrivo_sorvegliato(id, verso)
+			if not stato.pezzi.has(id):
+				return
 	# Insurrezione dei Dahan: ogni Dahan che cambia terra fa 1 Danno dove arriva
 	if tipo == "dahan" and stato.scenario == "insurrezione" and stato.fase != "preparazione" and da != verso:
 		if stato.ha_invasori(verso):
@@ -205,6 +218,16 @@ func sposta(id: int, verso: String) -> void:
 
 ## Cuore dell'Incendio, Presenza Ardente: dove arriva la sua Presenza, 1 Danno per Fuoco visibile sulle
 ## tracce, con 2 o più Fuochi anche 1 Flagello; le Bestie fuggono.
+func _arrivo_sorvegliato(id: int, terra: String) -> void:
+	if not "guardia" in stato.salta.get(terra, []) or not stato.pezzi.has(id):
+		return
+	var p: Dictionary = stato.pezzi[id]
+	if stato.salute_residua(p) <= 1:
+		distruggi(id, "guardia")
+	else:
+		applica(Evento.new(Evento.Tipo.DANNO, {"terra": terra, "quantita": 1, "bersaglio_id": id}))
+
+
 func _presenza_ardente(sid: String, terra: String) -> void:
 	if not stato._ha_regola(sid, "presenza_ardente") or stato.fase == "preparazione" or stato.e_oceano(terra):
 		return
@@ -267,6 +290,12 @@ func distruggi(id: int, causa: String = "") -> void:
 		aggiungi_paura(1)
 	elif tipo == "citta":
 		aggiungi_paura(2)
+	# Il Sangue Attira i Predatori: dopo la prossima distruzione di Invasori qui arriva una Bestia che attacca
+	if tipo in Stato.INVASORI and "predatori" in stato.salta.get(terra, []):
+		stato.salta[terra].erase("predatori")
+		aggiungi("bestia", terra, terra)
+		if stato.ha_invasori(terra):
+			danneggia_invasori(terra, mini(3, stato.conta(terra, "bestia")), "predatori")
 	# Presagi di Disastro: la prossima volta che un Invasore viene distrutto qui, 1 Paura
 	if tipo in Stato.INVASORI and "presagi" in stato.salta.get(terra, []):
 		stato.salta[terra].erase("presagi")
@@ -341,6 +370,10 @@ func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: 
 		_contesto_extra["fuoco_bonus"] = true
 		quantita += 1
 	quantita += stato.conta(terra, "terre_aride")
+	# Stabilirsi in Terreni di Caccia: la Presenza conta come Terre Aride
+	for sid in stato.ordine_spiriti:
+		if stato.mod_turno.get("caccia_" + sid, false):
+			quantita += stato.presenza_di(sid, terra)
 	# Furto Spregevole: per le azioni dei giocatori i Ladri contano come Esploratori con 1 Salute;
 	# si catturano solo senza Villaggi/Città e con 2+ Dahan (prima o dopo l'azione), altrimenti sfuggono
 	var ladri: Array = stato.pezzi_in(terra, "ladro") if pagante != "" and "esploratore" in tipi else []
@@ -725,10 +758,14 @@ func aggiungi_flagello(terra: String, a_cascata: bool = true, distrugge_presenza
 		if distrugge_presenza and not visti.has(p["spirito"]):
 			visti[p["spirito"]] = true
 			distruggi(p["id"], "flagello")
-	# se lo spazio Flagello si svuota, gli Spiriti perdono
+	# se lo spazio Flagello si svuota, gli Spiriti perdono (Isola Ancora Sana: arriva una carta già girata)
 	if rimasti <= 0 and stato.sconfitta == "":
-		stato.sconfitta = "flagello"
-	if gia_flagellata and a_cascata and stato.sconfitta == "":
+		if Stato.CARTE_FLAGELLO.get(stato.carta_flagello, {}).get("sana", false):
+			_nuova_carta_flagello()
+			rimasti = stato.flagello_carta
+		if rimasti <= 0:
+			stato.sconfitta = "flagello"
+	if gia_flagellata and a_cascata and stato.sconfitta == "" and not "no_cascata" in stato.salta.get(terra, []):
 		var dest := _destinazione_cascata(terra)
 		if dest != "":
 			effetto("cascata_flagello", terra)
@@ -794,6 +831,46 @@ func gira_carta_flagello() -> void:
 					if stato.terre[k]["isola"] == lettera and stato.conta(k, "citta") > 0:
 						rimuovi(stato.pezzi_in(k, "citta")[0]["id"])
 						break
+		# ---- Jagged Earth
+		"all_things_weaken":
+			stato.turno_indebolimento = stato.turno + 1
+		"invaders_find_the_land_to_their_liking":
+			var per: float = [1.0, 1.5, 2.0][clampi(stato.livello_terrore() - 1, 0, 2)]
+			stato.paura_per_carta += int(floor(per * n_gioc))
+		"strong_earth_shatters_slowly":
+			for i in n_gioc:
+				var cand: Array = stato.terre_di_gioco().filter(func(k): return stato.conta(k, "flagello") == 0 and stato.terre[k]["adiacenti"].any(func(a): return stato.conta(a, "flagello") > 0))
+				cand.sort_custom(func(a, b): return stato.conta(a, "presenza") < stato.conta(b, "presenza"))
+				if not cand.is_empty() and stato.sconfitta == "":
+					aggiungi_flagello(cand[0])
+		"thriving_communities":
+			for lettera in plance:
+				var k4 := 0
+				for k in stato.terre_di_gioco():
+					if k4 >= 4 or stato.terre[k]["isola"] != lettera:
+						continue
+					if stato.conta(k, "villaggio") > 0:
+						sostituisci(stato.pezzi_in(k, "villaggio")[0]["id"], "citta")
+						k4 += 1
+					elif stato.conta(k, "esploratore") > 0:
+						sostituisci(stato.pezzi_in(k, "esploratore")[0]["id"], "villaggio")
+						k4 += 1
+		"unnatural_proliferation":
+			for sid in stato.ordine_spiriti:
+				var mie: Array = stato.terre_con_presenza(sid)
+				if not mie.is_empty():
+					aggiungi("presenza", mie[0], "", sid)
+			for lettera in plance:
+				var terre_p: Array = stato.terre_di_gioco().filter(func(k): return stato.terre[k]["isola"] == lettera)
+				for k in terre_p:
+					if stato.conta(k, "dahan") > 0:
+						aggiungi("dahan", k)
+						break
+				var con_ed: Array = terre_p.filter(func(k): return stato.conta_tipi(k, ["villaggio", "citta"]) > 0)
+				con_ed.sort_custom(func(a, b): return stato.conta_tipi(a, ["villaggio", "citta"]) < stato.conta_tipi(b, ["villaggio", "citta"]))
+				if not con_ed.is_empty():
+					aggiungi("citta", con_ed[0])
+					aggiungi("citta", con_ed[0])
 		"aid_from_lesser_spirits":
 			# 1 Potere Minore per giocatore più uno: uno a ogni Spirito, si usa ogni turno senza costo
 			for sid in stato.ordine_spiriti:
@@ -810,6 +887,19 @@ func gira_carta_flagello() -> void:
 				messaggio("carta_guadagnata", {"spirito": sid, "carta": c})
 			if not stato.mazzo_minori.is_empty():
 				stato.scarti_minori.append(stato.mazzo_minori.pop_front())
+
+
+## Isola Ancora Sana finita: si pesca un'altra carta Flagello, che entra già girata.
+func _nuova_carta_flagello() -> void:
+	var altre: Array = []
+	for c2 in Stato.CARTE_FLAGELLO:
+		var inf2: Dictionary = Stato.CARTE_FLAGELLO[c2]
+		if c2 != stato.carta_flagello and not inf2.get("sana", false) and (inf2["esp"] == "" or inf2["esp"] in stato.espansioni):
+			altre.append(c2)
+	if altre.is_empty():
+		return
+	stato.carta_flagello = altre[randi() % altre.size()]
+	gira_carta_flagello()
 
 
 ## Distrugge una Presenza dello Spirito nella terra dove ne ha di più (scelta automatica).

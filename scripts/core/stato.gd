@@ -53,7 +53,16 @@ const CARTE_FLAGELLO := {
 	"aid_from_lesser_spirits": {"n": 2, "esp": "bc"},
 	"erosion_of_will": {"n": 3, "esp": "bc"},
 	"a_pall_upon_the_land": {"n": 3, "esp": "bc"},
+	# Jagged Earth («sana» = Isola Ancora Sana: girata, se ne pesca subito un'altra già girata)
+	"all_things_weaken": {"n": 3, "esp": "je"},
+	"invaders_find_the_land_to_their_liking": {"n": 2, "esp": "je", "sana": true},
+	"power_corrodes_the_spirit": {"n": 4, "esp": "je"},
+	"strong_earth_shatters_slowly": {"n": 2, "esp": "je", "sana": true},
+	"thriving_communities": {"n": 4, "esp": "je"},
+	"unnatural_proliferation": {"n": 3, "esp": "je"},
+	"untended_land_crumbles": {"n": 4, "esp": "je"},
 }
+var turno_indebolimento := -1           # Tutto si Indebolisce: turno da cui vale
 var difese: Dictionary = {}
 var salta: Dictionary = {}              # terra -> Array di azioni saltate ("devasta", "costruisci", "esplora", "tutte")
 var salute_extra_dahan: Dictionary = {} # terra -> salute in più
@@ -307,6 +316,9 @@ func salute_residua(p: Dictionary) -> int:
 		base += int(salute_extra_dahan.get(p["terra"], 0))
 	# Pioggia e Fango Soffocano la Lotta: nelle terre della Pioggia Invasori e Dahan hanno -1 Salute
 	if (p["tipo"] in INVASORI or p["tipo"] == "dahan") and p["terra"] in mod_turno.get("salute_meno_terre", []):
+		base = maxi(1, base - 1)
+	# Tutto si Indebolisce (carta Flagello): Invasori e Dahan con -1 Salute
+	if turno_indebolimento >= 0 and turno >= turno_indebolimento and (p["tipo"] in INVASORI or p["tipo"] == "dahan"):
 		base = maxi(1, base - 1)
 	return base - int(p.get("danno", 0))
 

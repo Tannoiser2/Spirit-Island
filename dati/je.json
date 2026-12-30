@@ -1,0 +1,2920 @@
+{
+ "spiriti": {},
+ "regole_speciali": {},
+ "poteri": [
+  {
+   "id": "bats_scout_for_raids_by_darkness",
+   "nome_en": "Bats Scout for Raids by Darkness",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "aria",
+    "animale"
+   ],
+   "gittata": 2,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "danno",
+        "per": "dahan",
+        "n": 1,
+        "pezzi": [
+         "villaggio",
+         "citta"
+        ]
+       }
+      ],
+      [
+       {
+        "op": "paura",
+        "n": 1
+       },
+       {
+        "op": "raduna",
+        "pezzi": [
+         "dahan"
+        ],
+        "n": 2,
+        "fino": true
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/bats_scout_for_raids_by_darkness.jpg"
+  },
+  {
+   "id": "birds_cry_warning",
+   "nome_en": "Birds Cry Warning",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "aria",
+    "animale"
+   ],
+   "gittata": 3,
+   "da": "presenza",
+   "bersaglio": "dahan",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "speciale",
+        "id": "dahan_salute_piu2"
+       }
+      ],
+      [
+       {
+        "op": "spingi",
+        "pezzi": [
+         "dahan"
+        ],
+        "n": 3,
+        "fino": true
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/birds_cry_warning.jpg"
+  },
+  {
+   "id": "blood_draws_predators",
+   "nome_en": "Blood Draws Predators",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "acqua",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "sangue_predatori"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/blood_draws_predators.jpg"
+  },
+  {
+   "id": "call_to_guard",
+   "nome_en": "Call to Guard",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "aria",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "raduna",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 1,
+     "fino": true
+    },
+    {
+     "op": "se_presente",
+     "pezzo": "dahan",
+     "eff": [
+      {
+       "op": "scelta",
+       "opzioni": [
+        [
+         {
+          "op": "difesa",
+          "per": "dahan",
+          "n": 1
+         }
+        ],
+        [
+         {
+          "op": "speciale",
+          "id": "guardia"
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/call_to_guard.jpg"
+  },
+  {
+   "id": "carapaced_land",
+   "nome_en": "Carapaced Land",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "terra",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "difesa",
+     "n": 3
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "terra": 2
+     },
+     "eff": [
+      {
+       "op": "difesa",
+       "n": 3
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/carapaced_land.jpg"
+  },
+  {
+   "id": "desiccating_winds",
+   "nome_en": "Desiccating Winds",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": [
+    "montagna",
+    "deserto"
+   ],
+   "effetti": [
+    {
+     "op": "se_presente",
+     "pezzo": "terre_aride",
+     "eff": [
+      {
+       "op": "danno",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "terre_aride",
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/desiccating_winds.jpg"
+  },
+  {
+   "id": "dire_metamorphosis",
+   "nome_en": "Dire Metamorphosis",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "aria",
+    "terra",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "danno",
+     "n": 1
+    },
+    {
+     "op": "danno_dahan",
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "terre_aride",
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "bestia",
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "malattia",
+     "n": 1
+    },
+    {
+     "op": "discordia",
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "selvaggio",
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "flagello",
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/dire_metamorphosis.jpg"
+  },
+  {
+   "id": "domesticated_animals_go_berserk",
+   "nome_en": "Domesticated Animals Go Berserk",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "animale"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "edifici",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "difesa",
+     "n": 5
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "luna": 3
+     },
+     "eff": [
+      {
+       "op": "aggiungi",
+       "pezzo": "bestia",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/domesticated_animals_go_berserk.jpg"
+  },
+  {
+   "id": "dry_wood_explodes_in_smoldering_splinters",
+   "nome_en": "Dry Wood Explodes in Smoldering Splinters",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "pianta"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": [
+    "montagna",
+    "giungla",
+    "deserto"
+   ],
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 2
+    },
+    {
+     "op": "danno",
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/dry_wood_explodes_in_smoldering_splinters.jpg"
+  },
+  {
+   "id": "entrap_the_forces_of_corruption",
+   "nome_en": "Entrap the Forces of Corruption",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "terra",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "raduna",
+     "pezzi": [
+      "flagello"
+     ],
+     "n": 1,
+     "fino": true
+    },
+    {
+     "op": "speciale",
+     "id": "isola"
+    },
+    {
+     "op": "speciale",
+     "id": "no_cascata"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/entrap_the_forces_of_corruption.jpg"
+  },
+  {
+   "id": "favor_of_the_sun_and_star_lit_dark",
+   "nome_en": "Favor of the Sun and Star-Lit Dark",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "difesa",
+     "n": 4
+    },
+    {
+     "op": "spingi",
+     "pezzi": [
+      "flagello"
+     ],
+     "n": 1,
+     "fino": true
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 2
+     },
+     "eff": [
+      {
+       "op": "paura",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/favor_of_the_sun_and_star_lit_dark.jpg"
+  },
+  {
+   "id": "flow_downriver_blow_downwind",
+   "nome_en": "Flow Downriver, Blow Downwind",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "aria",
+    "acqua",
+    "pianta"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "spingi",
+     "pezzi": [
+      "flagello",
+      "villaggio",
+      "esploratore"
+     ],
+     "n": 1,
+     "fino": true
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/flow_downriver_blow_downwind.jpg"
+  },
+  {
+   "id": "gift_of_nature_s_connection",
+   "nome_en": "Gift of Nature's Connection",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "energia",
+        "n": 2
+       }
+      ],
+      [
+       {
+        "op": "elementi_scelti",
+        "n": 2
+       }
+      ]
+     ]
+    },
+    {
+     "op": "se_altro_spirito",
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "elemento_io"
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/gift_of_nature_s_connection.jpg"
+  },
+  {
+   "id": "gift_of_twinned_days",
+   "nome_en": "Gift of Twinned Days",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "altro_spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "giorni_gemelli"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/gift_of_twinned_days.jpg"
+  },
+  {
+   "id": "haunted_by_primal_memories",
+   "nome_en": "Haunted by Primal Memories",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "aria",
+    "terra"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "invasori",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "difesa",
+     "n": 3
+    },
+    {
+     "op": "se_presente",
+     "pezzo": "bestia",
+     "eff": [
+      {
+       "op": "paura",
+       "n": 2
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/haunted_by_primal_memories.jpg"
+  },
+  {
+   "id": "hazards_spread_across_the_island",
+   "nome_en": "Hazards Spread Across the Island",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "terra",
+    "pianta"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "pericoli_diffusi"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/hazards_spread_across_the_island.jpg"
+  },
+  {
+   "id": "like_calls_to_like",
+   "nome_en": "Like Calls to Like",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "acqua",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "se_presente",
+     "pezzo": "esploratore",
+     "eff": [
+      {
+       "op": "raduna",
+       "pezzi": [
+        "esploratore"
+       ],
+       "n": 1,
+       "fino": true
+      }
+     ]
+    },
+    {
+     "op": "se_presente",
+     "pezzo": "villaggio",
+     "eff": [
+      {
+       "op": "raduna",
+       "pezzi": [
+        "villaggio"
+       ],
+       "n": 1,
+       "fino": true
+      }
+     ]
+    },
+    {
+     "op": "se_presente",
+     "pezzo": "dahan",
+     "eff": [
+      {
+       "op": "raduna",
+       "pezzi": [
+        "dahan"
+       ],
+       "n": 1,
+       "fino": true
+      }
+     ]
+    },
+    {
+     "op": "se_presente",
+     "pezzo": "flagello",
+     "eff": [
+      {
+       "op": "raduna",
+       "pezzi": [
+        "flagello"
+       ],
+       "n": 1,
+       "fino": true
+      }
+     ]
+    },
+    {
+     "op": "se_presente",
+     "pezzo": "bestia",
+     "eff": [
+      {
+       "op": "raduna",
+       "pezzi": [
+        "bestia"
+       ],
+       "n": 1,
+       "fino": true
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/like_calls_to_like.jpg"
+  },
+  {
+   "id": "mesmerized_tranquility",
+   "nome_en": "Mesmerized Tranquility",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "acqua",
+    "terra",
+    "animale"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "isola"
+    },
+    {
+     "op": "speciale",
+     "id": "danno_meno_per_invasore"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/mesmerized_tranquility.jpg"
+  },
+  {
+   "id": "renewing_boon",
+   "nome_en": "Renewing Boon",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "terra",
+    "pianta"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "altro_spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "dono_rinnovamento"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/renewing_boon.jpg"
+  },
+  {
+   "id": "scream_disease_into_the_wind",
+   "nome_en": "Scream Disease into the Wind",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "aria",
+    "acqua",
+    "animale"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "altro_spirito",
+   "effetti": [
+    {
+     "op": "gittata_extra",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "urlo_malattia"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/scream_disease_into_the_wind.jpg"
+  },
+  {
+   "id": "sear_anger_into_the_wild_lands",
+   "nome_en": "Sear Anger into the Wild Lands",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "aggiungi",
+        "pezzo": "terre_aride",
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "se_presente",
+        "pezzo": "selvaggio",
+        "eff": [
+         {
+          "op": "se_invasori",
+          "eff": [
+           {
+            "op": "paura",
+            "n": 1
+           },
+           {
+            "op": "danno",
+            "n": 1
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/sear_anger_into_the_wild_lands.jpg"
+  },
+  {
+   "id": "set_them_on_an_ever_twisting_trail",
+   "nome_en": "Set Them on an Ever-Twisting Trail",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "aria",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "raduna",
+        "pezzi": [
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "spingi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ]
+     ]
+    },
+    {
+     "op": "speciale",
+     "id": "isola"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/set_them_on_an_ever_twisting_trail.jpg"
+  },
+  {
+   "id": "skies_herald_the_season_of_return",
+   "nome_en": "Skies Herald the Season of Return",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "ritorno_presenza"
+    },
+    {
+     "op": "raduna",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 2,
+     "fino": true
+    },
+    {
+     "op": "spingi",
+     "pezzi": [
+      "flagello"
+     ],
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/skies_herald_the_season_of_return.jpg"
+  },
+  {
+   "id": "strong_and_constant_currents",
+   "nome_en": "Strong and Constant Currents",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "acqua",
+    "terra"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "costiera",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "speciale",
+        "id": "correnti_spingi"
+       }
+      ],
+      [
+       {
+        "op": "speciale",
+        "id": "correnti_dahan"
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "acqua": 2
+     },
+     "invece": true,
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "correnti_spingi"
+      },
+      {
+       "op": "speciale",
+       "id": "correnti_dahan"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/strong_and_constant_currents.jpg"
+  },
+  {
+   "id": "sucking_ooze",
+   "nome_en": "Sucking Ooze",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "acqua",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": [
+    "deserto",
+    "palude"
+   ],
+   "effetti": [
+    {
+     "op": "se_invasori",
+     "eff": [
+      {
+       "op": "paura",
+       "n": 2
+      }
+     ]
+    },
+    {
+     "op": "speciale",
+     "id": "isola"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/sucking_ooze.jpg"
+  },
+  {
+   "id": "sunset_s_fire_flows_across_the_land",
+   "nome_en": "Sunset's Fire Flows Across the Land",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "luna",
+    "fuoco",
+    "acqua"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "danno",
+     "n": 1
+    },
+    {
+     "op": "paga",
+     "n": 1,
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "danno_adiacente",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/sunset_s_fire_flows_across_the_land.jpg"
+  },
+  {
+   "id": "territorial_strife",
+   "nome_en": "Territorial Strife",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "citta",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "danno",
+        "n": 3,
+        "pezzi": [
+         "esploratore",
+         "villaggio"
+        ]
+       }
+      ],
+      [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/territorial_strife.jpg"
+  },
+  {
+   "id": "terror_turns_to_madness",
+   "nome_en": "Terror Turns to Madness",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "aria",
+    "acqua"
+   ],
+   "gittata": 2,
+   "da": "presenza",
+   "bersaglio": "invasori",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "terrore_follia"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/terror_turns_to_madness.jpg"
+  },
+  {
+   "id": "the_shore_seethes_with_hatred",
+   "nome_en": "The Shore Seethes with Hatred",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "acqua",
+    "terra",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "costiera",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "terre_aride",
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "selvaggio",
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/the_shore_seethes_with_hatred.jpg"
+  },
+  {
+   "id": "thriving_chokefungus",
+   "nome_en": "Thriving Chokefungus",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "acqua",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": [
+    "giungla",
+    "palude"
+   ],
+   "effetti": [
+    {
+     "op": "aggiungi",
+     "pezzo": "malattia",
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "terre_aride",
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/thriving_chokefungus.jpg"
+  },
+  {
+   "id": "treacherous_waterways",
+   "nome_en": "Treacherous Waterways",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "acqua",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": [
+    "montagna",
+    "palude"
+   ],
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "aggiungi",
+        "pezzo": "selvaggio",
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "spingi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/treacherous_waterways.jpg"
+  },
+  {
+   "id": "unquenchable_flames",
+   "nome_en": "Unquenchable Flames",
+   "tipo": "minore",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "terra"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "danno",
+     "n": 1,
+     "pezzi": [
+      "villaggio",
+      "citta"
+     ]
+    },
+    {
+     "op": "speciale",
+     "id": "non_guariscono"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "fuoco": 2
+     },
+     "eff": [
+      {
+       "op": "aggiungi",
+       "pezzo": "terre_aride",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/unquenchable_flames.jpg"
+  },
+  {
+   "id": "weep_for_what_is_lost",
+   "nome_en": "Weep for What Is Lost",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "acqua",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "flagello",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "piangi_perduto"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/weep_for_what_is_lost.jpg"
+  },
+  {
+   "id": "angry_bears",
+   "nome_en": "Angry Bears",
+   "tipo": "maggiore",
+   "costo": 3,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "animale"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 2
+    },
+    {
+     "op": "danno",
+     "n": 2
+    },
+    {
+     "op": "se_presente",
+     "pezzo": "bestia",
+     "eff": [
+      {
+       "op": "danno",
+       "n": 2
+      },
+      {
+       "op": "spingi",
+       "pezzi": [
+        "bestia"
+       ],
+       "n": 1,
+       "fino": true
+      }
+     ],
+     "altrimenti": [
+      {
+       "op": "aggiungi",
+       "pezzo": "bestia",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "fuoco": 2,
+      "animale": 3
+     },
+     "eff": [
+      {
+       "op": "paura",
+       "n": 1
+      },
+      {
+       "op": "speciale",
+       "id": "orsi_adiacente"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/angry_bears.jpg"
+  },
+  {
+   "id": "bargains_of_power_and_protection",
+   "nome_en": "Bargains of Power and Protection",
+   "tipo": "maggiore",
+   "costo": 2,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "acqua",
+    "terra"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "dahan",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "patti_potere"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 3,
+      "acqua": 2,
+      "terra": 2
+     },
+     "invece": true,
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "patti_potere",
+       "traccia": true
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/bargains_of_power_and_protection.jpg"
+  },
+  {
+   "id": "draw_towards_a_consuming_void",
+   "nome_en": "Draw Towards a Consuming Void",
+   "tipo": "maggiore",
+   "costo": 8,
+   "velocita": "lenta",
+   "elementi": [],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "vuoto_divorante"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/draw_towards_a_consuming_void.jpg"
+  },
+  {
+   "id": "dream_of_the_untouched_land",
+   "nome_en": "Dream of the Untouched Land",
+   "tipo": "maggiore",
+   "costo": 6,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "acqua",
+    "terra",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "rimuovi",
+     "pezzi": [
+      "flagello"
+     ],
+     "n": 3
+    },
+    {
+     "op": "speciale",
+     "id": "rimuovi_salute",
+     "n": 3
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/dream_of_the_untouched_land.jpg"
+  },
+  {
+   "id": "focus_the_land_s_anguish",
+   "nome_en": "Focus the Land's Anguish",
+   "tipo": "maggiore",
+   "costo": 5,
+   "velocita": "lenta",
+   "elementi": [
+    "sole"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "raduna",
+     "pezzi": [
+      "flagello"
+     ],
+     "n": 5,
+     "fino": true
+    },
+    {
+     "op": "speciale",
+     "id": "angoscia"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 3
+     },
+     "invece": true,
+     "eff": [
+      {
+       "op": "raduna",
+       "pezzi": [
+        "flagello"
+       ],
+       "n": 5,
+       "fino": true
+      },
+      {
+       "op": "speciale",
+       "id": "angoscia",
+       "n": 2
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/focus_the_land_s_anguish.jpg"
+  },
+  {
+   "id": "forests_of_living_obsidian",
+   "nome_en": "Forests of Living Obsidian",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "terra",
+    "pianta"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "ossidiana"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 2,
+      "fuoco": 3,
+      "terra": 3
+     },
+     "eff": [
+      {
+       "op": "ripeti"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/forests_of_living_obsidian.jpg"
+  },
+  {
+   "id": "infestation_of_venomous_spiders",
+   "nome_en": "Infestation of Venomous Spiders",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "veloce",
+   "elementi": [
+    "aria",
+    "terra",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "invasori",
+   "effetti": [
+    {
+     "op": "aggiungi",
+     "pezzo": "bestia",
+     "n": 1
+    },
+    {
+     "op": "raduna",
+     "pezzi": [
+      "bestia"
+     ],
+     "n": 1,
+     "fino": true
+    },
+    {
+     "op": "speciale",
+     "id": "ragni"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "aria": 2,
+      "terra": 2,
+      "animale": 3
+     },
+     "eff": [
+      {
+       "op": "danno",
+       "n": 4
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/infestation_of_venomous_spiders.jpg"
+  },
+  {
+   "id": "irresistible_call",
+   "nome_en": "Irresistible Call",
+   "tipo": "maggiore",
+   "costo": 6,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "aria",
+    "pianta"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "interna",
+   "effetti": [
+    {
+     "op": "raduna",
+     "pezzi": [
+      "villaggio"
+     ],
+     "n": 5,
+     "fino": true
+    },
+    {
+     "op": "raduna",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 5,
+     "fino": true
+    },
+    {
+     "op": "raduna",
+     "pezzi": [
+      "bestia"
+     ],
+     "n": 5,
+     "fino": true
+    },
+    {
+     "op": "raduna",
+     "pezzi": [
+      "esploratore"
+     ],
+     "n": 15,
+     "fino": true
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 2,
+      "aria": 3,
+      "pianta": 2
+     },
+     "eff": [
+      {
+       "op": "salta_azioni_invasori"
+      },
+      {
+       "op": "speciale",
+       "id": "isola"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/irresistible_call.jpg"
+  },
+  {
+   "id": "melt_earth_into_quicksand",
+   "nome_en": "Melt Earth into Quicksand",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "acqua",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": [
+    "deserto",
+    "palude"
+   ],
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "danno",
+     "n": 2
+    },
+    {
+     "op": "speciale",
+     "id": "isola"
+    },
+    {
+     "op": "speciale",
+     "id": "sabbie_mobili"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "luna": 2,
+      "acqua": 4,
+      "terra": 2
+     },
+     "eff": [
+      {
+       "op": "danno",
+       "n": 4
+      },
+      {
+       "op": "aggiungi",
+       "pezzo": "terre_aride",
+       "n": 1
+      },
+      {
+       "op": "aggiungi",
+       "pezzo": "selvaggio",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/melt_earth_into_quicksand.jpg"
+  },
+  {
+   "id": "settle_into_hunting_grounds",
+   "nome_en": "Settle into Hunting-Grounds",
+   "tipo": "maggiore",
+   "costo": 3,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "pianta",
+    "animale"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "io",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "terreno_di_caccia"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "pianta": 2,
+      "animale": 3
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "caccia_extra"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/settle_into_hunting_grounds.jpg"
+  },
+  {
+   "id": "sleep_and_never_waken",
+   "nome_en": "Sleep and Never Waken",
+   "tipo": "maggiore",
+   "costo": 3,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "aria",
+    "terra",
+    "animale"
+   ],
+   "gittata": 2,
+   "da": "presenza_deserto",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "salta_azioni_invasori"
+    },
+    {
+     "op": "speciale",
+     "id": "sonno_eterno",
+     "n": 2
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "luna": 3,
+      "aria": 2,
+      "animale": 2
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "sonno_eterno_ovunque",
+       "n": 6
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/sleep_and_never_waken.jpg"
+  },
+  {
+   "id": "spill_bitterness_into_the_earth",
+   "nome_en": "Spill Bitterness into the Earth",
+   "tipo": "maggiore",
+   "costo": 5,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "acqua",
+    "terra"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "danno",
+     "n": 6
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "terre_aride",
+     "n": 2
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "flagello",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "amarezza_adiacenti"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "fuoco": 3,
+      "acqua": 3
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "danno_ciascuno_adiacenti",
+       "n": 3
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/spill_bitterness_into_the_earth.jpg"
+  },
+  {
+   "id": "storm_swath",
+   "nome_en": "Storm-Swath",
+   "tipo": "maggiore",
+   "costo": 3,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "acqua"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 2
+    },
+    {
+     "op": "danno_ciascuno",
+     "pezzi": [
+      "citta",
+      "villaggio",
+      "esploratore"
+     ],
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "danno_origine"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "fuoco": 2,
+      "aria": 3,
+      "acqua": 2
+     },
+     "eff": [
+      {
+       "op": "paura",
+       "n": 1
+      },
+      {
+       "op": "distruggi",
+       "pezzi": [
+        "villaggio"
+       ],
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/storm_swath.jpg"
+  },
+  {
+   "id": "the_wounded_wild_turns_on_its_assailants",
+   "nome_en": "The Wounded Wild Turns on Its Assailants",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "flagello",
+   "effetti": [
+    {
+     "op": "aggiungi",
+     "pezzo": "terre_aride",
+     "n": 2
+    },
+    {
+     "op": "raduna",
+     "pezzi": [
+      "bestia"
+     ],
+     "n": 2,
+     "fino": true
+    },
+    {
+     "op": "speciale",
+     "id": "ferita_selvaggia"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "fuoco": 2,
+      "pianta": 3,
+      "animale": 2
+     },
+     "eff": [
+      {
+       "op": "paura_per_distrutti",
+       "pezzi": [
+        "citta",
+        "villaggio",
+        "esploratore"
+       ],
+       "max": 4
+      },
+      {
+       "op": "paura_per_distrutti",
+       "pezzi": [
+        "citta",
+        "villaggio",
+        "esploratore"
+       ],
+       "max": 4
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/the_wounded_wild_turns_on_its_assailants.jpg"
+  },
+  {
+   "id": "thickets_erupt_with_every_touch_of_breeze",
+   "nome_en": "Thickets Erupt with Every Touch of Breeze",
+   "tipo": "maggiore",
+   "costo": 3,
+   "velocita": "veloce",
+   "elementi": [
+    "aria",
+    "pianta"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "interna",
+   "effetti": [
+    {
+     "op": "danno",
+     "n": 2
+    },
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "aggiungi",
+        "pezzo": "selvaggio",
+        "n": 3
+       }
+      ],
+      [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "flagello"
+        ],
+        "n": 1
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "pianta": 3
+     },
+     "eff": [
+      {
+       "op": "paura",
+       "n": 1
+      },
+      {
+       "op": "danno",
+       "n": 2
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/thickets_erupt_with_every_touch_of_breeze.jpg"
+  },
+  {
+   "id": "transform_to_a_murderous_darkness",
+   "nome_en": "Transform to a Murderous Darkness",
+   "tipo": "maggiore",
+   "costo": 6,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "aria",
+    "acqua",
+    "pianta"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "oscurita_assassina"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "luna": 3,
+      "fuoco": 2,
+      "aria": 2
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "danno_adiacente",
+       "n": 1
+      },
+      {
+       "op": "speciale",
+       "id": "danno_adiacente",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/transform_to_a_murderous_darkness.jpg"
+  },
+  {
+   "id": "trees_radiate_celestial_brilliance",
+   "nome_en": "Trees Radiate Celestial Brilliance",
+   "tipo": "maggiore",
+   "costo": 3,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "giungla_o_senza_flagello",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 3
+    },
+    {
+     "op": "difesa",
+     "n": 6
+    },
+    {
+     "op": "speciale",
+     "id": "salta_costruzione"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 3,
+      "luna": 2,
+      "pianta": 2
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "danno_per_sole"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/trees_radiate_celestial_brilliance.jpg"
+  },
+  {
+   "id": "unleash_a_torrent_of_the_self_s_own_essence",
+   "nome_en": "Unleash a Torrent of the Self's Own Essence",
+   "tipo": "maggiore",
+   "costo": 2,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "fuoco",
+    "acqua"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "io",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "energia_io",
+        "n": 4
+       }
+      ],
+      [
+       {
+        "op": "speciale",
+        "id": "torrente"
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 2,
+      "fuoco": 3
+     },
+     "invece": true,
+     "eff": [
+      {
+       "op": "energia_io",
+       "n": 4
+      },
+      {
+       "op": "speciale",
+       "id": "torrente"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/unleash_a_torrent_of_the_self_s_own_essence.jpg"
+  },
+  {
+   "id": "utter_a_curse_of_dread_and_bone",
+   "nome_en": "Utter a Curse of Dread and Bone",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "maledizione"
+    },
+    {
+     "op": "paura",
+     "n": 2
+    },
+    {
+     "op": "danno",
+     "n": 1
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "luna": 3,
+      "animale": 2
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "maledizione"
+      },
+      {
+       "op": "speciale",
+       "id": "danno_adiacente",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/utter_a_curse_of_dread_and_bone.jpg"
+  },
+  {
+   "id": "vanish_softly_away_forgotten_by_all",
+   "nome_en": "Vanish Softly Away, Forgotten by All",
+   "tipo": "maggiore",
+   "costo": 3,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "aria"
+   ],
+   "gittata": 2,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "citta",
+         "villaggio",
+         "esploratore"
+        ],
+        "n": 1
+       },
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "villaggio",
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "speciale",
+        "id": "rimuovi_danneggiati"
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "luna": 3,
+      "aria": 3
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "svanisci_ovunque"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/vanish_softly_away_forgotten_by_all.jpg"
+  },
+  {
+   "id": "voice_of_command",
+   "nome_en": "Voice of Command",
+   "tipo": "maggiore",
+   "costo": 3,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "aria"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "dahan",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "voce_comando"
+    },
+    {
+     "op": "difesa",
+     "n": 2
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 3,
+      "aria": 2
+     },
+     "prima": true,
+     "eff": [
+      {
+       "op": "raduna",
+       "pezzi": [
+        "esploratore",
+        "villaggio",
+        "dahan"
+       ],
+       "n": 2,
+       "fino": true
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/voice_of_command.jpg"
+  },
+  {
+   "id": "walls_of_rock_and_thorn",
+   "nome_en": "Walls of Rock and Thorn",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "terra",
+    "pianta"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": [
+    "montagna",
+    "giungla"
+   ],
+   "effetti": [
+    {
+     "op": "danno",
+     "n": 2
+    },
+    {
+     "op": "difesa",
+     "n": 8
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "selvaggio",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "isola"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "terra": 2,
+      "pianta": 2
+     },
+     "eff": [
+      {
+       "op": "danno",
+       "n": 2
+      },
+      {
+       "op": "difesa",
+       "n": 2
+      },
+      {
+       "op": "aggiungi",
+       "pezzo": "terre_aride",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/walls_of_rock_and_thorn.jpg"
+  },
+  {
+   "id": "weave_together_the_fabric_of_place",
+   "nome_en": "Weave Together the Fabric of Place",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "aria",
+    "acqua",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "intreccia_luoghi"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "aria": 4
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "isola"
+      },
+      {
+       "op": "se_invasori",
+       "eff": [
+        {
+         "op": "paura",
+         "n": 2
+        },
+        {
+         "op": "rimuovi",
+         "pezzi": [
+          "citta",
+          "villaggio",
+          "esploratore"
+         ],
+         "n": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/weave_together_the_fabric_of_place.jpg"
+  }
+ ],
+ "paura": [
+  {
+   "id": "beset_by_many_troubles",
+   "nome_en": "Beset by Many Troubles",
+   "livelli": [
+    [
+     {
+      "op": "difesa_terre",
+      "filtro": "con_segnalini_je",
+      "n": 3
+     }
+    ],
+    [
+     {
+      "op": "difesa_terre",
+      "filtro": "segnalini_je_o_vicini_3",
+      "n": 5
+     }
+    ],
+    [
+     {
+      "op": "difesa_per_segnalini",
+      "n": 3
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/je/beset_by_many_troubles.jpg"
+  },
+  {
+   "id": "dahan_reclaim_fishing_grounds",
+   "nome_en": "Dahan Reclaim Fishing Grounds",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "costiera_con_dahan",
+      "eff": [
+       {
+        "op": "danno",
+        "per": "dahan",
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "costiera",
+      "eff": [
+       {
+        "op": "raduna",
+        "pezzi": [
+         "dahan"
+        ],
+        "n": 1,
+        "fino": true
+       },
+       {
+        "op": "danno",
+        "per": "dahan",
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "costiera",
+      "eff": [
+       {
+        "op": "raduna",
+        "pezzi": [
+         "dahan"
+        ],
+        "n": 1,
+        "fino": true
+       },
+       {
+        "op": "danno",
+        "per": "dahan",
+        "n": 2
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/je/dahan_reclaim_fishing_grounds.jpg"
+  },
+  {
+   "id": "flee_from_dangerous_lands",
+   "nome_en": "Flee from Dangerous Lands",
+   "livelli": [
+    [
+     {
+      "op": "per_plancia",
+      "filtro": "pericolo_je",
+      "eff": [
+       {
+        "op": "spingi",
+        "pezzi": [
+         "villaggio",
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_plancia",
+      "filtro": "pericolo_je",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "villaggio",
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_plancia",
+      "filtro": "pericolo_je",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "citta",
+         "villaggio",
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/je/flee_from_dangerous_lands.jpg"
+  },
+  {
+   "id": "nerves_fray",
+   "nome_en": "Nerves Fray",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "non_devasta",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "non_devasta",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 2
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "non_devasta",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 2
+       },
+       {
+        "op": "paura",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/je/nerves_fray.jpg"
+  },
+  {
+   "id": "sense_of_dread",
+   "nome_en": "Sense of Dread",
+   "livelli": [
+    [
+     {
+      "op": "per_plancia",
+      "filtro": "devasta_inv",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_plancia",
+      "filtro": "devasta_inv",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "villaggio",
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_plancia",
+      "filtro": "devasta_inv",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "citta",
+         "villaggio",
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/je/sense_of_dread.jpg"
+  },
+  {
+   "id": "theological_strife",
+   "nome_en": "Theological Strife",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_presenza",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_presenza",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "op": "energia_per_luogo_sacro_con_invasori"
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_presenza",
+      "eff": [
+       {
+        "op": "discordia",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "op": "discordia_infligge_ovunque"
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/je/theological_strife.jpg"
+  }
+ ],
+ "italiano": {
+  "bats_scout_for_raids_by_darkness": {
+   "titolo": "I Pipistrelli Esplorano per le Razzie dell'Oscurità"
+  },
+  "birds_cry_warning": {
+   "titolo": "Gli Uccelli Lanciano l'Allarme"
+  },
+  "blood_draws_predators": {
+   "titolo": "Il Sangue Attira i Predatori"
+  },
+  "call_to_guard": {
+   "titolo": "Chiamata alla Guardia"
+  },
+  "carapaced_land": {
+   "titolo": "Terra Corazzata"
+  },
+  "desiccating_winds": {
+   "titolo": "Venti Disseccanti"
+  },
+  "dire_metamorphosis": {
+   "titolo": "Metamorfosi Terribile"
+  },
+  "domesticated_animals_go_berserk": {
+   "titolo": "Gli Animali Domestici Impazziscono"
+  },
+  "dry_wood_explodes_in_smoldering_splinters": {
+   "titolo": "Il Legno Secco Esplode in Schegge Ardenti"
+  },
+  "entrap_the_forces_of_corruption": {
+   "titolo": "Intrappolare le Forze della Corruzione"
+  },
+  "favor_of_the_sun_and_star_lit_dark": {
+   "titolo": "Favore del Sole e del Buio Stellato"
+  },
+  "flow_downriver_blow_downwind": {
+   "titolo": "Scorri col Fiume, Soffia col Vento"
+  },
+  "gift_of_nature_s_connection": {
+   "titolo": "Dono del Legame con la Natura"
+  },
+  "gift_of_twinned_days": {
+   "titolo": "Dono dei Giorni Gemelli"
+  },
+  "haunted_by_primal_memories": {
+   "titolo": "Perseguitati da Ricordi Primordiali"
+  },
+  "hazards_spread_across_the_island": {
+   "titolo": "I Pericoli si Diffondono sull'Isola"
+  },
+  "like_calls_to_like": {
+   "titolo": "Il Simile Richiama il Simile"
+  },
+  "mesmerized_tranquility": {
+   "titolo": "Quiete Ipnotica"
+  },
+  "renewing_boon": {
+   "titolo": "Dono Rigenerante"
+  },
+  "scream_disease_into_the_wind": {
+   "titolo": "Urlare la Malattia nel Vento"
+  },
+  "sear_anger_into_the_wild_lands": {
+   "titolo": "Imprimere la Rabbia nelle Terre Selvagge"
+  },
+  "set_them_on_an_ever_twisting_trail": {
+   "titolo": "Su un Sentiero che Non Smette di Girare"
+  },
+  "skies_herald_the_season_of_return": {
+   "titolo": "I Cieli Annunciano la Stagione del Ritorno"
+  },
+  "strong_and_constant_currents": {
+   "titolo": "Correnti Forti e Costanti"
+  },
+  "sucking_ooze": {
+   "titolo": "Fanghiglia che Risucchia"
+  },
+  "sunset_s_fire_flows_across_the_land": {
+   "titolo": "Il Fuoco del Tramonto Scorre sulla Terra"
+  },
+  "territorial_strife": {
+   "titolo": "Contese Territoriali"
+  },
+  "terror_turns_to_madness": {
+   "titolo": "Il Terrore Diventa Follia"
+  },
+  "the_shore_seethes_with_hatred": {
+   "titolo": "La Riva Ribolle d'Odio"
+  },
+  "thriving_chokefungus": {
+   "titolo": "Fungo Soffocante Rigoglioso"
+  },
+  "treacherous_waterways": {
+   "titolo": "Corsi d'Acqua Insidiosi"
+  },
+  "unquenchable_flames": {
+   "titolo": "Fiamme Inestinguibili"
+  },
+  "weep_for_what_is_lost": {
+   "titolo": "Piangere Ciò che è Perduto"
+  },
+  "angry_bears": {
+   "titolo": "Orsi Furiosi"
+  },
+  "bargains_of_power_and_protection": {
+   "titolo": "Patti di Potere e Protezione"
+  },
+  "draw_towards_a_consuming_void": {
+   "titolo": "Attirare verso un Vuoto Divorante"
+  },
+  "dream_of_the_untouched_land": {
+   "titolo": "Sogno della Terra Incontaminata"
+  },
+  "focus_the_land_s_anguish": {
+   "titolo": "Concentrare l'Angoscia della Terra"
+  },
+  "forests_of_living_obsidian": {
+   "titolo": "Foreste di Ossidiana Vivente"
+  },
+  "infestation_of_venomous_spiders": {
+   "titolo": "Infestazione di Ragni Velenosi"
+  },
+  "irresistible_call": {
+   "titolo": "Richiamo Irresistibile"
+  },
+  "melt_earth_into_quicksand": {
+   "titolo": "Sciogliere la Terra in Sabbie Mobili"
+  },
+  "settle_into_hunting_grounds": {
+   "titolo": "Stabilirsi in Terreni di Caccia"
+  },
+  "sleep_and_never_waken": {
+   "titolo": "Dormi e Non Svegliarti Più"
+  },
+  "spill_bitterness_into_the_earth": {
+   "titolo": "Versare Amarezza nella Terra"
+  },
+  "storm_swath": {
+   "titolo": "Scia di Tempesta"
+  },
+  "the_wounded_wild_turns_on_its_assailants": {
+   "titolo": "La Natura Ferita si Rivolta contro gli Aggressori"
+  },
+  "thickets_erupt_with_every_touch_of_breeze": {
+   "titolo": "Rovi che Esplodono a Ogni Soffio di Brezza"
+  },
+  "transform_to_a_murderous_darkness": {
+   "titolo": "Trasformarsi in un'Oscurità Assassina"
+  },
+  "trees_radiate_celestial_brilliance": {
+   "titolo": "Gli Alberi Irradiano uno Splendore Celeste"
+  },
+  "unleash_a_torrent_of_the_self_s_own_essence": {
+   "titolo": "Scatenare un Torrente della Propria Essenza"
+  },
+  "utter_a_curse_of_dread_and_bone": {
+   "titolo": "Pronunciare una Maledizione di Terrore e Ossa"
+  },
+  "vanish_softly_away_forgotten_by_all": {
+   "titolo": "Svanire Piano, Dimenticati da Tutti"
+  },
+  "voice_of_command": {
+   "titolo": "Voce di Comando"
+  },
+  "walls_of_rock_and_thorn": {
+   "titolo": "Mura di Roccia e Spine"
+  },
+  "weave_together_the_fabric_of_place": {
+   "titolo": "Intrecciare il Tessuto dei Luoghi"
+  },
+  "beset_by_many_troubles": {
+   "titolo": "Assediati da Molti Guai"
+  },
+  "dahan_reclaim_fishing_grounds": {
+   "titolo": "I Dahan Riprendono le Zone di Pesca"
+  },
+  "flee_from_dangerous_lands": {
+   "titolo": "Fuggire dalle Terre Pericolose"
+  },
+  "nerves_fray": {
+   "titolo": "Nervi a Fior di Pelle"
+  },
+  "sense_of_dread": {
+   "titolo": "Senso di Terrore"
+  },
+  "theological_strife": {
+   "titolo": "Contese Teologiche"
+  }
+ }
+}

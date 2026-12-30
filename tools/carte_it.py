@@ -43,6 +43,8 @@ RITAGLI = {
     "mal": ("bc/quarantine.jpg", 257, 519, 34, 34),
     "dis": ("bc/unrest.jpg", 367, 262, 41, 36, True),
     "sel": ("bc/pyroclastic_flow.jpg", 472, 803, 44, 30, True),
+    # Jagged Earth: Terre Aride
+    "ari": ("je/desiccating_winds.jpg", 384, 697, 49, 38),
 }
 
 BERSAGLIO_TESTO = {
@@ -54,6 +56,7 @@ BERSAGLIO_TESTO = {
     "senza_invasori": ("INVASORI", 450, 606),
     "interna": ("INTERNA", 450, 606),
     "costiera_o_palude": ("COSTIERA O", 432, 560),
+    "io": ("TE STESSO", 448, 606),
 }
 
 # carte con un bersaglio scritto in modo particolare
@@ -436,7 +439,7 @@ def rendi_paura(carta, it, uscita):
     m[38:118, 50:590] = bgr[38:118, 50:590].min(axis=2) > 175
     for a, b in ZONE_PAURA:
         lum = cv2.cvtColor(bgr[a:b, 50:590], cv2.COLOR_BGR2GRAY)
-        m[a:b, 50:590] = lum < 135
+        m[a:b, 30:612] = bgr[a:b, 30:612].mean(axis=2) < 135
     bgr = cancella(bgr, m, 6)
     img = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)).convert("RGBA")
     for dim in range(42, 22, -1):
@@ -513,6 +516,26 @@ def main():
         it = dict(testi_ff["paura"][c["id"]])
         it["titolo"] = ff["italiano"][c["id"]]["titolo"]
         rendi_paura(c, it, os.path.join(RADICE, "assets", "carte_it", "ff", c["id"] + ".jpg"))
+        print("ok", c["id"])
+
+    # Jagged Earth: stessa procedura, testi in tools/je
+    je = json.load(open(os.path.join(RADICE, "dati", "je.json")))
+    testi_je = json.load(open(os.path.join(RADICE, "tools", "je", "testi_it.json")))
+    bande_je = json.load(open(os.path.join(RADICE, "tools", "je", "bande_je.json")))
+    for c in je["poteri"]:
+        if scelte and c["id"] not in scelte:
+            continue
+        it = dict(testi_je["carte"][c["id"]])
+        it["titolo"] = je["italiano"][c["id"]]["titolo"]
+        it["_banda"] = bande_je.get(c["id"])
+        rendi(c, it, os.path.join(RADICE, "assets", "carte_it", "je", c["id"] + ".jpg"))
+        print("ok", c["id"])
+    for c in je["paura"]:
+        if scelte and c["id"] not in scelte:
+            continue
+        it = dict(testi_je["paura"][c["id"]])
+        it["titolo"] = je["italiano"][c["id"]]["titolo"]
+        rendi_paura(c, it, os.path.join(RADICE, "assets", "carte_it", "je", c["id"] + ".jpg"))
         print("ok", c["id"])
 
 if __name__ == "__main__":

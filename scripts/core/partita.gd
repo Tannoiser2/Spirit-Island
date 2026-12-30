@@ -443,7 +443,9 @@ func turno() -> void:
 		if scenario == "dimenticati" and Reliquie.attiva(st, 3, "spiriti") and not st.spiriti[sid].get("ha_recuperato", false):
 			bonus += 2
 		st.spiriti[sid]["ha_recuperato"] = false
-		m.energia(sid, st.energia_per_turno(sid) + bonus)
+		# Patti di Potere e Protezione: 1 Energia in meno a turno per ogni patto
+		bonus -= int(st.spiriti[sid].get("patti", 0))
+		m.energia(sid, maxi(0, st.energia_per_turno(sid) + bonus))
 	# Invocazione Elementale: segnalini Elemento sugli spigoli
 	if scenario == "invocazione":
 		await ScenariFF.invocazione_spiriti(self)
@@ -1175,6 +1177,8 @@ func _filtro_bersaglio(k: String, b) -> bool:
 		"bestie": return st.conta(k, "bestia") > 0
 		"citta": return st.conta(k, "citta") > 0
 		"flagello_e_invasori": return st.conta(k, "flagello") > 0 and st.ha_invasori(k)
+		"edifici": return st.conta_tipi(k, ["villaggio", "citta"]) > 0
+		"giungla_o_senza_flagello": return t["terreno"] == "giungla" or st.conta(k, "flagello") == 0
 	return true
 
 
@@ -1184,6 +1188,7 @@ func _fase_invasori() -> void:
 	var st := s()
 	m.fase("invasori")
 	st.paura_risolta_fase = false
+	_difesa_patti()
 	await _effetti_isola_flagellata()
 	if _controlla_fine():
 		return
@@ -1286,6 +1291,19 @@ func _fase_invasori() -> void:
 	aggiornata.emit()
 
 
+## Patti di Potere e Protezione: ogni Dahan entro 1 dalla Presenza dello Spirito dà Difesa 1 nella sua terra.
+func _difesa_patti() -> void:
+	var st := s()
+	for sid in st.ordine_spiriti:
+		var patti := int(st.spiriti[sid].get("patti", 0))
+		if patti == 0:
+			continue
+		var vicine := st.entro(st.terre_con_presenza(sid), 1)
+		for k in vicine:
+			if not st.e_oceano(k) and st.conta(k, "dahan") > 0:
+				m.difendi(k, st.conta(k, "dahan") * patti)
+
+
 ## Rituali del Terrore: terre dove il Rituale si può celebrare adesso.
 ## Carte Flagello con effetto all'inizio di ogni Fase degli Invasori.
 func _effetti_isola_flagellata() -> void:
@@ -1310,6 +1328,29 @@ func _effetti_isola_flagellata() -> void:
 				m.messaggio("carta_dimenticata", {"spirito": sid, "carta": c})
 			else:
 				await _distruggi_presenza_scelta(sid, "La Memoria Svanisce in Polvere: distruggi 1 tua Presenza")
+	elif st.carta_flagello == "power_corrodes_the_spirit":
+		# chi ha 3+ carte Potere in gioco, o una da 4+ Energia, distrugge 1 Presenza
+		for sid in st.ordine_spiriti:
+			var g: Array = st.spiriti[sid]["giocate"]
+			if g.size() >= 3 or g.any(func(c): return int(Dati.poteri[c]["costo"]) >= 4):
+				await _distruggi_presenza_scelta(sid, "Il Potere Corrode lo Spirito: distruggi 1 tua Presenza")
+	elif st.carta_flagello == "untended_land_crumbles":
+		# su ogni plancia 1 Flagello vicino al Flagello, a meno che gli Spiriti paghino 3 Energia
+		for lettera in lettere:
+			var cand: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and st.terre[k]["adiacenti"].any(func(a): return st.conta(a, "flagello") > 0))
+			if cand.is_empty():
+				continue
+			var ricco := ""
+			for sid in st.ordine_spiriti:
+				if int(st.spiriti[sid]["energia"]) >= 5 and (ricco == "" or int(st.spiriti[sid]["energia"]) > int(st.spiriti[ricco]["energia"])):
+					ricco = sid
+			if ricco != "":
+				m.energia(ricco, -3)
+				continue
+			cand.sort_custom(func(a, b): return st.conta(a, "presenza") < st.conta(b, "presenza"))
+			m.aggiungi_flagello(cand[0])
+			if st.sconfitta != "":
+				return
 
 
 func _distruggi_presenza_scelta(sid: String, testo: String) -> void:
@@ -1755,6 +1796,17 @@ func _terre_filtro(filtro: String) -> Array:
 				ok = st.ha_invasori(k) and ([k] + st.terre[k]["adiacenti"]).any(func(a): return st.conta(a, "bestia") > 0)
 			"interna_con_esploratori": ok = not st.terre[k]["costiera"] and st.conta(k, "esploratore") > 0
 			"interna_con_invasori": ok = not st.terre[k]["costiera"] and st.ha_invasori(k)
+			# Jagged Earth
+			"con_segnalini_je": ok = _segnalini_je(k) > 0
+			"segnalini_je_o_vicini_3":
+				var vic := 0
+				for a in st.terre[k]["adiacenti"]:
+					vic += _segnalini_je(a)
+				ok = _segnalini_je(k) > 0 or vic >= 3
+			"costiera_con_dahan": ok = st.terre[k]["costiera"] and st.conta(k, "dahan") > 0
+			"pericolo_je": ok = st.conta_tipi(k, ["villaggio", "esploratore"]) > 0 and (st.conta(k, "terre_aride") + st.conta(k, "selvaggio") + st.conta(k, "dahan") > 0)
+			"non_devasta": ok = st.ha_invasori(k) and not _corrisponde_terreno(k, terreni_carta(st.slot_devasta) if st.slot_devasta != "" else [])
+			"devasta_inv": ok = st.ha_invasori(k) and st.slot_devasta != "" and _corrisponde_terreno(k, terreni_carta(st.slot_devasta))
 			# Feather & Flame
 			"esploratori_2": ok = st.conta(k, "esploratore") >= 2
 			"dahan_2_esp_vil": ok = st.conta(k, "dahan") >= 2 and st.conta_tipi(k, ["esploratore", "villaggio"]) > 0
@@ -1772,6 +1824,12 @@ func _terre_filtro(filtro: String) -> Array:
 		if ok:
 			r.append(k)
 	return r
+
+
+## Segnalini di Jagged Earth e Branch & Claw in una terra: Terre Aride, Bestie, Malattia, Terre Selvagge, Discordia.
+func _segnalini_je(k: String) -> int:
+	var st := s()
+	return st.conta(k, "terre_aride") + st.conta(k, "bestia") + st.conta(k, "malattia") + st.conta(k, "selvaggio") + st.conta_discordia(k)
 
 
 func _qualcuno(f: Callable) -> bool:
@@ -1843,6 +1901,19 @@ func _paura_op(op: Dictionary) -> void:
 			st.salta_prossima[op["azione"]] = true
 		"malattia_non_fonte":
 			st.salta_prossima["malattia_non_fonte"] = true
+		# Jagged Earth
+		"difesa_per_segnalini":
+			# ogni segnalino dà Difesa nella sua terra e in quelle adiacenti
+			var dif := {}
+			for k in st.terre_di_gioco():
+				var n := _segnalini_je(k)
+				if n == 0:
+					continue
+				for a in [k] + st.terre[k]["adiacenti"]:
+					if not st.e_oceano(a):
+						dif[a] = int(dif.get(a, 0)) + n * int(op.get("n", 3))
+			for a in dif:
+				m.difendi(a, dif[a])
 		# Feather & Flame
 		"edifici_deboli":
 			# Città e Villaggi fanno meno Danno in Devastazione e gli Invasori non guariscono a fine turno
