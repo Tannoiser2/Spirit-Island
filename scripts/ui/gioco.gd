@@ -732,6 +732,17 @@ const NOMI_FLAGELLO := {
 	"disintegrating_ecosystem": "Ecosistema in Disfacimento", "aid_from_lesser_spirits": "Aiuto dagli Spiriti Minori",
 	"erosion_of_will": "Erosione della Volontà", "a_pall_upon_the_land": "Un Velo Funebre sulla Terra",
 }
+## Cosa succede quando l'Isola diventa Flagellata (carta Flagello girata).
+const TESTI_FLAGELLO := {
+	"downward_spiral": "All'inizio di ogni fase degli Invasori ogni Spirito distrugge 1 sua Presenza.",
+	"memory_fades_to_dust": "All'inizio di ogni fase degli Invasori ogni Spirito Dimentica un Potere oppure distrugge 1 sua Presenza.",
+	"back_against_the_wall": "Con le spalle al muro gli Spiriti reagiscono: ogni turno +1 Energia e +1 carta giocabile.",
+	"promising_farmlands": "Subito, su ogni plancia: 1 Villaggio e 1 Città in una terra interna senza Villaggi né Città.",
+	"disintegrating_ecosystem": "Subito, su ogni plancia: distruggi 1 Bestia, poi aggiungi 1 Flagello in una terra con Villaggi o Città.",
+	"aid_from_lesser_spirits": "Gli Spiriti Minori accorrono: ogni Spirito riceve un Potere Minore che può usare ogni turno senza costo.",
+	"erosion_of_will": "Subito: 2 Paura per giocatore; ogni Spirito distrugge 1 Presenza e perde 1 Energia.",
+	"a_pall_upon_the_land": "Subito, su ogni plancia: distruggi 1 Presenza e rimuovi 1 Città.",
+}
 const NOMI_AVVERSARI := {"": "Nessuno", "prussia": "Brandeburgo-Prussia", "inghilterra": "Inghilterra", "svezia": "Svezia",
 	"francia": "Francia"}
 const NOMI_SCENARI := {"": "Nessuno", "blitz": "Blitz", "cuore_isola": "Proteggere il cuore dell'isola",
@@ -1344,7 +1355,9 @@ func _su_evento(e: Evento) -> void:
 		"carta_giocata": testo = "Giocata: %s" % Dati.poteri[d["carta"]]["nome"]
 		"carta_guadagnata": testo = "Nuovo Potere: %s" % Dati.poteri[d["carta"]]["nome"]
 		"carta_dimenticata": testo = "Potere dimenticato: %s" % Dati.poteri[d["carta"]]["nome"]
-		"isola_flagellata": testo = "L'Isola è Flagellata: %s" % NOMI_FLAGELLO.get(d["carta"], "")
+		"isola_flagellata":
+			testo = "L'Isola è Flagellata: %s" % NOMI_FLAGELLO.get(d["carta"], "")
+			_mostra_evento("L'Isola è Flagellata: " + NOMI_FLAGELLO.get(d["carta"], ""), TESTI_FLAGELLO.get(d["carta"], ""))
 		"evento":
 			_mostra_evento(d["titolo"], d.get("corpo", ""))
 			testo = "Evento: %s" % d["titolo"]
