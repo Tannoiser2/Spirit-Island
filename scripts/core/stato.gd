@@ -316,7 +316,72 @@ func spirito(id: String) -> Dictionary:
 	return spiriti[id]
 
 
+# ---- Cercatore di Sentieri Nascosti: traccia Presenza a rete (nodi scoperti lungo i sentieri)
+
+## Aprire le Vie: per Spirito la coppia di terre rese adiacenti.
+var vie_aperte: Dictionary = {}
+
+
+func apri_vie(sid: String, a: String, b: String) -> void:
+	chiudi_vie(sid)
+	if not b in terre[a]["adiacenti"]:
+		terre[a]["adiacenti"].append(b)
+		terre[b]["adiacenti"].append(a)
+		vie_aperte[sid] = [a, b]
+
+
+func chiudi_vie(sid: String) -> void:
+	var v: Array = vie_aperte.get(sid, [])
+	if v.size() == 2:
+		terre[v[0]]["adiacenti"].erase(v[1])
+		terre[v[1]]["adiacenti"].erase(v[0])
+	vie_aperte.erase(sid)
+
+
+func grafo_di(id: String) -> Dictionary:
+	return Dati.spiriti[id].get("grafo", {})
+
+
+func nodi_rivelati(id: String) -> Array:
+	return spiriti[id].get("grafo_rivelati", grafo_di(id).get("inizio", []))
+
+
+## Nodi ancora coperti raggiungibili da un nodo scoperto (si può andare anche all'indietro).
+func nodi_scopribili(id: String) -> Array:
+	var g := grafo_di(id)
+	var riv := nodi_rivelati(id)
+	var r: Array = []
+	for a in g.get("archi", []):
+		for i in 2:
+			var da: String = a[i]
+			var verso: String = a[1 - i]
+			if da in riv and not verso in riv and not verso in r:
+				r.append(verso)
+	r.sort()
+	return r
+
+
+func _somma_grafo(id: String, chiave: String) -> int:
+	var n := 0
+	for k in nodi_rivelati(id):
+		n += int(grafo_di(id)["nodi"][k].get(chiave, 0))
+	return n
+
+
+func _max_grafo(id: String, chiave: String) -> int:
+	var n := 0
+	for k in nodi_rivelati(id):
+		n = maxi(n, int(grafo_di(id)["nodi"][k].get(chiave, 0)))
+	return n
+
+
+func gittata_grafo(id: String) -> int:
+	return _somma_grafo(id, "gittata_piu") if not grafo_di(id).is_empty() else 0
+
+
 func energia_per_turno(id: String) -> int:
+	if not grafo_di(id).is_empty():
+		return _max_grafo(id, "energia") + _somma_grafo(id, "energia_piu")
 	var s: Dictionary = spiriti[id]
 	var traccia: Array = Dati.spiriti[id]["energia"]
 	var m := 0
@@ -358,7 +423,10 @@ func giocate_per_turno(id: String) -> int:
 	# Spalle al Muro (carta Flagello): +1 giocata a turno
 	var bonus := 1 if isola_flagellata and carta_flagello == "back_against_the_wall" else 0
 	var m := 0
-	for i in range(0, int(s["rivelate_giocate"]) + 1):
+	if not grafo_di(id).is_empty():
+		m = _max_grafo(id, "giocate") + _somma_grafo(id, "giocate_piu")
+		traccia = []
+	for i in range(0, mini(int(s["rivelate_giocate"]) + 1, traccia.size())):
 		if traccia[i] is float or traccia[i] is int:
 			m = maxi(m, int(traccia[i]))
 		elif str(traccia[i]).ends_with("r"):
@@ -430,6 +498,12 @@ func elementi(id: String) -> Dictionary:
 func elementi_tracce(id: String) -> Dictionary:
 	var e := {}
 	var s: Dictionary = spiriti[id]
+	if not grafo_di(id).is_empty():
+		for k in nodi_rivelati(id):
+			var el: String = grafo_di(id)["nodi"][k].get("elemento", "")
+			if el != "":
+				e[el] = int(e.get(el, 0)) + 1
+		return e
 	var tracce := [[Dati.spiriti[id]["energia"], s["rivelate_energia"]], [Dati.spiriti[id]["giocate"], s["rivelate_giocate"]]]
 	for t in tracce:
 		for i in range(0, mini(int(t[1]) + 1, t[0].size())):

@@ -96,6 +96,8 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 			"carte_da_guadagnare": [], "recuperi_extra": 0, "lente_come_veloci": 0,
 			"ripeti_costo_max": -1, "ripeti_pagando": 0, "usati": [],
 		}
+		if Dati.spiriti[sid].has("grafo"):
+			st.spiriti[sid]["grafo_rivelati"] = Dati.spiriti[sid]["grafo"]["inizio"].duplicate()
 	# mazzi
 	st.mazzo_minori = Dati.carte_di_tipo("minore", st.espansioni)
 	st.mazzo_minori.shuffle()
@@ -491,6 +493,15 @@ func _crescita(sid: String) -> void:
 				if a["op"] == "costo":
 					c += int(a["n"])
 			return c <= int(sp["energia"]) - spesa)
+	# Cercatore: azioni dei nodi scoperti della traccia a rete, ogni turno
+	if not st.grafo_di(sid).is_empty():
+		for k in st.nodi_rivelati(sid):
+			match String(st.grafo_di(sid)["nodi"][k].get("azione", "")):
+				"muovi_presenza":
+					await _muovi_presenza(sid, 1)
+				"spingi_edificio":
+					_spingi_edificio(sid)
+		_responsabilita(sid)
 	# caselle «Sposta una Presenza» scoperte sulle tracce: ogni turno, durante la Crescita
 	for tr in ["energia", "giocate"]:
 		var traccia: Array = Dati.spiriti[sid][tr]
@@ -522,6 +533,8 @@ func _crescita(sid: String) -> void:
 				sp["giocate_extra"] = int(sp["giocate_extra"]) + 1
 			"muovi_presenza":
 				await _muovi_presenza(sid, int(a.get("g", 1)))
+			"ignora_gittata":
+				sp["ignora_gittata"] = true
 			"elementi":
 				for el in a["el"]:
 					sp["elementi_extra"][el] = int(sp["elementi_extra"].get(el, 0)) + int(a["el"][el])
@@ -597,6 +610,70 @@ func _richiamo_predatori(sid: String) -> void:
 			m.applica(Evento.new(Evento.Tipo.RIMUOVI, {"id": p["id"], "tipo": "presenza", "terra": dove}))
 			m.aggiungi("bestia", dove)
 			break
+
+
+## Cercatore, nodo della traccia: Spingi 1 Villaggio/Città da una tua terra (verso la terra con meno Dahan).
+func _spingi_edificio(sid: String) -> void:
+	var st := s()
+	var cand: Array = st.terre_con_presenza(sid).filter(func(k): return st.conta_tipi(k, ["villaggio", "citta"]) > 0)
+	if cand.is_empty():
+		return
+	cand.sort_custom(func(a, b): return st.conta(a, "dahan") + st.presenza_di(sid, a) > st.conta(b, "dahan") + st.presenza_di(sid, b))
+	var da: String = cand[0]
+	var vie: Array = st.terre[da]["adiacenti"].filter(func(a): return not st.e_oceano(a))
+	if vie.is_empty():
+		return
+	vie.sort_custom(func(a, b): return st.conta(a, "dahan") < st.conta(b, "dahan"))
+	m.nuovo_contesto(sid)
+	var pz: Array = st.pezzi_in(da, "citta") + st.pezzi_in(da, "villaggio")
+	m.sposta(pz[0]["id"], vie[0])
+
+
+## Cercatore, Responsabilità verso i Morti: se una sua azione ha distrutto Dahan o Invasori,
+## perde 1 Presenza e 1 Energia (senza Energia, un'altra Presenza).
+func _responsabilita(sid: String) -> void:
+	var st := s()
+	var sp: Dictionary = st.spiriti[sid]
+	if not sp.get("morti_azione", false):
+		return
+	sp["morti_azione"] = false
+	m.messaggio("responsabilita", {"spirito": sid})
+	m.distruggi_una_presenza(sid)
+	if int(sp["energia"]) > 0:
+		m.energia(sid, -1)
+	else:
+		m.distruggi_una_presenza(sid)
+
+
+## Cercatore, Aprire le Vie: due sue terre diventano adiacenti (si può cambiare tra un'azione e l'altra).
+func _aprire_le_vie(sid: String) -> void:
+	var st := s()
+	var mie: Array = st.terre_con_presenza(sid).filter(func(k): return not st.e_oceano(k))
+	var coppie: Array = []
+	for i in mie.size():
+		for j in range(i + 1, mie.size()):
+			var a: String = mie[i]
+			var b: String = mie[j]
+			if b in st.terre[a]["adiacenti"] and not st.vie_aperte.get(sid, []).has(a):
+				continue
+			# conta quanto serve collegarle: Invasori da raggiungere e Dahan da far passare
+			var v: float = st.invasori_in(a).size() + st.invasori_in(b).size() + 0.5 * (st.conta(a, "dahan") + st.conta(b, "dahan"))
+			coppie.append([v, a, b])
+	if coppie.is_empty():
+		return
+	coppie.sort_custom(func(x, y): return x[0] > y[0])
+	var scelta: Array = coppie[0]
+	# chi gioca dall'interfaccia sceglie fra le coppie migliori (o lascia le vie come sono)
+	if decisori.has(sid) and decisori[sid].has_method("scegli_vie"):
+		var poche: Array = coppie.slice(0, 5)
+		var i: int = await decisori[sid].scegli_vie(self, sid, poche)
+		if i < 0 or i >= poche.size():
+			return
+		scelta = poche[i]
+	st.apri_vie(sid, scelta[1], scelta[2])
+	m.effetto("vie_aperte", scelta[1], ["aria"])
+	m.effetto("vie_aperte", scelta[2], ["aria"])
+	m.messaggio("vie_aperte", {"spirito": sid, "a": scelta[1], "b": scelta[2]})
 
 
 ## Crescita «Sposta una Presenza» (Serpente): da una tua terra a una entro la Gittata.
@@ -849,6 +926,9 @@ func _fase_poteri(velocita: String) -> void:
 		await _offri_rituale()
 		if _controlla_fine():
 			return
+	for sid in st.ordine_spiriti:
+		if velocita == "veloce" and st._ha_regola(sid, "aprire_le_vie"):
+			await _aprire_le_vie(sid)
 	if scenario == "coste" and velocita == "veloce":
 		await _offri_protezioni()
 		if _controlla_fine():
@@ -915,6 +995,7 @@ func usa_potere(sid: String, voce: Dictionary) -> void:
 		ef.esegui_innato(pot)
 	for x in ef.non_automatizzati:
 		m.messaggio("effetto_non_automatizzato", {"potere": voce["id"], "parte": x})
+	_responsabilita(sid)
 	# Incitare con Parole di Fuoco: lo Spirito bersaglio gioca subito un'altra carta pagandola
 	for altro in st.ordine_spiriti:
 		var sa: Dictionary = st.spiriti[altro]
@@ -1020,7 +1101,9 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 			for k in st.terre_con_presenza(alleato):
 				if not k in origini:
 					origini.append(k)
-	var g := int(pot["gittata"]) + int(sp["gittata_extra"])
+	var g := int(pot["gittata"]) + int(sp["gittata_extra"]) + st.gittata_grafo(sid)
+	if sp.get("ignora_gittata", false):
+		g = 99
 	if st.scenario == "dimenticati":
 		# reliquia 6 degli Spiriti: +1 Gittata; reliquia 2: una Presenza in un Deserto è in tutti i Deserti
 		if Reliquie.attiva(st, 6, "spiriti"):
@@ -1810,6 +1893,7 @@ func _tempo_passa() -> void:
 		sp["protezioni_turno"] = 0
 		sp["furia"] = 0
 		sp["piogge"] = 0
+		sp["ignora_gittata"] = false
 	m.fine_turno()
 
 

@@ -116,6 +116,7 @@ static func simula_invasori(m2: Motore) -> void:
 ## Le prove (tools/confronta.py) mostrano che guardare più lontano senza simulare anche le mosse
 ## future degli Spiriti rende la IA pessimista e la fa perdere più spesso (fino a 8 vittorie su 96).
 static var ORIZZONTE := -1
+static var PESO_RESPONSABILITA := 8.0
 
 
 ## Guarda avanti oltre le carte rivelate: la Devastazione ancora in coda, poi per la prossima carta
@@ -339,6 +340,7 @@ static func valuta_potere(p: Partita, sid: String, voce: Dictionary, b: String, 
 	var lento: bool = voce.get("velocita", "veloce") == "lenta" and p.s().fase != "veloci"
 	var base := base_futura(p, lento)
 	var pot := p.dati_potere(sid, voce)
+	var morti := [false]
 	var applica := func(m2: Motore):
 		var ef := Effetti.new(m2, sid)
 		if pot.get("gittata") == null:
@@ -350,7 +352,12 @@ static func valuta_potere(p: Partita, sid: String, voce: Dictionary, b: String, 
 			ef.esegui_carta(pot)
 		else:
 			ef.esegui_innato(pot)
-	return _futuro(p.m.copia_per_simulazione(), applica, lento) - base
+		# Cercatore: distruggere costa una Presenza e un'Energia
+		if m2.stato.spiriti.has(sid) and m2.stato.spiriti[sid].get("morti_azione", false):
+			m2.stato.spiriti[sid]["morti_azione"] = false
+			morti[0] = true
+	var v := _futuro(p.m.copia_per_simulazione(), applica, lento) - base
+	return v - (PESO_RESPONSABILITA if morti[0] else 0.0)
 
 
 static func migliore_terra_per(p: Partita, sid: String, cand: Array, eff: Array) -> String:
@@ -442,6 +449,8 @@ func _crescita_simulata(p: Partita, sid: String, opzioni: Array) -> int:
 					if terre.is_empty() or origini.is_empty():
 						continue
 					var forzata: String = piano.pop_front() if not piano.is_empty() else ""
+					if not st2.grafo_di(sid).is_empty() and forzata in ["energia", "giocate"]:
+						forzata = Effetti.nodo_verso(st2, sid, forzata)
 					var sc := scegli_presenza(p2, sid, origini, terre, forzata if forzata in origini else origini[0])
 					piano_usato.append(sc[0])
 					Effetti.new(p2.m, sid).aggiungi_presenza_da_traccia(sid, sc[1], sc[0])

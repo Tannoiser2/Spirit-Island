@@ -344,6 +344,158 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/ff/unbearable_deluge.jpg"
+  },
+  {
+   "id": "a_circuitous_and_wending_journey",
+   "nome_en": "A Circuitous and Wending Journey",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "aria"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "viaggio_tortuoso"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/a_circuitous_and_wending_journey.jpg"
+  },
+  {
+   "id": "aid_from_the_spirit_speakers",
+   "nome_en": "Aid from the Spirit-Speakers",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "aria",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "aiuto_parlaspiriti"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/aid_from_the_spirit_speakers.jpg"
+  },
+  {
+   "id": "offer_passage_between_worlds",
+   "nome_en": "Offer Passage Between Worlds",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "aria"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "speciale",
+        "id": "passaggio_dahan"
+       }
+      ],
+      [
+       {
+        "op": "speciale",
+        "id": "dahan_salute_piu2"
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/offer_passage_between_worlds.jpg"
+  },
+  {
+   "id": "paths_tied_by_nature",
+   "nome_en": "Paths Tied by Nature",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "aria",
+    "terra",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "sentieri_della_natura"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/paths_tied_by_nature.jpg"
+  },
+  {
+   "id": "traveler_s_boon",
+   "nome_en": "Traveler's Boon",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "aria",
+    "acqua"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "altro_spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "dono_viandante"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/traveler_s_boon.jpg"
+  },
+  {
+   "id": "ways_of_shore_and_heartland",
+   "nome_en": "Ways of Shore and Heartland",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "aria",
+    "acqua",
+    "terra"
+   ],
+   "gittata": 2,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "vie_costa_entroterra"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/ways_of_shore_and_heartland.jpg"
   }
  ],
  "paura": [
@@ -1188,6 +1340,313 @@
     }
    ],
    "plancia": "res://assets/spiriti/downpour_drenches_the_world/plancia.webp"
+  },
+  "finder_of_paths_unseen": {
+   "nome_en": "Finder of Paths Unseen",
+   "nome": "Cercatore di Sentieri Nascosti",
+   "nome_breve": "Cercatore di Sentieri",
+   "colore": "#6a80e6",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "ignora_gittata"
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 1
+     },
+     {
+      "op": "giocata_extra"
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 2
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": null
+     },
+     {
+      "op": "energia",
+      "n": 2
+     }
+    ]
+   ],
+   "energia": [
+    0
+   ],
+   "giocate": [
+    1
+   ],
+   "grafo": {
+    "nodi": {
+     "E0": {
+      "energia": 0
+     },
+     "E1": {
+      "elemento": "sole"
+     },
+     "E2": {
+      "energia": 2,
+      "elemento": "acqua"
+     },
+     "E3": {
+      "energia_piu": 2
+     },
+     "E4": {
+      "energia_piu": 1,
+      "elemento": "qualsiasi"
+     },
+     "M1": {
+      "energia": 1,
+      "elemento": "luna"
+     },
+     "M2": {
+      "azione": "muovi_presenza",
+      "elemento": "aria"
+     },
+     "M3": {
+      "energia_piu": 1,
+      "gittata_piu": 1
+     },
+     "G0": {
+      "giocate": 1
+     },
+     "G1": {
+      "elemento": "terra"
+     },
+     "G2": {
+      "giocate_piu": 1
+     },
+     "G3": {
+      "giocate_piu": 1
+     },
+     "G4": {
+      "azione": "spingi_edificio"
+     }
+    },
+    "archi": [
+     [
+      "E0",
+      "E1"
+     ],
+     [
+      "E1",
+      "E2"
+     ],
+     [
+      "E2",
+      "E3"
+     ],
+     [
+      "E3",
+      "E4"
+     ],
+     [
+      "G0",
+      "G1"
+     ],
+     [
+      "G1",
+      "G2"
+     ],
+     [
+      "G2",
+      "G3"
+     ],
+     [
+      "G3",
+      "G4"
+     ],
+     [
+      "E1",
+      "M1"
+     ],
+     [
+      "M1",
+      "G2"
+     ],
+     [
+      "G1",
+      "M1"
+     ],
+     [
+      "M1",
+      "E2"
+     ],
+     [
+      "E2",
+      "M2"
+     ],
+     [
+      "M2",
+      "G3"
+     ],
+     [
+      "G2",
+      "M2"
+     ],
+     [
+      "M2",
+      "E3"
+     ],
+     [
+      "E3",
+      "M3"
+     ],
+     [
+      "M3",
+      "G4"
+     ],
+     [
+      "G3",
+      "M3"
+     ],
+     [
+      "M3",
+      "E4"
+     ]
+    ],
+    "inizio": [
+     "E0",
+     "G0"
+    ]
+   },
+   "regole_speciali": [
+    "responsabilita_verso_i_morti",
+    "aprire_le_vie"
+   ],
+   "carte_uniche": [
+    "a_circuitous_and_wending_journey",
+    "aid_from_the_spirit_speakers",
+    "offer_passage_between_worlds",
+    "paths_tied_by_nature",
+    "traveler_s_boon",
+    "ways_of_shore_and_heartland"
+   ],
+   "preparazione": [
+    {
+     "numero": 3
+    },
+    {
+     "numero": 1
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Lay Paths They Cannot Help But Walk",
+     "nome": "Sentieri che Non Possono Non Percorrere",
+     "velocita": "veloce",
+     "gittata": 0,
+     "da": "presenza",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "luna": 2,
+        "aria": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "sentieri_meta"
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 2,
+        "aria": 2
+       },
+       "eff": [
+        {
+         "op": "spingi",
+         "pezzi": [
+          "citta",
+          "villaggio",
+          "esploratore"
+         ],
+         "n": 1,
+         "fino": true
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 2,
+        "aria": 4,
+        "acqua": 3
+       },
+       "eff": [
+        {
+         "op": "ripeti"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Close the Ways",
+     "nome": "Chiudere le Vie",
+     "velocita": "veloce",
+     "gittata": 1,
+     "da": "presenza",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "aria": 1,
+        "acqua": 2
+       },
+       "eff": [
+        {
+         "op": "isola"
+        }
+       ]
+      },
+      {
+       "el": {
+        "aria": 2,
+        "terra": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "isola_altra"
+        }
+       ]
+      },
+      {
+       "el": {
+        "aria": 3,
+        "pianta": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "isola_altra"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/finder_of_paths_unseen/plancia.webp"
   }
  },
  "regole_speciali": {
@@ -1195,7 +1654,9 @@
   "natura_distruttiva": "Il Flagello aggiunto dagli effetti degli Spiriti (Poteri, regole speciali, Rituali degli scenari) non distrugge la tua Presenza, nemmeno a cascata.",
   "sonno_profondo": "All'inizio puoi avere al massimo 5 Presenze sull'isola. Ogni uso di «Assorbire l'Essenza» copre il numero più basso della traccia del Sonno Profondo: il tuo limite è il numero più basso ancora scoperto (5, 7, 8, 10, 11, 12, 13).",
   "inzuppa_il_paesaggio": "Le azioni e le regole speciali degli Spiriti considerano i tuoi Luoghi Sacri anche Paludi, oltre al terreno stampato.",
-  "pioggia_di_potere": "Per ogni 2 Acqua che hai, nella fase dei Poteri Veloci o Lenti puoi guadagnare 1 Energia oppure Ripetere una tua carta Potere che bersaglia una terra pagandone il costo (anche su un'altra terra). Al massimo 5 volte per turno."
+  "pioggia_di_potere": "Per ogni 2 Acqua che hai, nella fase dei Poteri Veloci o Lenti puoi guadagnare 1 Energia oppure Ripetere una tua carta Potere che bersaglia una terra pagandone il costo (anche su un'altra terra). Al massimo 5 volte per turno.",
+  "responsabilita_verso_i_morti": "Dopo che una tua azione distrugge 1 o più Dahan o Invasori (anche spostandoli), distruggi 1 tua Presenza e perdi 1 Energia. Se non hai Energia da perdere, distruggi un'altra Presenza.",
+  "aprire_le_vie": "Due delle tue terre possono essere adiacenti. Puoi cambiare quale coppia di terre (se c'è) è adiacente una volta tra un'azione e l'altra."
  },
  "italiano": {
   "asphyxiating_smoke": {
@@ -1248,6 +1709,24 @@
   },
   "unbearable_deluge": {
    "titolo": "Diluvio Insopportabile"
+  },
+  "a_circuitous_and_wending_journey": {
+   "titolo": "Un Viaggio Tortuoso e Serpeggiante"
+  },
+  "aid_from_the_spirit_speakers": {
+   "titolo": "Aiuto dai Parlaspiriti"
+  },
+  "offer_passage_between_worlds": {
+   "titolo": "Offrire il Passaggio tra i Mondi"
+  },
+  "paths_tied_by_nature": {
+   "titolo": "Sentieri Legati dalla Natura"
+  },
+  "traveler_s_boon": {
+   "titolo": "Dono del Viandante"
+  },
+  "ways_of_shore_and_heartland": {
+   "titolo": "Vie della Costa e dell'Entroterra"
   }
  }
 }

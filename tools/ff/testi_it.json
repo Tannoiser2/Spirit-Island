@@ -36,6 +36,24 @@
   },
   "unbearable_deluge": {
    "testo": "1 {pau}. Spingi 2 {dah}. Difesa 3.\nSe la terra bersaglio è una Palude, Isolala."
+  },
+  "a_circuitous_and_wending_journey": {
+   "testo": "Spingi fino a metà (per eccesso) degli Invasori dalla terra bersaglio.\nFai lo stesso (separatamente) per {dah}, {pre} e {bes}."
+  },
+  "aid_from_the_spirit_speakers": {
+   "testo": "Per ogni {dah}, puoi spostare 1 Invasore/{dah}/{pre}/{bes} in un'unica terra entro Gittata 2 che ha {dah}."
+  },
+  "offer_passage_between_worlds": {
+   "testo": "Sposta fino a 4 {dah} tra la terra bersaglio e una delle tue terre.\n- oppure -\nLa prossima volta che dei {dah} verrebbero Distrutti nella terra bersaglio, Distruggi 2 {dah} in meno."
+  },
+  "paths_tied_by_nature": {
+   "testo": "Sposta fino a 2 Invasori/{dah}/{pre}/{bes} in una terra entro Gittata 2 che ha lo stesso terreno."
+  },
+  "traveler_s_boon": {
+   "testo": "Lo Spirito bersaglio sposta fino a 3 sue {pre} in una delle tue terre.\nPuò spostare con le sue {pre} fino a 1 Invasore, 1 {dah} e 1 {bes}. (In tutto, non per ogni {pre}.)"
+  },
+  "ways_of_shore_and_heartland": {
+   "testo": "Spingi fino a 2 Invasori/{dah}/{pre}/{bes} in una terra che sia anch'essa Costiera/Interna (come la terra bersaglio)."
   }
  },
  "paura": {

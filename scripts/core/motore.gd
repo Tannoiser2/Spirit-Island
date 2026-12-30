@@ -255,6 +255,9 @@ func distruggi(id: int, causa: String = "") -> void:
 	var terra: String = p["terra"]
 	if tipo in Stato.INVASORI and not invasori_vulnerabili(terra):
 		return
+	# Cercatore: si segna che una sua azione ha distrutto Dahan o Invasori
+	if (tipo in Stato.INVASORI or tipo == "dahan") and pagante != "" and stato.spiriti.has(pagante) and stato._ha_regola(pagante, "responsabilita_verso_i_morti"):
+		stato.spiriti[pagante]["morti_azione"] = true
 	applica(Evento.new(Evento.Tipo.DISTRUGGI, {"id": id, "tipo": tipo, "terra": terra, "causa": causa}))
 	if tipo == "villaggio":
 		aggiungi_paura(1)

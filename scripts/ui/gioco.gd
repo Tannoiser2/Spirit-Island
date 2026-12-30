@@ -207,7 +207,7 @@ const COMPLESSITA_ESP := {"keeper_of_the_forbidden_wilds": "media", "sharp_fangs
 	"heart_of_the_wildfire": "alta", "serpent_slumbering_beneath_the_island": "alta", "downpour_drenches_the_world": "alta"}
 ## Spiriti delle espansioni, per espansione.
 const SPIRITI_ESP := {"bc": ["keeper_of_the_forbidden_wilds", "sharp_fangs_behind_the_leaves"],
-	"ff": ["heart_of_the_wildfire", "serpent_slumbering_beneath_the_island", "downpour_drenches_the_world"]}
+	"ff": ["heart_of_the_wildfire", "serpent_slumbering_beneath_the_island", "downpour_drenches_the_world", "finder_of_paths_unseen"]}
 
 
 func _ritratto(sid: String) -> Texture2D:
@@ -333,7 +333,7 @@ func _mostra_menu() -> void:
 	re.add_child(sel_bc)
 	sel_ff = CheckButton.new()
 	sel_ff.text = "Feather & Flame"
-	sel_ff.tooltip_text = "Cuore dell'Incendio, Serpente che Dorme Sotto l'Isola, Pioggia che Inzuppa il Mondo, la Scozia e 5 carte Paura nuove"
+	sel_ff.tooltip_text = "Cuore dell'Incendio, Serpente che Dorme Sotto l'Isola, Pioggia che Inzuppa il Mondo, Cercatore di Sentieri Nascosti, la Scozia e 5 carte Paura nuove"
 	sel_ff.add_theme_font_size_override("font_size", 17)
 	sel_ff.add_theme_color_override("font_color", COL_TESTO)
 	sel_ff.toggled.connect(func(_on): _espansioni_cambiate())
@@ -1102,35 +1102,44 @@ func _aggiorna_spirito() -> void:
 	var slot: Dictionary = _slot_plancia(sid)
 	var w := plancia.custom_minimum_size.x
 	var hh := plancia.custom_minimum_size.y
-	for traccia in ["energia", "giocate"]:
-		var rivelate := int(sp["rivelate_%s" % traccia])
-		var lista: Array = slot[traccia]
-		for i in range(rivelate + 1, lista.size()):
-			var b := TextureButton.new()
-			b.texture_normal = _tex_presenza(Pezzi3D.COLORI_SPIRITO.get(sid, Color.WHITE))
-			b.ignore_texture_size = true
-			b.stretch_mode = TextureButton.STRETCH_SCALE
-			var r := 30.0
-			b.size = Vector2(r, r)
-			b.position = Vector2(lista[i][0] * w - r / 2, lista[i][1] * hh - r / 2)
-			var cliccabile: bool = modo == "presenza" and i == rivelate + 1 and traccia in origini_valide
-			b.disabled = not cliccabile
-			if cliccabile:
-				b.pressed.connect(func(): _scegli_origine(traccia))
-				var anello := Panel.new()
-				var sbr := StyleBoxFlat.new()
-				sbr.bg_color = Color(0, 0, 0, 0)
-				sbr.border_color = Color(1.0, 0.85, 0.3) if origine_scelta != traccia else Color(0.4, 1.0, 0.4)
-				sbr.set_border_width_all(4)
-				sbr.set_corner_radius_all(30)
-				anello.add_theme_stylebox_override("panel", sbr)
-				anello.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				anello.size = Vector2(r + 12, r + 12)
-				anello.position = b.position - Vector2(6, 6)
-				dischi.add_child(b)
-				dischi.add_child(anello)
-				continue
-			dischi.add_child(b)
+	# dischi ancora sulla plancia: [origine, posizione in frazioni, cliccabile]
+	var voci: Array = []
+	if slot.has("nodi"):
+		# Cercatore: traccia a rete, i nodi scoperti restano vuoti
+		var riv := st.nodi_rivelati(sid)
+		for k in slot["nodi"]:
+			if not k in riv:
+				voci.append([k, slot["nodi"][k], modo == "presenza" and k in origini_valide])
+	else:
+		for traccia in ["energia", "giocate"]:
+			var rivelate := int(sp["rivelate_%s" % traccia])
+			var lista: Array = slot[traccia]
+			for i in range(rivelate + 1, lista.size()):
+				voci.append([traccia, lista[i], modo == "presenza" and i == rivelate + 1 and traccia in origini_valide])
+	for v in voci:
+		var origine: String = v[0]
+		var b := TextureButton.new()
+		b.texture_normal = _tex_presenza(Pezzi3D.COLORI_SPIRITO.get(sid, Color.WHITE))
+		b.ignore_texture_size = true
+		b.stretch_mode = TextureButton.STRETCH_SCALE
+		var r := 30.0
+		b.size = Vector2(r, r)
+		b.position = Vector2(v[1][0] * w - r / 2, v[1][1] * hh - r / 2)
+		b.disabled = not v[2]
+		dischi.add_child(b)
+		if v[2]:
+			b.pressed.connect(func(): _scegli_origine(origine))
+			var anello := Panel.new()
+			var sbr := StyleBoxFlat.new()
+			sbr.bg_color = Color(0, 0, 0, 0)
+			sbr.border_color = Color(1.0, 0.85, 0.3) if origine_scelta != origine else Color(0.4, 1.0, 0.4)
+			sbr.set_border_width_all(4)
+			sbr.set_corner_radius_all(30)
+			anello.add_theme_stylebox_override("panel", sbr)
+			anello.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			anello.size = Vector2(r + 12, r + 12)
+			anello.position = b.position - Vector2(6, 6)
+			dischi.add_child(anello)
 	lbl_energia.text = "Energia %d" % int(sp["energia"])
 	for c in box_elementi.get_children():
 		c.queue_free()
@@ -1153,6 +1162,10 @@ func _aggiorna_spirito() -> void:
 		var lv := Effetti.livello_innato(st, sid, inn)
 		var voce = _voce_innato(i)
 		var b := _bottone("%s  (livello %d)" % [inn.get("nome", inn["nome_en"]), lv], func(): _usa_voce(_voce_innato(i)), 400)
+		# un nome lungo non deve allargare il pannello oltre lo schermo
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.tooltip_text = inn.get("nome", inn["nome_en"])
 		b.disabled = voce == null
 		box_innati.add_child(b)
 
@@ -1444,6 +1457,8 @@ func _su_evento(e: Evento) -> void:
 			var lato := "dagli Spiriti" if d["lato"] == "spiriti" else "dagli Invasori"
 			testo = "Trovata %s in %s" % [Reliquie.NOMI[int(d["numero"])].to_lower(), _nome_bersaglio(d["terra"])]
 			_mostra_evento("Reliquia trovata %s: %s" % [lato, Reliquie.NOMI[int(d["numero"])]], Reliquie.EFFETTI[int(d["numero"])][d["lato"]])
+		"responsabilita": testo = "Responsabilità verso i Morti: il Cercatore perde una Presenza"
+		"vie_aperte": testo = "Aprire le Vie: %s e %s ora sono adiacenti" % [_nome_bersaglio(d["a"]), _nome_bersaglio(d["b"])]
 		"carta_ripetuta": testo = "Pioggia di Potere: %s si può usare di nuovo" % Dati.poteri[d["carta"]]["nome"]
 		"presenza_assorbita":
 			testo = "%s assorbe una Presenza di %s: ora può averne %d sull'isola" % [Dati.spiriti[d["spirito"]]["nome"], Dati.spiriti[d["da"]]["nome"], int(d["limite"])]

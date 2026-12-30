@@ -54,6 +54,12 @@ class Umano:
 		await g.attendi_animazioni()
 		return await g.chiedi_carta(sid, p.s().spiriti[sid]["mano"], "Scegli la carta da giocare coperta")
 
+	func scegli_vie(_p, sid, coppie):
+		await g.attendi_animazioni()
+		var testi: Array = coppie.map(func(c): return "Collega %s e %s" % [g._nome_bersaglio(c[1]), g._nome_bersaglio(c[2])])
+		testi.append("Lascia le vie come sono")
+		return await g.chiedi_tra_testi(sid, "Aprire le Vie: quali due tue terre diventano adiacenti?", testi)
+
 	func scegli_carta_da_scartare(p, sid):
 		await g.attendi_animazioni()
 		return await g.chiedi_carta(sid, p.s().spiriti[sid]["mano"], "Scegli una carta Potere da scartare")

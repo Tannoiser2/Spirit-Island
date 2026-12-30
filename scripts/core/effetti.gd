@@ -622,6 +622,17 @@ func aggiungi_presenza_da_traccia(sid: String, k: String, origine: String = "") 
 	var sp: Dictionary = s.spiriti[sid]
 	if origine == "":
 		origine = Effetti.origine_consigliata(s, sid)
+	# Cercatore: traccia a rete
+	if not s.grafo_di(sid).is_empty() and origine != "distrutta":
+		if origine in ["energia", "giocate"]:
+			origine = Effetti.nodo_verso(s, sid, origine)
+		if not origine in s.nodi_scopribili(sid):
+			return
+		var riv: Array = s.nodi_rivelati(sid).duplicate()
+		riv.append(origine)
+		sp["grafo_rivelati"] = riv
+		m.aggiungi("presenza", k, "", sid)
+		return
 	match origine:
 		"energia":
 			sp["rivelate_energia"] = int(sp["rivelate_energia"]) + 1
@@ -640,6 +651,11 @@ static func origini_presenza(st: Stato, sid: String) -> Array:
 	# Serpente: non oltre il limite del Sonno Profondo
 	if st.presenze_sull_isola(sid) >= st.limite_presenze(sid):
 		return r
+	if not st.grafo_di(sid).is_empty():
+		r = st.nodi_scopribili(sid)
+		if int(sp["presenza_distrutta"]) > 0:
+			r.append("distrutta")
+		return r
 	var vincoli: Dictionary = Dati.spiriti[sid].get("vincoli_tracce", {})
 	for tr in ["energia", "giocate"]:
 		var riv := int(sp["rivelate_" + tr])
@@ -655,10 +671,35 @@ static func origini_presenza(st: Stato, sid: String) -> Array:
 	return r
 
 
+## Cercatore: il nodo da scoprire che rende di più (verso «energia» o «giocate» se richiesto).
+static func nodo_verso(st: Stato, sid: String, verso: String = "") -> String:
+	var g := st.grafo_di(sid)
+	var migliore := ""
+	var bv := -INF
+	var e_ora := st.energia_per_turno(sid)
+	var g_ora := st.giocate_per_turno(sid)
+	for k in st.nodi_scopribili(sid):
+		var n: Dictionary = g["nodi"][k]
+		var ve: float = maxf(0, int(n.get("energia", 0)) - (e_ora - st._somma_grafo(sid, "energia_piu"))) + int(n.get("energia_piu", 0))
+		var vg: float = float(n.get("giocate_piu", 0)) + maxf(0, int(n.get("giocate", 0)) - g_ora)
+		var v: float = ve + vg * 1.3 + (0.3 if n.has("elemento") else 0.0) + int(n.get("gittata_piu", 0)) * 0.5 + (0.4 if n.has("azione") else 0.0)
+		if verso == "energia":
+			v += ve * 2.0
+		elif verso == "giocate":
+			v += vg * 2.0
+		if v > bv:
+			bv = v
+			migliore = k
+	return migliore
+
+
 static func origine_consigliata(st: Stato, sid: String) -> String:
 	var o := origini_presenza(st, sid)
 	if o.is_empty():
 		return ""
+	if not st.grafo_di(sid).is_empty():
+		var n := nodo_verso(st, sid)
+		return n if n != "" else o[0]
 	if o.has("energia") and o.has("giocate"):
 		var sp: Dictionary = st.spiriti[sid]
 		return "energia" if int(sp["rivelate_energia"]) <= int(sp["rivelate_giocate"]) else "giocate"
@@ -738,6 +779,88 @@ func _elementi_extra(sid: String, n: int) -> void:
 
 func _speciale(op: Dictionary) -> void:
 	match op["id"]:
+		# ---- Feather & Flame: Cercatore di Sentieri Nascosti
+		"sentieri_meta", "viaggio_tortuoso":
+			# Spingi fino a metà degli Invasori (per difetto o per eccesso); lo stesso, separatamente, per Dahan, tue Presenze e Bestie
+			var eccesso: bool = op["id"] == "viaggio_tortuoso"
+			var meta := func(n: int) -> int: return (n + 1) / 2 if eccesso else n / 2
+			spingi(["citta", "villaggio", "esploratore"], meta.call(s.invasori_in(terra).size()), terra, true)
+			# i Dahan si spostano solo se ci sono Invasori da cui allontanarli
+			if s.ha_invasori(terra):
+				spingi(["dahan"], meta.call(s.conta(terra, "dahan")), terra, true)
+			spingi(["bestia"], meta.call(s.conta(terra, "bestia")), terra, true)
+		"aiuto_parlaspiriti":
+			# per ogni Dahan, sposta 1 Invasore in una sola terra entro 2 che ha Dahan
+			var dest := ""
+			for k in s.entro([terra], 2):
+				if k != terra and not s.e_oceano(k) and s.conta(k, "dahan") > 0:
+					if dest == "" or s.conta(k, "dahan") - s.invasori_in(k).size() > s.conta(dest, "dahan") - s.invasori_in(dest).size():
+						dest = k
+			if dest != "":
+				for i in s.conta(terra, "dahan"):
+					var p := _primo(terra, ["esploratore", "villaggio", "citta"])
+					if p.is_empty():
+						break
+					m.sposta(p["id"], dest)
+		"passaggio_dahan":
+			# sposta fino a 4 Dahan tra la terra bersaglio e una tua terra: verso dove ci sono Invasori
+			var mia := ""
+			for k in s.terre_con_presenza(spirito):
+				if k != terra and (mia == "" or s.conta(k, "dahan") > s.conta(mia, "dahan")):
+					mia = k
+			if mia != "":
+				var da := mia if s.ha_invasori(terra) else terra
+				var verso := terra if da == mia else mia
+				for i in mini(4, s.conta(da, "dahan")):
+					m.sposta(s.pezzi_in(da, "dahan")[0]["id"], verso)
+		"sentieri_della_natura":
+			# sposta fino a 2 Invasori in una terra entro 2 dello stesso terreno (la più sicura per i Dahan)
+			var dest := ""
+			for k in s.entro([terra], 2):
+				if k != terra and not s.e_oceano(k) and s.terre[k]["terreno"] == s.terre[terra]["terreno"]:
+					if dest == "" or s.conta(k, "dahan") + s.presenza_di(spirito, k) < s.conta(dest, "dahan") + s.presenza_di(spirito, dest):
+						dest = k
+			if dest != "":
+				for i in 2:
+					var p := _primo(terra, ["villaggio", "esploratore", "citta"])
+					if p.is_empty():
+						break
+					m.sposta(p["id"], dest)
+		"dono_viandante":
+			# lo Spirito bersaglio sposta fino a 3 sue Presenze in una terra del Cercatore (dove servono contro gli Invasori)
+			var dest_sp := _destinatario()
+			var sue: Array = s.terre_con_presenza(dest_sp)
+			var mie: Array = s.terre_con_presenza(spirito)
+			if not mie.is_empty():
+				mie.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+				var verso: String = mie[0]
+				var mossi := 0
+				for k in sue:
+					if k == verso:
+						continue
+					while mossi < 3 and s.presenza_di(dest_sp, k) > 1:
+						for p in s.pezzi_in(k, "presenza"):
+							if p["spirito"] == dest_sp:
+								m.sposta(p["id"], verso)
+								break
+						mossi += 1
+		"vie_costa_entroterra":
+			# Spingi fino a 2 Invasori in una terra adiacente che sia anch'essa Costiera o Interna come la bersaglio
+			var vie: Array = s.terre[terra]["adiacenti"].filter(func(a): return not s.e_oceano(a) and s.terre[a]["costiera"] == s.terre[terra]["costiera"])
+			if not vie.is_empty():
+				vie.sort_custom(func(a, b): return s.conta(a, "dahan") < s.conta(b, "dahan"))
+				for i in 2:
+					var p := _primo(terra, ["villaggio", "esploratore", "citta"])
+					if p.is_empty():
+						break
+					m.sposta(p["id"], vie[i % vie.size()])
+		"isola_altra":
+			# Chiudere le Vie: ogni livello è un Potere a sé, su un'altra terra entro 1 (quella con più Invasori)
+			var cand: Array = s.entro(s.terre_con_presenza(spirito), 1).filter(func(k): return not s.e_oceano(k) and not s.isolata(k))
+			cand.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+			if not cand.is_empty():
+				_salta(cand[0], "isolata")
+				m.effetto("isola", cand[0], ["aria"])
 		# ---- Feather & Flame: Pioggia che Inzuppa il Mondo
 		"fondamenta_nel_fango":
 			if s.e_palude(terra) and s.conta_tipi(terra, ["villaggio", "citta"]) > 1:

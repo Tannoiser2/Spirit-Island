@@ -3670,6 +3670,402 @@
      "etichetta"
     ]
    ]
+  },
+  "finder_of_paths_unseen": {
+   "innati": [
+    {
+     "box": [
+      696,
+      664,
+      928,
+      710
+     ],
+     "testo": "Spingi fino a metà (per difetto) degli Invasori dalla terra bersaglio."
+    },
+    {
+     "box": [
+      562,
+      712,
+      944,
+      737
+     ],
+     "testo": "Fai lo stesso per {dah}, {pre} e {bes} (separatamente)."
+    },
+    {
+     "box": [
+      694,
+      748,
+      954,
+      776
+     ],
+     "testo": "Spingi fino a 1 Invasore/{dah}/{pre}/{bes}."
+    },
+    {
+     "box": [
+      752,
+      802,
+      904,
+      830
+     ],
+     "testo": "Ripeti questo Potere."
+    },
+    {
+     "box": [
+      986,
+      664,
+      1340,
+      690
+     ],
+     "testo": "Bersaglia ogni livello come un Potere separato."
+    },
+    {
+     "box": [
+      1114,
+      700,
+      1270,
+      728
+     ],
+     "testo": "Isola la terra bersaglio."
+    },
+    {
+     "box": [
+      1114,
+      754,
+      1270,
+      782
+     ],
+     "testo": "Isola la terra bersaglio."
+    },
+    {
+     "box": [
+      1114,
+      810,
+      1270,
+      838
+     ],
+     "testo": "Isola la terra bersaglio."
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     700,
+     540,
+     902
+    ],
+    "testo": [
+     "*RESPONSABILITÀ VERSO I MORTI*",
+     "Dopo che una tua azione Distrugge 1 o più {dah}/Invasori, o ne causa direttamente la Distruzione spostandoli, Distruggi 1 tua {pre} e perdi 1 Energia. Se non hai Energia da perdere, Distruggi un'altra {pre}.",
+     "*APRIRE LE VIE*",
+     "Due tue terre possono essere adiacenti. Puoi cambiare quale coppia di terre (se c'è) è adiacente, una volta tra un'azione e l'altra."
+    ]
+   },
+   "etichette": [
+    [
+     560,
+     14,
+     745,
+     47,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     530,
+     128,
+     632,
+     146,
+     "Recupera carte",
+     "etichetta"
+    ],
+    [
+     644,
+     128,
+     728,
+     160,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     735,
+     112,
+     832,
+     160,
+     "Ignora la Gittata nel turno",
+     "etichetta"
+    ],
+    [
+     845,
+     128,
+     920,
+     160,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     921,
+     128,
+     1010,
+     160,
+     "+1 carta nel turno",
+     "etichetta"
+    ],
+    [
+     1028,
+     128,
+     1106,
+     160,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1122,
+     128,
+     1196,
+     160,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1210,
+     110,
+     1302,
+     162,
+     "Presenza in qualsiasi terra",
+     "etichetta"
+    ],
+    [
+     1306,
+     128,
+     1364,
+     162,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     560,
+     180,
+     656,
+     209,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     662,
+     188,
+     1308,
+     208,
+     "Le caselle si scoprono lungo qualsiasi sentiero a partire dalle 2 iniziali, anche tornando indietro.",
+     "etichetta"
+    ],
+    [
+     580,
+     324,
+     652,
+     340,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     704,
+     324,
+     744,
+     340,
+     "Sole",
+     "etichetta"
+    ],
+    [
+     896,
+     324,
+     952,
+     340,
+     "2, Acqua",
+     "etichetta"
+    ],
+    [
+     1094,
+     324,
+     1158,
+     340,
+     "+2 Energia",
+     "etichetta"
+    ],
+    [
+     1282,
+     324,
+     1368,
+     341,
+     "+1 Energia, Jolly",
+     "etichetta"
+    ],
+    [
+     1272,
+     358,
+     1386,
+     386,
+     "+1 Energia, +1 Gittata (su tutto)",
+     "etichetta"
+    ],
+    [
+     796,
+     418,
+     854,
+     434,
+     "1, Luna",
+     "etichetta"
+    ],
+    [
+     970,
+     418,
+     1064,
+     446,
+     "Sposta Presenza 1, Aria",
+     "etichetta"
+    ],
+    [
+     584,
+     512,
+     648,
+     528,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     704,
+     512,
+     744,
+     528,
+     "Terra",
+     "etichetta"
+    ],
+    [
+     892,
+     512,
+     954,
+     542,
+     "+1 carta giocabile/turno",
+     "etichetta"
+    ],
+    [
+     1092,
+     512,
+     1146,
+     542,
+     "+1 carta giocabile/turno",
+     "etichetta"
+    ],
+    [
+     1244,
+     512,
+     1384,
+     546,
+     "Spingi Villaggio/Città da una tua terra",
+     "etichetta"
+    ],
+    [
+     560,
+     555,
+     712,
+     581,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     560,
+     584,
+     910,
+     603,
+     "SENTIERI CHE NON POSSONO NON PERCORRERE",
+     "innato"
+    ],
+    [
+     986,
+     584,
+     1134,
+     603,
+     "CHIUDERE LE VIE",
+     "innato"
+    ],
+    [
+     596,
+     606,
+     641,
+     621,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     709,
+     606,
+     758,
+     621,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     816,
+     606,
+     911,
+     621,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1020,
+     606,
+     1065,
+     621,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1133,
+     606,
+     1182,
+     621,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1240,
+     606,
+     1335,
+     621,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     844,
+     630,
+     882,
+     653,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     1267,
+     630,
+     1305,
+     653,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     25,
+     595,
+     382,
+     634,
+     "CERCATORE DI SENTIERI NASCOSTI",
+     "nome"
+    ],
+    [
+     25,
+     658,
+     168,
+     690,
+     "REGOLE SPECIALI",
+     "titolo"
+    ]
+   ]
   }
  }
 }
