@@ -107,8 +107,12 @@ static func simula_invasori(m2: Motore) -> void:
 	st.slot_costruisci = ""
 
 
-## Quanti turni in più la IA guarda avanti oltre a quelli già noti (0 = solo le carte Invasore rivelate).
-static var ORIZZONTE := 0
+## Quanto avanti guarda la IA nelle simulazioni:
+## -1 = fino agli Invasori di questo turno (scelto: 65 vittorie su 384 partite di prova contro 55);
+##  0 = anche la Devastazione del turno dopo; 1/2 = anche la carta Invasore non ancora rivelata.
+## Le prove (tools/confronta.py) mostrano che guardare più lontano senza simulare anche le mosse
+## future degli Spiriti rende la IA pessimista e la fa perdere più spesso (fino a 8 vittorie su 96).
+static var ORIZZONTE := -1
 
 
 ## Guarda avanti oltre le carte rivelate: la Devastazione ancora in coda, poi per la prossima carta
