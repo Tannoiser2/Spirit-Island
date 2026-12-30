@@ -60,6 +60,7 @@ BERSAGLIO_TESTO = {
 BERSAGLIO_PER_CARTA = {
     "fire_and_flood": ("DUE TERRE", 450, 606),
     "threatening_flames": ("+ INVASORI", 481, 606),
+    "absorb_essence": ("ALTRO", 448, 553),
 }
 
 

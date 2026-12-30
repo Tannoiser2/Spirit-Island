@@ -123,6 +123,101 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/ff/threatening_flames.jpg"
+  },
+  {
+   "id": "absorb_essence",
+   "nome_en": "Absorb Essence",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "acqua",
+    "terra"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "assorbi_essenza"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/absorb_essence.jpg"
+  },
+  {
+   "id": "elemental_aegis",
+   "nome_en": "Elemental Aegis",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "acqua",
+    "terra"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "egida_elementale"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/elemental_aegis.jpg"
+  },
+  {
+   "id": "gift_of_flowing_power",
+   "nome_en": "Gift of Flowing Power",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "acqua"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "altro_spirito",
+   "effetti": [
+    {
+     "op": "energia",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "dono_potere_fluente"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/gift_of_flowing_power.jpg"
+  },
+  {
+   "id": "gift_of_the_primordial_deeps",
+   "nome_en": "Gift of the Primordial Deeps",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "terra"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "altro_spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "dono_abissi"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/gift_of_the_primordial_deeps.jpg"
   }
  ],
  "paura": [
@@ -584,11 +679,198 @@
     }
    ],
    "plancia": "res://assets/spiriti/heart_of_the_wildfire/plancia.webp"
+  },
+  "serpent_slumbering_beneath_the_island": {
+   "nome_en": "Serpent Slumbering Beneath the Island",
+   "nome": "Serpente che Dorme Sotto l'Isola",
+   "nome_breve": "Serpente Dormiente",
+   "colore": "#c0506e",
+   "crescita_scelte": 2,
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "muovi_presenza",
+      "g": 1
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "energia",
+      "n": 1
+     }
+    ],
+    [
+     {
+      "op": "energia",
+      "n": 4
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 3,
+      "terreni": "senza_flagello"
+     }
+    ]
+   ],
+   "energia": [
+    1,
+    "fuoco",
+    "qualsiasi",
+    "recupera_una",
+    "terra",
+    6,
+    "qualsiasi",
+    12
+   ],
+   "giocate": [
+    1,
+    "luna",
+    2,
+    "acqua",
+    4,
+    "5r"
+   ],
+   "vincoli_tracce": {
+    "energia": {
+     "4": [
+      "giocate",
+      3
+     ]
+    },
+    "giocate": {
+     "4": [
+      "energia",
+      4
+     ]
+    }
+   },
+   "regole_speciali": [
+    "sonno_profondo"
+   ],
+   "carte_uniche": [
+    "absorb_essence",
+    "elemental_aegis",
+    "gift_of_flowing_power",
+    "gift_of_the_primordial_deeps"
+   ],
+   "preparazione": [
+    {
+     "numero": 5
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Serpent Wakes in Power",
+     "nome": "Il Serpente si Desta nel Potere",
+     "velocita": "veloce",
+     "gittata": null,
+     "da": "presenza",
+     "bersaglio": "io",
+     "livelli": [
+      {
+       "el": {
+        "fuoco": 2,
+        "acqua": 1,
+        "pianta": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "serpente_desta_1"
+        }
+       ]
+      },
+      {
+       "el": {
+        "acqua": 2,
+        "terra": 3,
+        "pianta": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "serpente_desta_2"
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 3,
+        "acqua": 3,
+        "terra": 3,
+        "pianta": 3
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "serpente_desta_3"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Serpent Rouses in Anger",
+     "nome": "Il Serpente si Scuote nell'Ira",
+     "velocita": "lenta",
+     "gittata": 0,
+     "da": "presenza",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "fuoco": 1,
+        "terra": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "serpente_ira_1"
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 2,
+        "terra": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "serpente_ira_2"
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 5,
+        "fuoco": 6,
+        "terra": 6
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "serpente_ira_3"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/serpent_slumbering_beneath_the_island/plancia.webp"
   }
  },
  "regole_speciali": {
   "presenza_ardente": "Dopo la preparazione, quando aggiungi o sposti la tua Presenza in una terra: 1 Danno per ogni Fuoco visibile sulle tue tracce Presenza; se ne vedi 2 o più aggiungi 1 Flagello; Spingi tutte le Bestie e quanti Dahan vuoi.",
-  "natura_distruttiva": "Il Flagello aggiunto dagli effetti degli Spiriti (Poteri, regole speciali, Rituali degli scenari) non distrugge la tua Presenza, nemmeno a cascata."
+  "natura_distruttiva": "Il Flagello aggiunto dagli effetti degli Spiriti (Poteri, regole speciali, Rituali degli scenari) non distrugge la tua Presenza, nemmeno a cascata.",
+  "sonno_profondo": "All'inizio puoi avere al massimo 5 Presenze sull'isola. Ogni uso di «Assorbire l'Essenza» copre il numero più basso della traccia del Sonno Profondo: il tuo limite è il numero più basso ancora scoperto (5, 7, 8, 10, 11, 12, 13)."
  },
  "italiano": {
   "asphyxiating_smoke": {
@@ -617,6 +899,18 @@
   },
   "spreading_timidity": {
    "titolo": "Timore che Dilaga"
+  },
+  "absorb_essence": {
+   "titolo": "Assorbire l'Essenza"
+  },
+  "elemental_aegis": {
+   "titolo": "Egida Elementale"
+  },
+  "gift_of_flowing_power": {
+   "titolo": "Dono del Potere che Scorre"
+  },
+  "gift_of_the_primordial_deeps": {
+   "titolo": "Dono degli Abissi Primordiali"
   }
  }
 }

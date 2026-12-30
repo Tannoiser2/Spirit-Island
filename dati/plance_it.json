@@ -2920,6 +2920,369 @@
      "etichetta"
     ]
    ]
+  },
+  "serpent_slumbering_beneath_the_island": {
+   "innati": [
+    {
+     "box": [
+      558,
+      648,
+      940,
+      730
+     ],
+     "testo": "2{fuoco} 1{acqua} 1{pianta}  Guadagni 1 Energia. Anche gli altri Spiriti con Presenze assorbite guadagnano 1 Energia."
+    },
+    {
+     "box": [
+      558,
+      732,
+      940,
+      812
+     ],
+     "testo": "2{acqua} 3{terra} 2{pianta}  Aggiungi 1 {pre} a Gittata 1. Gli altri Spiriti con almeno 2 Presenze assorbite possono fare lo stesso."
+    },
+    {
+     "box": [
+      558,
+      814,
+      940,
+      900
+     ],
+     "testo": "3{fuoco} 3{acqua} 3{terra} 3{pianta}  Guadagni un Potere Maggiore senza Dimenticare. Gli altri Spiriti con almeno 3 Presenze assorbite possono fare lo stesso."
+    },
+    {
+     "box": [
+      1078,
+      650,
+      1382,
+      678
+     ],
+     "testo": "Per ogni coppia {fuoco}{terra} che hai,"
+    },
+    {
+     "box": [
+      986,
+      678,
+      1382,
+      708
+     ],
+     "testo": "1 Danno a 1 {vil}/{cit}."
+    },
+    {
+     "box": [
+      1112,
+      724,
+      1382,
+      753
+     ],
+     "testo": "Per ogni 2{luna} 2{terra} che hai,"
+    },
+    {
+     "box": [
+      986,
+      752,
+      1382,
+      790
+     ],
+     "testo": "2 {pau} e puoi Spingere 1 {vil} da quella terra."
+    },
+    {
+     "box": [
+      1213,
+      812,
+      1382,
+      840
+     ],
+     "testo": "In ogni terra della"
+    },
+    {
+     "box": [
+      986,
+      846,
+      1382,
+      892
+     ],
+     "testo": "partita: X Danni, dove X è il numero di tue {pre} in quella terra e nelle adiacenti."
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     608,
+     537,
+     708
+    ],
+    "testo": [
+     "*SONNO PROFONDO*",
+     "All'inizio puoi avere al massimo 5 {pre} sull'isola. Aumenta il limite con «Assorbire l'Essenza»: ogni uso copre il numero scoperto più basso; il tuo limite è il numero più basso ancora scoperto."
+    ]
+   },
+   "etichette": [
+    [
+     21,
+     572,
+     164,
+     599,
+     "REGOLE SPECIALI",
+     "titolo"
+    ],
+    [
+     21,
+     500,
+     543,
+     538,
+     "SERPENTE CHE DORME SOTTO L'ISOLA",
+     "nome"
+    ],
+    [
+     559,
+     16,
+     749,
+     49,
+     "CRESCITA (SCEGLINE DUE)",
+     "titolo"
+    ],
+    [
+     559,
+     194,
+     655,
+     222,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     561,
+     533,
+     714,
+     561,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     567,
+     334,
+     657,
+     356,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     573,
+     481,
+     649,
+     502,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     573,
+     584,
+     646,
+     602,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     690,
+     482,
+     737,
+     500,
+     "Luna",
+     "etichetta"
+    ],
+    [
+     694,
+     335,
+     725,
+     353,
+     "Fuoco",
+     "etichetta"
+    ],
+    [
+     713,
+     584,
+     763,
+     602,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     800,
+     335,
+     833,
+     356,
+     "Qualsiasi",
+     "etichetta"
+    ],
+    [
+     816,
+     142,
+     918,
+     176,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     842,
+     584,
+     897,
+     602,
+     "BERSAGLIO",
+     "fascia"
+    ],
+    [
+     895,
+     482,
+     942,
+     500,
+     "Acqua",
+     "etichetta"
+    ],
+    [
+     922,
+     142,
+     1011,
+     162,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     991,
+     564,
+     1228,
+     585,
+     "IL SERPENTE SI SCUOTE NELL'IRA",
+     "innato"
+    ],
+    [
+     1027,
+     584,
+     1074,
+     602,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1058,
+     142,
+     1147,
+     163,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     1142,
+     584,
+     1192,
+     601,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1165,
+     481,
+     1299,
+     500,
+     "5 e recuperane una",
+     "etichetta"
+    ],
+    [
+     1199,
+     335,
+     1233,
+     356,
+     "Qualsiasi",
+     "etichetta"
+    ],
+    [
+     1196,
+     139,
+     1348,
+     180,
+     "Aggiungi una Presenza in terra senza Flagello",
+     "etichetta"
+    ],
+    [
+     1250,
+     584,
+     1344,
+     601,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     568,
+     141,
+     670,
+     162,
+     "Recupera carte",
+     "etichetta"
+    ],
+    [
+     672,
+     141,
+     800,
+     162,
+     "Sposta una Presenza",
+     "etichetta"
+    ],
+    [
+     770,
+     36,
+     1324,
+     56,
+     "Scegli due opzioni diverse, nell'ordine che vuoi.",
+     "etichetta"
+    ],
+    [
+     870,
+     334,
+     968,
+     356,
+     "Recuperane una",
+     "etichetta"
+    ],
+    [
+     958,
+     411,
+     1088,
+     464,
+     "Terra: servono entrambe le caselle prima",
+     "etichetta"
+    ],
+    [
+     563,
+     563,
+     795,
+     585,
+     "IL SERPENTE SI DESTA NEL POTERE",
+     "innato"
+    ],
+    [
+     850,
+     610,
+     890,
+     634,
+     "TU",
+     "cella"
+    ],
+    [
+     1266,
+     610,
+     1316,
+     634,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     1170,
+     831,
+     1207,
+     848,
+     "Costo",
+     "etichetta"
+    ]
+   ]
   }
  }
 }

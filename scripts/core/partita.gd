@@ -512,6 +512,8 @@ func _crescita(sid: String) -> void:
 				m.energia(sid, -int(a["n"]))
 			"giocata_extra":
 				sp["giocate_extra"] = int(sp["giocate_extra"]) + 1
+			"muovi_presenza":
+				await _muovi_presenza(sid, int(a.get("g", 1)))
 			"energia_fuoco_tracce":
 				# Cuore dell'Incendio: 2 Energia e 1 in più per ogni Fuoco visibile sulle tracce
 				m.energia(sid, int(a["n"]) + int(st.elementi_tracce(sid).get("fuoco", 0)))
@@ -575,6 +577,44 @@ func _richiamo_predatori(sid: String) -> void:
 		if p["spirito"] == sid:
 			m.applica(Evento.new(Evento.Tipo.RIMUOVI, {"id": p["id"], "tipo": "presenza", "terra": dove}))
 			m.aggiungi("bestia", dove)
+			break
+
+
+## Crescita «Sposta una Presenza» (Serpente): da una tua terra a una entro la Gittata.
+func _muovi_presenza(sid: String, g: int) -> void:
+	var st := s()
+	var mie: Array = st.terre_con_presenza(sid)
+	if mie.is_empty():
+		return
+	var da := ""
+	var verso := ""
+	if decisori.has(sid) and decisori[sid] is Decisori.Umano:
+		da = await decisori[sid].scegli_terra(self, sid, mie, "Sposta una Presenza: tocca la terra da cui parte")
+		var dest: Array = st.entro([da], g).filter(func(k): return k != da and not st.e_oceano(k))
+		if dest.is_empty():
+			return
+		verso = await decisori[sid].scegli_terra(self, sid, dest, "Sposta una Presenza: tocca la terra dove arriva")
+	else:
+		# la IA sposta una Presenza da una terra dove ne ha di più verso la minaccia più vicina
+		var best := -INF
+		for k in mie:
+			if st.presenza_di(sid, k) < 2 and mie.size() < 3:
+				continue
+			for a in st.entro([k], g):
+				if a == k or st.e_oceano(a):
+					continue
+				var v: float = st.invasori_in(a).size() * 1.5 + st.conta(a, "dahan") * 0.4 - st.conta(a, "flagello") * 2.0
+				v += 1.0 if st.presenza_di(sid, a) == 0 else -1.0
+				v += st.presenza_di(sid, k) * 0.5
+				if v > best:
+					best = v
+					da = k
+					verso = a
+	if da == "" or verso == "":
+		return
+	for p in st.pezzi_in(da, "presenza"):
+		if p["spirito"] == sid:
+			m.sposta(p["id"], verso)
 			break
 
 
@@ -888,6 +928,8 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 	if pot.get("gittata") == null:
 		if b == "altro_spirito":
 			return st.ordine_spiriti.filter(func(x): return x != sid)
+		if b == "io":
+			return [sid]
 		return st.ordine_spiriti.duplicate()
 	var sp: Dictionary = st.spiriti[sid]
 	var origini: Array

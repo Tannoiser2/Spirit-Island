@@ -12,6 +12,18 @@
   },
   "threatening_flames": {
    "testo": "2 {pau}.\nSpingi 1 {esp}/{vil} per ogni Livello di Terrore dalla terra bersaglio verso terre adiacenti senza la tua {pre}.\nSe non ci sono terre così, +2 {pau}."
+  },
+  "absorb_essence": {
+   "testo": "Guadagni 3 Energia.\nSposta 1 {pre} dello Spirito bersaglio dalla plancia alla tua traccia «Sonno Profondo». La {pre} assorbita non torna più in gioco. Lo Spirito bersaglio guadagna 1 elemento a scelta e 1 Energia."
+  },
+  "elemental_aegis": {
+   "testo": "Difesa 2 nella terra bersaglio e in tutte le adiacenti.\nPer ogni {pre} sulla tua traccia «Sonno Profondo», Difesa 1 nella terra bersaglio e in tutte le adiacenti."
+  },
+  "gift_of_flowing_power": {
+   "testo": "Lo Spirito bersaglio guadagna 1 Energia.\nLo Spirito bersaglio sceglie se giocare un'altra carta Potere pagandone il costo\noppure\nguadagnare 1{fuoco} e 1{acqua}."
+  },
+  "gift_of_the_primordial_deeps": {
+   "testo": "Lo Spirito bersaglio guadagna un Potere Minore.\nLo Spirito bersaglio sceglie se giocarlo subito pagandone il costo\noppure\nguadagnare 1{luna} e 1{terra}."
   }
  },
  "paura": {

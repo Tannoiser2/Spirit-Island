@@ -204,10 +204,10 @@ const COMPLESSITA := {
 	"bringer_of_dreams_and_nightmares": "alta", "ocean_s_hungry_grasp": "alta",
 }
 const COMPLESSITA_ESP := {"keeper_of_the_forbidden_wilds": "media", "sharp_fangs_behind_the_leaves": "media",
-	"heart_of_the_wildfire": "alta"}
+	"heart_of_the_wildfire": "alta", "serpent_slumbering_beneath_the_island": "alta"}
 ## Spiriti delle espansioni, per espansione.
 const SPIRITI_ESP := {"bc": ["keeper_of_the_forbidden_wilds", "sharp_fangs_behind_the_leaves"],
-	"ff": ["heart_of_the_wildfire"]}
+	"ff": ["heart_of_the_wildfire", "serpent_slumbering_beneath_the_island"]}
 
 
 func _ritratto(sid: String) -> Texture2D:
@@ -333,7 +333,7 @@ func _mostra_menu() -> void:
 	re.add_child(sel_bc)
 	sel_ff = CheckButton.new()
 	sel_ff.text = "Feather & Flame"
-	sel_ff.tooltip_text = "Cuore dell'Incendio, la Scozia e 5 carte Paura nuove"
+	sel_ff.tooltip_text = "Cuore dell'Incendio, Serpente che Dorme Sotto l'Isola, la Scozia e 5 carte Paura nuove"
 	sel_ff.add_theme_font_size_override("font_size", 17)
 	sel_ff.add_theme_color_override("font_color", COL_TESTO)
 	sel_ff.toggled.connect(func(_on): _espansioni_cambiate())
@@ -1444,6 +1444,8 @@ func _su_evento(e: Evento) -> void:
 			var lato := "dagli Spiriti" if d["lato"] == "spiriti" else "dagli Invasori"
 			testo = "Trovata %s in %s" % [Reliquie.NOMI[int(d["numero"])].to_lower(), _nome_bersaglio(d["terra"])]
 			_mostra_evento("Reliquia trovata %s: %s" % [lato, Reliquie.NOMI[int(d["numero"])]], Reliquie.EFFETTI[int(d["numero"])][d["lato"]])
+		"presenza_assorbita":
+			testo = "%s assorbe una Presenza di %s: ora può averne %d sull'isola" % [Dati.spiriti[d["spirito"]]["nome"], Dati.spiriti[d["da"]]["nome"], int(d["limite"])]
 		"reliquia_vuota": testo = "In %s non c'era nulla" % _nome_bersaglio(d["terra"])
 		"fiamma": testo = "Rituale della Fiamma Distruttrice in %s" % _nome_bersaglio(d["terra"])
 		"protezione": testo = "Disegno di Protezione in %s" % _nome_bersaglio(d["terra"])

@@ -356,7 +356,38 @@ func recupera_una_rivelata(id: String) -> bool:
 	for i in range(0, int(spiriti[id]["rivelate_giocate"]) + 1):
 		if str(traccia[i]) == "recupera_una" or str(traccia[i]).ends_with("r"):
 			return true
+	# il Serpente ha «Recupera una» sulla traccia dell'Energia
+	var te: Array = Dati.spiriti[id]["energia"]
+	for i in range(0, mini(int(spiriti[id]["rivelate_energia"]) + 1, te.size())):
+		if str(te[i]) == "recupera_una":
+			return true
 	return false
+
+
+## Serpente, Sonno Profondo: limite di Presenze sull'isola (5, poi 7, 8, 10, 11, 12, 13).
+const LIMITI_SONNO := [5, 7, 8, 10, 11, 12, 13]
+
+
+func limite_presenze(id: String) -> int:
+	if not _ha_regola(id, "sonno_profondo"):
+		return 999
+	return LIMITI_SONNO[mini(int(spiriti[id].get("assorbite", 0)), LIMITI_SONNO.size() - 1)]
+
+
+func presenze_sull_isola(id: String) -> int:
+	var n := 0
+	for p in pezzi.values():
+		if p["tipo"] == "presenza" and p.get("spirito", "") == id:
+			n += 1
+	return n
+
+
+## Presenze di un altro Spirito assorbite dal Serpente.
+func assorbite_di(da: String) -> int:
+	var n := 0
+	for sid in ordine_spiriti:
+		n += int(spiriti[sid].get("assorbite_da", {}).get(da, 0))
+	return n
 
 
 ## Elementi dello Spirito: tracce scoperte + carte giocate in questo turno + elementi extra.

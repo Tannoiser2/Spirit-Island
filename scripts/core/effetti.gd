@@ -637,10 +637,19 @@ func aggiungi_presenza_da_traccia(sid: String, k: String, origine: String = "") 
 static func origini_presenza(st: Stato, sid: String) -> Array:
 	var r: Array = []
 	var sp: Dictionary = st.spiriti[sid]
-	if int(sp["rivelate_energia"]) < Dati.spiriti[sid]["energia"].size() - 1:
-		r.append("energia")
-	if int(sp["rivelate_giocate"]) < Dati.spiriti[sid]["giocate"].size() - 1:
-		r.append("giocate")
+	# Serpente: non oltre il limite del Sonno Profondo
+	if st.presenze_sull_isola(sid) >= st.limite_presenze(sid):
+		return r
+	var vincoli: Dictionary = Dati.spiriti[sid].get("vincoli_tracce", {})
+	for tr in ["energia", "giocate"]:
+		var riv := int(sp["rivelate_" + tr])
+		if riv >= Dati.spiriti[sid][tr].size() - 1:
+			continue
+		# casella che richiede anche l'altra traccia (la Terra del Serpente, tra le due tracce)
+		var v = vincoli.get(tr, {}).get(str(riv + 1))
+		if v != null and int(sp["rivelate_" + String(v[0])]) < int(v[1]):
+			continue
+		r.append(tr)
 	if int(sp["presenza_distrutta"]) > 0:
 		r.append("distrutta")
 	return r
@@ -729,6 +738,87 @@ func _elementi_extra(sid: String, n: int) -> void:
 
 func _speciale(op: Dictionary) -> void:
 	match op["id"]:
+		# ---- Feather & Flame: Serpente che Dorme Sotto l'Isola
+		"assorbi_essenza":
+			# +3 Energia; 1 Presenza dello Spirito bersaglio passa sul Sonno Profondo; lui guadagna 1 elemento e 1 Energia
+			m.energia(spirito, 3)
+			var dest := _destinatario()
+			var sue: Array = s.terre_con_presenza(dest)
+			if sue.size() > 1 or (sue.size() == 1 and s.presenza_di(dest, sue[0]) > 1):
+				sue.sort_custom(func(a, b): return s.presenza_di(dest, a) > s.presenza_di(dest, b))
+				for p in s.pezzi_in(sue[0], "presenza"):
+					if p["spirito"] == dest:
+						m.rimuovi(p["id"])
+						break
+				var sp: Dictionary = s.spiriti[spirito]
+				sp["assorbite"] = int(sp.get("assorbite", 0)) + 1
+				if not sp.has("assorbite_da"):
+					sp["assorbite_da"] = {}
+				sp["assorbite_da"][dest] = int(sp["assorbite_da"].get(dest, 0)) + 1
+				m.messaggio("presenza_assorbita", {"spirito": spirito, "da": dest, "limite": s.limite_presenze(spirito)})
+			_elementi_extra(dest, 1)
+			m.energia(dest, 1)
+		"egida_elementale":
+			var n := 2 + int(s.spiriti[spirito].get("assorbite", 0))
+			for k in [terra] + s.terre[terra]["adiacenti"]:
+				if s.terre.has(k) and not s.e_oceano(k):
+					m.difendi(k, n)
+		"dono_potere_fluente":
+			# lo Spirito bersaglio gioca subito un'altra carta pagandola, oppure prende Fuoco e Acqua
+			var dest := _destinatario()
+			var sd: Dictionary = s.spiriti[dest]
+			if sd["mano"].any(func(c): return s.costo_carta(c) <= int(sd["energia"]) and s.costo_carta(c) > 0):
+				sd["gioca_subito"] = int(sd.get("gioca_subito", 0)) + 1
+			else:
+				sd["elementi_extra"]["fuoco"] = int(sd["elementi_extra"].get("fuoco", 0)) + 1
+				sd["elementi_extra"]["acqua"] = int(sd["elementi_extra"].get("acqua", 0)) + 1
+		"dono_abissi":
+			# lo Spirito bersaglio guadagna un Potere Minore; qui prende anche Luna e Terra (invece di giocarlo subito)
+			var dest := _destinatario()
+			var sd: Dictionary = s.spiriti[dest]
+			sd["carte_da_guadagnare"].append("minore")
+			sd["elementi_extra"]["luna"] = int(sd["elementi_extra"].get("luna", 0)) + 1
+			sd["elementi_extra"]["terra"] = int(sd["elementi_extra"].get("terra", 0)) + 1
+		"serpente_desta_1":
+			m.energia(spirito, 1)
+			for x in s.ordine_spiriti:
+				if x != spirito and s.assorbite_di(x) >= 1:
+					m.energia(x, 1)
+		"serpente_desta_2":
+			for x in s.ordine_spiriti:
+				if x == spirito or s.assorbite_di(x) >= 2:
+					var dove: Array = s.entro(s.terre_con_presenza(x), 1).filter(func(k): return not s.e_oceano(k))
+					dove.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+					if not dove.is_empty():
+						aggiungi_presenza_da_traccia(x, dove[0])
+		"serpente_desta_3":
+			for x in s.ordine_spiriti:
+				if x == spirito or s.assorbite_di(x) >= 3:
+					s.spiriti[x]["carte_da_guadagnare"].append("maggiore_libero")
+		"serpente_ira_1":
+			var el := s.elementi(spirito)
+			var coppie := mini(int(el.get("fuoco", 0)), int(el.get("terra", 0)))
+			for i in coppie:
+				var p := _primo(terra, ["villaggio", "citta"])
+				if p.is_empty():
+					break
+				_danno_pezzo(p, 1)
+		"serpente_ira_2":
+			var el := s.elementi(spirito)
+			var volte := mini(int(el.get("luna", 0)) / 2, int(el.get("terra", 0)) / 2)
+			m.aggiungi_paura(2 * volte)
+			spingi(["villaggio"], volte, terra)
+		"serpente_ira_3":
+			# costa 7 Energia: in ogni terra X Danni, X = tue Presenze in quella terra e nelle adiacenti
+			if int(s.spiriti[spirito]["energia"]) >= 7:
+				m.energia(spirito, -7)
+				for k in s.terre_di_gioco():
+					var x := 0
+					for a in [k] + s.terre[k]["adiacenti"]:
+						if s.terre.has(a):
+							x += s.presenza_di(spirito, a)
+					if x > 0 and s.ha_invasori(k):
+						m.danneggia_invasori(k, x, "potere")
 		# ---- Feather & Flame: Cuore dell'Incendio
 		"furia_della_fiamma":
 			# lo Spirito bersaglio fa +1 Danno con ogni Potere che fa Danno, per questo turno
