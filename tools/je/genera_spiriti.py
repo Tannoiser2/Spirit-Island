@@ -91,6 +91,43 @@ SPIRITI["stone_s_unyielding_defiance"] = {
 REGOLE["resistenza_roccia"] = "Quando viene aggiunto Flagello in una delle tue terre, a meno che il Flagello superi poi la tua Presenza, non si propaga e non Distrugge Presenze (tue o di altri)."
 REGOLE["strati_profondi"] = "La prima volta che scopri ciascuna casella «+1 carta giocabile» della tua traccia, guadagni un Potere Minore."
 
+# ---------------------------------------------------------------- Richiamo delle Terre Selvagge Profonde
+unica("gift_of_the_untamed_wild", "Gift of the Untamed Wild", 0, "lenta", ["luna", "fuoco", "aria", "pianta"], None, "spirito",
+      [scelta([sp("selvaggio_dest")], [sp("presenza_in_malattia")])], it="Dono della Natura Indomita")
+unica("perils_of_the_deepest_island", "Perils of the Deepest Island", 1, "lenta", ["luna", "pianta", "animale"], 0, "interna",
+      [op("paura", n=1), op("aggiungi", pezzo="terre_aride", n=1), op("aggiungi", pezzo="bestia", n=1), op("spingi", pezzi=["dahan"], n=2, fino=True)],
+      it="Pericoli dell'Isola più Profonda")
+unica("softly_beckon_ever_inward", "Softly Beckon Ever Inward", 2, "lenta", ["luna", "aria"], 0, "interna",
+      [op("raduna", pezzi=[t], n=2, fino=True) for t in ["esploratore", "villaggio", "bestia", "dahan"]], it="Richiamare Piano Sempre più all'Interno")
+unica("swallowed_by_the_wilderness", "Swallowed by the Wilderness", 1, "veloce", ["fuoco", "aria", "pianta", "animale"], 0, "interna",
+      [op("paura", n=2), sp("inghiottiti")], it="Inghiottiti dalle Terre Selvagge")
+SPIRITI["lure_of_the_deep_wilderness"] = {
+    "nome_en": "Lure of the Deep Wilderness", "nome": "Richiamo delle Terre Selvagge Profonde", "nome_breve": "Richiamo Selvaggio", "colore": "#7a9a2e",
+    # «Scegline una» fra due gruppi: qui tutte le combinazioni
+    "crescita": [a + b for a in [[op("recupera_carte"), op("energia", n=1)], [op("presenza", g=4, terreni="interna")]]
+                 for b in [[op("elementi_uno", el=["luna", "aria", "pianta"])], [op("energia", n=2)], [op("carta_potere")]]],
+    "energia": [1, 2, "luna", "3+pianta", "4+aria", "5+recupera_una"], "giocate": [1, 2, "animale", 3, 4, "5r"],
+    "regole_speciali": ["casa_cuore_isola", "incanta_esploratori"],
+    "carte_uniche": ["gift_of_the_untamed_wild", "perils_of_the_deepest_island", "softly_beckon_ever_inward", "swallowed_by_the_wilderness"],
+    "preparazione": [{"numero": 8, "presenze": 2, "segnalino": "bestia"}, {"numero": 7}],
+    "innati": [
+        {"nome_en": "Forsake Society to Chase After Dreams", "nome": "Abbandonare la Società per Inseguire Sogni", "velocita": "lenta",
+         "gittata": 1, "da": "presenza", "bersaglio": "invasori",
+         "livelli": [{"el": {"luna": 2}, "eff": [sp("abbandona_societa", tipo="esploratore", n=1)]},
+                     {"el": {"luna": 2, "aria": 1}, "invece": True, "eff": [sp("abbandona_societa", tipo="villaggio", n=2)]},
+                     {"el": {"luna": 3, "aria": 2, "animale": 1}, "invece": True, "eff": [sp("abbandona_societa", tipo="citta", n=3)]},
+                     {"el": {"aria": 4}, "eff": [op("ripeti")]}]},
+        {"nome_en": "Never Heard From Again", "nome": "Mai più Ritrovati", "velocita": "lenta", "gittata": 0, "da": "presenza", "bersaglio": "interna",
+         "livelli": [{"el": {"fuoco": 1, "pianta": 3}, "eff": [op("aggiungi", pezzo="terre_aride", n=1)]},
+                     {"el": {"pianta": 2}, "eff": [sp("mai_piu_ritrovati")]},
+                     {"el": {"pianta": 4, "animale": 1}, "eff": [op("danno", n=2), sp("paura_esploratori_distrutti")]},
+                     {"el": {"pianta": 6}, "eff": [op("ripeti")]}]},
+    ],
+    "plancia": "res://assets/spiriti/lure_of_the_deep_wilderness/plancia.webp",
+}
+REGOLE["casa_cuore_isola"] = "La tua Presenza può essere aggiunta o spostata solo nelle terre Interne."
+REGOLE["incanta_esploratori"] = "Per ogni tua Presenza in una terra, fino a 2 Esploratori non partecipano alla Devastazione."
+
 # ---------------------------------------------------------------- scrittura
 ids = {u["id"] for u in UNICHE}
 d["poteri"] = [x for x in d["poteri"] if x["id"] not in ids] + UNICHE

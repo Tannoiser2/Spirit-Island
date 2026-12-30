@@ -180,6 +180,8 @@ func sposta(id: int, verso: String) -> void:
 	# Vulcano, Casa sulla Montagna: la sua Presenza va solo nelle Montagne
 	if tipo == "presenza" and stato._ha_regola(String(stato.pezzi[id].get("spirito", "")), "casa_montana") and stato.terre[verso]["terreno"] != "montagna":
 		return
+	if tipo == "presenza" and stato._ha_regola(String(stato.pezzi[id].get("spirito", "")), "casa_cuore_isola") and stato.terre[verso]["costiera"]:
+		return
 	# Solidità Ostinata: i Dahan della terra non si spostano
 	if tipo == "dahan" and "dahan_fermi" in stato.salta.get(da, []):
 		return
@@ -622,7 +624,15 @@ func devasta_terra(terra: String) -> void:
 	if _soffoca_col_verde(terra):
 		return
 	var danno := 0
+	# Richiamo delle Terre Selvagge, Incantare gli Esploratori: fino a 2 Esploratori per Presenza non devastano
+	var incantati := 0
+	for sid in stato.ordine_spiriti:
+		if stato._ha_regola(sid, "incanta_esploratori"):
+			incantati += 2 * stato.presenza_di(sid, terra)
 	for p in invasori:
+		if p["tipo"] == "esploratore" and incantati > 0:
+			incantati -= 1
+			continue
 		# chi ha la Discordia non infligge Danno, e perde 1 Discordia
 		if stato.discordia_di(p) > 0:
 			applica(Evento.new(Evento.Tipo.EFFETTO, {"nome": "discordia_usata", "terra": terra, "id": p["id"]}))

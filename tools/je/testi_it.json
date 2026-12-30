@@ -217,6 +217,18 @@
   },
   "stubborn_solidity": {
    "testo": "Difesa 1 per ogni {dah}.\nI {dah} nella terra bersaglio non possono essere cambiati.\n(Quando verrebbero Danneggiati, Distrutti, Rimossi, Sostituiti o spostati, non succede.)"
+  },
+  "gift_of_the_untamed_wild": {
+   "testo": "Lo Spirito bersaglio sceglie se:\nAggiungere 1 {sel} in una sua terra.\noppure\nSostituire 1 sua {pre} con 1 {mal}."
+  },
+  "perils_of_the_deepest_island": {
+   "testo": "1 {pau}. Aggiungi 1 {ari}.\nAggiungi 1 {bes} entro Gittata 1.\nSpingi fino a 2 {dah}."
+  },
+  "softly_beckon_ever_inward": {
+   "testo": "Raduna fino a 2 {esp}.\nRaduna fino a 2 {vil}.\nRaduna fino a 2 {bes}.\nRaduna fino a 2 {dah}."
+  },
+  "swallowed_by_the_wilderness": {
+   "testo": "2 {pau}.\n1 Danno per ogni {bes}/{mal}/{sel}/{ari}.\n(Al massimo 5 segnalini.)"
   }
  },
  "paura": {

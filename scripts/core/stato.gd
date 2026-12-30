@@ -472,7 +472,7 @@ func recupera_una_rivelata(id: String) -> bool:
 	# il Serpente ha «Recupera una» sulla traccia dell'Energia
 	var te: Array = Dati.spiriti[id]["energia"]
 	for i in range(0, mini(int(spiriti[id]["rivelate_energia"]) + 1, te.size())):
-		if str(te[i]) == "recupera_una":
+		if str(te[i]) == "recupera_una" or "recupera_una" in str(te[i]).split("+"):
 			return true
 	return false
 

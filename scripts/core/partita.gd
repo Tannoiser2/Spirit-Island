@@ -580,6 +580,14 @@ func _crescita(sid: String) -> void:
 					if c in sp["mano"]:
 						sp["mano"].erase(c)
 						sp["scarti"].append(c)
+			"elementi_uno":
+				# un elemento a scelta tra quelli indicati: quello che si ha già di più (aiuta le soglie)
+				var el_ora := st.elementi(sid)
+				var scelto: String = a["el"][0]
+				for e in a["el"]:
+					if int(el_ora.get(e, 0)) > int(el_ora.get(scelto, 0)):
+						scelto = e
+				sp["elementi_extra"][scelto] = int(sp["elementi_extra"].get(scelto, 0)) + 1
 			"energia_fuoco_tracce":
 				# Cuore dell'Incendio: 2 Energia e 1 in più per ogni Fuoco visibile sulle tracce
 				m.energia(sid, int(a["n"]) + int(st.elementi_tracce(sid).get("fuoco", 0)))
@@ -823,6 +831,8 @@ func terre_per_presenza(sid: String, a: Dictionary) -> Array:
 				continue     # l'Oceano non entra nelle terre interne
 			if st._ha_regola(sid, "casa_montana") and t["terreno"] != "montagna":
 				continue     # Vulcano: solo nelle Montagne
+			if st._ha_regola(sid, "casa_cuore_isola") and t["costiera"]:
+				continue     # Richiamo delle Terre Selvagge: solo nelle terre Interne
 			if filtro is Array and not t["terreno"] in filtro:
 				continue
 			if filtro is String:
@@ -832,6 +842,7 @@ func terre_per_presenza(sid: String, a: Dictionary) -> Array:
 					"dahan_o_invasori": if st.conta(k, "dahan") == 0 and not st.ha_invasori(k): continue
 					"selvaggio_o_presenza": if st.conta(k, "selvaggio") == 0 and st.presenza_di(sid, k) == 0: continue
 					"montagna_o_presenza": if t["terreno"] != "montagna" and st.presenza_di(sid, k) == 0: continue
+					"interna": if t["costiera"]: continue
 					"senza_flagello": if st.conta(k, "flagello") > 0: continue
 					"giungla_o_bestie": if t["terreno"] != "giungla" and st.conta(k, "bestia") == 0: continue
 		r.append(k)

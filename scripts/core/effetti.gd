@@ -635,6 +635,8 @@ func aggiungi_presenza_da_traccia(sid: String, k: String, origine: String = "") 
 	var sp: Dictionary = s.spiriti[sid]
 	if s._ha_regola(sid, "casa_montana") and s.terre[k]["terreno"] != "montagna":
 		return
+	if s._ha_regola(sid, "casa_cuore_isola") and (s.terre[k]["costiera"] or s.e_oceano(k)):
+		return
 	# Pietra, Strati Profondi: la prima volta che scopre una casella «+1 carta giocabile», un Potere Minore
 	if s._ha_regola(sid, "strati_profondi"):
 		var o2 := origine if origine != "" else Effetti.origine_consigliata(s, sid)
@@ -801,6 +803,61 @@ func _elementi_extra(sid: String, n: int) -> void:
 
 func _speciale(op: Dictionary) -> void:
 	match op["id"]:
+		# ---- Jagged Earth: Richiamo delle Terre Selvagge Profonde
+		"selvaggio_dest":
+			var dest := _destinatario()
+			var sue: Array = s.terre_con_presenza(dest).filter(func(k): return not s.e_oceano(k))
+			sue.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+			if not sue.is_empty():
+				m.aggiungi("selvaggio", sue[0], sue[0])
+		"presenza_in_malattia":
+			var dest := _destinatario()
+			var sue: Array = s.terre_con_presenza(dest).filter(func(k): return s.presenza_di(dest, k) > 1 and s.conta_tipi(k, ["villaggio", "citta"]) > 0)
+			if not sue.is_empty():
+				for p in s.pezzi_in(sue[0], "presenza"):
+					if p["spirito"] == dest:
+						m.rimuovi(p["id"])
+						m.aggiungi("malattia", sue[0], sue[0])
+						break
+			else:
+				m.energia(dest, 0)
+		"inghiottiti":
+			_danno(mini(5, s.conta(terra, "bestia") + s.conta(terra, "malattia") + s.conta(terra, "selvaggio") + s.conta(terra, "terre_aride")), {})
+		"abbandona_societa":
+			# Sostituisce un pezzo con Esploratori e li Raduna nelle terre dello Spirito
+			var tipo: String = op.get("tipo", "esploratore")
+			var p := _primo(terra, [tipo])
+			if p.is_empty() and tipo != "esploratore":
+				p = _primo(terra, ["esploratore"])
+			if not p.is_empty():
+				var n := int(op.get("n", 1)) if p["tipo"] == tipo else 1
+				var nuovi_prima := s.pezzi_in(terra, "esploratore").map(func(x): return x["id"])
+				if p["tipo"] == "esploratore":
+					m.rimuovi(p["id"])
+					m.aggiungi("esploratore", terra, terra)
+				else:
+					m.sostituisci(p["id"], "esploratore", n)
+				var nuovi: Array = s.pezzi_in(terra, "esploratore").filter(func(x): return not x["id"] in nuovi_prima)
+				var mie: Array = s.terre[terra]["adiacenti"].filter(func(a): return s.presenza_di(spirito, a) > 0)
+				if s.presenza_di(spirito, terra) == 0 and not mie.is_empty():
+					for x in nuovi:
+						m.sposta(x["id"], mie[0])
+			if s.conta_tipi(terra, ["villaggio", "citta"]) > 0:
+				m.aggiungi_paura(1)
+		"mai_piu_ritrovati":
+			var prima := s.conta(terra, "esploratore")
+			var segni := s.conta(terra, "terre_aride") + s.conta(terra, "bestia") + s.conta(terra, "malattia") + s.conta(terra, "selvaggio")
+			for p in s.pezzi_in(terra, "esploratore").slice(0, 2 * segni):
+				_distruggi_pezzo(p)
+			var tolti := prima - s.conta(terra, "esploratore")
+			distrutti["mai_piu"] = int(distrutti.get("mai_piu", 0)) + tolti
+			if tolti >= 1:
+				m.aggiungi_paura(1)
+			if tolti >= 5:
+				m.aggiungi_paura(1)
+		"paura_esploratori_distrutti":
+			if int(distrutti.get("mai_piu", 0)) == 0 and int(distrutti.get("esploratore", 0)) > 0:
+				m.aggiungi_paura(1)
 		# ---- Jagged Earth: Pietra dalla Sfida Incrollabile
 		"flagello_in_scatola":
 			var p := _primo(terra, ["flagello"])

@@ -4831,6 +4831,372 @@
      "titolo"
     ]
    ]
+  },
+  "lure_of_the_deep_wilderness": {
+   "innati": [
+    {
+     "box": [
+      561,
+      633,
+      940,
+      705
+     ],
+     "testo": "Dopo che questo Potere Sostituisce pezzi con {esp}: Raduna quanti vuoi di quegli {esp} nelle tue terre. Se nella terra bersaglio restano {vil}/{cit}, 1 {pau}."
+    },
+    {
+     "box": [
+      630,
+      714,
+      830,
+      742
+     ],
+     "testo": "Sostituisci 1 {esp} con 1 {esp}."
+    },
+    {
+     "box": [
+      678,
+      756,
+      950,
+      784
+     ],
+     "testo": "Invece, Sostituisci 1 {vil} con 2 {esp}."
+    },
+    {
+     "box": [
+      752,
+      794,
+      972,
+      838
+     ],
+     "testo": "Invece, Sostituisci 1 {cit} con 3 {esp}."
+    },
+    {
+     "box": [
+      630,
+      850,
+      812,
+      876
+     ],
+     "testo": "Ripeti questo Potere."
+    },
+    {
+     "box": [
+      985,
+      633,
+      1340,
+      684
+     ],
+     "testo": "Se questo Potere Distrugge {esp}, 1 {pau}. Se ne Distrugge 5 o più, +1 {pau}."
+    },
+    {
+     "box": [
+      1114,
+      690,
+      1262,
+      724
+     ],
+     "testo": "Aggiungi 1 {ari}."
+    },
+    {
+     "box": [
+      1056,
+      738,
+      1382,
+      766
+     ],
+     "testo": "Distruggi fino a 2 {esp} per ogni {ari}/{bes}/{mal}/{sel}."
+    },
+    {
+     "box": [
+      1114,
+      786,
+      1210,
+      812
+     ],
+     "testo": "2 Danni."
+    },
+    {
+     "box": [
+      1056,
+      832,
+      1240,
+      860
+     ],
+     "testo": "Ripeti questo Potere."
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     766,
+     542,
+     904
+    ],
+    "testo": [
+     "*DIMORA DEL CUORE DELL'ISOLA*",
+     "La tua {pre} può essere aggiunta o spostata solo nelle terre Interne.",
+     "*INCANTARE GLI ESPLORATORI STRANIERI*",
+     "Per ogni tua {pre} in una terra, fino a 2 {esp} non partecipano alla Devastazione."
+    ]
+   },
+   "etichette": [
+    [
+     560,
+     14,
+     642,
+     47,
+     "CRESCITA",
+     "titolo"
+    ],
+    [
+     700,
+     38,
+     840,
+     58,
+     "SCEGLINE UNA FRA:",
+     "sottotitolo"
+    ],
+    [
+     1128,
+     38,
+     1244,
+     58,
+     "E UNA FRA:",
+     "sottotitolo"
+    ],
+    [
+     584,
+     146,
+     686,
+     163,
+     "Recupera carte",
+     "etichetta"
+    ],
+    [
+     712,
+     146,
+     802,
+     163,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     850,
+     88,
+     960,
+     110,
+     " ",
+     "etichetta"
+    ],
+    [
+     850,
+     146,
+     962,
+     178,
+     "Presenza in terra Interna",
+     "etichetta"
+    ],
+    [
+     1032,
+     146,
+     1124,
+     178,
+     "Luna, Aria o Pianta",
+     "etichetta"
+    ],
+    [
+     1150,
+     146,
+     1240,
+     163,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     1280,
+     146,
+     1368,
+     178,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     560,
+     186,
+     656,
+     214,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     572,
+     326,
+     664,
+     345,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     804,
+     326,
+     846,
+     345,
+     "Luna",
+     "etichetta"
+    ],
+    [
+     900,
+     326,
+     960,
+     345,
+     "3, Pianta",
+     "etichetta"
+    ],
+    [
+     1000,
+     326,
+     1060,
+     345,
+     "4, Aria",
+     "etichetta"
+    ],
+    [
+     1088,
+     326,
+     1198,
+     345,
+     "5, Recupera una",
+     "etichetta"
+    ],
+    [
+     580,
+     478,
+     658,
+     497,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     796,
+     478,
+     852,
+     497,
+     "Animale",
+     "etichetta"
+    ],
+    [
+     1092,
+     478,
+     1202,
+     497,
+     "5, Recupera una",
+     "etichetta"
+    ],
+    [
+     560,
+     522,
+     712,
+     550,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     560,
+     553,
+     930,
+     571,
+     "ABBANDONARE LA SOCIETÀ PER INSEGUIRE SOGNI",
+     "innato"
+    ],
+    [
+     986,
+     553,
+     1220,
+     571,
+     "MAI PIÙ RITROVATI",
+     "innato"
+    ],
+    [
+     594,
+     571,
+     646,
+     587,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     710,
+     571,
+     762,
+     587,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     818,
+     571,
+     912,
+     587,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1020,
+     571,
+     1072,
+     587,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1134,
+     571,
+     1188,
+     587,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1242,
+     571,
+     1342,
+     587,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     822,
+     597,
+     906,
+     621,
+     "INVASORI",
+     "cella"
+    ],
+    [
+     1252,
+     597,
+     1332,
+     621,
+     "INTERNA",
+     "cella"
+    ],
+    [
+     25,
+     664,
+     452,
+     704,
+     "RICHIAMO DELLE TERRE SELVAGGE PROFONDE",
+     "nome"
+    ],
+    [
+     25,
+     726,
+     168,
+     758,
+     "REGOLE SPECIALI",
+     "titolo"
+    ]
+   ]
   }
  }
 }

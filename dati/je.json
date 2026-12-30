@@ -360,6 +360,255 @@
     }
    ],
    "plancia": "res://assets/spiriti/stone_s_unyielding_defiance/plancia.webp"
+  },
+  "lure_of_the_deep_wilderness": {
+   "nome_en": "Lure of the Deep Wilderness",
+   "nome": "Richiamo delle Terre Selvagge Profonde",
+   "nome_breve": "Richiamo Selvaggio",
+   "colore": "#7a9a2e",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "energia",
+      "n": 1
+     },
+     {
+      "op": "elementi_uno",
+      "el": [
+       "luna",
+       "aria",
+       "pianta"
+      ]
+     }
+    ],
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "energia",
+      "n": 1
+     },
+     {
+      "op": "energia",
+      "n": 2
+     }
+    ],
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "energia",
+      "n": 1
+     },
+     {
+      "op": "carta_potere"
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 4,
+      "terreni": "interna"
+     },
+     {
+      "op": "elementi_uno",
+      "el": [
+       "luna",
+       "aria",
+       "pianta"
+      ]
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 4,
+      "terreni": "interna"
+     },
+     {
+      "op": "energia",
+      "n": 2
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 4,
+      "terreni": "interna"
+     },
+     {
+      "op": "carta_potere"
+     }
+    ]
+   ],
+   "energia": [
+    1,
+    2,
+    "luna",
+    "3+pianta",
+    "4+aria",
+    "5+recupera_una"
+   ],
+   "giocate": [
+    1,
+    2,
+    "animale",
+    3,
+    4,
+    "5r"
+   ],
+   "regole_speciali": [
+    "casa_cuore_isola",
+    "incanta_esploratori"
+   ],
+   "carte_uniche": [
+    "gift_of_the_untamed_wild",
+    "perils_of_the_deepest_island",
+    "softly_beckon_ever_inward",
+    "swallowed_by_the_wilderness"
+   ],
+   "preparazione": [
+    {
+     "numero": 8,
+     "presenze": 2,
+     "segnalino": "bestia"
+    },
+    {
+     "numero": 7
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Forsake Society to Chase After Dreams",
+     "nome": "Abbandonare la Società per Inseguire Sogni",
+     "velocita": "lenta",
+     "gittata": 1,
+     "da": "presenza",
+     "bersaglio": "invasori",
+     "livelli": [
+      {
+       "el": {
+        "luna": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "abbandona_societa",
+         "tipo": "esploratore",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 2,
+        "aria": 1
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "abbandona_societa",
+         "tipo": "villaggio",
+         "n": 2
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 3,
+        "aria": 2,
+        "animale": 1
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "abbandona_societa",
+         "tipo": "citta",
+         "n": 3
+        }
+       ]
+      },
+      {
+       "el": {
+        "aria": 4
+       },
+       "eff": [
+        {
+         "op": "ripeti"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Never Heard From Again",
+     "nome": "Mai più Ritrovati",
+     "velocita": "lenta",
+     "gittata": 0,
+     "da": "presenza",
+     "bersaglio": "interna",
+     "livelli": [
+      {
+       "el": {
+        "fuoco": 1,
+        "pianta": 3
+       },
+       "eff": [
+        {
+         "op": "aggiungi",
+         "pezzo": "terre_aride",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "pianta": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "mai_piu_ritrovati"
+        }
+       ]
+      },
+      {
+       "el": {
+        "pianta": 4,
+        "animale": 1
+       },
+       "eff": [
+        {
+         "op": "danno",
+         "n": 2
+        },
+        {
+         "op": "speciale",
+         "id": "paura_esploratori_distrutti"
+        }
+       ]
+      },
+      {
+       "el": {
+        "pianta": 6
+       },
+       "eff": [
+        {
+         "op": "ripeti"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/lure_of_the_deep_wilderness/plancia.webp"
   }
  },
  "regole_speciali": {
@@ -367,7 +616,9 @@
   "crollo_lava": "Quando la tua Presenza viene Distrutta, in quella terra infliggi 1 Danno per ogni Presenza Distrutta sia agli Invasori sia ai Dahan.",
   "picchi_torreggianti": "Le tue carte Potere hanno +1 Gittata se nella terra d'origine hai 3 o più Presenze.",
   "resistenza_roccia": "Quando viene aggiunto Flagello in una delle tue terre, a meno che il Flagello superi poi la tua Presenza, non si propaga e non Distrugge Presenze (tue o di altri).",
-  "strati_profondi": "La prima volta che scopri ciascuna casella «+1 carta giocabile» della tua traccia, guadagni un Potere Minore."
+  "strati_profondi": "La prima volta che scopri ciascuna casella «+1 carta giocabile» della tua traccia, guadagni un Potere Minore.",
+  "casa_cuore_isola": "La tua Presenza può essere aggiunta o spostata solo nelle terre Interne.",
+  "incanta_esploratori": "Per ogni tua Presenza in una terra, fino a 2 Esploratori non partecipano alla Devastazione."
  },
  "poteri": [
   {
@@ -3071,6 +3322,162 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/je/stubborn_solidity.jpg"
+  },
+  {
+   "id": "gift_of_the_untamed_wild",
+   "nome_en": "Gift of the Untamed Wild",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "aria",
+    "pianta"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "speciale",
+        "id": "selvaggio_dest"
+       }
+      ],
+      [
+       {
+        "op": "speciale",
+        "id": "presenza_in_malattia"
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/gift_of_the_untamed_wild.jpg"
+  },
+  {
+   "id": "perils_of_the_deepest_island",
+   "nome_en": "Perils of the Deepest Island",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "interna",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "terre_aride",
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "bestia",
+     "n": 1
+    },
+    {
+     "op": "spingi",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 2,
+     "fino": true
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/perils_of_the_deepest_island.jpg"
+  },
+  {
+   "id": "softly_beckon_ever_inward",
+   "nome_en": "Softly Beckon Ever Inward",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "aria"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "interna",
+   "effetti": [
+    {
+     "op": "raduna",
+     "pezzi": [
+      "esploratore"
+     ],
+     "n": 2,
+     "fino": true
+    },
+    {
+     "op": "raduna",
+     "pezzi": [
+      "villaggio"
+     ],
+     "n": 2,
+     "fino": true
+    },
+    {
+     "op": "raduna",
+     "pezzi": [
+      "bestia"
+     ],
+     "n": 2,
+     "fino": true
+    },
+    {
+     "op": "raduna",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 2,
+     "fino": true
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/softly_beckon_ever_inward.jpg"
+  },
+  {
+   "id": "swallowed_by_the_wilderness",
+   "nome_en": "Swallowed by the Wilderness",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "interna",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 2
+    },
+    {
+     "op": "speciale",
+     "id": "inghiottiti"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/swallowed_by_the_wilderness.jpg"
   }
  ],
  "paura": [
@@ -3581,6 +3988,18 @@
   },
   "stubborn_solidity": {
    "titolo": "Solidità Ostinata"
+  },
+  "gift_of_the_untamed_wild": {
+   "titolo": "Dono della Natura Indomita"
+  },
+  "perils_of_the_deepest_island": {
+   "titolo": "Pericoli dell'Isola più Profonda"
+  },
+  "softly_beckon_ever_inward": {
+   "titolo": "Richiamare Piano Sempre più all'Interno"
+  },
+  "swallowed_by_the_wilderness": {
+   "titolo": "Inghiottiti dalle Terre Selvagge"
   }
  }
 }
