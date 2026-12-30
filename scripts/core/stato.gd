@@ -27,6 +27,10 @@ var isola_flagellata: bool = false      # carta Flagello girata sul lato «Isola
 var carta_flagello: String = ""         # id della carta Flagello (vuoto = spazio della plancia Invasori)
 var flagello_francia := 0               # Francia 5: Flagello tolto in attesa sulla scheda
 var mazzo_eventi: Array = []           # Branch & Claw: carte Evento ancora da pescare
+var reliquie: Dictionary = {}          # Poteri Dimenticati: terra -> numero nascosto (0 = niente)
+var reliquie_trovate: Dictionary = {}  # numero (testo) -> "spiriti" / "invasori"
+var terre_proibite: Array = []         # reliquia 8 degli Invasori: terre che i Poteri non bersagliano
+var una_giocata_turno := -1            # reliquia 4 degli Invasori: turno con 1 sola giocata
 var paura_usate: Array = []           # carte Paura già risolte (Custodire le Coste le rimescola)
 var mod_turno: Dictionary = {}         # modifiche degli Eventi che valgono fino a fine turno
 var mod_persistenti: Dictionary = {}   # modifiche degli Eventi che valgono fino alla prossima Devastazione
@@ -339,6 +343,8 @@ func giocate_per_turno(id: String) -> int:
 		elif str(traccia[i]).ends_with("r"):
 			# casella «5 e recupera una»
 			m = maxi(m, int(str(traccia[i]).trim_suffix("r")))
+	if una_giocata_turno == turno:
+		return 1
 	return m + bonus + int(s.get("giocate_extra", 0))
 
 

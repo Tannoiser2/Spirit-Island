@@ -55,6 +55,9 @@ static func valuta(st: Stato) -> float:
 		v += st.conta_discordia(k) * (1.5 if in_dev else 0.6)
 		for p in st.pezzi_in(k, "presenza"):
 			v += W_PRESENZA
+		# Poteri Dimenticati: un segnalino ancora nascosto va perquisito dai Dahan prima che dagli Invasori
+		if st.reliquie.has(k):
+			v += mini(st.conta(k, "dahan"), 2) * 1.2 - st.invasori_in(k).size() * 1.5
 	v += (st.paura + (st.paura_risolte + st.paura_da_risolvere.size()) * st.paura_per_carta) * PESO_PAURA
 	var fl := st.flagello_totale()
 	v += fl * W_FLAGELLO
@@ -799,19 +802,126 @@ func _scegli_carte_base(p: Partita, sid: String) -> Array:
 		classifica.sort_custom(func(a, b): return a[0] > b[0])
 		var best_j := -INF
 		var scelte_migliori: Array = []
+		var classifica_j: Array = []
 		for voce_c in classifica.slice(0, COMBO_CONGIUNTE):
 			var combo: Array = voce_c[1]
 			var vj := _valuta_congiunta(p, sid, combo) + _bonus_innati(p, sid, combo, cache_innati) - combo.size() * COSTO_GIOCATA
+			classifica_j.append([vj, combo, _ultime_scelte])
 			if vj > best_j:
 				best_j = vj
 				migliore = combo
 				scelte_migliori = _ultime_scelte
 		best = best_j
+		# le migliori si mettono alla prova anche sul turno dopo, con gli Spiriti che rispondono davvero
+		if ROLLOUT > 1 and classifica_j.size() > 1:
+			classifica_j.sort_custom(func(a, b): return a[0] > b[0])
+			var best_r := -INF
+			for vc in classifica_j.slice(0, ROLLOUT):
+				var vr := turno_seguente(p, sid, vc[2])
+				if vr > best_r:
+					best_r = vr
+					migliore = vc[1]
+					scelte_migliori = vc[2]
 		if COORDINA:
 			for sc in scelte_migliori:
 				_piani.append([sid, sc[0], sc[1], sc[2]])
 	_ultimo_valore_combo = maxf(0.0, best)
 	return migliore
+
+
+## Guardare avanti col turno completo: le ROLLOUT combinazioni migliori di questo turno si giocano
+## fino alla fine del turno dopo, nel quale ogni Spirito cresce, prende Energia e gioca davvero
+## carte e Poteri Innati (scegliendo il bersaglio che rende di più), prima degli Invasori.
+## 0 o 1 = spento.
+static var ROLLOUT := 3
+
+
+static func turno_seguente(p: Partita, sid: String, scelte: Array) -> float:
+	var m2 := p.m.copia_per_simulazione()
+	var st := m2.stato
+	var applica := func(lente: bool):
+		for sc in scelte:
+			var voce: Dictionary = sc[0]
+			if (voce["velocita"] == "lenta") != lente:
+				continue
+			var ef := Effetti.new(m2, sid)
+			if sc[2].get("gittata") == null:
+				ef.bersaglio_spirito = sc[1]
+			else:
+				ef.terra = sc[1]
+			ef.esegui_carta(sc[2])
+	var giocate: Array = scelte.map(func(sc): return sc[0]["id"])
+	if _prima_degli_invasori(st):
+		_applica_piani(m2, false)
+		applica.call(false)
+		simula_invasori(m2)
+		_applica_piani(m2, true)
+		applica.call(true)
+	else:
+		_applica_piani(m2, true)
+		applica.call(false)
+		applica.call(true)
+	if st.sconfitta != "" or st.vittoria != "":
+		return valuta(st)
+	# il turno dopo: Energia, poi ogni Spirito gioca le carte rimaste e gli Innati
+	var p2 := Partita.new()
+	p2.m = m2
+	for x in st.ordine_spiriti:
+		var spx: Dictionary = st.spiriti[x]
+		spx["usati"] = []
+		m2.energia(x, st.energia_per_turno(x))
+		var mano: Array = spx["mano"].filter(func(c): return not (x == sid and c in giocate))
+		mano.sort_custom(func(a, b): return valore_statico(st, x, a) > valore_statico(st, x, b))
+		var energia := int(spx["energia"])
+		var n := 0
+		for c in mano:
+			if n >= st.giocate_per_turno(x):
+				break
+			var costo := st.costo_carta(c)
+			if costo > energia:
+				continue
+			energia -= costo
+			m2.energia(x, -costo)
+			n += 1
+			_gioca_meglio(p2, x, Dati.poteri[c], false)
+		var innati: Array = Dati.spiriti[x]["innati"]
+		for inn in innati:
+			if Effetti.livello_innato(st, x, inn) > 0:
+				_gioca_meglio(p2, x, inn, true)
+		if st.sconfitta != "" or st.vittoria != "":
+			return valuta(st)
+	simula_invasori(m2)
+	return valuta(st)
+
+
+## Nel turno simulato: usa il Potere sul bersaglio che rende di più subito (al massimo 8 provati).
+static func _gioca_meglio(p2: Partita, x: String, pot: Dictionary, innato: bool) -> void:
+	var m2 := p2.m
+	var bersagli: Array = p2.bersagli_validi(x, pot)
+	if bersagli.is_empty():
+		return
+	var esegui := func(m: Motore, b: String):
+		var ef := Effetti.new(m, x)
+		ef.mille_morti = false
+		if pot.get("gittata") == null:
+			ef.bersaglio_spirito = b
+		else:
+			ef.terra = b
+		if innato:
+			ef.esegui_innato(pot)
+		else:
+			ef.esegui_carta(pot)
+	var migliore: String = bersagli[0]
+	if bersagli.size() > 1:
+		var bv := -INF
+		for b in bersagli.slice(0, 8):
+			var m3 := m2.copia_per_simulazione()
+			esegui.call(m3, b)
+			var v := valuta(m3.stato)
+			if v > bv:
+				bv = v
+				migliore = b
+	esegui.call(m2, migliore)
 
 
 static var COMBO_CONGIUNTE := 6
@@ -864,6 +974,7 @@ static func imposta_pesi(d: Dictionary) -> void:
 			"ORIZZONTE": ORIZZONTE = int(d[k])
 			"PESO_ORIZZONTE": PESO_ORIZZONTE = float(d[k])
 			"RISPOSTA": RISPOSTA = float(d[k])
+			"ROLLOUT": ROLLOUT = int(d[k])
 var _in_crescita := false
 
 

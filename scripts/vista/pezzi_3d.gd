@@ -299,6 +299,7 @@ static func _procedurale(tipo: String, spirito: String = "") -> Node3D:
 		"terre_aride": _terre_aride(n)
 		"protezione": _protezione(n)
 		"fiamma": _fiamma(n)
+		"reliquia": _reliquia(n)
 		_:
 			_parte(n, BoxMesh.new(), _mat("ignoto", Color.MAGENTA), Vector3(0, 0.1, 0), Vector3.ZERO, Vector3.ONE * 0.2)
 	n.rotation.y = randf() * TAU
@@ -459,6 +460,19 @@ static func _protezione(n: Node3D) -> void:
 		var m := CylinderMesh.new(); m.top_radius = 0.012; m.bottom_radius = 0.022; m.height = 0.11
 		m.radial_segments = 5
 		_parte(n, m, pietra, Vector3(cos(a) * 0.15, 0.055, sin(a) * 0.15), Vector3(0.08, a, 0.05))
+
+
+# Segnalino di Poteri Dimenticati: tavoletta d'osso coperta, con un segno inciso, ancora da scoprire.
+static func _reliquia(n: Node3D) -> void:
+	var osso := _mat("osso_re", Color(0.72, 0.66, 0.54), 0.85)
+	var segno := _mat("segno_re", Color(0.36, 0.24, 0.16), 0.9)
+	var t := CylinderMesh.new(); t.top_radius = 0.1; t.bottom_radius = 0.11; t.height = 0.035
+	t.radial_segments = 7
+	_parte(n, t, osso, Vector3(0, 0.018, 0))
+	var r := TorusMesh.new(); r.inner_radius = 0.035; r.outer_radius = 0.05
+	_parte(n, r, segno, Vector3(0, 0.037, 0), Vector3.ZERO, Vector3(1, 0.3, 1))
+	var c := SphereMesh.new(); c.radius = 0.016; c.height = 0.016
+	_parte(n, c, segno, Vector3(0, 0.038, 0))
 
 
 # Segnale di Fiamma (Fiamma Distruttrice): braciere di pietra con una fiamma che non si spegne.

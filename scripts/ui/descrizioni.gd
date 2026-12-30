@@ -4,11 +4,11 @@ extends RefCounted
 
 const NOMI_PEZZI := {"esploratore": "Esploratore", "villaggio": "Villaggio", "citta": "Città",
 	"dahan": "Dahan", "flagello": "Flagello", "presenza": "Presenza",
-	"bestia": "Bestia", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride", "protezione": "Disegno di Protezione", "fiamma": "Segnale di Fiamma"}
+	"bestia": "Bestia", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride", "protezione": "Disegno di Protezione", "fiamma": "Segnale di Fiamma", "reliquia": "Segnalino nascosto"}
 const NOMI_PEZZI_PL := {"esploratore": "Esploratori", "villaggio": "Villaggi", "citta": "Città",
 	"dahan": "Dahan", "flagello": "Flagello", "presenza": "Presenze",
 	"bestia": "Bestie", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride",
-	"protezione": "Disegni di Protezione", "fiamma": "Segnali di Fiamma"}
+	"protezione": "Disegni di Protezione", "fiamma": "Segnali di Fiamma", "reliquia": "Segnalini nascosti"}
 const TERRENI := {"montagna": "Montagna", "giungla": "Giungla", "palude": "Palude", "deserto": "Deserto",
 	"costiera": "Costiere", "oceano": "Oceano"}
 const FASI := {"preparazione": "Preparazione", "crescita": "Crescita", "energia": "Energia",

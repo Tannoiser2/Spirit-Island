@@ -16,6 +16,8 @@ var giocatori: int = 1
 ## (lo Spirito che usa il Potere; "" = effetti non degli Spiriti) e terre già pagate.
 var pagante := ""
 var _immunita_pagata := {}
+var elementi_contesto: Array = []       # elementi del Potere in corso (reliquie 1)
+var _contesto_extra := {}
 
 
 func copia_per_simulazione() -> Motore:
@@ -25,19 +27,38 @@ func copia_per_simulazione() -> Motore:
 	m.giocatori = giocatori
 	m.pagante = pagante
 	m._immunita_pagata = _immunita_pagata.duplicate()
+	m.elementi_contesto = elementi_contesto.duplicate()
+	m._contesto_extra = _contesto_extra.duplicate()
 	return m
 
 
 ## Nuovo contesto per l'Immunità degli Invasori (un Potere, una Devastazione, un Evento, una carta Paura).
-func nuovo_contesto(chi: String = "") -> void:
+func nuovo_contesto(chi: String = "", elementi: Array = []) -> void:
 	pagante = chi
+	elementi_contesto = elementi
 	_immunita_pagata.clear()
+	_contesto_extra.clear()
+
+
+## Paga una volta per Potere il prezzo di una reliquia degli Invasori (1 Energia): vero se si può procedere.
+func paga_reliquia(chiave: String) -> bool:
+	if _contesto_extra.has(chiave):
+		return bool(_contesto_extra[chiave])
+	var ok := pagante != "" and stato.spiriti.has(pagante) and int(stato.spiriti[pagante]["energia"]) >= 1
+	if ok:
+		energia(pagante, -1)
+	_contesto_extra[chiave] = ok
+	return ok
 
 
 ## Immunità degli Invasori (scenario Fiamma Distruttrice): si possono danneggiare o distruggere
 ## solo entro 1 da un segnale di Fiamma, oppure se uno Spirito paga 2 Energia (una volta per terra
 ## e per contesto). Il gioco paga da solo quando può: chi usa il Potere, o lo Spirito con più Energia.
 func invasori_vulnerabili(terra: String) -> bool:
+	# Poteri Dimenticati, reliquia 1 degli Invasori: il Fuoco non ferisce senza 1 Energia in più
+	if stato.scenario == "dimenticati" and pagante != "" and "fuoco" in elementi_contesto and Reliquie.attiva(stato, 1, "invasori"):
+		if not paga_reliquia("fuoco"):
+			return false
 	if stato.scenario != "fiamma" or _immunita_pagata.has(terra):
 		return true
 	var fiamme: Array = stato.terre_di_gioco().filter(func(k): return stato.conta(k, "fiamma") > 0)
@@ -98,10 +119,12 @@ func applica(e: Evento) -> void:
 			if d.get("nome", "") in ["discordia", "discordia_usata"] and stato.pezzi.has(d.get("id", -1)):
 				var p: Dictionary = stato.pezzi[d["id"]]
 				p["discordia"] = maxi(0, int(p.get("discordia", 0)) + (1 if d["nome"] == "discordia" else -1))
-	if simula:
-		return
-	registro.append(e.a_dizionario())
-	evento_applicato.emit(e)
+	if not simula:
+		registro.append(e.a_dizionario())
+		evento_applicato.emit(e)
+	# Poteri Dimenticati: chi arriva può far perquisire la terra
+	if stato.scenario == "dimenticati" and (e.tipo == Evento.Tipo.AGGIUNGI or e.tipo == Evento.Tipo.SPOSTA):
+		Reliquie.controlla(self, d["terra"] if e.tipo == Evento.Tipo.AGGIUNGI else d["verso"])
 
 
 func messaggio(testo: String, extra: Dictionary = {}) -> void:
@@ -125,7 +148,11 @@ func aggiungi(tipo: String, terra: String, da: String = "", spirito: String = ""
 		d["da"] = da
 	if spirito != "":
 		d["spirito"] = spirito
+	var senza_edifici := stato.scenario == "dimenticati" and tipo in ["villaggio", "citta"] and stato.terre.has(terra) and stato.conta_tipi(terra, ["villaggio", "citta"]) == 0
 	applica(Evento.new(Evento.Tipo.AGGIUNGI, d))
+	# Poteri Dimenticati, reliquia 5 degli Invasori: il primo edificio in Giungla o Palude porta Flagello
+	if senza_edifici and stato.terre[terra]["terreno"] in ["giungla", "palude"] and Reliquie.attiva(stato, 5, "invasori") and stato.fase != "preparazione":
+		aggiungi_flagello(terra)
 	if tipo == "presenza" and spirito != "":
 		_terreno_proibito(spirito, terra)
 	# Nebbie Confondenti: ogni Invasore aggiunto qui in questo turno viene subito Spinto via
@@ -271,6 +298,10 @@ func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: 
 		return 0
 	if not invasori_vulnerabili(terra):
 		return 0
+	# reliquia 1 degli Spiriti: i Poteri col Fuoco fanno 1 Danno in più (una volta per Potere)
+	if stato.scenario == "dimenticati" and pagante != "" and "fuoco" in elementi_contesto and Reliquie.attiva(stato, 1, "spiriti") and not _contesto_extra.has("fuoco_bonus"):
+		_contesto_extra["fuoco_bonus"] = true
+		quantita += 1
 	quantita += stato.conta(terra, "terre_aride")
 	var resto := quantita
 	var distrutti := 0
@@ -399,6 +430,9 @@ func esplora(terreni: Array) -> Array:
 		# Ondata di Ricognizione (Evento): un Esploratore in più in ogni terra Esplorata
 		for i in int(stato.mod_turno.get("esplora_extra", 0)):
 			aggiungi("esploratore", terra, fonti[terra])
+		# Poteri Dimenticati, reliquia 3 degli Invasori: dove esplorano una Palude, costruiscono subito
+		if stato.scenario == "dimenticati" and stato.terre[terra]["terreno"] == "palude" and Reliquie.attiva(stato, 3, "invasori"):
+			costruisci_terra(terra)
 		# Custodire le Coste, ondata della fase III: anche 1 Villaggio
 		if stato.scenario == "coste" and stato.mod_turno.get("esplora_fase", 0) >= 3:
 			aggiungi("villaggio", terra, fonti[terra])
@@ -413,7 +447,7 @@ func costruisci(terreni: Array, nome_fase := "costruisci") -> void:
 	fase(nome_fase, {"terreni": terreni})
 	for terreno in terreni:
 		for terra in stato.terre_di_terreno(terreno):
-			if not stato.ha_invasori(terra):
+			if not stato.ha_invasori(terra) and not _deserti_uniti(terra, false):
 				# Inghilterra 1: i servi a contratto si guadagnano la terra
 				if not (stato.avv("inghilterra", 1) and _edifici_adiacenti(terra) >= 2):
 					continue
@@ -493,6 +527,9 @@ func devasta_terra(terra: String) -> void:
 			danno += int(stato.mod_turno.get("devasta_affollata", 0))
 		danno += stato.conta(terra, "citta") * int(stato.mod_persistenti.get("citta_extra", 0))
 		danno += stato.conta(terra, "villaggio") * int(stato.mod_persistenti.get("villaggi_extra", 0))
+	# reliquia 4 degli Spiriti: nella prossima Devastazione normale 3 Danni in meno per terra
+	if stato.mod_turno.get("devasta_meno3", false):
+		danno = maxi(0, danno - 3)
 	var difesa := int(stato.difese.get(terra, 0))
 	# Custodire le Coste: ogni Disegno di Protezione dà Difesa 3
 	difesa += 3 * stato.conta(terra, "protezione")
@@ -720,9 +757,22 @@ func _destinazione_cascata(terra: String) -> String:
 	return migliore
 
 
+## Reliquia 2 degli Invasori: gli Invasori in un Deserto contano come presenti in tutti i Deserti.
+func _deserti_uniti(terra: String, edifici: bool) -> bool:
+	if stato.scenario != "dimenticati" or stato.terre[terra]["terreno"] != "deserto" or not Reliquie.attiva(stato, 2, "invasori"):
+		return false
+	for k in stato.terre_di_gioco():
+		if k != terra and stato.terre[k]["terreno"] == "deserto":
+			if (edifici and stato.conta_tipi(k, ["villaggio", "citta"]) > 0) or (not edifici and stato.ha_invasori(k)):
+				return true
+	return false
+
+
 func _fonte_esplorazione(terra: String) -> String:
 	if stato.e_oceano(terra):
 		return ""
+	if _deserti_uniti(terra, true):
+		return terra
 	var no_malattia: bool = stato.salta_prossima.get("malattia_non_fonte", false)
 	if stato.conta(terra, "villaggio") + stato.conta(terra, "citta") > 0 and not (no_malattia and stato.conta(terra, "malattia") > 0):
 		return terra

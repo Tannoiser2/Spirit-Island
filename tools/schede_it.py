@@ -147,6 +147,22 @@ SCENARI = {
              ("p", "I Segnali di Fiamma restano per tutta la partita e non sono limitati.")],
         ],
     },
+    "dimenticati": {
+        "titolo": "Poteri Dimenticati", "difficolta": "1*",
+        "colonne": [
+            [("h", "Cambi alle regole"),
+             ("p", "Quando in una terra ci sono 3 o più {dah}, gli Spiriti la perquisiscono."),
+             ("p", "Quando in una terra ci sono 2 o più Invasori (3 contro la Francia), la perquisiscono gli Invasori."),
+             ("p", "Perquisire una terra vuol dire girare il suo segnalino nascosto: se è vuoto si scarta, se ha un numero si è trovata una reliquia, che va a chi l'ha trovata (vedi la scheda delle reliquie)."),
+             ("p", "**Più facile** per gli Spiriti che spostano bene i {dah} (per esempio Thunderspeaker).")],
+            [("h", "Preparazione"),
+             ("p", "Si mescolano i segnalini numerati da 1 a 8 e se ne prendono, senza guardarli, uno più uno per plancia."),
+             ("p", "Si aggiungono 3 segnalini vuoti per plancia, meno uno."),
+             ("p", "Si mescola tutto e se ne mettono 4 per plancia, coperti, in terre diverse senza {dah}."),
+             ("h", "In questa versione"),
+             ("p", "Le reliquie si usano subito, e quelle che chiedono una scelta (la terra della 7 e della 8 degli Spiriti) la fa il gioco.")],
+        ],
+    },
     "insurrezione": {
         "titolo": "Insurrezione dei Dahan", "difficolta": "4",
         "colonne": [
@@ -319,9 +335,31 @@ def scenario(sid, s):
                 d.text((x, y), testo.upper(), font=font(FONT_T, 36), fill=(150, 96, 52))
                 y += 52
             else:
-                y = scrivi(d, img, x, y, colw - 10, testo, 30) + 14
+                y = scrivi(d, img, x, y, colw - 10, testo, s.get("dim", 30)) + s.get("spazio", 14)
     cornice(img)
     img.save(os.path.join(OUT, sid + ".jpg"), quality=90)
+
+
+def reliquie():
+    import importlib
+    righe = []
+    voci = [
+        (1, "La scaglia che arde", "I Poteri col Fuoco non danneggiano né distruggono Invasori senza 1 Energia in più.", "I Poteri col Fuoco che fanno Danno: +1 Danno."),
+        (2, "L'anello di bronzo", "Per Esplorare e Costruire, Invasori in un Deserto contano in tutti i Deserti.", "{pre} in un Deserto contano in tutti i Deserti."),
+        (3, "Il dente che gocciola", "Esplorando una Palude, gli Invasori ci Costruiscono subito.", "+2 Energia nei turni in cui non recuperi carte."),
+        (4, "La costola di ghiaccio", "Nel prossimo turno 1 sola giocata.", "Prossima Devastazione: 3 Danni in meno per terra."),
+        (5, "La brace", "il primo {vil}/{cit} in Giungla o Palude porta 1 {fla}", "Niente Dimenticare quando prendi un Maggiore."),
+        (6, "La corda di vento", "Niente Spinte o Raduni di Invasori senza 1 Energia in più.", "Tutti i Poteri hanno +1 Gittata."),
+        (7, "La colonna di luce", "Subito: dove ci sono più {vil}/{cit}, via i {dah} e i segnalini, +1 {fla}.", "Subito: 2 carte Paura; i {dah} di una terra fanno Danno."),
+        (8, "Il sacco cucito", "La terra non può più essere bersagliata dai Poteri.", "Subito: la terra con più Invasori si svuota (Presenze escluse)."),
+    ]
+    colonne = [[], []]
+    for i, (n, nome, inv, spi) in enumerate(voci):
+        col = colonne[i // 4]
+        col.append(("h", "%d. %s" % (n, nome)))
+        col.append(("p", "**Invasori:** " + inv))
+        col.append(("p", "**Spiriti:** " + spi))
+    return {"titolo": "Le reliquie", "difficolta": "1*", "colonne": colonne, "dim": 26, "spazio": 6}
 
 
 if __name__ == "__main__":
@@ -330,4 +368,5 @@ if __name__ == "__main__":
         avversario(k, v)
     for k, v in SCENARI.items():
         scenario(k, v)
+    scenario("dimenticati_reliquie", reliquie())
     print("schede:", sorted(os.listdir(OUT)))

@@ -26,7 +26,7 @@ func _init(motore: Motore, chi: String) -> void:
 
 ## Esegue un Potere (carta o innato). `livelli` per gli innati, `soglie` per le carte.
 func esegui_carta(carta: Dictionary) -> void:
-	m.nuovo_contesto(spirito)
+	m.nuovo_contesto(spirito, carta.get("elementi", []))
 	var soglie: Array = carta.get("soglie", [])
 	var prima: Array = []
 	var invece: Dictionary = {}
@@ -66,13 +66,13 @@ func esegui_carta(carta: Dictionary) -> void:
 
 
 func esegui_innato(innato: Dictionary) -> void:
-	m.nuovo_contesto(spirito)
 	var el_innato: Array = []
 	for lv in innato["livelli"]:
 		if s.soddisfa(spirito, lv["el"]):
 			for e in lv["el"]:
 				if e != "qualsiasi" and not e in el_innato:
 					el_innato.append(e)
+	m.nuovo_contesto(spirito, el_innato)
 	if innato.has("effetto_visivo") and terra != "":
 		m.effetto(innato["effetto_visivo"], terra, el_innato)
 	elif terra != "":
@@ -480,7 +480,19 @@ var registro_scelte: Array = []
 
 ## Spinge fino a n pezzi dei tipi dati dalla terra (invasori: i più pericolosi prima).
 ## Con «fino a» il giocatore può lasciare un pezzo dov'è (sceglie la terra di partenza).
+## Poteri Dimenticati, reliquia 6 degli Invasori: niente Spinte o Raduni di Invasori senza 1 Energia in più.
+func _senza_invasori_se_corda(tipi: Array) -> Array:
+	if s.scenario != "dimenticati" or not Reliquie.attiva(s, 6, "invasori"):
+		return tipi
+	if not tipi.any(func(t): return t in Stato.INVASORI):
+		return tipi
+	if m.paga_reliquia("corda"):
+		return tipi
+	return tipi.filter(func(t): return not t in Stato.INVASORI)
+
+
 func spingi(tipi: Array, n: int, da: String, fino := false) -> void:
+	tipi = _senza_invasori_se_corda(tipi)
 	var ordine := ["citta", "villaggio", "esploratore", "dahan", "flagello", "presenza"]
 	var k := 0
 	for t in ordine:
@@ -503,6 +515,7 @@ func spingi(tipi: Array, n: int, da: String, fino := false) -> void:
 
 ## Raduna fino a n pezzi dalle terre adiacenti nella terra bersaglio.
 func raduna(tipi: Array, n: int, verso: String, fino := false) -> void:
+	tipi = _senza_invasori_se_corda(tipi)
 	for _k in n:
 		var fonti: Array = s.terre[verso]["adiacenti"].filter(func(a): return s.conta_tipi(a, tipi) > 0)
 		if fonti.is_empty():

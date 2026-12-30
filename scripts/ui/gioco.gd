@@ -415,13 +415,17 @@ func _aggiorna_sfida() -> void:
 func _apri_schede_menu() -> void:
 	var av := _avv_scelto()
 	var sc := _scen_scelto()
-	if av != "" and sc != "":
-		# due schede: si mostra la prima, coi pulsanti per passare all'altra
-		_apri_schede_lista([av, sc])
-	elif av != "":
-		_apri_schede(av)
-	elif sc != "":
-		_apri_schede(sc)
+	var lista: Array = []
+	for x in [av, sc]:
+		if x != "":
+			lista.append(x)
+	if sc == "dimenticati":
+		lista.append("dimenticati_reliquie")
+	if lista.size() > 1:
+		# più schede: si mostra la prima, coi pulsanti per passare alle altre
+		_apri_schede_lista(lista)
+	elif lista.size() == 1:
+		_apri_schede(lista[0])
 
 
 func _espansioni_scelte() -> Array:
@@ -747,11 +751,11 @@ const NOMI_AVVERSARI := {"": "Nessuno", "prussia": "Brandeburgo-Prussia", "inghi
 	"francia": "Francia"}
 const NOMI_SCENARI := {"": "Nessuno", "blitz": "Blitz", "cuore_isola": "Proteggere il cuore dell'isola",
 	"rituali": "Rituali del Terrore", "insurrezione": "Insurrezione dei Dahan", "coste": "Custodire le Coste",
-	"fiamma": "Rituali della Fiamma Distruttrice"}
+	"fiamma": "Rituali della Fiamma Distruttrice", "dimenticati": "Poteri Dimenticati"}
 ## Difficoltà dei livelli degli Avversari (0 = solo l'Escalation).
 const DIFF_AVV := {"prussia": [1, 2, 4, 6, 7, 9, 10], "inghilterra": [1, 3, 4, 6, 7, 9, 11], "svezia": [1, 2, 3, 5, 6, 7, 8],
 	"francia": [2, 3, 5, 7, 8, 9, 10]}
-const DIFF_SCEN := {"": 0, "blitz": 0, "cuore_isola": 0, "rituali": 3, "insurrezione": 4, "coste": 2, "fiamma": 3}
+const DIFF_SCEN := {"": 0, "blitz": 0, "cuore_isola": 0, "rituali": 3, "insurrezione": 4, "coste": 2, "fiamma": 3, "dimenticati": 1}
 
 
 ## Schede in italiano di Avversario e Scenario, grandi a tutto schermo.
@@ -763,6 +767,8 @@ func _apri_schede(solo := "") -> void:
 		for x in [partita.avversario, partita.scenario]:
 			if x != "":
 				schede.append(x)
+		if partita.scenario == "dimenticati":
+			schede.append("dimenticati_reliquie")
 	_apri_schede_lista(schede)
 
 
@@ -796,7 +802,7 @@ func _apri_schede_lista(schede: Array) -> void:
 	v.add_child(h)
 	if schede.size() > 1:
 		for id in schede:
-			var nome: String = NOMI_AVVERSARI.get(id, NOMI_SCENARI.get(id, id))
+			var nome: String = NOMI_AVVERSARI.get(id, NOMI_SCENARI.get(id, "Le reliquie" if id == "dimenticati_reliquie" else id))
 			h.add_child(_bottone(nome, func(): img.texture = load("res://assets/schede_it/%s.jpg" % id), 260))
 	h.add_child(_bottone("Chiudi", func(): c.queue_free(), 180))
 
@@ -1371,6 +1377,11 @@ func _su_evento(e: Evento) -> void:
 			testo = "%s su %s" % [nome, _nome_bersaglio(d["bersaglio"])]
 		"carta_paura_guadagnata": testo = "Hai guadagnato una carta Paura"
 		"paura_rivelata": testo = "Prossima carta Paura: %s" % _nome_paura(d["carta"])
+		"reliquia":
+			var lato := "dagli Spiriti" if d["lato"] == "spiriti" else "dagli Invasori"
+			testo = "Trovata %s in %s" % [Reliquie.NOMI[int(d["numero"])].to_lower(), _nome_bersaglio(d["terra"])]
+			_mostra_evento("Reliquia trovata %s: %s" % [lato, Reliquie.NOMI[int(d["numero"])]], Reliquie.EFFETTI[int(d["numero"])][d["lato"]])
+		"reliquia_vuota": testo = "In %s non c'era nulla" % _nome_bersaglio(d["terra"])
 		"fiamma": testo = "Rituale della Fiamma Distruttrice in %s" % _nome_bersaglio(d["terra"])
 		"protezione": testo = "Disegno di Protezione in %s" % _nome_bersaglio(d["terra"])
 		"rituale_celebrato": testo = "Rituale del Terrore in %s (%d / 3)" % [d["terra"], int(d["rituali"])]

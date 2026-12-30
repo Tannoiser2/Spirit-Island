@@ -138,6 +138,8 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 			cand.sort_custom(func(a, b): return st.invasori_in(a).size() < st.invasori_in(b).size())
 			if not cand.is_empty():
 				m.aggiungi("villaggio", cand[0])
+	if scenario == "dimenticati":
+		Reliquie.prepara(m, lettere)
 	# prima Esplorazione
 	m.fase("preparazione")
 	var prima: String = st.mazzo_invasori.pop_front()
@@ -357,6 +359,11 @@ func gioca() -> void:
 
 func turno() -> void:
 	var st := s()
+	if scenario == "dimenticati":
+		for k in st.reliquie.keys():
+			Reliquie.controlla(m, k)
+		if _controlla_fine():
+			return
 	# 1. Crescita
 	m.fase("crescita", {"turno": st.turno})
 	for sid in st.ordine_spiriti:
@@ -372,6 +379,10 @@ func turno() -> void:
 	m.fase("energia")
 	for sid in st.ordine_spiriti:
 		var bonus := 1 if st.isola_flagellata and st.carta_flagello == "back_against_the_wall" else 0
+		# Poteri Dimenticati, reliquia 3 degli Spiriti: +2 Energia se in questo turno non hai recuperato carte
+		if scenario == "dimenticati" and Reliquie.attiva(st, 3, "spiriti") and not st.spiriti[sid].get("ha_recuperato", false):
+			bonus += 2
+		st.spiriti[sid]["ha_recuperato"] = false
 		m.energia(sid, st.energia_per_turno(sid) + bonus)
 	# 3. Carte Potere
 	m.fase("carte")
@@ -441,10 +452,12 @@ func _crescita(sid: String) -> void:
 	for a in azioni:
 		match a["op"]:
 			"recupera_carte":
+				sp["ha_recuperato"] = true
 				sp["mano"].append_array(sp["scarti"])
 				sp["scarti"].clear()
 				m.messaggio("recupero_carte", {"spirito": sid})
 			"recupera_una":
+				sp["ha_recuperato"] = true
 				if not sp["scarti"].is_empty():
 					var c: String = await decisori[sid].scegli_carta_da_recuperare(self, sid)
 					_recupera(sid, c)
@@ -589,7 +602,7 @@ func guadagna_carta(sid: String, tipo: String) -> void:
 			scarti.append(c)
 	st.spiriti[sid]["mano"].append(scelta)
 	m.messaggio("carta_guadagnata", {"spirito": sid, "carta": scelta})
-	if tipo == "maggiore" and not libero:
+	if tipo == "maggiore" and not libero and not (scenario == "dimenticati" and Reliquie.attiva(st, 5, "spiriti")):
 		var dim: String = await decisori[sid].scegli_carta_da_dimenticare(self, sid)
 		dimentica(sid, dim)
 
@@ -829,6 +842,14 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 				if not k in origini:
 					origini.append(k)
 	var g := int(pot["gittata"]) + int(sp["gittata_extra"])
+	if st.scenario == "dimenticati":
+		# reliquia 6 degli Spiriti: +1 Gittata; reliquia 2: una Presenza in un Deserto è in tutti i Deserti
+		if Reliquie.attiva(st, 6, "spiriti"):
+			g += 1
+		if Reliquie.attiva(st, 2, "spiriti") and origini.any(func(k): return st.terre[k]["terreno"] == "deserto"):
+			for k in st.terre_di_gioco():
+				if st.terre[k]["terreno"] == "deserto" and not k in origini:
+					origini.append(k)
 	# Innati con livelli che allungano la gittata (es. Terre Selvagge che Dilagano)
 	for lv in pot.get("livelli", []):
 		for e in lv["eff"]:
@@ -839,6 +860,8 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 	var oceano_ok := st._ha_regola(sid, "oceano_in_gioco")
 	for k in cand:
 		if st.e_oceano(k) and not (oceano_ok and st.presenza_di(sid, k) > 0):
+			continue
+		if k in st.terre_proibite:
 			continue
 		if _filtro_bersaglio(k, b):
 			r.append(k)
@@ -912,7 +935,11 @@ func _fase_invasori() -> void:
 			st.mod_persistenti.erase("devasta_diventa_costruzione")
 			m.costruisci(terreni_carta(st.slot_devasta))
 		else:
+			if st.mod_persistenti.get("devasta_meno3", false):
+				st.mod_persistenti.erase("devasta_meno3")
+				st.mod_turno["devasta_meno3"] = true
 			m.devasta(terreni_carta(st.slot_devasta))
+			st.mod_turno.erase("devasta_meno3")
 			st.mod_persistenti.erase("citta_extra")
 			st.mod_persistenti.erase("villaggi_extra")
 	if _controlla_fine():
