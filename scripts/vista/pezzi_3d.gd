@@ -5,6 +5,8 @@ extends RefCounted
 ## Nessuna miniatura ruota verso la camera: restano ferme sul tavolo.
 
 const COLORI_SPIRITO := {
+	"volcano_looming_high": Color(0.85, 0.32, 0.12),
+	"stone_s_unyielding_defiance": Color(0.62, 0.6, 0.56),
 	"keeper_of_the_forbidden_wilds": Color(0.45, 0.62, 0.2),
 	"sharp_fangs_behind_the_leaves": Color(0.78, 0.12, 0.14),
 	"river_surges_in_sunlight": Color(0.25, 0.65, 0.95),

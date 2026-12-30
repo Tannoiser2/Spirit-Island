@@ -204,10 +204,12 @@ const COMPLESSITA := {
 	"bringer_of_dreams_and_nightmares": "alta", "ocean_s_hungry_grasp": "alta",
 }
 const COMPLESSITA_ESP := {"keeper_of_the_forbidden_wilds": "media", "sharp_fangs_behind_the_leaves": "media",
-	"heart_of_the_wildfire": "alta", "serpent_slumbering_beneath_the_island": "alta", "downpour_drenches_the_world": "alta"}
+	"heart_of_the_wildfire": "alta", "serpent_slumbering_beneath_the_island": "alta", "downpour_drenches_the_world": "alta",
+	"finder_of_paths_unseen": "molto alta", "volcano_looming_high": "media", "stone_s_unyielding_defiance": "media"}
 ## Spiriti delle espansioni, per espansione.
 const SPIRITI_ESP := {"bc": ["keeper_of_the_forbidden_wilds", "sharp_fangs_behind_the_leaves"],
-	"ff": ["heart_of_the_wildfire", "serpent_slumbering_beneath_the_island", "downpour_drenches_the_world", "finder_of_paths_unseen"]}
+	"ff": ["heart_of_the_wildfire", "serpent_slumbering_beneath_the_island", "downpour_drenches_the_world", "finder_of_paths_unseen"],
+	"je": ["volcano_looming_high", "stone_s_unyielding_defiance"]}
 
 
 func _ritratto(sid: String) -> Texture2D:

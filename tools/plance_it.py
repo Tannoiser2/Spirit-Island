@@ -347,6 +347,7 @@ def main():
     spiriti = json.load(open(os.path.join(RADICE, "dati", "spiriti_base.json")))["spiriti"]
     spiriti.update(json.load(open(os.path.join(RADICE, "dati", "bc.json")))["spiriti"])
     spiriti.update(json.load(open(os.path.join(RADICE, "dati", "ff.json")))["spiriti"])
+    spiriti.update(json.load(open(os.path.join(RADICE, "dati", "je.json")))["spiriti"])
     C.prepara_icone()
     scelte = set(a for a in sys.argv[1:] if not a.startswith("-"))
     for sid, c in cfg.items():

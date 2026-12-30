@@ -633,6 +633,15 @@ func _primo(k: String, tipi: Array, ordine: Array = ["citta", "villaggio", "espl
 ## Aggiunge Presenza prendendola dalla traccia che conviene (energia o giocate).
 func aggiungi_presenza_da_traccia(sid: String, k: String, origine: String = "") -> void:
 	var sp: Dictionary = s.spiriti[sid]
+	if s._ha_regola(sid, "casa_montana") and s.terre[k]["terreno"] != "montagna":
+		return
+	# Pietra, Strati Profondi: la prima volta che scopre una casella «+1 carta giocabile», un Potere Minore
+	if s._ha_regola(sid, "strati_profondi"):
+		var o2 := origine if origine != "" else Effetti.origine_consigliata(s, sid)
+		var te: Array = Dati.spiriti[sid]["energia"]
+		var prossima := int(sp["rivelate_energia"]) + 1
+		if o2 == "energia" and prossima < te.size() and str(te[prossima]) == "giocata":
+			sp["carte_da_guadagnare"].append("minore")
 	if origine == "":
 		origine = Effetti.origine_consigliata(s, sid)
 	# Cercatore: traccia a rete
@@ -792,6 +801,115 @@ func _elementi_extra(sid: String, n: int) -> void:
 
 func _speciale(op: Dictionary) -> void:
 	match op["id"]:
+		# ---- Jagged Earth: Pietra dalla Sfida Incrollabile
+		"flagello_in_scatola":
+			var p := _primo(terra, ["flagello"])
+			if not p.is_empty():
+				m.applica(Evento.new(Evento.Tipo.RIMUOVI, {"id": p["id"], "tipo": "flagello", "terra": terra, "scatola": true}))
+		"dahan_immutabili":
+			_salta(terra, "dahan_protetti")
+			_salta(terra, "dahan_fermi")
+		"baluardo":
+			s.mod_turno["baluardo_" + spirito] = int(op.get("costo", 2))
+		"baluardo_presenze":
+			s.mod_turno["baluardo_presenze_" + spirito] = true
+		"spezzarsi":
+			s.salta[terra + "#spezzarsi"] = maxi(int(s.salta.get(terra + "#spezzarsi", 0)), int(op.get("livello", 1)))
+		"spezzarsi_altrove":
+			# ripete il Potere su un'altra delle sue terre (quella con più Invasori)
+			var lv := int(s.salta.get(terra + "#spezzarsi", 1))
+			var mie: Array = s.terre_con_presenza(spirito).filter(func(k): return k != terra and s.ha_invasori(k))
+			mie.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+			if not mie.is_empty():
+				s.salta[mie[0] + "#spezzarsi"] = lv
+		# ---- Jagged Earth: Vulcano che Torreggia
+		"eruzione":
+			# Distruggi X tue Presenze nella terra bersaglio; ogni livello chiede abbastanza Presenze distrutte.
+			# Il Danno va sia agli Invasori sia ai Dahan. La IA sceglie la X più alta utile, lasciando almeno 1 Presenza.
+			var qui := s.presenza_di(spirito, terra)
+			# ne restano sempre almeno 3 sull'isola, e si erutta solo se ci sono Invasori da colpire
+			var max_x := mini(qui, s.presenze_sull_isola(spirito) - 3)
+			if not s.entro([terra], 1).any(func(k): return s.ha_invasori(k)):
+				return
+			var soglie_x := [[2, {"fuoco": 2, "terra": 2}], [4, {"fuoco": 3, "terra": 3}], [6, {"fuoco": 4, "aria": 2, "terra": 4}], [10, {"fuoco": 5, "aria": 3, "terra": 5}]]
+			var x := 0
+			for sx in soglie_x:
+				if int(sx[0]) <= max_x and s.soddisfa(spirito, sx[1]):
+					x = int(sx[0])
+			if x < 2:
+				return
+			for i in x:
+				for p in s.pezzi_in(terra, "presenza"):
+					if p["spirito"] == spirito:
+						m.distruggi(p["id"], "eruzione")
+						break
+			m.effetto("eruzione", terra, ["fuoco", "terra"])
+			# livello 1: X Danni in una terra entro 1
+			var vicine: Array = s.entro([terra], 1).filter(func(k): return not s.e_oceano(k))
+			vicine.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+			var t0 := terra
+			if not vicine.is_empty():
+				terra = vicine[0]
+				_danno(x, {})
+				m.danneggia_dahan(terra, x, "eruzione")
+				terra = t0
+			if x >= 4 and s.soddisfa(spirito, soglie_x[1][1]):
+				m.aggiungi_paura(x)
+			if x >= 6 and s.soddisfa(spirito, soglie_x[2][1]):
+				for k in s.entro([t0], 1):
+					if not s.e_oceano(k):
+						terra = k
+						_danno(4, {})
+						m.danneggia_dahan(k, 4, "eruzione")
+				terra = t0
+				m.aggiungi_flagello(t0, true, false)
+			if x >= 10 and s.soddisfa(spirito, soglie_x[3][1]):
+				for k in s.entro([t0], 2):
+					if not s.e_oceano(k):
+						terra = k
+						_danno(4, {})
+						m.danneggia_dahan(k, 4, "eruzione")
+				terra = t0
+				for a in s.terre[t0]["adiacenti"]:
+					if not s.e_oceano(a) and s.conta(a, "flagello") == 0:
+						m.aggiungi_flagello(a, false)
+		"esaltazione":
+			var fuochi := int(s.elementi(spirito).get("fuoco", 0))
+			var dest := _destinatario()
+			m.energia(dest, (fuochi + 1) / 2)
+			m.energia(spirito, fuochi / 2)
+			s.spiriti[dest]["gittata_extra"] += 1
+		"pioggia_cenere":
+			var libere: Array = s.terre[terra]["adiacenti"].filter(func(a): return not s.e_oceano(a) and s.presenza_di(spirito, a) == 0)
+			if not libere.is_empty():
+				libere.sort_custom(func(a, b): return s.conta(a, "dahan") < s.conta(b, "dahan"))
+				for t in [["dahan"], ["villaggio", "esploratore"]]:
+					for i in 2:
+						var p := _primo(terra, t)
+						if not p.is_empty():
+							m.sposta(p["id"], libere[i % libere.size()])
+		"presenza_distrutta_qui":
+			if int(s.spiriti[spirito]["presenza_distrutta"]) > 0:
+				aggiungi_presenza_da_traccia(spirito, terra, "distrutta")
+		"raccogli_presenze":
+			var mossi := 0
+			for k in s.terre_con_presenza(spirito):
+				if k == terra:
+					continue
+				for p in s.pezzi_in(k, "presenza"):
+					if mossi < int(op.get("n", 2)) and p["spirito"] == spirito and s.presenza_di(spirito, k) > 1:
+						m.sposta(p["id"], terra)
+						mossi += 1
+		"presenze_alle_tracce":
+			var spr: Dictionary = s.spiriti[spirito]
+			for i in int(op.get("n", 2)):
+				if int(spr["presenza_distrutta"]) <= 0:
+					break
+				spr["presenza_distrutta"] -= 1
+				if int(spr["rivelate_energia"]) >= int(spr["rivelate_giocate"]) and int(spr["rivelate_energia"]) > 0:
+					spr["rivelate_energia"] -= 1
+				elif int(spr["rivelate_giocate"]) > 0:
+					spr["rivelate_giocate"] -= 1
 		# ---- Jagged Earth: Poteri Minori e Maggiori
 		"sangue_predatori":
 			_salta(terra, "predatori")

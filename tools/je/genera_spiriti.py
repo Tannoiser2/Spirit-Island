@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Spiriti di Jagged Earth -> dati/je.json (spiriti, carte uniche, regole speciali, titoli italiani).
+Da eseguire dopo genera_poteri.py (che riscrive i Poteri Minori e Maggiori)."""
+import json, os
+R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+p = os.path.join(R, "dati", "je.json")
+d = json.load(open(p))
+UNICHE = []
+SPIRITI = {}
+REGOLE = {}
+IT = {}
+def sp(id, **k): x = {"op": "speciale", "id": id}; x.update(k); return x
+def op(o, **k): x = {"op": o}; x.update(k); return x
+def scelta(*o): return {"op": "scelta", "opzioni": list(o)}
+def unica(id, nome, costo, vel, el, g, bers, eff, soglie=None, da="presenza", it=""):
+    UNICHE.append({"id": id, "nome_en": nome, "tipo": "unica", "costo": costo, "velocita": vel, "elementi": el, "gittata": g,
+                   "da": da, "bersaglio": bers, "effetti": eff, "soglie": soglie or [], "immagine": "res://assets/carte/je/%s.jpg" % id})
+    IT[id] = {"titolo": it}
+
+# ---------------------------------------------------------------- Vulcano che Torreggia
+unica("exaltation_of_molten_stone", "Exaltation of Molten Stone", 1, "veloce", ["luna", "fuoco", "terra"], None, "altro_spirito",
+      [sp("esaltazione")], it="Esaltazione della Pietra Fusa")
+unica("lava_flows", "Lava Flows", 1, "lenta", ["fuoco", "terra"], 1, "qualsiasi",
+      [scelta([op("aggiungi", pezzo="terre_aride", n=1), op("aggiungi", pezzo="selvaggio", n=1)], [op("danno", n=1)])], it="Colate di Lava")
+unica("pyroclastic_bombardment", "Pyroclastic Bombardment", 3, "veloce", ["fuoco", "aria", "terra"], 2, "qualsiasi",
+      [op("danno_ciascuno", pezzi=["villaggio", "citta"], n=1), op("danno_dahan_ciascuno", n=1), op("danno", n=1), op("danno_dahan", n=1)],
+      da="luogo_sacro", it="Bombardamento Piroclastico")
+unica("rain_of_ash", "Rain of Ash", 2, "lenta", ["fuoco", "aria", "terra"], 1, "qualsiasi",
+      [op("se_invasori", eff=[op("paura", n=2)]), sp("pioggia_cenere")], it="Pioggia di Cenere")
+SPIRITI["volcano_looming_high"] = {
+    "nome_en": "Volcano Looming High", "nome": "Vulcano che Torreggia", "nome_breve": "Vulcano", "colore": "#b8401c",
+    "crescita": [[op("recupera_carte"), op("carta_potere"), op("energia", n=3)],
+                 [op("presenza", g=0), op("presenza", g=0)],
+                 [op("carta_potere"), op("presenza", g=4), op("giocata_extra"), op("energia", n=2)]],
+    "energia": [1, 2, "terra", 3, 4, 5], "giocate": [1, "fuoco", "terra", 2, "aria", 3, "fuoco", 4],
+    "regole_speciali": ["casa_montana", "crollo_lava", "picchi_torreggianti"],
+    "carte_uniche": ["exaltation_of_molten_stone", "lava_flows", "pyroclastic_bombardment", "rain_of_ash"],
+    "preparazione": [{"terreno": "montagna", "presenze": 1}],
+    "innati": [
+        {"nome_en": "Explosive Eruption", "nome": "Eruzione Esplosiva", "velocita": "veloce", "gittata": 0, "da": "presenza", "bersaglio": "qualsiasi",
+         "livelli": [{"el": {"fuoco": 2, "terra": 2}, "eff": [sp("eruzione")]},
+                     {"el": {"fuoco": 3, "terra": 3}, "eff": []},
+                     {"el": {"fuoco": 4, "aria": 2, "terra": 4}, "eff": []},
+                     {"el": {"fuoco": 5, "aria": 3, "terra": 5}, "eff": []}]},
+        {"nome_en": "Powered by the Furnace of the Earth", "nome": "Alimentato dalla Fornace della Terra", "velocita": "lenta", "gittata": 0,
+         "da": "presenza", "bersaglio": "qualsiasi",
+         "livelli": [{"el": {"terra": 3}, "eff": [sp("presenza_distrutta_qui")]},
+                     {"el": {"fuoco": 3}, "eff": [op("carta_potere")]},
+                     {"el": {"fuoco": 4, "terra": 4}, "eff": [sp("raccogli_presenze", n=2)]},
+                     {"el": {"fuoco": 5}, "eff": [sp("presenze_alle_tracce", n=2)]}]},
+    ],
+    "plancia": "res://assets/spiriti/volcano_looming_high/plancia.webp",
+}
+REGOLE["casa_montana"] = "La tua Presenza può essere aggiunta o spostata solo nelle Montagne."
+REGOLE["crollo_lava"] = "Quando la tua Presenza viene Distrutta, in quella terra infliggi 1 Danno per ogni Presenza Distrutta sia agli Invasori sia ai Dahan."
+REGOLE["picchi_torreggianti"] = "Le tue carte Potere hanno +1 Gittata se nella terra d'origine hai 3 o più Presenze."
+
+# ---------------------------------------------------------------- Pietra dalla Sfida Incrollabile
+unica("jagged_shards_push_from_the_earth", "Jagged Shards Push from the Earth", 0, "lenta", ["fuoco", "terra"], 1, "qualsiasi",
+      [op("aggiungi", pezzo="terre_aride", n=1), op("spingi", pezzi=["dahan"], n=2, fino=True)], it="Schegge Aguzze Spuntano dalla Terra")
+unica("plows_shatter_on_rocky_ground", "Plows Shatter on Rocky Ground", 2, "lenta", ["terra"], 1, "qualsiasi",
+      [scelta([op("danno_ciascuno", pezzi=["villaggio", "citta"], n=1), op("spingi", pezzi=["villaggio"], n=1, fino=True)], [op("distruggi", pezzi=["villaggio"], n=1)])],
+      it="Gli Aratri si Spezzano sul Terreno Roccioso")
+unica("scarred_and_stony_land", "Scarred and Stony Land", 2, "lenta", ["luna", "terra"], 1, "flagello",
+      [op("danno", n=2), op("aggiungi", pezzo="terre_aride", n=1), sp("flagello_in_scatola")], da="luogo_sacro", it="Terra Sfregiata e Sassosa")
+unica("stubborn_solidity", "Stubborn Solidity", 1, "veloce", ["sole", "terra", "animale"], 1, "qualsiasi",
+      [op("difesa", per="dahan", n=1), sp("dahan_immutabili")], it="Solidità Ostinata")
+SPIRITI["stone_s_unyielding_defiance"] = {
+    "nome_en": "Stone's Unyielding Defiance", "nome": "Pietra dalla Sfida Incrollabile", "nome_breve": "Pietra", "colore": "#8d8a82",
+    "crescita": [[op("recupera_carte"), op("elementi", el={"terra": 2}), op("presenza", g=3, terreni="montagna_o_presenza")],
+                 [op("presenza", g=2), op("energia", n=3)],
+                 [op("carta_potere"), op("presenza", g=1)]],
+    "energia": [2, 3, "giocata", 4, "giocata", 6, "giocata"], "giocate": [1, "terra", "terra", "terra+recupera_una", "terra+qualsiasi", "2+terra"],
+    "regole_speciali": ["resistenza_roccia", "strati_profondi"],
+    "carte_uniche": ["jagged_shards_push_from_the_earth", "plows_shatter_on_rocky_ground", "scarred_and_stony_land", "stubborn_solidity"],
+    "preparazione": [{"terreno": "montagna", "scelta": "piu_bassa_senza_dahan"}, {"scelta": "vicina_flagello_o_deserto"}],
+    "innati": [
+        {"nome_en": "Hold the Island Fast with a Bulwark of Will", "nome": "Tenere Salda l'Isola con un Baluardo di Volontà", "velocita": "veloce",
+         "gittata": None, "da": "presenza", "bersaglio": "io",
+         "livelli": [{"el": {"terra": 2}, "eff": [sp("baluardo", costo=2)]},
+                     {"el": {"terra": 4}, "invece": True, "eff": [sp("baluardo", costo=1)]},
+                     {"el": {"terra": 6, "pianta": 1}, "eff": [sp("baluardo_presenze")]}]},
+        {"nome_en": "Let Them Break Themselves Against the Stone", "nome": "Che si Spezzino da Soli contro la Pietra", "velocita": "veloce",
+         "gittata": 0, "da": "presenza", "bersaglio": "qualsiasi",
+         "livelli": [{"el": {"terra": 3}, "eff": [sp("spezzarsi", livello=1)]},
+                     {"el": {"terra": 5}, "invece": True, "eff": [sp("spezzarsi", livello=2)]},
+                     {"el": {"sole": 2, "terra": 7}, "eff": [sp("spezzarsi_altrove")]}]},
+    ],
+    "plancia": "res://assets/spiriti/stone_s_unyielding_defiance/plancia.webp",
+}
+REGOLE["resistenza_roccia"] = "Quando viene aggiunto Flagello in una delle tue terre, a meno che il Flagello superi poi la tua Presenza, non si propaga e non Distrugge Presenze (tue o di altri)."
+REGOLE["strati_profondi"] = "La prima volta che scopri ciascuna casella «+1 carta giocabile» della tua traccia, guadagni un Potere Minore."
+
+# ---------------------------------------------------------------- scrittura
+ids = {u["id"] for u in UNICHE}
+d["poteri"] = [x for x in d["poteri"] if x["id"] not in ids] + UNICHE
+d.setdefault("spiriti", {}).update(SPIRITI)
+d.setdefault("regole_speciali", {}).update(REGOLE)
+d.setdefault("italiano", {}).update(IT)
+json.dump(d, open(p, "w"), ensure_ascii=False, indent=1)
+print(len(UNICHE), "carte uniche,", len(SPIRITI), "Spiriti")

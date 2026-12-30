@@ -383,6 +383,16 @@ func _terra_preparazione(lettera: String, regola: Dictionary) -> String:
 				candidati = candidati.slice(1)
 		"piu_bassa":
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] < st.terre[b]["n"])
+		"piu_bassa_senza_dahan":
+			candidati = candidati.filter(func(k): return st.conta(k, "dahan") == 0)
+			candidati.sort_custom(func(a, b): return st.terre[a]["n"] < st.terre[b]["n"])
+		"vicina_flagello_o_deserto":
+			# accanto alla Presenza già messa: una terra col Flagello, altrimenti un Deserto
+			var vicine: Array = candidati.filter(func(k): return st.conta(k, "presenza") == 0 and st.terre[k]["adiacenti"].any(func(a): return st.conta(a, "presenza") > 0))
+			var col_fl: Array = vicine.filter(func(k): return st.conta(k, "flagello") > 0)
+			candidati = col_fl if not col_fl.is_empty() else vicine.filter(func(k): return st.terre[k]["terreno"] == "deserto")
+			if candidati.is_empty():
+				candidati = vicine
 		_:
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
 	return candidati[0] if not candidati.is_empty() else ""
@@ -811,6 +821,8 @@ func terre_per_presenza(sid: String, a: Dictionary) -> Array:
 		else:
 			if oceano_ok and not t["costiera"]:
 				continue     # l'Oceano non entra nelle terre interne
+			if st._ha_regola(sid, "casa_montana") and t["terreno"] != "montagna":
+				continue     # Vulcano: solo nelle Montagne
 			if filtro is Array and not t["terreno"] in filtro:
 				continue
 			if filtro is String:
@@ -819,6 +831,7 @@ func terre_per_presenza(sid: String, a: Dictionary) -> Array:
 					"dahan": if st.conta(k, "dahan") == 0: continue
 					"dahan_o_invasori": if st.conta(k, "dahan") == 0 and not st.ha_invasori(k): continue
 					"selvaggio_o_presenza": if st.conta(k, "selvaggio") == 0 and st.presenza_di(sid, k) == 0: continue
+					"montagna_o_presenza": if t["terreno"] != "montagna" and st.presenza_di(sid, k) == 0: continue
 					"senza_flagello": if st.conta(k, "flagello") > 0: continue
 					"giungla_o_bestie": if t["terreno"] != "giungla" and st.conta(k, "bestia") == 0: continue
 		r.append(k)
@@ -1142,6 +1155,12 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 			if e["op"] == "gittata" and st.soddisfa(sid, lv["el"]):
 				g += int(e.get("n", 1))
 	var cand := st.entro(origini, g)
+	# Vulcano, I Picchi Torreggiano sul Paesaggio: +1 Gittata alle carte dalle terre con 3+ Presenze
+	if st._ha_regola(sid, "picchi_torreggianti") and pot.get("tipo", "") != "" and not pot.has("livelli"):
+		var alte: Array = origini.filter(func(k): return st.presenza_di(sid, k) >= 3)
+		for k in st.entro(alte, g + 1):
+			if not k in cand:
+				cand.append(k)
 	var r: Array = []
 	var oceano_ok := st._ha_regola(sid, "oceano_in_gioco")
 	for k in cand:

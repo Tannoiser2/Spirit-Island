@@ -177,6 +177,12 @@ func sposta(id: int, verso: String) -> void:
 		return
 	var da: String = stato.pezzi[id]["terra"]
 	var tipo: String = stato.pezzi[id]["tipo"]
+	# Vulcano, Casa sulla Montagna: la sua Presenza va solo nelle Montagne
+	if tipo == "presenza" and stato._ha_regola(String(stato.pezzi[id].get("spirito", "")), "casa_montana") and stato.terre[verso]["terreno"] != "montagna":
+		return
+	# Solidità Ostinata: i Dahan della terra non si spostano
+	if tipo == "dahan" and "dahan_fermi" in stato.salta.get(da, []):
+		return
 	# terra Isolata: niente entra e niente esce (tranne la Presenza)
 	if da != verso and tipo != "presenza" and (stato.isolata(da) or stato.isolata(verso)):
 		return
@@ -317,6 +323,12 @@ func distruggi(id: int, causa: String = "") -> void:
 			aggiungi("villaggio" if tipo == "citta" else "esploratore", dove, terra)
 	elif tipo == "presenza":
 		stato.spiriti[p["spirito"]]["presenza_distrutta"] += 1
+		# Vulcano, Crollo in un'Esplosione di Lava e Vapore: 1 Danno agli Invasori e ai Dahan della terra
+		if stato._ha_regola(p["spirito"], "crollo_lava") and stato.fase != "preparazione":
+			effetto("eruzione", terra, ["fuoco"])
+			if stato.ha_invasori(terra):
+				danneggia_invasori(terra, 1, "crollo")
+			danneggia_dahan(terra, 1, "crollo")
 
 
 func effetto(nome: String, terra: String, elementi: Array = []) -> void:
@@ -419,6 +431,8 @@ func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: 
 
 ## Danno ai Dahan (li distrugge quando la salute finisce).
 func danneggia_dahan(terra: String, quantita: int, causa: String, esclusi: int = 0) -> int:
+	if "dahan_fermi" in stato.salta.get(terra, []):
+		return 0
 	if quantita > 0:
 		quantita += stato.conta(terra, "terre_aride")
 	var resto := quantita
@@ -659,7 +673,9 @@ func devasta_terra(terra: String) -> void:
 	var dahan_prima := stato.conta(terra, "dahan") - fuori
 	if danno > 0:
 		applica(Evento.new(Evento.Tipo.DANNO, {"terra": terra, "quantita": danno, "causa": "devastazione"}))
-		if danno >= 2:
+		# Tutto si Indebolisce (carta Flagello): la terra prende Flagello già con 1 Danno
+		var soglia_fl := 1 if stato.turno_indebolimento >= 0 and stato.turno >= stato.turno_indebolimento else 2
+		if danno >= soglia_fl:
 			aggiungi_flagello(terra)
 			# Scozia 5: scarichi in mare, 1 Flagello anche nell'Oceano della plancia
 			if stato.avv("scozia", 5) and stato.terre[terra]["costiera"] and stato.sconfitta == "":
@@ -678,6 +694,11 @@ func devasta_terra(terra: String) -> void:
 		if not "dahan_protetti" in stato.salta.get(terra, []):
 			var morti := danneggia_dahan(terra, danno, "devastazione", fuori)
 			_giurato_ai_dahan(terra, morti)
+	# Pietra, Che si Spezzino da Soli contro la Pietra: dopo il Danno degli Invasori, 2 Danni (e metà del loro Danno)
+	var spezza := int(stato.salta.get(terra + "#spezzarsi", 0))
+	if spezza > 0 and danno > 0 and stato.ha_invasori(terra):
+		effetto("spezzarsi", terra, ["terra"])
+		danneggia_invasori(terra, 2 + (danno / 2 if spezza >= 2 else 0), "pietra")
 	var superstiti := dahan_prima if dahan_simultanei else maxi(0, stato.conta(terra, "dahan") - fuori)
 	if superstiti > 0 and stato.ha_invasori(terra):
 		effetto("contrattacco_dahan", terra)
@@ -738,7 +759,21 @@ func aggiungi_flagello(terra: String, a_cascata: bool = true, distrugge_presenza
 	if "blocca_flagello" in stato.salta.get(terra, []):
 		return
 	var gia_flagellata := stato.conta(terra, "flagello") > 0
-	var rimasti := stato.flagello_carta - 1
+	var dalla_scatola := false
+	# Pietra, Baluardo di Volontà: pagando Energia il Flagello nelle sue terre viene dalla scatola
+	for sid in stato.ordine_spiriti:
+		var costo := int(stato.mod_turno.get("baluardo_" + sid, 0))
+		if costo > 0 and stato.presenza_di(sid, terra) > 0 and int(stato.spiriti[sid]["energia"]) >= costo \
+				and stato.flagello_carta <= 3 * stato.ordine_spiriti.size():
+			energia(sid, -costo)
+			dalla_scatola = true
+			break
+	# Pietra, Dono della Resistenza della Roccia: se il Flagello non supera la sua Presenza, niente cascata né Presenze distrutte
+	for sid in stato.ordine_spiriti:
+		if stato._ha_regola(sid, "resistenza_roccia") and stato.presenza_di(sid, terra) > 0 and stato.conta(terra, "flagello") + 1 <= stato.presenza_di(sid, terra):
+			a_cascata = false
+			distrugge_presenza = false
+	var rimasti := stato.flagello_carta - (0 if dalla_scatola else 1)
 	applica(Evento.new(Evento.Tipo.FLAGELLO, {"carta_rimasti": rimasti}))
 	# carta Flagello: quando l'Isola Sana si svuota si gira e la riserva si riempie
 	if rimasti <= 0 and stato.carta_flagello != "" and not stato.isola_flagellata:

@@ -4066,6 +4066,771 @@
      "titolo"
     ]
    ]
+  },
+  "volcano_looming_high": {
+   "innati": [
+    {
+     "box": [
+      562,
+      591,
+      975,
+      672
+     ],
+     "testo": "Distruggi X (1 o più) tue {pre} nella terra bersaglio: le soglie qui sotto contano quante ne hai Distrutte. Il Danno di questo Potere va (separatamente) agli Invasori e ai {dah}. Le Gittate qui sotto non si possono aumentare."
+    },
+    {
+     "box": [
+      752,
+      665,
+      934,
+      713
+     ],
+     "testo": "In una terra entro Gittata 1, X Danni."
+    },
+    {
+     "box": [
+      752,
+      733,
+      806,
+      761
+     ],
+     "testo": "X {pau}."
+    },
+    {
+     "box": [
+      826,
+      775,
+      990,
+      819
+     ],
+     "testo": "In ogni terra entro Gittata 1, 4 Danni."
+    },
+    {
+     "box": [
+      562,
+      820,
+      984,
+      845
+     ],
+     "testo": "Aggiungi 1 {fla} nella terra bersaglio; non Distrugge la tua {pre}."
+    },
+    {
+     "box": [
+      826,
+      850,
+      1297,
+      896
+     ],
+     "testo": "In ogni terra entro Gittata 2, +4 Danni. In ogni terra adiacente alla bersaglio, aggiungi 1 {fla} se non ne ha."
+    },
+    {
+     "box": [
+      1048,
+      605,
+      1262,
+      631
+     ],
+     "testo": "Aggiungi 1 tua {pre} Distrutta."
+    },
+    {
+     "box": [
+      1092,
+      650,
+      1310,
+      681
+     ],
+     "testo": "Guadagna una carta Potere."
+    },
+    {
+     "box": [
+      1112,
+      710,
+      1332,
+      753
+     ],
+     "testo": "Sposta fino a 2 tue {pre} da altre terre alla terra bersaglio."
+    },
+    {
+     "box": [
+      1054,
+      775,
+      1337,
+      816
+     ],
+     "testo": "Riporta fino a 2 tue {pre} Distrutte sulle tue tracce."
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     676,
+     542,
+     902
+    ],
+    "testo": [
+     "*CASA SULLA MONTAGNA*",
+     "La tua {pre} può essere aggiunta o spostata solo nelle Montagne.",
+     "*CROLLO IN UN'ESPLOSIONE DI LAVA E VAPORE*",
+     "Quando la tua {pre} viene Distrutta, in quella terra infliggi 1 Danno per ogni {pre} Distrutta sia agli Invasori sia ai {dah}.",
+     "*I PICCHI TORREGGIANO SUL PAESAGGIO*",
+     "Le tue carte Potere hanno +1 Gittata se nella terra d'origine hai 3 o più {pre}."
+    ]
+   },
+   "etichette": [
+    [
+     560,
+     14,
+     745,
+     47,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     530,
+     132,
+     634,
+     151,
+     " ",
+     "etichetta"
+    ],
+    [
+     534,
+     132,
+     604,
+     164,
+     "Recupera carte",
+     "etichetta"
+    ],
+    [
+     638,
+     132,
+     724,
+     164,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     727,
+     132,
+     814,
+     152,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     838,
+     132,
+     908,
+     164,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     931,
+     132,
+     1001,
+     164,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1020,
+     132,
+     1112,
+     164,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1124,
+     132,
+     1194,
+     164,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1196,
+     132,
+     1290,
+     163,
+     "+1 carta nel turno",
+     "etichetta"
+    ],
+    [
+     1292,
+     132,
+     1380,
+     152,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     560,
+     182,
+     656,
+     208,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     546,
+     318,
+     636,
+     336,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     775,
+     318,
+     819,
+     336,
+     "Terra",
+     "etichetta"
+    ],
+    [
+     551,
+     446,
+     628,
+     464,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     675,
+     446,
+     708,
+     463,
+     "Fuoco",
+     "etichetta"
+    ],
+    [
+     775,
+     446,
+     819,
+     463,
+     "Terra",
+     "etichetta"
+    ],
+    [
+     990,
+     446,
+     1030,
+     463,
+     "Aria",
+     "etichetta"
+    ],
+    [
+     1204,
+     446,
+     1237,
+     463,
+     "Fuoco",
+     "etichetta"
+    ],
+    [
+     560,
+     478,
+     712,
+     504,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     560,
+     509,
+     746,
+     527,
+     "ERUZIONE ESPLOSIVA",
+     "innato"
+    ],
+    [
+     986,
+     509,
+     1342,
+     527,
+     "ALIMENTATO DALLA FORNACE DELLA TERRA",
+     "innato"
+    ],
+    [
+     596,
+     528,
+     642,
+     543,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     710,
+     528,
+     760,
+     543,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     818,
+     528,
+     910,
+     543,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1018,
+     528,
+     1068,
+     543,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1134,
+     528,
+     1184,
+     543,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1243,
+     528,
+     1335,
+     543,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     844,
+     554,
+     882,
+     577,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     1268,
+     554,
+     1306,
+     577,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     1046,
+     682,
+     1092,
+     701,
+     "Costo",
+     "etichetta"
+    ],
+    [
+     25,
+     578,
+     365,
+     616,
+     "VULCANO CHE TORREGGIA",
+     "nome"
+    ],
+    [
+     25,
+     636,
+     168,
+     668,
+     "REGOLE SPECIALI",
+     "titolo"
+    ]
+   ]
+  },
+  "stone_s_unyielding_defiance": {
+   "innati": [
+    {
+     "box": [
+      626,
+      632,
+      947,
+      727
+     ],
+     "testo": "Quando viene aggiunto {fla} in una tua terra, puoi pagare 2 Energia per ogni {fla} per prenderlo dalla scatola invece che dalla carta Flagello. (Le cascate si gestiscono a parte.)"
+    },
+    {
+     "box": [
+      628,
+      736,
+      892,
+      764
+     ],
+     "testo": "Il costo è 1 Energia invece di 2."
+    },
+    {
+     "box": [
+      684,
+      771,
+      947,
+      821
+     ],
+     "testo": "Quando una carta Evento o Flagello Distrugge direttamente {pre} (tue o di altri),"
+    },
+    {
+     "box": [
+      561,
+      821,
+      947,
+      891
+     ],
+     "testo": "puoi impedirne quante vuoi pagando 1 Energia ciascuna. («Direttamente» vuol dire non aggiungendo {fla}.)"
+    },
+    {
+     "box": [
+      984,
+      636,
+      1342,
+      682
+     ],
+     "testo": "(Promemoria: la Difesa riduce il Danno che gli Invasori infliggono a una terra.)"
+    },
+    {
+     "box": [
+      1052,
+      683,
+      1382,
+      725
+     ],
+     "testo": "Dopo che gli Invasori infliggono 1 o più Danni alla terra bersaglio, 2 Danni."
+    },
+    {
+     "box": [
+      1052,
+      743,
+      1382,
+      785
+     ],
+     "testo": "Infliggi anche metà del Danno fatto dagli Invasori alla terra (per difetto)."
+    },
+    {
+     "box": [
+      1118,
+      806,
+      1302,
+      840
+     ],
+     "testo": "Ripeti questo Potere."
+    },
+    {
+     "box": [
+      1090,
+      810,
+      1120,
+      836
+     ],
+     "testo": " "
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     718,
+     542,
+     904
+    ],
+    "testo": [
+     "*DONO DELLA RESISTENZA DELLA ROCCIA*",
+     "Quando viene aggiunto {fla} in una tua terra, a meno che poi il {fla} superi la tua {pre}, non si propaga e non Distrugge {pre} (tue o di altri).",
+     "*STRATI PROFONDI ESPOSTI IN SUPERFICIE*",
+     "La prima volta che scopri ciascuna casella «+1 carta giocabile», guadagni un Potere Minore."
+    ]
+   },
+   "etichette": [
+    [
+     560,
+     14,
+     745,
+     47,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     671,
+     132,
+     763,
+     151,
+     " ",
+     "etichetta"
+    ],
+    [
+     1154,
+     132,
+     1246,
+     166,
+     " ",
+     "etichetta"
+    ],
+    [
+     1250,
+     132,
+     1366,
+     151,
+     " ",
+     "etichetta"
+    ],
+    [
+     924,
+     132,
+     1038,
+     151,
+     " ",
+     "etichetta"
+    ],
+    [
+     566,
+     132,
+     668,
+     151,
+     "Recupera carte",
+     "etichetta"
+    ],
+    [
+     673,
+     132,
+     752,
+     166,
+     "Guadagna 2 Terra",
+     "etichetta"
+    ],
+    [
+     770,
+     132,
+     906,
+     181,
+     "Presenza in Montagna o in terra con tua Presenza",
+     "etichetta"
+    ],
+    [
+     930,
+     132,
+     1030,
+     166,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1042,
+     132,
+     1134,
+     151,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     1160,
+     132,
+     1240,
+     166,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1262,
+     132,
+     1360,
+     166,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     560,
+     186,
+     656,
+     214,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     574,
+     326,
+     668,
+     345,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     796,
+     326,
+     862,
+     361,
+     "+1 carta giocabile/turno",
+     "etichetta"
+    ],
+    [
+     1006,
+     326,
+     1074,
+     361,
+     "+1 carta giocabile/turno",
+     "etichetta"
+    ],
+    [
+     1216,
+     326,
+     1288,
+     361,
+     "+1 carta giocabile/turno",
+     "etichetta"
+    ],
+    [
+     582,
+     478,
+     662,
+     497,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     701,
+     478,
+     745,
+     497,
+     "Terra",
+     "etichetta"
+    ],
+    [
+     806,
+     478,
+     852,
+     497,
+     "Terra",
+     "etichetta"
+    ],
+    [
+     885,
+     478,
+     984,
+     511,
+     "Terra, Recupera una",
+     "etichetta"
+    ],
+    [
+     1003,
+     478,
+     1080,
+     497,
+     "Terra, Jolly",
+     "etichetta"
+    ],
+    [
+     1108,
+     478,
+     1182,
+     497,
+     "2, Terra",
+     "etichetta"
+    ],
+    [
+     560,
+     522,
+     712,
+     550,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     560,
+     553,
+     924,
+     571,
+     "TENERE SALDA L'ISOLA CON UN BALUARDO DI VOLONTÀ",
+     "innato"
+    ],
+    [
+     986,
+     553,
+     1364,
+     571,
+     "CHE SI SPEZZINO DA SOLI CONTRO LA PIETRA",
+     "innato"
+    ],
+    [
+     594,
+     571,
+     646,
+     587,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     710,
+     571,
+     762,
+     587,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     834,
+     571,
+     898,
+     587,
+     "BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1020,
+     571,
+     1072,
+     587,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1134,
+     571,
+     1188,
+     587,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1242,
+     571,
+     1342,
+     587,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     820,
+     597,
+     906,
+     621,
+     "TE STESSO",
+     "cella"
+    ],
+    [
+     1270,
+     597,
+     1312,
+     621,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     25,
+     616,
+     452,
+     660,
+     "PIETRA DALLA SFIDA INCROLLABILE",
+     "nome"
+    ],
+    [
+     25,
+     679,
+     168,
+     711,
+     "REGOLE SPECIALI",
+     "titolo"
+    ]
+   ]
   }
  }
 }

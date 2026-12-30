@@ -450,6 +450,15 @@ func giocate_per_turno(id: String) -> int:
 		elif str(traccia[i]).ends_with("r"):
 			# casella «5 e recupera una»
 			m = maxi(m, int(str(traccia[i]).trim_suffix("r")))
+		elif traccia[i] is String and "+" in traccia[i] and traccia[i].split("+")[0].is_valid_int():
+			# casella «2, Terra»: carte giocabili e un elemento
+			m = maxi(m, int(traccia[i].split("+")[0]))
+	# caselle «+1 carta giocabile» sulla traccia dell'Energia (Pietra dalla Sfida Incrollabile)
+	if grafo_di(id).is_empty():
+		var te: Array = Dati.spiriti[id]["energia"]
+		for i in range(0, mini(int(s["rivelate_energia"]) + 1, te.size())):
+			if str(te[i]) == "giocata":
+				bonus += 1
 	if una_giocata_turno == turno:
 		return 1
 	return m + bonus + int(s.get("giocate_extra", 0))
@@ -458,7 +467,7 @@ func giocate_per_turno(id: String) -> int:
 func recupera_una_rivelata(id: String) -> bool:
 	var traccia: Array = Dati.spiriti[id]["giocate"]
 	for i in range(0, int(spiriti[id]["rivelate_giocate"]) + 1):
-		if str(traccia[i]) == "recupera_una" or str(traccia[i]).ends_with("r"):
+		if str(traccia[i]) == "recupera_una" or str(traccia[i]).ends_with("r") or "recupera_una" in str(traccia[i]).split("+"):
 			return true
 	# il Serpente ha «Recupera una» sulla traccia dell'Energia
 	var te: Array = Dati.spiriti[id]["energia"]

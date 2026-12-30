@@ -1,6 +1,374 @@
 {
- "spiriti": {},
- "regole_speciali": {},
+ "spiriti": {
+  "volcano_looming_high": {
+   "nome_en": "Volcano Looming High",
+   "nome": "Vulcano che Torreggia",
+   "nome_breve": "Vulcano",
+   "colore": "#b8401c",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "energia",
+      "n": 3
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 0
+     },
+     {
+      "op": "presenza",
+      "g": 0
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 4
+     },
+     {
+      "op": "giocata_extra"
+     },
+     {
+      "op": "energia",
+      "n": 2
+     }
+    ]
+   ],
+   "energia": [
+    1,
+    2,
+    "terra",
+    3,
+    4,
+    5
+   ],
+   "giocate": [
+    1,
+    "fuoco",
+    "terra",
+    2,
+    "aria",
+    3,
+    "fuoco",
+    4
+   ],
+   "regole_speciali": [
+    "casa_montana",
+    "crollo_lava",
+    "picchi_torreggianti"
+   ],
+   "carte_uniche": [
+    "exaltation_of_molten_stone",
+    "lava_flows",
+    "pyroclastic_bombardment",
+    "rain_of_ash"
+   ],
+   "preparazione": [
+    {
+     "terreno": "montagna",
+     "presenze": 1
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Explosive Eruption",
+     "nome": "Eruzione Esplosiva",
+     "velocita": "veloce",
+     "gittata": 0,
+     "da": "presenza",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "fuoco": 2,
+        "terra": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "eruzione"
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 3,
+        "terra": 3
+       },
+       "eff": []
+      },
+      {
+       "el": {
+        "fuoco": 4,
+        "aria": 2,
+        "terra": 4
+       },
+       "eff": []
+      },
+      {
+       "el": {
+        "fuoco": 5,
+        "aria": 3,
+        "terra": 5
+       },
+       "eff": []
+      }
+     ]
+    },
+    {
+     "nome_en": "Powered by the Furnace of the Earth",
+     "nome": "Alimentato dalla Fornace della Terra",
+     "velocita": "lenta",
+     "gittata": 0,
+     "da": "presenza",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "terra": 3
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "presenza_distrutta_qui"
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 3
+       },
+       "eff": [
+        {
+         "op": "carta_potere"
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 4,
+        "terra": 4
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "raccogli_presenze",
+         "n": 2
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 5
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "presenze_alle_tracce",
+         "n": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/volcano_looming_high/plancia.webp"
+  },
+  "stone_s_unyielding_defiance": {
+   "nome_en": "Stone's Unyielding Defiance",
+   "nome": "Pietra dalla Sfida Incrollabile",
+   "nome_breve": "Pietra",
+   "colore": "#8d8a82",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "elementi",
+      "el": {
+       "terra": 2
+      }
+     },
+     {
+      "op": "presenza",
+      "g": 3,
+      "terreni": "montagna_o_presenza"
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 2
+     },
+     {
+      "op": "energia",
+      "n": 3
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 1
+     }
+    ]
+   ],
+   "energia": [
+    2,
+    3,
+    "giocata",
+    4,
+    "giocata",
+    6,
+    "giocata"
+   ],
+   "giocate": [
+    1,
+    "terra",
+    "terra",
+    "terra+recupera_una",
+    "terra+qualsiasi",
+    "2+terra"
+   ],
+   "regole_speciali": [
+    "resistenza_roccia",
+    "strati_profondi"
+   ],
+   "carte_uniche": [
+    "jagged_shards_push_from_the_earth",
+    "plows_shatter_on_rocky_ground",
+    "scarred_and_stony_land",
+    "stubborn_solidity"
+   ],
+   "preparazione": [
+    {
+     "terreno": "montagna",
+     "scelta": "piu_bassa_senza_dahan"
+    },
+    {
+     "scelta": "vicina_flagello_o_deserto"
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Hold the Island Fast with a Bulwark of Will",
+     "nome": "Tenere Salda l'Isola con un Baluardo di Volontà",
+     "velocita": "veloce",
+     "gittata": null,
+     "da": "presenza",
+     "bersaglio": "io",
+     "livelli": [
+      {
+       "el": {
+        "terra": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "baluardo",
+         "costo": 2
+        }
+       ]
+      },
+      {
+       "el": {
+        "terra": 4
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "baluardo",
+         "costo": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "terra": 6,
+        "pianta": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "baluardo_presenze"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Let Them Break Themselves Against the Stone",
+     "nome": "Che si Spezzino da Soli contro la Pietra",
+     "velocita": "veloce",
+     "gittata": 0,
+     "da": "presenza",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "terra": 3
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "spezzarsi",
+         "livello": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "terra": 5
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "spezzarsi",
+         "livello": 2
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 2,
+        "terra": 7
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "spezzarsi_altrove"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/stone_s_unyielding_defiance/plancia.webp"
+  }
+ },
+ "regole_speciali": {
+  "casa_montana": "La tua Presenza può essere aggiunta o spostata solo nelle Montagne.",
+  "crollo_lava": "Quando la tua Presenza viene Distrutta, in quella terra infliggi 1 Danno per ogni Presenza Distrutta sia agli Invasori sia ai Dahan.",
+  "picchi_torreggianti": "Le tue carte Potere hanno +1 Gittata se nella terra d'origine hai 3 o più Presenze.",
+  "resistenza_roccia": "Quando viene aggiunto Flagello in una delle tue terre, a meno che il Flagello superi poi la tua Presenza, non si propaga e non Distrugge Presenze (tue o di altri).",
+  "strati_profondi": "La prima volta che scopri ciascuna casella «+1 carta giocabile» della tua traccia, guadagni un Potere Minore."
+ },
  "poteri": [
   {
    "id": "bats_scout_for_raids_by_darkness",
@@ -2429,6 +2797,280 @@
     }
    ],
    "immagine": "res://assets/carte/je/weave_together_the_fabric_of_place.jpg"
+  },
+  {
+   "id": "exaltation_of_molten_stone",
+   "nome_en": "Exaltation of Molten Stone",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "terra"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "altro_spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "esaltazione"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/exaltation_of_molten_stone.jpg"
+  },
+  {
+   "id": "lava_flows",
+   "nome_en": "Lava Flows",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "aggiungi",
+        "pezzo": "terre_aride",
+        "n": 1
+       },
+       {
+        "op": "aggiungi",
+        "pezzo": "selvaggio",
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "danno",
+        "n": 1
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/lava_flows.jpg"
+  },
+  {
+   "id": "pyroclastic_bombardment",
+   "nome_en": "Pyroclastic Bombardment",
+   "tipo": "unica",
+   "costo": 3,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "terra"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "danno_ciascuno",
+     "pezzi": [
+      "villaggio",
+      "citta"
+     ],
+     "n": 1
+    },
+    {
+     "op": "danno_dahan_ciascuno",
+     "n": 1
+    },
+    {
+     "op": "danno",
+     "n": 1
+    },
+    {
+     "op": "danno_dahan",
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/pyroclastic_bombardment.jpg"
+  },
+  {
+   "id": "rain_of_ash",
+   "nome_en": "Rain of Ash",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "se_invasori",
+     "eff": [
+      {
+       "op": "paura",
+       "n": 2
+      }
+     ]
+    },
+    {
+     "op": "speciale",
+     "id": "pioggia_cenere"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/rain_of_ash.jpg"
+  },
+  {
+   "id": "jagged_shards_push_from_the_earth",
+   "nome_en": "Jagged Shards Push from the Earth",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "aggiungi",
+     "pezzo": "terre_aride",
+     "n": 1
+    },
+    {
+     "op": "spingi",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 2,
+     "fino": true
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/jagged_shards_push_from_the_earth.jpg"
+  },
+  {
+   "id": "plows_shatter_on_rocky_ground",
+   "nome_en": "Plows Shatter on Rocky Ground",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "lenta",
+   "elementi": [
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "danno_ciascuno",
+        "pezzi": [
+         "villaggio",
+         "citta"
+        ],
+        "n": 1
+       },
+       {
+        "op": "spingi",
+        "pezzi": [
+         "villaggio"
+        ],
+        "n": 1,
+        "fino": true
+       }
+      ],
+      [
+       {
+        "op": "distruggi",
+        "pezzi": [
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/plows_shatter_on_rocky_ground.jpg"
+  },
+  {
+   "id": "scarred_and_stony_land",
+   "nome_en": "Scarred and Stony Land",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "flagello",
+   "effetti": [
+    {
+     "op": "danno",
+     "n": 2
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "terre_aride",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "flagello_in_scatola"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/scarred_and_stony_land.jpg"
+  },
+  {
+   "id": "stubborn_solidity",
+   "nome_en": "Stubborn Solidity",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "terra",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "difesa",
+     "per": "dahan",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "dahan_immutabili"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/stubborn_solidity.jpg"
   }
  ],
  "paura": [
@@ -2915,6 +3557,30 @@
   },
   "theological_strife": {
    "titolo": "Contese Teologiche"
+  },
+  "exaltation_of_molten_stone": {
+   "titolo": "Esaltazione della Pietra Fusa"
+  },
+  "lava_flows": {
+   "titolo": "Colate di Lava"
+  },
+  "pyroclastic_bombardment": {
+   "titolo": "Bombardamento Piroclastico"
+  },
+  "rain_of_ash": {
+   "titolo": "Pioggia di Cenere"
+  },
+  "jagged_shards_push_from_the_earth": {
+   "titolo": "Schegge Aguzze Spuntano dalla Terra"
+  },
+  "plows_shatter_on_rocky_ground": {
+   "titolo": "Gli Aratri si Spezzano sul Terreno Roccioso"
+  },
+  "scarred_and_stony_land": {
+   "titolo": "Terra Sfregiata e Sassosa"
+  },
+  "stubborn_solidity": {
+   "titolo": "Solidità Ostinata"
   }
  }
 }

@@ -193,6 +193,30 @@
   "weave_together_the_fabric_of_place": {
    "testo": "La terra bersaglio e una terra adiacente diventano un'unica terra per questo turno.\n(Qui semplificato: i {dah} della terra vicina accorrono nella terra bersaglio.)",
    "soglia": "Isola la terra unita. Se ha Invasori, 2 {pau} e Rimuovi fino a 2 Invasori."
+  },
+  "exaltation_of_molten_stone": {
+   "testo": "Dividi tra te e lo Spirito bersaglio, il più equamente possibile, 1 Energia per ogni Fuoco che hai (presa dalla riserva).\nLo Spirito bersaglio ha +1 Gittata con i Poteri che partono da una Montagna."
+  },
+  "lava_flows": {
+   "testo": "Aggiungi 1 {ari} e 1 {sel}.\noppure\n1 Danno."
+  },
+  "pyroclastic_bombardment": {
+   "testo": "1 Danno a ogni {vil}/{cit}/{dah}.\n1 Danno.\n1 Danno ai {dah}."
+  },
+  "rain_of_ash": {
+   "testo": "2 {pau} se ci sono Invasori.\nSpingi 2 {dah} e 2 {esp}/{vil} in terre senza la tua {pre}."
+  },
+  "jagged_shards_push_from_the_earth": {
+   "testo": "Aggiungi 1 {ari}.\nSpingi fino a 2 {dah}."
+  },
+  "plows_shatter_on_rocky_ground": {
+   "testo": "1 Danno a ogni {vil}/{cit}.\nSpingi fino a 1 {vil}.\noppure\nDistruggi 1 {vil}."
+  },
+  "scarred_and_stony_land": {
+   "testo": "2 Danni.\nAggiungi 1 {ari}.\nTogli dal gioco 1 {fla} della terra bersaglio. (Va nella scatola, non sulla carta Flagello.)"
+  },
+  "stubborn_solidity": {
+   "testo": "Difesa 1 per ogni {dah}.\nI {dah} nella terra bersaglio non possono essere cambiati.\n(Quando verrebbero Danneggiati, Distrutti, Rimossi, Sostituiti o spostati, non succede.)"
   }
  },
  "paura": {
