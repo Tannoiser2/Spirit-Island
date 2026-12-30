@@ -832,8 +832,11 @@ func _scegli_carte_base(p: Partita, sid: String) -> Array:
 ## Guardare avanti col turno completo: le ROLLOUT combinazioni migliori di questo turno si giocano
 ## fino alla fine del turno dopo, nel quale ogni Spirito cresce, prende Energia e gioca davvero
 ## carte e Poteri Innati (scegliendo il bersaglio che rende di più), prima degli Invasori.
-## 0 o 1 = spento.
-static var ROLLOUT := 3
+## 0 o 1 = spento. Spento perché nelle prove fa perdere di più (192 partite: 24 vittorie con 3,
+## 21 con 6, 26 senza gli Invasori del turno dopo, contro 36 senza): il turno simulato gioca peggio
+## della IA vera (niente Crescita, carte scelte a valore fisso) e la sua stima la porta fuori strada.
+static var ROLLOUT := 0
+static var ROLLOUT_INVASORI := true
 
 
 static func turno_seguente(p: Partita, sid: String, scelte: Array) -> float:
@@ -890,7 +893,8 @@ static func turno_seguente(p: Partita, sid: String, scelte: Array) -> float:
 				_gioca_meglio(p2, x, inn, true)
 		if st.sconfitta != "" or st.vittoria != "":
 			return valuta(st)
-	simula_invasori(m2)
+	if ROLLOUT_INVASORI:
+		simula_invasori(m2)
 	return valuta(st)
 
 
@@ -975,6 +979,7 @@ static func imposta_pesi(d: Dictionary) -> void:
 			"PESO_ORIZZONTE": PESO_ORIZZONTE = float(d[k])
 			"RISPOSTA": RISPOSTA = float(d[k])
 			"ROLLOUT": ROLLOUT = int(d[k])
+			"ROLLOUT_INVASORI": ROLLOUT_INVASORI = bool(d[k])
 var _in_crescita := false
 
 
