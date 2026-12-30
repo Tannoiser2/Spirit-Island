@@ -15,6 +15,11 @@ const COLORI_SPIRITO := {
 	"a_spread_of_rampant_green": Color(0.3, 0.75, 0.3),
 	"bringer_of_dreams_and_nightmares": Color(0.85, 0.5, 0.8),
 	"ocean_s_hungry_grasp": Color(0.15, 0.4, 0.75),
+	# Feather & Flame
+	"heart_of_the_wildfire": Color(0.92, 0.32, 0.08),
+	"serpent_slumbering_beneath_the_island": Color(0.82, 0.36, 0.55),
+	"downpour_drenches_the_world": Color(0.35, 0.72, 0.85),
+	"finder_of_paths_unseen": Color(0.42, 0.5, 0.9),
 }
 
 static var _materiali: Dictionary = {}
