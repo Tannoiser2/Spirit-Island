@@ -108,7 +108,7 @@ static func simula_invasori(m2: Motore) -> void:
 
 
 ## Quanti turni in più la IA guarda avanti oltre a quelli già noti (0 = solo le carte Invasore rivelate).
-static var ORIZZONTE := 1
+static var ORIZZONTE := 0
 
 
 ## Guarda avanti oltre le carte rivelate: la Devastazione ancora in coda, poi per la prossima carta
@@ -119,6 +119,8 @@ static func valuta_orizzonte(m2: Motore) -> float:
 	var st := m2.stato
 	if ORIZZONTE <= 0 or st.sconfitta != "" or st.vittoria != "":
 		return valuta(st)
+	if ORIZZONTE == 2:
+		return valuta(st) - minaccia_futura(st)
 	var v_ora := valuta(st)
 	if st.slot_devasta != "":
 		m2.devasta(Partita.terreni_carta(st.slot_devasta))
@@ -148,6 +150,93 @@ static func valuta_orizzonte(m2: Motore) -> float:
 	return 0.5 * v_ora + 0.5 * (somma / cand.size())
 
 
+## Minaccia attesa dalle carte Invasore non ancora rivelate: per ogni terra la probabilità che la
+## prossima carta (fra quelle possibili della sua fase) la colpisca, per quanto costerebbe.
+## Dopo le simulazioni la Devastazione ancora in coda è nota e conta per intero.
+static var PESO_ORIZZONTE := 0.6
+
+
+static func minaccia_futura(st: Stato) -> float:
+	var cand: Array = []
+	if not st.mazzo_invasori.is_empty():
+		var fase_carta := Partita._fase_carta_statica(st.mazzo_invasori[0])
+		for c in st.mazzo_invasori:
+			if Partita._fase_carta_statica(c) == fase_carta and not c in cand:
+				cand.append(c)
+	var in_coda: Array = Partita.terreni_carta(st.slot_devasta) if st.slot_devasta != "" else []
+	var r := 0.0
+	for k in st.terre_di_gioco():
+		if not st.ha_invasori(k):
+			continue
+		var t: Dictionary = st.terre[k]
+		var danno := 0
+		for pz in st.invasori_in(k):
+			danno += st.danno_di(pz["tipo"])
+		var prob := 0.0
+		if not cand.is_empty():
+			var colpi := 0
+			for c in cand:
+				if _corrisponde(t, Partita.terreni_carta(c)):
+					colpi += 1
+			prob = float(colpi) / cand.size()
+		var costo := 0.0
+		# Devastazione ancora in coda (certa)
+		if _corrisponde(t, in_coda):
+			costo += (9.0 if danno >= 2 else 0.0) + danno * 0.8
+		# la prossima carta: Costruzione (un edificio in più) e poi Devastazione col nuovo edificio
+		costo += prob * (2.5 + (9.0 if danno + 1 >= 2 else 0.0) * 0.5)
+		r += costo * PESO_MINACCIA
+	return r * PESO_ORIZZONTE
+
+
+## Guardare avanti senza pessimismo: prima degli Invasori del turno dopo, gli Spiriti avranno un altro
+## turno per reagire. Si stima quanto Danno ciascuno potrà fare (cresce con le sue terre) e lo si usa
+## sulle terre che stanno per essere devastate, dove serve di più a evitare il Flagello.
+## Così il futuro simulato conta solo le minacce che gli Spiriti non riusciranno a fermare.
+static var RISPOSTA := 0.0
+
+
+static func risposta_virtuale(m2: Motore) -> void:
+	if RISPOSTA <= 0.0:
+		return
+	var st := m2.stato
+	if st.slot_costruisci == "" and st.slot_devasta == "":
+		return
+	var prossima: Array = Partita.terreni_carta(st.slot_devasta) if st.slot_devasta != "" else []
+	for sid in st.ordine_spiriti:
+		var terre: Array = st.terre_con_presenza(sid)
+		var budget := int(round(RISPOSTA * (1.0 + terre.size() / 3.0)))
+		var portata := st.entro(terre, 1)
+		while budget > 0:
+			# la terra in arrivo alla Devastazione dove togliere meno Invasori evita il Flagello
+			var scelta := ""
+			var sv := 0.0
+			for k in portata:
+				if st.e_oceano(k) or not st.ha_invasori(k) or not _corrisponde(st.terre[k], prossima):
+					continue
+				var danno := 0
+				for pz in st.invasori_in(k):
+					danno += st.danno_di(pz["tipo"])
+				var v := float(danno) + (6.0 if danno >= 2 else 0.0)
+				if v > sv:
+					sv = v
+					scelta = k
+			if scelta == "":
+				break
+			# toglie l'Invasore più piccolo che si può permettere
+			var tolto := false
+			for tipo in ["esploratore", "villaggio", "citta"]:
+				var costo: int = {"esploratore": 1, "villaggio": 2, "citta": 3}[tipo]
+				var pz: Array = st.pezzi_in(scelta, tipo)
+				if not pz.is_empty() and costo <= budget:
+					st.pezzi.erase(pz[0]["id"])
+					budget -= costo
+					tolto = true
+					break
+			if not tolto:
+				break
+
+
 static func valuta_futuro(m2: Motore) -> float:
 	simula_invasori(m2)
 	return valuta(m2.stato)
@@ -168,10 +257,14 @@ static func _futuro(m2: Motore, applica: Callable, lento: bool) -> float:
 		_applica_piani(m2, true)
 		if lento:
 			applica.call(m2)
+		if ORIZZONTE >= 0:
+			risposta_virtuale(m2)
+			simula_invasori(m2)
 	else:
 		_applica_piani(m2, true)
 		applica.call(m2)
-	simula_invasori(m2)
+		risposta_virtuale(m2)
+		simula_invasori(m2)
 	return valuta_orizzonte(m2)
 
 
@@ -765,6 +858,8 @@ static func imposta_pesi(d: Dictionary) -> void:
 			"W_FLAGELLO": W_FLAGELLO = float(d[k])
 			"W_POCO_FLAGELLO": W_POCO_FLAGELLO = float(d[k])
 			"ORIZZONTE": ORIZZONTE = int(d[k])
+			"PESO_ORIZZONTE": PESO_ORIZZONTE = float(d[k])
+			"RISPOSTA": RISPOSTA = float(d[k])
 var _in_crescita := false
 
 
@@ -820,11 +915,15 @@ static func _futuro_combo(p: Partita, sid: String, scelte: Array) -> float:
 		simula_invasori(m2)
 		_applica_piani(m2, true)
 		applica_tutte.call(m2, true)
+		if ORIZZONTE >= 0:
+			risposta_virtuale(m2)
+			simula_invasori(m2)
 	else:
 		_applica_piani(m2, true)
 		applica_tutte.call(m2, false)
 		applica_tutte.call(m2, true)
-	simula_invasori(m2)
+		risposta_virtuale(m2)
+		simula_invasori(m2)
 	return valuta_orizzonte(m2)
 
 
