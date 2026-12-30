@@ -26,6 +26,7 @@ func _init(motore: Motore, chi: String) -> void:
 
 ## Esegue un Potere (carta o innato). `livelli` per gli innati, `soglie` per le carte.
 func esegui_carta(carta: Dictionary) -> void:
+	m.nuovo_contesto(spirito)
 	var soglie: Array = carta.get("soglie", [])
 	var prima: Array = []
 	var invece: Dictionary = {}
@@ -65,6 +66,7 @@ func esegui_carta(carta: Dictionary) -> void:
 
 
 func esegui_innato(innato: Dictionary) -> void:
+	m.nuovo_contesto(spirito)
 	var el_innato: Array = []
 	for lv in innato["livelli"]:
 		if s.soddisfa(spirito, lv["el"]):

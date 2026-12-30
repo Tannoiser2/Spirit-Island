@@ -7,7 +7,7 @@ func _initialize() -> void:
 	for av in ["prussia", "inghilterra", "svezia", "francia"]:
 		for lv in [0, 3, 6]:
 			prove.append({"avversario": av, "livello": lv})
-	for sc in ["blitz", "cuore_isola", "rituali", "insurrezione", "coste"]:
+	for sc in ["blitz", "cuore_isola", "rituali", "insurrezione", "coste", "fiamma"]:
 		prove.append({"scenario": sc})
 	var i := 0
 	for o in prove:

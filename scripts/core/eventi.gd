@@ -247,6 +247,7 @@ static func fase_invasori(st: Stato) -> int:
 static func risolvi(p: Partita, id: String) -> void:
 	var st := p.s()
 	var m := p.m
+	p.m.nuovo_contesto("")
 	if id == RIVOLTA:
 		await _rivolta_degli_schiavi(p)
 		return

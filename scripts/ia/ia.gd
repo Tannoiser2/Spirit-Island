@@ -107,6 +107,47 @@ static func simula_invasori(m2: Motore) -> void:
 	st.slot_costruisci = ""
 
 
+## Quanti turni in più la IA guarda avanti oltre a quelli già noti (0 = solo le carte Invasore rivelate).
+static var ORIZZONTE := 1
+
+
+## Guarda avanti oltre le carte rivelate: la Devastazione ancora in coda, poi per la prossima carta
+## Invasore (non ancora rivelata) la media fra le carte possibili della sua fase, come se gli Invasori
+## esplorassero, costruissero e devastassero lì senza che gli Spiriti intervengano.
+## Così una scelta che lascia Esploratori e Villaggi destinati a crescere costa già adesso.
+static func valuta_orizzonte(m2: Motore) -> float:
+	var st := m2.stato
+	if ORIZZONTE <= 0 or st.sconfitta != "" or st.vittoria != "":
+		return valuta(st)
+	var v_ora := valuta(st)
+	if st.slot_devasta != "":
+		m2.devasta(Partita.terreni_carta(st.slot_devasta))
+		st.slot_devasta = ""
+		if st.sconfitta != "":
+			return valuta(st)
+	if st.mazzo_invasori.is_empty():
+		return 0.5 * (v_ora + valuta(st))
+	var fase_carta := Partita._fase_carta_statica(st.mazzo_invasori[0])
+	var cand: Array = []
+	for c in st.mazzo_invasori:
+		if Partita._fase_carta_statica(c) == fase_carta and not c in cand:
+			cand.append(c)
+	if cand.size() > 5:
+		cand = cand.slice(0, 5)
+	var somma := 0.0
+	for c in cand:
+		var m3 := m2.copia_per_simulazione()
+		var t: Array = Partita.terreni_carta(c)
+		m3.esplora(t)
+		if m3.stato.sconfitta == "":
+			m3.costruisci(t)
+		if m3.stato.sconfitta == "":
+			m3.devasta(t)
+		somma += valuta(m3.stato)
+	# il futuro lontano pesa meno: gli Spiriti nel frattempo agiranno
+	return 0.5 * v_ora + 0.5 * (somma / cand.size())
+
+
 static func valuta_futuro(m2: Motore) -> float:
 	simula_invasori(m2)
 	return valuta(m2.stato)
@@ -131,7 +172,7 @@ static func _futuro(m2: Motore, applica: Callable, lento: bool) -> float:
 		_applica_piani(m2, true)
 		applica.call(m2)
 	simula_invasori(m2)
-	return valuta(m2.stato)
+	return valuta_orizzonte(m2)
 
 
 # ---------------------------------------------------------------- coordinamento fra Spiriti
@@ -566,6 +607,47 @@ func scegli_protezione(p: Partita, sid: String, terre: Array) -> String:
 	return best
 
 
+## Fiamma Distruttrice: il Rituale vale se apre una zona dove i Poteri funzionano e colpisce subito.
+## Lo si prova sulla copia (Flagello, Energia, Paura, Danni dei Dahan) e lo si fa se conviene.
+func scegli_fiamma(p: Partita, sid: String, terre: Array) -> String:
+	var st := p.s()
+	if st.flagello_totale() <= 3:
+		return ""
+	var fiamme: Array = st.terre_di_gioco().filter(func(k): return st.conta(k, "fiamma") > 0)
+	var coperte := st.entro(fiamme, 1)
+	var fuoco: Array = p.carte_di_fuoco(sid)
+	if fuoco.is_empty():
+		return ""
+	var carta := scegli_carta_di_fuoco(p, sid, fuoco)
+	var base := valuta(st)
+	var best := ""
+	var bv := 4.0 + valore_statico(st, sid, carta) * 0.5
+	for k in terre:
+		if st.presenza_di(sid, k) < 2 and st.terre_con_presenza(sid).size() < 2:
+			continue
+		var nuove := 0
+		for a in st.entro([k], 1):
+			if not a in coperte and st.ha_invasori(a):
+				nuove += st.invasori_in(a).size()
+		var m2 := p.m.copia_per_simulazione()
+		var p2 := Partita.new()
+		p2.m = m2
+		p2.celebra_fiamma(sid, k, carta)
+		var v := valuta(m2.stato) - base + nuove * 1.5
+		if v > bv:
+			bv = v
+			best = k
+	return best
+
+
+func scegli_carta_di_fuoco(p: Partita, sid: String, carte: Array) -> String:
+	var peggiore: String = carte[0]
+	for c in carte:
+		if valore_statico(p.s(), sid, c) < valore_statico(p.s(), sid, peggiore):
+			peggiore = c
+	return peggiore
+
+
 func scegli_carta_coperta(p: Partita, sid: String) -> String:
 	var sp: Dictionary = p.s().spiriti[sid]
 	var peggiore: String = sp["mano"][0]
@@ -682,6 +764,7 @@ static func imposta_pesi(d: Dictionary) -> void:
 			"W_PRESENZA": W_PRESENZA = float(d[k])
 			"W_FLAGELLO": W_FLAGELLO = float(d[k])
 			"W_POCO_FLAGELLO": W_POCO_FLAGELLO = float(d[k])
+			"ORIZZONTE": ORIZZONTE = int(d[k])
 var _in_crescita := false
 
 
@@ -742,7 +825,7 @@ static func _futuro_combo(p: Partita, sid: String, scelte: Array) -> float:
 		applica_tutte.call(m2, false)
 		applica_tutte.call(m2, true)
 	simula_invasori(m2)
-	return valuta(m2.stato)
+	return valuta_orizzonte(m2)
 
 
 var _ultimo_valore_combo := 0.0

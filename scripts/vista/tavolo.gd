@@ -459,6 +459,11 @@ func _anima_effetto(d: Dictionary) -> void:
 					dur = maxf(dur, d2 * 0.7)
 			if not continuo:
 				await get_tree().create_timer(dur).timeout
+		"immunita":
+			# Fiamma Distruttrice: gli Invasori lontani dalle Fiamme non subiscono nulla
+			var tw_i := isola.lampeggia(terra, Color(0.55, 0.55, 0.6) * 0.5, _t(0.45))
+			if not continuo:
+				await tw_i.finished
 		"cascata_flagello":
 			var tw := isola.lampeggia(terra, Color(0.5, 0.0, 0.4), _t(0.5))
 			if not continuo:

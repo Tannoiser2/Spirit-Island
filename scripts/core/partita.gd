@@ -363,6 +363,11 @@ func turno() -> void:
 		await _crescita(sid)
 		if _controlla_fine():
 			return
+	# Rituali della Fiamma Distruttrice: dopo tutta la Crescita
+	if scenario == "fiamma":
+		await _offri_fiamma()
+		if _controlla_fine():
+			return
 	# 2. Energia
 	m.fase("energia")
 	for sid in st.ordine_spiriti:
@@ -1076,6 +1081,56 @@ func traccia_protezione(sid: String, k: String, carta: String = "") -> void:
 	m.messaggio("protezione", {"spirito": sid, "terra": k})
 
 
+# ---------------------------------------------------------------- Rituali della Fiamma Distruttrice (scenario)
+
+func carte_di_fuoco(sid: String) -> Array:
+	var sp: Dictionary = s().spiriti[sid]
+	return (sp["mano"] + sp["scarti"]).filter(func(c): return "fuoco" in Dati.poteri[c].get("elementi", []))
+
+
+func _offri_fiamma() -> void:
+	var st := s()
+	for sid in st.ordine_spiriti:
+		var fuoco := carte_di_fuoco(sid)
+		var terre: Array = st.terre_con_presenza(sid)
+		if fuoco.is_empty() or terre.is_empty():
+			continue
+		var dove := ""
+		if decisori.has(sid) and decisori[sid].has_method("scegli_fiamma"):
+			dove = await decisori[sid].scegli_fiamma(self, sid, terre)
+		if dove == "" or not dove in terre:
+			continue
+		var carta := ""
+		if decisori[sid].has_method("scegli_carta_di_fuoco"):
+			carta = await decisori[sid].scegli_carta_di_fuoco(self, sid, fuoco)
+		if not carta in fuoco:
+			carta = fuoco[0]
+		celebra_fiamma(sid, dove, carta)
+		aggiornata.emit()
+		if _controlla_fine():
+			return
+
+
+## Il Rituale: lo Spirito Dimentica una carta di Fuoco; nella terra un segnale di Fiamma e 1 Flagello;
+## Energia pari alla fase degli Invasori; se ci sono Invasori, altrettanta Paura e 1 Danno per Dahan.
+func celebra_fiamma(sid: String, k: String, carta: String) -> void:
+	var st := s()
+	dimentica(sid, carta)
+	m.messaggio("carta_dimenticata", {"spirito": sid, "carta": carta})
+	m.effetto("fiamma", k, ["fuoco"])
+	m.aggiungi("fiamma", k, "", sid)
+	m.aggiungi_flagello(k)
+	if st.sconfitta != "":
+		return
+	var fase_inv := Eventi.fase_invasori(st)
+	m.energia(sid, fase_inv)
+	if st.ha_invasori(k):
+		m.aggiungi_paura(fase_inv)
+		m.nuovo_contesto(sid)
+		m.danneggia_invasori(k, st.conta(k, "dahan"), "dahan")
+	m.messaggio("fiamma", {"spirito": sid, "terra": k})
+
+
 func _vittoria_coste() -> void:
 	var st := s()
 	if st.livello_terrore() < 2:
@@ -1209,6 +1264,7 @@ func _corrisponde_terreno(k: String, terreni: Array) -> bool:
 
 
 func risolvi_paura(id: String, livello: int) -> void:
+	m.nuovo_contesto("")
 	var carta: Dictionary = {}
 	for c in Dati.paura:
 		if c["id"] == id:

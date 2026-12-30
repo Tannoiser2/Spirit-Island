@@ -39,6 +39,17 @@ class Umano:
 		var i: int = await g.chiedi_tra_testi(sid, "Custodire le Coste: giochi una carta coperta?", testi)
 		return terre[i] if i < terre.size() else ""
 
+	func scegli_fiamma(p, sid, terre):
+		await g.attendi_animazioni()
+		var testi: Array = terre.map(func(k): return "Rituale in %s" % g._nome_bersaglio(k))
+		testi.append("Non ora")
+		var i: int = await g.chiedi_tra_testi(sid, "Rituale della Fiamma Distruttrice: Dimentichi una carta di Fuoco?", testi)
+		return terre[i] if i < terre.size() else ""
+
+	func scegli_carta_di_fuoco(_p, sid, carte):
+		await g.attendi_animazioni()
+		return await g.chiedi_carta(sid, carte, "Scegli la carta di Fuoco da dimenticare")
+
 	func scegli_carta_coperta(p, sid):
 		await g.attendi_animazioni()
 		return await g.chiedi_carta(sid, p.s().spiriti[sid]["mano"], "Scegli la carta da giocare coperta")
@@ -115,6 +126,13 @@ class IaVisibile:
 
 	func scegli_carta_coperta(p, sid):
 		return ia.scegli_carta_coperta(p, sid)
+
+	func scegli_fiamma(p, sid, terre):
+		await _pausa()
+		return ia.scegli_fiamma(p, sid, terre)
+
+	func scegli_carta_di_fuoco(p, sid, carte):
+		return ia.scegli_carta_di_fuoco(p, sid, carte)
 
 	func scegli_carte_da_giocare(p, sid):
 		await _pausa()

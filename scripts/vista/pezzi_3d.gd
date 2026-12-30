@@ -298,6 +298,7 @@ static func _procedurale(tipo: String, spirito: String = "") -> Node3D:
 		"malattia": _malattia(n)
 		"terre_aride": _terre_aride(n)
 		"protezione": _protezione(n)
+		"fiamma": _fiamma(n)
 		_:
 			_parte(n, BoxMesh.new(), _mat("ignoto", Color.MAGENTA), Vector3(0, 0.1, 0), Vector3.ZERO, Vector3.ONE * 0.2)
 	n.rotation.y = randf() * TAU
@@ -458,6 +459,36 @@ static func _protezione(n: Node3D) -> void:
 		var m := CylinderMesh.new(); m.top_radius = 0.012; m.bottom_radius = 0.022; m.height = 0.11
 		m.radial_segments = 5
 		_parte(n, m, pietra, Vector3(cos(a) * 0.15, 0.055, sin(a) * 0.15), Vector3(0.08, a, 0.05))
+
+
+# Segnale di Fiamma (Fiamma Distruttrice): braciere di pietra con una fiamma che non si spegne.
+static func _fiamma(n: Node3D) -> void:
+	var pietra := _mat("pietra_fi", Color(0.3, 0.27, 0.25), 0.95)
+	var brace := _mat("brace_fi", Color(0.32, 0.1, 0.04), 0.8, 0.0, Color(0.12, 0.03, 0.0))
+	var coppa := CylinderMesh.new(); coppa.top_radius = 0.12; coppa.bottom_radius = 0.07; coppa.height = 0.08
+	_parte(n, coppa, pietra, Vector3(0, 0.04, 0))
+	var b := CylinderMesh.new(); b.top_radius = 0.1; b.bottom_radius = 0.1; b.height = 0.01
+	_parte(n, b, brace, Vector3(0, 0.082, 0))
+	# fiamma viva: due quad incrociati col fuoco animato, fermi sul tavolo
+	var sm := ShaderMaterial.new()
+	sm.shader = preload("res://scripts/vista/fiamma_fissa.gdshader")
+	sm.set_shader_parameter("rumore", Terreno._tex if Terreno._tex else _rumore_fiamma())
+	sm.set_shader_parameter("seme", randf() * 10.0)
+	for i in 2:
+		var q := QuadMesh.new(); q.size = Vector2(0.2, 0.28)
+		var mi := _parte(n, q, sm, Vector3(0, 0.085 + 0.14, 0), Vector3(0, i * PI / 2, 0))
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+static var _rumore_f: NoiseTexture2D
+
+
+static func _rumore_fiamma() -> NoiseTexture2D:
+	if _rumore_f == null:
+		_rumore_f = NoiseTexture2D.new()
+		_rumore_f.noise = FastNoiseLite.new()
+		_rumore_f.seamless = true
+	return _rumore_f
 
 
 # Malattia: funghi marci viola e giallo-verdi che rilasciano spore.

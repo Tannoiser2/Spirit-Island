@@ -12,6 +12,10 @@ var stato := Stato.new()
 var registro: Array = []
 var simula := false
 var giocatori: int = 1
+## Rituali della Fiamma Distruttrice: chi paga l'Immunità degli Invasori nel contesto attuale
+## (lo Spirito che usa il Potere; "" = effetti non degli Spiriti) e terre già pagate.
+var pagante := ""
+var _immunita_pagata := {}
 
 
 func copia_per_simulazione() -> Motore:
@@ -19,7 +23,39 @@ func copia_per_simulazione() -> Motore:
 	m.stato = stato.clona()
 	m.simula = true
 	m.giocatori = giocatori
+	m.pagante = pagante
+	m._immunita_pagata = _immunita_pagata.duplicate()
 	return m
+
+
+## Nuovo contesto per l'Immunità degli Invasori (un Potere, una Devastazione, un Evento, una carta Paura).
+func nuovo_contesto(chi: String = "") -> void:
+	pagante = chi
+	_immunita_pagata.clear()
+
+
+## Immunità degli Invasori (scenario Fiamma Distruttrice): si possono danneggiare o distruggere
+## solo entro 1 da un segnale di Fiamma, oppure se uno Spirito paga 2 Energia (una volta per terra
+## e per contesto). Il gioco paga da solo quando può: chi usa il Potere, o lo Spirito con più Energia.
+func invasori_vulnerabili(terra: String) -> bool:
+	if stato.scenario != "fiamma" or _immunita_pagata.has(terra):
+		return true
+	var fiamme: Array = stato.terre_di_gioco().filter(func(k): return stato.conta(k, "fiamma") > 0)
+	if terra in stato.entro(fiamme, 1):
+		return true
+	var chi := pagante
+	if chi == "":
+		for sid in stato.ordine_spiriti:
+			if chi == "" or int(stato.spiriti[sid]["energia"]) > int(stato.spiriti[chi]["energia"]):
+				chi = sid
+	if chi != "" and stato.spiriti.has(chi) and int(stato.spiriti[chi]["energia"]) >= 2:
+		energia(chi, -2)
+		_immunita_pagata[terra] = true
+		effetto("immunita_pagata", terra, ["fuoco"])
+		return true
+	effetto("immunita", terra, ["terra"])
+	return false
+
 
 
 # ---------------------------------------------------------------- primitivi
@@ -163,6 +199,8 @@ func distruggi(id: int, causa: String = "") -> void:
 	var p: Dictionary = stato.pezzi[id]
 	var tipo: String = p["tipo"]
 	var terra: String = p["terra"]
+	if tipo in Stato.INVASORI and not invasori_vulnerabili(terra):
+		return
 	applica(Evento.new(Evento.Tipo.DISTRUGGI, {"id": id, "tipo": tipo, "terra": terra, "causa": causa}))
 	if tipo == "villaggio":
 		aggiungi_paura(1)
@@ -230,6 +268,8 @@ func energia(spirito: String, n: int) -> void:
 ## Restituisce il numero di Invasori distrutti.
 func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: Array = Stato.INVASORI) -> int:
 	if quantita <= 0:
+		return 0
+	if not invasori_vulnerabili(terra):
 		return 0
 	quantita += stato.conta(terra, "terre_aride")
 	var resto := quantita
@@ -425,6 +465,7 @@ func devasta(terreni: Array) -> void:
 
 
 func devasta_terra(terra: String) -> void:
+	nuovo_contesto("")
 	var invasori := stato.invasori_in(terra)
 	if invasori.is_empty() or stato.salta_azione(terra, "devasta"):
 		return

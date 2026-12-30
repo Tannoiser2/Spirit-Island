@@ -133,6 +133,20 @@ SCENARI = {
              ("p", "**Terrore 2 o più:** in ogni terra costiera c'è un Disegno di Protezione.")],
         ],
     },
+    "fiamma": {
+        "titolo": "Rituali della Fiamma Distruttrice", "difficolta": "3",
+        "colonne": [
+            [("h", "Cambi alle regole"),
+             ("p", "**Immunità degli Invasori:** quando qualcosa danneggerebbe o distruggerebbe gli Invasori, non succede nulla, a meno che entro Gittata 1 ci sia un Segnale di Fiamma, oppure che lo Spirito che usa il Potere paghi 2 Energia."),
+             ("p", "Per gli effetti che non vengono dagli Spiriti (contrattacchi dei {dah}, Eventi, carte Paura) qualsiasi Spirito può pagare: 2 Energia coprono una terra."),
+             ("p", "In questa versione il pagamento è automatico: paga chi usa il Potere, oppure lo Spirito con più Energia, se ne ha almeno 2.")],
+            [("p", "**Rituale della Fiamma Distruttrice:** ogni turno, dopo la Crescita, ogni Spirito può Dimenticare una carta Potere con il Fuoco e scegliere una terra con la sua {pre}. Lì:"),
+             ("p", "- aggiungi un Segnale di Fiamma e 1 {fla} (che distrugge {pre} come sempre);"),
+             ("p", "- guadagni Energia pari alla fase degli Invasori;"),
+             ("p", "- se ci sono Invasori, fai {pau} pari alla fase degli Invasori e 1 Danno per ogni {dah}."),
+             ("p", "I Segnali di Fiamma restano per tutta la partita e non sono limitati.")],
+        ],
+    },
     "insurrezione": {
         "titolo": "Insurrezione dei Dahan", "difficolta": "4",
         "colonne": [
