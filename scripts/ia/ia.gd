@@ -625,6 +625,15 @@ func scegli_carta_da_dimenticare(p: Partita, sid: String) -> String:
 	return peggiore
 
 
+func scegli_carta_da_scartare(p: Partita, sid: String) -> String:
+	var sp: Dictionary = p.s().spiriti[sid]
+	var peggiore: String = sp["mano"][0]
+	for c in sp["mano"]:
+		if valore_statico(p.s(), sid, c) < valore_statico(p.s(), sid, peggiore):
+			peggiore = c
+	return peggiore
+
+
 func scegli_carta_da_recuperare(p: Partita, sid: String) -> String:
 	var sp: Dictionary = p.s().spiriti[sid]
 	var migliore: String = sp["scarti"][0]

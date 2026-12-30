@@ -54,6 +54,10 @@ class Umano:
 		await g.attendi_animazioni()
 		return await g.chiedi_carta(sid, p.s().spiriti[sid]["mano"], "Scegli la carta da giocare coperta")
 
+	func scegli_carta_da_scartare(p, sid):
+		await g.attendi_animazioni()
+		return await g.chiedi_carta(sid, p.s().spiriti[sid]["mano"], "Scegli una carta Potere da scartare")
+
 	func scegli_carta_da_recuperare(p, sid):
 		await g.attendi_animazioni()
 		return await g.chiedi_carta(sid, p.s().spiriti[sid]["scarti"], "Scegli la carta da recuperare")
@@ -119,6 +123,9 @@ class IaVisibile:
 
 	func scegli_carta_da_recuperare(p, sid):
 		return ia.scegli_carta_da_recuperare(p, sid)
+
+	func scegli_carta_da_scartare(p, sid):
+		return ia.scegli_carta_da_scartare(p, sid)
 
 	func scegli_protezione(p, sid, terre):
 		await _pausa()

@@ -299,6 +299,9 @@ func salute_residua(p: Dictionary) -> int:
 		base = maxi(1, base - discordia_di(p))
 	if p["tipo"] == "dahan":
 		base += int(salute_extra_dahan.get(p["terra"], 0))
+	# Pioggia e Fango Soffocano la Lotta: nelle terre della Pioggia Invasori e Dahan hanno -1 Salute
+	if (p["tipo"] in INVASORI or p["tipo"] == "dahan") and p["terra"] in mod_turno.get("salute_meno_terre", []):
+		base = maxi(1, base - 1)
 	return base - int(p.get("danno", 0))
 
 
@@ -320,7 +323,22 @@ func energia_per_turno(id: String) -> int:
 	for i in range(0, int(s["rivelate_energia"]) + 1):
 		if traccia[i] is float or traccia[i] is int:
 			m = maxi(m, int(traccia[i]))
+		elif traccia[i] is String and "+" in traccia[i] and traccia[i].split("+")[0].is_valid_int():
+			# casella «2, Aria»: Energia e un elemento
+			m = maxi(m, int(traccia[i].split("+")[0]))
 	return m
+
+
+## Palude per gli Spiriti: il terreno stampato o un Luogo Sacro di Pioggia che Inzuppa il Mondo.
+func e_palude(k: String) -> bool:
+	if not terre.has(k):
+		return false
+	if terre[k]["terreno"] == "palude":
+		return true
+	for sid in ordine_spiriti:
+		if _ha_regola(sid, "inzuppa_il_paesaggio") and e_luogo_sacro(sid, k):
+			return true
+	return false
 
 
 func isolata(terra: String) -> bool:

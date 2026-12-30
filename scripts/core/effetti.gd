@@ -208,7 +208,7 @@ func _op(op: Dictionary) -> void:
 				else:
 					m.distruggi(p["id"], "annegato")
 		"se_terreno":
-			var ok: bool = s.terre[terra]["terreno"] in op["terreni"]
+			var ok: bool = s.terre[terra]["terreno"] in op["terreni"] or ("palude" in op["terreni"] and s.e_palude(terra))
 			if ok and op.get("facoltativo", false) and op.has("altrimenti"):
 				ok = _scelta_facoltativa(op["eff"], op["altrimenti"])
 			esegui(op["eff"] if ok else op.get("altrimenti", []))
@@ -738,6 +738,45 @@ func _elementi_extra(sid: String, n: int) -> void:
 
 func _speciale(op: Dictionary) -> void:
 	match op["id"]:
+		# ---- Feather & Flame: Pioggia che Inzuppa il Mondo
+		"fondamenta_nel_fango":
+			if s.e_palude(terra) and s.conta_tipi(terra, ["villaggio", "citta"]) > 1:
+				for p in s.pezzi_in(terra, "villaggio") + s.pezzi_in(terra, "citta"):
+					_danno_pezzo(p, 1)
+			else:
+				m.danneggia_invasori(terra, 2, "potere", ["villaggio"])
+		"dono_abbondanza":
+			# tu o lo Spirito bersaglio aggiungete 1 Presenza distrutta in una Palude dove hai Presenza
+			var paludi: Array = s.terre_con_presenza(spirito).filter(func(k): return s.e_palude(k))
+			if not paludi.is_empty():
+				for chi in [spirito, _destinatario()]:
+					if int(s.spiriti[chi]["presenza_distrutta"]) > 0:
+						aggiungi_presenza_da_traccia(chi, paludi[0], "distrutta")
+						break
+		"isola_se_palude":
+			if s.e_palude(terra):
+				_salta(terra, "isolata")
+		"pioggia_e_fango":
+			# ogni tua Presenza: Difesa 1 e 1 Danno in meno nel contrattacco dei Dahan, nella sua terra
+			for k in s.terre_con_presenza(spirito):
+				var n := s.presenza_di(spirito, k)
+				m.difendi(k, n)
+				s.mod_turno["meno_contrattacco_" + k] = int(s.mod_turno.get("meno_contrattacco_" + k, 0)) + n
+		"pioggia_e_fango_3":
+			m.aggiungi_paura(2)
+			var lista: Array = s.mod_turno.get("salute_meno_terre", [])
+			for k in s.terre_con_presenza(spirito):
+				if not k in lista:
+					lista.append(k)
+			s.mod_turno["salute_meno_terre"] = lista
+		"acqua_nutre_1":
+			# puoi rimuovere 1 Flagello togliendo 1 tua Presenza dalla terra bersaglio
+			if s.conta(terra, "flagello") > 0 and s.presenza_di(spirito, terra) > 1:
+				for p in s.pezzi_in(terra, "presenza"):
+					if p["spirito"] == spirito:
+						m.rimuovi(p["id"])
+						break
+				m.rimuovi(s.pezzi_in(terra, "flagello")[0]["id"])
 		# ---- Feather & Flame: Serpente che Dorme Sotto l'Isola
 		"assorbi_essenza":
 			# +3 Energia; 1 Presenza dello Spirito bersaglio passa sul Sonno Profondo; lui guadagna 1 elemento e 1 Energia

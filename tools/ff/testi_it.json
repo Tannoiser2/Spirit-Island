@@ -24,6 +24,18 @@
   },
   "gift_of_the_primordial_deeps": {
    "testo": "Lo Spirito bersaglio guadagna un Potere Minore.\nLo Spirito bersaglio sceglie se giocarlo subito pagandone il costo\noppure\nguadagnare 1{luna} e 1{terra}."
+  },
+  "dark_skies_loose_a_stinging_rain": {
+   "testo": "Isola la terra bersaglio.\nSpingi fino a 1 {esp} e fino a 2 {dah}."
+  },
+  "foundations_sink_into_mud": {
+   "testo": "2 Danni ai {vil}.\nSe la terra bersaglio è una Palude, puoi invece fare 1 Danno a ogni {vil}/{cit}."
+  },
+  "gift_of_abundance": {
+   "testo": "Lo Spirito bersaglio guadagna 2 Energia, oppure può Ripetere una carta Potere in questo turno pagandone il costo.\nTu o lo Spirito bersaglio potete aggiungere 1 {pre} distrutta in una Palude dove hai {pre}."
+  },
+  "unbearable_deluge": {
+   "testo": "1 {pau}. Spingi 2 {dah}. Difesa 3.\nSe la terra bersaglio è una Palude, Isolala."
   }
  },
  "paura": {

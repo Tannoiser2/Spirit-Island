@@ -3283,6 +3283,393 @@
      "etichetta"
     ]
    ]
+  },
+  "downpour_drenches_the_world": {
+   "innati": [
+    {
+     "box": [
+      684,
+      682,
+      942,
+      758
+     ],
+     "testo": "Ogni tua {pre} dà Difesa 1 e riduce di 1 il Danno del contrattacco dei {dah} (in totale, nella sua terra)."
+    },
+    {
+     "box": [
+      684,
+      760,
+      942,
+      836
+     ],
+     "testo": "Ogni tua {pre} dà Difesa 1 e riduce di 1 il Danno del contrattacco dei {dah}."
+    },
+    {
+     "box": [
+      748,
+      840,
+      942,
+      914
+     ],
+     "testo": "2 {pau}. Nelle tue terre Invasori e {dah} hanno -1 Salute (minimo 1)."
+    },
+    {
+     "box": [
+      1110,
+      682,
+      1384,
+      752
+     ],
+     "testo": "Guadagni 1 Energia. Puoi rimuovere 1 {fla} togliendo 1 tua {pre} (dalla terra bersaglio)."
+    },
+    {
+     "box": [
+      1176,
+      760,
+      1384,
+      814
+     ],
+     "testo": "Guadagni +1 Energia. Raduna fino a 1 {dah}."
+    },
+    {
+     "box": [
+      1176,
+      818,
+      1384,
+      914
+     ],
+     "testo": "Quando dovresti aggiungere {fla} alla terra bersaglio, lascialo invece sulla carta."
+    },
+    {
+     "box": [
+      970,
+      537,
+      1054,
+      569
+     ],
+     "testo": " "
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     638,
+     537,
+     906
+    ],
+    "testo": [
+     "*INZUPPARE IL PAESAGGIO*",
+     "Le azioni e le regole speciali degli Spiriti considerano i tuoi Luoghi Sacri anche Paludi, oltre al terreno stampato.",
+     "*UNA PIOGGIA DI POTERE SULL'ISOLA*",
+     "Per ogni 2{acqua} che hai, nella fase dei Poteri Veloci o Lenti puoi guadagnare 1 Energia oppure Ripetere una tua carta Potere che bersaglia una terra pagandone il costo (anche su un'altra terra). Al massimo 5 volte per turno, qualunque sia la tua {acqua}."
+    ]
+   },
+   "etichette": [
+    [
+     25,
+     599,
+     166,
+     626,
+     "REGOLE SPECIALI",
+     "titolo"
+    ],
+    [
+     25,
+     503,
+     432,
+     581,
+     "PIOGGIA CHE INZUPPA IL MONDO",
+     "nome"
+    ],
+    [
+     559,
+     278,
+     656,
+     304,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     544,
+     409,
+     634,
+     431,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     551,
+     535,
+     627,
+     556,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     559,
+     14,
+     745,
+     47,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     559,
+     600,
+     864,
+     621,
+     "PIOGGIA E FANGO SOFFOCANO LA LOTTA",
+     "innato"
+    ],
+    [
+     571,
+     123,
+     673,
+     141,
+     "Recupera carte",
+     "etichetta"
+    ],
+    [
+     597,
+     622,
+     643,
+     640,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     711,
+     623,
+     760,
+     640,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     774,
+     536,
+     822,
+     554,
+     "Acqua",
+     "etichetta"
+    ],
+    [
+     776,
+     410,
+     817,
+     429,
+     "Pianta",
+     "etichetta"
+    ],
+    [
+     839,
+     623,
+     894,
+     640,
+     "BERSAGLIO",
+     "fascia"
+    ],
+    [
+     880,
+     411,
+     928,
+     429,
+     "Acqua",
+     "etichetta"
+    ],
+    [
+     933,
+     123,
+     1046,
+     141,
+     "Aggiungi una Presenza",
+     "etichetta"
+    ],
+    [
+     986,
+     600,
+     1280,
+     621,
+     "L'ACQUA NUTRE LA CRESCITA DELLA VITA",
+     "innato"
+    ],
+    [
+     1022,
+     622,
+     1068,
+     639,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1054,
+     123,
+     1167,
+     141,
+     "Aggiungi una Presenza",
+     "etichetta"
+    ],
+    [
+     1092,
+     411,
+     1140,
+     429,
+     "Acqua",
+     "etichetta"
+    ],
+    [
+     1136,
+     622,
+     1186,
+     639,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1200,
+     410,
+     1241,
+     428,
+     "Terra",
+     "etichetta"
+    ],
+    [
+     1245,
+     622,
+     1338,
+     639,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1272,
+     646,
+     1309,
+     671,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     1296,
+     410,
+     1358,
+     429,
+     "2 Acqua",
+     "etichetta"
+    ],
+    [
+     560,
+     572,
+     714,
+     598,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     666,
+     410,
+     716,
+     430,
+     "Acqua",
+     "etichetta"
+    ],
+    [
+     960,
+     410,
+     1028,
+     430,
+     "2, Aria",
+     "etichetta"
+    ],
+    [
+     648,
+     536,
+     732,
+     568,
+     "Sposta una Presenza 1",
+     "etichetta"
+    ],
+    [
+     680,
+     122,
+     770,
+     156,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     778,
+     122,
+     904,
+     142,
+     "Sposta una Presenza",
+     "etichetta"
+    ],
+    [
+     1176,
+     122,
+     1274,
+     142,
+     "Guadagna 2 Acqua",
+     "etichetta"
+    ],
+    [
+     1278,
+     122,
+     1374,
+     156,
+     "Scarta 2 carte Potere",
+     "etichetta"
+    ],
+    [
+     572,
+     238,
+     660,
+     274,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     678,
+     238,
+     794,
+     260,
+     "Aggiungi una Presenza",
+     "etichetta"
+    ],
+    [
+     810,
+     238,
+     904,
+     260,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     826,
+     646,
+     904,
+     672,
+     "TE STESSO",
+     "cella"
+    ],
+    [
+     968,
+     536,
+     1052,
+     568,
+     " ",
+     "etichetta"
+    ],
+    [
+     958,
+     536,
+     1064,
+     568,
+     "Sposta una Presenza 1",
+     "etichetta"
+    ]
+   ]
   }
  }
 }

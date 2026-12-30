@@ -366,6 +366,8 @@ func _terra_preparazione(lettera: String, regola: Dictionary) -> String:
 				return da > db if da != db else st.terre[a]["n"] > st.terre[b]["n"])
 			if regola["scelta"] == "piu_dahan_seconda":
 				candidati = candidati.slice(1)
+		"piu_bassa":
+			candidati.sort_custom(func(a, b): return st.terre[a]["n"] < st.terre[b]["n"])
 		_:
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
 	return candidati[0] if not candidati.is_empty() else ""
@@ -489,6 +491,12 @@ func _crescita(sid: String) -> void:
 				if a["op"] == "costo":
 					c += int(a["n"])
 			return c <= int(sp["energia"]) - spesa)
+	# caselle «Sposta una Presenza» scoperte sulle tracce: ogni turno, durante la Crescita
+	for tr in ["energia", "giocate"]:
+		var traccia: Array = Dati.spiriti[sid][tr]
+		for i in range(0, mini(int(sp["rivelate_" + tr]) + 1, traccia.size())):
+			if str(traccia[i]) == "muovi_presenza":
+				await _muovi_presenza(sid, 1)
 	if st.recupera_una_rivelata(sid) and not sp["scarti"].is_empty():
 		var c: String = await decisori[sid].scegli_carta_da_recuperare(self, sid)
 		_recupera(sid, c)
@@ -514,6 +522,17 @@ func _crescita(sid: String) -> void:
 				sp["giocate_extra"] = int(sp["giocate_extra"]) + 1
 			"muovi_presenza":
 				await _muovi_presenza(sid, int(a.get("g", 1)))
+			"elementi":
+				for el in a["el"]:
+					sp["elementi_extra"][el] = int(sp["elementi_extra"].get(el, 0)) + int(a["el"][el])
+			"scarta_carte":
+				for i in int(a.get("n", 1)):
+					if sp["mano"].is_empty():
+						break
+					var c: String = await decisori[sid].scegli_carta_da_scartare(self, sid) if decisori[sid].has_method("scegli_carta_da_scartare") else sp["mano"][0]
+					if c in sp["mano"]:
+						sp["mano"].erase(c)
+						sp["scarti"].append(c)
 			"energia_fuoco_tracce":
 				# Cuore dell'Incendio: 2 Energia e 1 in più per ogni Fuoco visibile sulle tracce
 				m.energia(sid, int(a["n"]) + int(st.elementi_tracce(sid).get("fuoco", 0)))
@@ -616,6 +635,48 @@ func _muovi_presenza(sid: String, g: int) -> void:
 		if p["spirito"] == sid:
 			m.sposta(p["id"], verso)
 			break
+
+
+## Pioggia di Potere: vero se ha usato la regola (poi si torna a scegliere i Poteri).
+func _pioggia_di_potere(sid: String, velocita: String) -> bool:
+	var st := s()
+	var sp: Dictionary = st.spiriti[sid]
+	var usi := mini(5, int(st.elementi(sid).get("acqua", 0)) / 2) - int(sp.get("piogge", 0))
+	if usi <= 0:
+		return false
+	# carte già usate in questa fase che bersagliano una terra e si possono ripagare
+	var ripetibili: Array = []
+	for c in sp["giocate"]:
+		if c in sp["usati"] and Dati.poteri[c].get("gittata") != null and Dati.poteri[c]["velocita"] == velocita and st.costo_carta(c) <= int(sp["energia"]):
+			ripetibili.append(c)
+	var scelta := -1
+	if decisori[sid] is Decisori.Umano:
+		var testi: Array = ["Guadagna 1 Energia"] + ripetibili.map(func(c): return "Ripeti %s (%d Energia)" % [Dati.poteri[c]["nome"], st.costo_carta(c)])
+		testi.append("Non ora")
+		var i: int = await decisori[sid].scegli_tra_testi(self, sid, "Pioggia di Potere (ancora %d)" % usi, testi)
+		if i >= testi.size() - 1:
+			return false
+		scelta = i - 1
+	else:
+		# la IA ripete la carta che vale di più se se la può permettere, altrimenti prende Energia
+		var migliore := -1
+		var mv := 1.5
+		for j in ripetibili.size():
+			var v := Ia.valore_statico(st, sid, ripetibili[j]) - st.costo_carta(ripetibili[j])
+			if v > mv:
+				mv = v
+				migliore = j
+		scelta = migliore
+	sp["piogge"] = int(sp.get("piogge", 0)) + 1
+	if scelta < 0:
+		m.energia(sid, 1)
+	else:
+		var c: String = ripetibili[scelta]
+		if st.costo_carta(c) > 0:
+			m.energia(sid, -st.costo_carta(c))
+		sp["usati"].erase(c)
+		m.messaggio("carta_ripetuta", {"spirito": sid, "carta": c})
+	return true
 
 
 func _recupera(sid: String, c: String) -> void:
@@ -804,6 +865,19 @@ func _fase_poteri(velocita: String) -> void:
 			if _controlla_fine():
 				return
 			aggiornata.emit()
+		# Pioggia che Inzuppa il Mondo: per ogni 2 Acqua, 1 Energia o una carta Ripetuta (max 5 per turno)
+		while st._ha_regola(sid, "pioggia_di_potere") and await _pioggia_di_potere(sid, velocita):
+			while true:
+				var disp2 := poteri_usabili(sid, velocita)
+				if disp2.is_empty():
+					break
+				var voce2 = await decisori[sid].scegli_potere(self, sid, disp2)
+				if voce2 == null:
+					break
+				await usa_potere(sid, voce2)
+				if _controlla_fine():
+					return
+				aggiornata.emit()
 
 
 func usa_potere(sid: String, voce: Dictionary) -> void:
@@ -935,7 +1009,7 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 	var origini: Array
 	match pot.get("da", "presenza"):
 		"luogo_sacro": origini = st.luoghi_sacri(sid)
-		"presenza_palude": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "palude")
+		"presenza_palude": origini = st.terre_con_presenza(sid).filter(func(k): return st.e_palude(k))
 		"presenza_giungla": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "giungla")
 		"presenza_montagna": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "montagna")
 		"presenza_deserto": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "deserto")
@@ -982,7 +1056,7 @@ func _filtro_bersaglio(k: String, b) -> bool:
 	var st := s()
 	var t: Dictionary = st.terre[k]
 	if b is Array:
-		return t["terreno"] in b
+		return t["terreno"] in b or ("palude" in b and st.e_palude(k))
 	match b:
 		"dahan": return st.conta(k, "dahan") > 0
 		"invasori": return st.ha_invasori(k)
@@ -1735,6 +1809,7 @@ func _tempo_passa() -> void:
 		sp["presenza_alleata"] = []
 		sp["protezioni_turno"] = 0
 		sp["furia"] = 0
+		sp["piogge"] = 0
 	m.fine_turno()
 
 

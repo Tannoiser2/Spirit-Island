@@ -622,7 +622,10 @@ func devasta_terra(terra: String) -> void:
 	var superstiti := dahan_prima if dahan_simultanei else maxi(0, stato.conta(terra, "dahan") - fuori)
 	if superstiti > 0 and stato.ha_invasori(terra):
 		effetto("contrattacco_dahan", terra)
-		danneggia_invasori(terra, superstiti * 2, "dahan")
+		# Pioggia e Fango: il contrattacco dei Dahan fa meno Danno
+		var contro := maxi(0, superstiti * 2 - int(stato.mod_turno.get("meno_contrattacco_" + terra, 0)))
+		if contro > 0:
+			danneggia_invasori(terra, contro, "dahan")
 
 
 func _soffoca_col_verde(terra: String) -> bool:

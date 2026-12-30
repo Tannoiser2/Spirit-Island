@@ -218,6 +218,132 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/ff/gift_of_the_primordial_deeps.jpg"
+  },
+  {
+   "id": "dark_skies_loose_a_stinging_rain",
+   "nome_en": "Dark Skies Loose a Stinging Rain",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "aria",
+    "acqua"
+   ],
+   "gittata": 1,
+   "da": "presenza_palude",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "isola"
+    },
+    {
+     "op": "spingi",
+     "pezzi": [
+      "esploratore"
+     ],
+     "n": 1,
+     "fino": true
+    },
+    {
+     "op": "spingi",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 2,
+     "fino": true
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/dark_skies_loose_a_stinging_rain.jpg"
+  },
+  {
+   "id": "foundations_sink_into_mud",
+   "nome_en": "Foundations Sink into Mud",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "acqua",
+    "terra"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "fondamenta_nel_fango"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/foundations_sink_into_mud.jpg"
+  },
+  {
+   "id": "gift_of_abundance",
+   "nome_en": "Gift of Abundance",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "aria",
+    "acqua",
+    "pianta"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "altro_spirito",
+   "effetti": [
+    {
+     "op": "energia",
+     "n": 2
+    },
+    {
+     "op": "speciale",
+     "id": "dono_abbondanza"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/gift_of_abundance.jpg"
+  },
+  {
+   "id": "unbearable_deluge",
+   "nome_en": "Unbearable Deluge",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "aria",
+    "acqua",
+    "terra"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "spingi",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 2
+    },
+    {
+     "op": "difesa",
+     "n": 3
+    },
+    {
+     "op": "speciale",
+     "id": "isola_se_palude"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/unbearable_deluge.jpg"
   }
  ],
  "paura": [
@@ -865,12 +991,211 @@
     }
    ],
    "plancia": "res://assets/spiriti/serpent_slumbering_beneath_the_island/plancia.webp"
+  },
+  "downpour_drenches_the_world": {
+   "nome_en": "Downpour Drenches the World",
+   "nome": "Pioggia che Inzuppa il Mondo",
+   "nome_breve": "Pioggia Torrenziale",
+   "colore": "#3c7fc8",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "muovi_presenza",
+      "g": 2
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 2
+     },
+     {
+      "op": "presenza",
+      "g": 2
+     },
+     {
+      "op": "elementi",
+      "el": {
+       "acqua": 2
+      }
+     },
+     {
+      "op": "scarta_carte",
+      "n": 2
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 3
+     },
+     {
+      "op": "energia",
+      "n": 1
+     }
+    ]
+   ],
+   "energia": [
+    1,
+    "acqua",
+    "pianta",
+    "acqua",
+    "2+aria",
+    "acqua",
+    "terra",
+    "acqua+acqua"
+   ],
+   "giocate": [
+    1,
+    "muovi_presenza",
+    "acqua",
+    2,
+    "muovi_presenza",
+    3
+   ],
+   "regole_speciali": [
+    "inzuppa_il_paesaggio",
+    "pioggia_di_potere"
+   ],
+   "carte_uniche": [
+    "dark_skies_loose_a_stinging_rain",
+    "foundations_sink_into_mud",
+    "gift_of_abundance",
+    "unbearable_deluge"
+   ],
+   "preparazione": [
+    {
+     "terreno": "palude",
+     "scelta": "piu_bassa"
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Rain and Mud Suppress Conflict",
+     "nome": "Pioggia e Fango Soffocano la Lotta",
+     "velocita": "veloce",
+     "gittata": null,
+     "da": "presenza",
+     "bersaglio": "io",
+     "livelli": [
+      {
+       "el": {
+        "aria": 1,
+        "acqua": 3
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "pioggia_e_fango"
+        }
+       ]
+      },
+      {
+       "el": {
+        "acqua": 5,
+        "terra": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "pioggia_e_fango"
+        }
+       ]
+      },
+      {
+       "el": {
+        "aria": 3,
+        "acqua": 9,
+        "terra": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "pioggia_e_fango_3"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Water Nourishes Life's Growth",
+     "nome": "L'Acqua Nutre la Crescita della Vita",
+     "velocita": "veloce",
+     "gittata": 0,
+     "da": "presenza",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "acqua": 3,
+        "pianta": 2
+       },
+       "eff": [
+        {
+         "op": "energia_io",
+         "n": 1
+        },
+        {
+         "op": "speciale",
+         "id": "acqua_nutre_1"
+        }
+       ]
+      },
+      {
+       "el": {
+        "acqua": 5,
+        "terra": 1,
+        "pianta": 2
+       },
+       "eff": [
+        {
+         "op": "energia_io",
+         "n": 1
+        },
+        {
+         "op": "raduna",
+         "pezzi": [
+          "dahan"
+         ],
+         "n": 1,
+         "fino": true
+        }
+       ]
+      },
+      {
+       "el": {
+        "acqua": 7,
+        "terra": 2,
+        "pianta": 3
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "blocca_flagello"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/downpour_drenches_the_world/plancia.webp"
   }
  },
  "regole_speciali": {
   "presenza_ardente": "Dopo la preparazione, quando aggiungi o sposti la tua Presenza in una terra: 1 Danno per ogni Fuoco visibile sulle tue tracce Presenza; se ne vedi 2 o più aggiungi 1 Flagello; Spingi tutte le Bestie e quanti Dahan vuoi.",
   "natura_distruttiva": "Il Flagello aggiunto dagli effetti degli Spiriti (Poteri, regole speciali, Rituali degli scenari) non distrugge la tua Presenza, nemmeno a cascata.",
-  "sonno_profondo": "All'inizio puoi avere al massimo 5 Presenze sull'isola. Ogni uso di «Assorbire l'Essenza» copre il numero più basso della traccia del Sonno Profondo: il tuo limite è il numero più basso ancora scoperto (5, 7, 8, 10, 11, 12, 13)."
+  "sonno_profondo": "All'inizio puoi avere al massimo 5 Presenze sull'isola. Ogni uso di «Assorbire l'Essenza» copre il numero più basso della traccia del Sonno Profondo: il tuo limite è il numero più basso ancora scoperto (5, 7, 8, 10, 11, 12, 13).",
+  "inzuppa_il_paesaggio": "Le azioni e le regole speciali degli Spiriti considerano i tuoi Luoghi Sacri anche Paludi, oltre al terreno stampato.",
+  "pioggia_di_potere": "Per ogni 2 Acqua che hai, nella fase dei Poteri Veloci o Lenti puoi guadagnare 1 Energia oppure Ripetere una tua carta Potere che bersaglia una terra pagandone il costo (anche su un'altra terra). Al massimo 5 volte per turno."
  },
  "italiano": {
   "asphyxiating_smoke": {
@@ -911,6 +1236,18 @@
   },
   "gift_of_the_primordial_deeps": {
    "titolo": "Dono degli Abissi Primordiali"
+  },
+  "dark_skies_loose_a_stinging_rain": {
+   "titolo": "Cieli Scuri Scatenano una Pioggia Pungente"
+  },
+  "foundations_sink_into_mud": {
+   "titolo": "Le Fondamenta Affondano nel Fango"
+  },
+  "gift_of_abundance": {
+   "titolo": "Dono dell'Abbondanza"
+  },
+  "unbearable_deluge": {
+   "titolo": "Diluvio Insopportabile"
   }
  }
 }
