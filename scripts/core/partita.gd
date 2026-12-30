@@ -51,6 +51,13 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 	avversario = opzioni.get("avversario", "")
 	livello_avv = int(opzioni.get("livello", 0)) if avversario != "" else 0
 	scenario = opzioni.get("scenario", "")
+	# Seconda Ondata: si gioca contro lo stesso Avversario, un livello più su se l'isola era rimasta Sana
+	var ondata: Dictionary = opzioni.get("ondata", {})
+	if not ondata.is_empty():
+		avversario = String(ondata.get("avversario", ""))
+		livello_avv = int(ondata.get("livello", 0))
+		if avversario != "" and not ondata.get("flagellata", false):
+			livello_avv = mini(6, livello_avv + 1)
 	st.espansioni = opzioni.get("espansioni", []).duplicate()
 	st.avversario = avversario
 	st.livello_avv = livello_avv
@@ -66,6 +73,14 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 			carte_fl.append(id)
 	st.carta_flagello = String(opzioni.get("carta_flagello", carte_fl[randi() % carte_fl.size()]))
 	st.flagello_carta = 2 * spiriti_scelti.size() + 1
+	if not ondata.is_empty():
+		st.ondata = int(ondata.get("ondata", 2))
+		st.carta_flagello = String(ondata.get("carta_flagello", st.carta_flagello))
+		if ondata.get("flagellata", false):
+			# la carta torna Sana con 2 Flagelli per plancia; quando si gira si usa il Flagello avanzato
+			st.flagello_carta = 2 * isole.size()
+			st.flagello_dopo_giro = maxi(0, int(ondata.get("flagello_avanzato", 0)))
+		st.assistenza = ondata.get("assistenza", []).duplicate()
 	if "bc" in st.espansioni:
 		st.mazzo_eventi = Eventi.mazzo()
 		if st.avv("francia", 2):
@@ -85,6 +100,9 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 	st.mazzo_minori.shuffle()
 	st.mazzo_maggiori = Dati.carte_di_tipo("maggiore", st.espansioni)
 	st.mazzo_maggiori.shuffle()
+	for c in st.assistenza:
+		st.mazzo_minori.erase(c)
+		st.mazzo_maggiori.erase(c)
 	var paura := Dati.paura.filter(func(c): return c.get("espansione", "") == "" or c["espansione"] in st.espansioni).map(func(c): return c["id"])
 	paura.shuffle()
 	var soglie: Array = PAURA_AVV.get(avversario, PAURA_AVV[""])[mini(livello_avv, PAURA_AVV.get(avversario, PAURA_AVV[""]).size() - 1)]
@@ -109,6 +127,15 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 		for t in Dati.isole[lettera]["terre"]:
 			var chiave := "%s%d" % [lettera, int(t["n"])]
 			for pezzo in t["preparazione"]:
+				if not ondata.is_empty():
+					# Seconda Ondata: niente Flagello, Dahan e segnalini stampati; gli Invasori più verso la costa
+					if pezzo in Stato.INVASORI:
+						var n := int(t["n"])
+						var sposta: int = {2: 3, 3: 2, 4: 1}.get(st.ondata, 0)
+						if n >= 6 and sposta > 0:
+							n -= sposta
+						m.aggiungi(pezzo, "%s%d" % [lettera, n])
+					continue
 				if pezzo.begins_with("bc_"):
 					# icone di Branch & Claw stampate sulle plance: Bestie e Malattia
 					if "bc" in st.espansioni and pezzo in ["bc_bestie", "bc_spirale"]:
@@ -119,6 +146,8 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 				else:
 					m.aggiungi(pezzo, chiave)
 	_preparazione_avversario()
+	if not ondata.is_empty():
+		_prepara_ondata(ondata)
 	# Presenza iniziale degli Spiriti (ognuno sulla propria plancia)
 	for i in spiriti_scelti.size():
 		var sid: String = spiriti_scelti[i]
@@ -647,6 +676,11 @@ func poteri_usabili(sid: String, velocita: String) -> Array:
 	var lente_ok := int(sp["lente_come_veloci"])
 	if st._ha_regola(sid, "fulmine_rapido"):
 		lente_ok += int(st.elementi(sid)["aria"])
+	# Seconda Ondata: dalla fase III le carte degli Spiriti di prima si usano gratis, una volta ciascuna
+	if not st.assistenza.is_empty() and Eventi.fase_invasori(st) >= 3:
+		for c in st.assistenza:
+			if Dati.poteri[c]["velocita"] == velocita:
+				r.append({"tipo": "carta", "id": c, "velocita": velocita, "assistenza": true})
 	for c in sp["giocate"]:
 		if c in sp["usati"]:
 			continue
@@ -678,6 +712,14 @@ func poteri_usabili(sid: String, velocita: String) -> Array:
 
 
 func dati_potere(sid: String, voce: Dictionary) -> Dictionary:
+	if voce.get("assistenza", false):
+		# Seconda Ondata: bersaglia qualsiasi terra
+		var pa: Dictionary = Dati.poteri[voce["id"]].duplicate()
+		if pa.get("gittata") != null:
+			pa["gittata"] = 99
+			pa["da"] = "presenza"
+		pa["assistenza"] = true
+		return pa
 	if voce["tipo"] == "carta":
 		return Dati.poteri[voce["id"]]
 	return Dati.spiriti[sid]["innati"][int(voce["indice"])]
@@ -711,7 +753,10 @@ func usa_potere(sid: String, voce: Dictionary) -> void:
 	var st := s()
 	var sp: Dictionary = st.spiriti[sid]
 	var pot := dati_potere(sid, voce)
-	sp["usati"].append(voce["id"])
+	if voce.get("assistenza", false):
+		st.assistenza.erase(voce["id"])
+	else:
+		sp["usati"].append(voce["id"])
 	# Blitz: i Poteri Innati (che non costano nulla) danno 1 Energia
 	if st.scenario == "blitz" and voce["tipo"] == "innato":
 		m.energia(sid, 1)
@@ -802,6 +847,7 @@ func crea_effetti(sid: String, pot: Dictionary, b: String, motore: Motore = null
 	else:
 		ef.terra = b
 	ef.elementi_carta = pot.get("elementi", [])
+	ef.soglie_libere = pot.get("assistenza", false)
 	return ef
 
 
@@ -1038,6 +1084,108 @@ func terre_rituale() -> Array:
 		if st.ordine_spiriti.all(func(sid): return st.presenza_di(sid, k) > 0):
 			r.append(k)
 	return r
+
+
+# ---------------------------------------------------------------- Seconda Ondata (scenario)
+
+## Villaggi in più per plancia, ondata per ondata (terre numero).
+const VILLAGGI_ONDATA := {2: [5], 3: [4, 5], 4: [3, 4, 5], 5: [2, 3, 4, 5], 6: [1, 2, 3, 4, 5], 7: [1, 2, 3, 4, 5, 6]}
+
+
+func _prepara_ondata(ondata: Dictionary) -> void:
+	var st := s()
+	for lettera in lettere:
+		for n in VILLAGGI_ONDATA.get(mini(st.ondata, 7), [5]):
+			var k := _terra_numero(lettera, n)
+			if k != "":
+				m.aggiungi("villaggio", k)
+	# quello che gli Spiriti di prima hanno lasciato sull'isola
+	for voce in ondata.get("pezzi", []):
+		if st.terre.has(String(voce[1])):
+			m.aggiungi(String(voce[0]), String(voce[1]))
+
+
+## Fine partita: cosa resta per la Seconda Ondata (o per l'ondata successiva).
+func dati_seconda_ondata() -> Dictionary:
+	var st := s()
+	var n := lettere.size()
+	var prossima := maxi(2, st.ondata + 1)
+	var pezzi: Array = []
+	# segnalini: tanti quante le plance per tipo
+	for t in ["bestia", "selvaggio", "malattia"]:
+		var tenuti := 0
+		var terre: Array = st.terre_di_gioco()
+		terre.sort()
+		for k in terre:
+			for i in st.conta(k, t):
+				if tenuti < n:
+					pezzi.append([t, k])
+					tenuti += 1
+	# Flagello: 2 per plancia per la seconda ondata, poi quanto dice la tabella per giocatore
+	var max_fl := 2 * n if prossima == 2 else mini(prossima, 7) * st.ordine_spiriti.size()
+	var terre_fl: Array = st.terre_di_gioco().filter(func(k): return st.conta(k, "flagello") > 0)
+	terre_fl.sort_custom(func(a, b): return st.conta(a, "flagello") > st.conta(b, "flagello"))
+	var tenuti_fl := 0
+	var sull_isola := 0
+	for k in terre_fl:
+		for i in st.conta(k, "flagello"):
+			sull_isola += 1
+			if tenuti_fl < max_fl:
+				pezzi.append(["flagello", k])
+				tenuti_fl += 1
+	# Dahan: tutti; dove sono 3 o più se ne Spinge 1 finché sono al massimo 2
+	var dahan := {}
+	for k in st.terre_di_gioco():
+		if st.conta(k, "dahan") > 0:
+			dahan[k] = st.conta(k, "dahan")
+	for giro in 200:
+		var troppi := ""
+		for k in dahan:
+			if dahan[k] >= 3:
+				troppi = k
+				break
+		if troppi == "":
+			break
+		var vie: Array = st.terre[troppi]["adiacenti"].filter(func(a): return not st.e_oceano(a) and st.terre.has(a))
+		if vie.is_empty():
+			break
+		vie.sort_custom(func(a, b): return dahan.get(a, 0) < dahan.get(b, 0))
+		dahan[troppi] -= 1
+		dahan[vie[0]] = dahan.get(vie[0], 0) + 1
+	for lettera in lettere:
+		var sue: Array = dahan.keys().filter(func(k): return st.terre[k]["isola"] == lettera and dahan[k] > 0)
+		var tot := 0
+		for k in sue:
+			tot += dahan[k]
+		if tot >= 2 and tot <= 4:
+			sue.sort_custom(func(a, b): return int(st.terre[a]["n"]) < int(st.terre[b]["n"]))
+			dahan[sue[0]] += 1
+		while tot >= 9:
+			sue.sort_custom(func(a, b): return dahan[a] > dahan[b])
+			dahan[sue[0]] -= 1
+			tot -= 1
+	for k in dahan:
+		for i in dahan[k]:
+			pezzi.append(["dahan", k])
+	# ogni Spirito mette da parte la sua carta Potere più forte
+	var assistenza: Array = []
+	for sid in st.ordine_spiriti:
+		var sp: Dictionary = st.spiriti[sid]
+		var migliore := ""
+		for c in sp["mano"] + sp["giocate"] + sp["scarti"]:
+			if c in assistenza:
+				continue
+			if migliore == "" or Ia.valore_statico(st, sid, c) > Ia.valore_statico(st, sid, migliore):
+				migliore = c
+		if migliore != "":
+			assistenza.append(migliore)
+	return {
+		"ondata": prossima, "avversario": avversario, "livello": livello_avv, "lettere": lettere.duplicate(),
+		"espansioni": st.espansioni.duplicate(), "carta_flagello": st.carta_flagello,
+		"flagellata": st.isola_flagellata,
+		"flagello_avanzato": maxi(0, st.flagello_carta) + sull_isola - tenuti_fl,
+		"pezzi": pezzi, "assistenza": assistenza,
+	}
 
 
 # ---------------------------------------------------------------- Custodire le Coste (scenario)

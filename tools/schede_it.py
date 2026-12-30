@@ -163,6 +163,20 @@ SCENARI = {
              ("p", "Le reliquie si usano subito, e quelle che chiedono una scelta (la terra della 7 e della 8 degli Spiriti) la fa il gioco.")],
         ],
     },
+    "seconda_ondata": {
+        "titolo": "Seconda Ondata", "difficolta": "+/-1",
+        "colonne": [
+            [("p", "Si gioca dopo una prima partita, decenni più tardi: nuovi Spiriti contro lo stesso Avversario. Alla fine di una partita premi **Salva per la Seconda Ondata**."),
+             ("h", "Cosa resta dalla prima partita"),
+             ("p", "Tanti {bes}, {sel} e {mal} quante le plance; 2 {fla} per plancia; tutti i {dah}, dove sono 3 o più se ne Spinge uno finché sono al massimo 2 (sulle plance con 2-4 {dah} se ne aggiunge uno, con 9 o più si scende a 8)."),
+             ("p", "Ogni Spirito mette da parte la sua carta Potere più forte: **dalla fase III** chiunque può usarla gratis, su qualsiasi terra, con le soglie fino a 10 elementi già soddisfatte. Poi si scarta.")],
+            [("h", "Preparazione"),
+             ("p", "Isola rimasta Sana: l'Avversario sale di un livello. Isola Flagellata: la carta torna Sana con 2 {fla} per plancia, e quando si gira si usa il {fla} avanzato dalla prima partita."),
+             ("p", "Niente {fla}, {dah} e segnalini stampati. Gli Invasori stampati nelle terre 6, 7 e 8 vanno nella terra numerata 3 in meno. Su ogni plancia 1 {vil} nella terra 5."),
+             ("h", "Ondate successive"),
+             ("p", "Ondata 3-7: resta più {fla} (3-7 per giocatore), gli Invasori si spostano meno verso la costa e ci sono più {vil} (terre 4-5, poi 3-5, 2-5, 1-5, 1-6).")],
+        ],
+    },
     "insurrezione": {
         "titolo": "Insurrezione dei Dahan", "difficolta": "4",
         "colonne": [

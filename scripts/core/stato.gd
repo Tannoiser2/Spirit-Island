@@ -31,7 +31,10 @@ var reliquie: Dictionary = {}          # Poteri Dimenticati: terra -> numero nas
 var reliquie_trovate: Dictionary = {}  # numero (testo) -> "spiriti" / "invasori"
 var terre_proibite: Array = []         # reliquia 8 degli Invasori: terre che i Poteri non bersagliano
 var una_giocata_turno := -1            # reliquia 4 degli Invasori: turno con 1 sola giocata
-var paura_usate: Array = []           # carte Paura già risolte (Custodire le Coste le rimescola)
+var paura_usate: Array = []
+var ondata := 0                        # Seconda Ondata: numero dell'ondata (0 = partita normale)
+var assistenza: Array = []             # carte messe da parte dagli Spiriti della partita prima
+var flagello_dopo_giro := -1           # Flagello rimasto accanto alla carta (si usa quando si gira)           # carte Paura già risolte (Custodire le Coste le rimescola)
 var mod_turno: Dictionary = {}         # modifiche degli Eventi che valgono fino a fine turno
 var mod_persistenti: Dictionary = {}   # modifiche degli Eventi che valgono fino alla prossima Devastazione
 ## Carte Flagello: Flagello per giocatore sul lato Flagellata e regola

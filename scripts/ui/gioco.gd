@@ -751,11 +751,11 @@ const NOMI_AVVERSARI := {"": "Nessuno", "prussia": "Brandeburgo-Prussia", "inghi
 	"francia": "Francia"}
 const NOMI_SCENARI := {"": "Nessuno", "blitz": "Blitz", "cuore_isola": "Proteggere il cuore dell'isola",
 	"rituali": "Rituali del Terrore", "insurrezione": "Insurrezione dei Dahan", "coste": "Custodire le Coste",
-	"fiamma": "Rituali della Fiamma Distruttrice", "dimenticati": "Poteri Dimenticati"}
+	"fiamma": "Rituali della Fiamma Distruttrice", "dimenticati": "Poteri Dimenticati", "seconda_ondata": "Seconda Ondata"}
 ## Difficoltà dei livelli degli Avversari (0 = solo l'Escalation).
 const DIFF_AVV := {"prussia": [1, 2, 4, 6, 7, 9, 10], "inghilterra": [1, 3, 4, 6, 7, 9, 11], "svezia": [1, 2, 3, 5, 6, 7, 8],
 	"francia": [2, 3, 5, 7, 8, 9, 10]}
-const DIFF_SCEN := {"": 0, "blitz": 0, "cuore_isola": 0, "rituali": 3, "insurrezione": 4, "coste": 2, "fiamma": 3, "dimenticati": 1}
+const DIFF_SCEN := {"": 0, "blitz": 0, "cuore_isola": 0, "rituali": 3, "insurrezione": 4, "coste": 2, "fiamma": 3, "dimenticati": 1, "seconda_ondata": 0}
 
 
 ## Schede in italiano di Avversario e Scenario, grandi a tutto schermo.
@@ -812,6 +812,34 @@ func _apri_regolamento() -> void:
 	radice.add_child(r)
 
 
+const FILE_ONDATA := "user://seconda_ondata.json"
+
+
+func salva_ondata() -> void:
+	var f := FileAccess.open(FILE_ONDATA, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(partita.dati_seconda_ondata()))
+
+
+func carica_ondata() -> Dictionary:
+	if not FileAccess.file_exists(FILE_ONDATA):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(FILE_ONDATA))
+	return d if d is Dictionary else {}
+
+
+## Avviso nel menu (sopra a tutto, si chiude toccando).
+func _avviso_menu(testo: String) -> void:
+	var c := _finestra("Seconda Ondata")
+	var l := _etichetta(testo, 22)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(620, 0)
+	c.get_meta("corpo").add_child(l)
+	var b := _bottone("Chiudi", func(): c.queue_free(), 200)
+	c.get_meta("corpo").add_child(b)
+	c.offset_right = 0
+
+
 func _avvia_partita() -> void:
 	var spiriti: Array = []
 	var tipi: Array = []
@@ -828,10 +856,21 @@ func _avvia_partita() -> void:
 		nomi.append(po["nome"].text)
 	if spiriti.is_empty():
 		return
+	var ondata := {}
+	if not tutorial and _scen_scelto() == "seconda_ondata":
+		ondata = carica_ondata()
+		if ondata.is_empty():
+			_avviso_menu("Per la Seconda Ondata serve una partita salvata: alla fine di una partita premi «Salva per la Seconda Ondata».")
+			return
+		if ondata["lettere"].size() != spiriti.size():
+			_avviso_menu("La prima partita era con %d Spiriti: per la Seconda Ondata ne servono altrettanti (scegline di nuovi)." % ondata["lettere"].size())
+			return
 	menu.queue_free()
 	var lettere := ["A", "B", "C", "D"]
 	lettere.shuffle()
 	lettere = lettere.slice(0, spiriti.size())
+	if not ondata.is_empty():
+		lettere = ondata["lettere"].duplicate()
 	if tutorial:
 		lettere = ["A"]
 		seed(7)
@@ -842,6 +881,9 @@ func _avvia_partita() -> void:
 	var opzioni := {}
 	if not tutorial:
 		opzioni = {"avversario": _avv_scelto(), "livello": maxi(0, sel_liv.selected), "scenario": _scen_scelto(), "espansioni": _espansioni_scelte()}
+		if not ondata.is_empty():
+			opzioni["ondata"] = ondata
+			opzioni["espansioni"] = ondata.get("espansioni", opzioni["espansioni"])
 	partita.prepara(spiriti, lettere, 7 if tutorial else -1, opzioni)
 	tavolo.istantaneo = false
 	partita.m.evento_applicato.connect(_su_evento)
@@ -1148,18 +1190,20 @@ func _aggiorna_mano() -> void:
 	var sp: Dictionary = st.spiriti[spirito_vista]
 	for c in box_mano.get_children():
 		c.queue_free()
-	var carte: Array = sp["giocate"] + sp["mano"]
+	# Seconda Ondata: dalla fase III le carte degli Spiriti di prima stanno davanti, pronte da usare
+	var aiuti: Array = st.assistenza if Eventi.fase_invasori(st) >= 3 else []
+	var carte: Array = aiuti + sp["giocate"] + sp["mano"]
 	# larghezza disponibile accanto al pannello dello Spirito: cornice (8) + spazio (8) per carta, separatore 26
 	var n_carte := maxf(1, carte.size())
 	var largh := clampf((get_viewport().get_visible_rect().size.x - 460 - 26 - n_carte * 16) / n_carte, 64, 165)
-	var n_giocate: int = sp["giocate"].size()
+	var n_giocate: int = aiuti.size() + sp["giocate"].size()
 	for idx in carte.size():
 		var cid: String = carte[idx]
 		if idx == n_giocate and n_giocate > 0:
 			var sep := VSeparator.new()
 			sep.custom_minimum_size = Vector2(18, 0)
 			box_mano.add_child(sep)
-		var giocata: bool = cid in sp["giocate"]
+		var giocata: bool = cid in sp["giocate"] or cid in aiuti
 		var usata: bool = cid in sp["usati"]
 		var cornice := PanelContainer.new()
 		var sb := StyleBoxFlat.new()
@@ -1756,12 +1800,21 @@ func _fine_partita(esito: String, motivo: String) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(l)
 	v.add_child(_etichetta("Turni giocati: %d" % partita.s().turno, 22))
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 14)
-	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.add_child(_bottone("Rivedi la partita", func(): _replay(c, esito, motivo), 260))
+	# pulsanti su due colonne: stanno anche negli schermi stretti (iPad in verticale)
+	var h := GridContainer.new()
+	h.columns = 2
+	h.add_theme_constant_override("h_separation", 14)
+	h.add_theme_constant_override("v_separation", 12)
+	h.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	h.add_child(_bottone("Rivedi la partita", func(): _replay(c, esito, motivo), 340))
 	h.add_child(_bottone("Scarica il LOG della partita", _scarica_log, 340))
-	h.add_child(_bottone("Nuova partita", func(): get_tree().reload_current_scene(), 240))
+	var b_ondata := _bottone("Salva per la Seconda Ondata", func(): pass, 340)
+	b_ondata.pressed.connect(func():
+		salva_ondata()
+		b_ondata.text = "Salvata per la Seconda Ondata"
+		b_ondata.disabled = true)
+	h.add_child(b_ondata)
+	h.add_child(_bottone("Nuova partita", func(): get_tree().reload_current_scene(), 340))
 	v.add_child(h)
 
 

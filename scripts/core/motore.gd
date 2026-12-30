@@ -657,7 +657,11 @@ func gira_carta_flagello() -> void:
 	var info: Dictionary = Stato.CARTE_FLAGELLO.get(id, {"n": 5})
 	var n_gioc := stato.ordine_spiriti.size()
 	applica(Evento.new(Evento.Tipo.EFFETTO, {"nome": "isola_flagellata", "carta": id, "terra": ""}))
-	applica(Evento.new(Evento.Tipo.FLAGELLO, {"carta_rimasti": maxi(0, stato.flagello_carta) + int(info["n"]) * n_gioc}))
+	var riempi: int = int(info["n"]) * n_gioc
+	if stato.flagello_dopo_giro >= 0:
+		# Seconda Ondata: si usa il Flagello avanzato dalla prima partita, non quello stampato
+		riempi = stato.flagello_dopo_giro
+	applica(Evento.new(Evento.Tipo.FLAGELLO, {"carta_rimasti": maxi(0, stato.flagello_carta) + riempi}))
 	messaggio("isola_flagellata", {"carta": id})
 	var plance := {}
 	for k in stato.terre_di_gioco():

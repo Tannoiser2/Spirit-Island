@@ -13,6 +13,7 @@ var scelte: Array = []       # indici delle opzioni già decise, consumati in or
 var distrutti: Dictionary = {}   # tipo -> numero distrutti da questo Potere
 var spinti_dahan: Array = []
 var gittata_extra := 0
+var soglie_libere := false      # Seconda Ondata: le carte degli Spiriti di prima hanno le soglie fino a 10 elementi
 var mille_morti := false
 var non_automatizzati: Array = []
 
@@ -32,7 +33,10 @@ func esegui_carta(carta: Dictionary) -> void:
 	var invece: Dictionary = {}
 	var dopo: Array = []
 	for so in soglie:
-		if not s.soddisfa(spirito, so["el"]):
+		var tot := 0
+		for e in so["el"]:
+			tot += int(so["el"][e])
+		if not (soglie_libere and tot <= 10) and not s.soddisfa(spirito, so["el"]):
 			continue
 		if so.get("prima", false):
 			prima.append(so)
