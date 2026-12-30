@@ -2700,6 +2700,80 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/bc/too_near_the_jungle.jpg"
+  },
+  {
+   "id": "growth_through_sacrifice",
+   "nome_en": "Growth Through Sacrifice",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "acqua",
+    "pianta"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "crescita_sacrificio"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 2
+     },
+     "invece": true,
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "crescita_sacrificio",
+       "entrambi": true
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/bc/growth_through_sacrifice.jpg"
+  },
+  {
+   "id": "roiling_bog_and_snagging_thorn",
+   "nome_en": "Roiling Bog and Snagging Thorn",
+   "tipo": "minore",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "acqua",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "isola"
+    },
+    {
+     "op": "difesa",
+     "n": 2
+    },
+    {
+     "op": "speciale",
+     "id": "dahan_fuori"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/bc/roiling_bog_and_snagging_thorn.jpg"
   }
  ],
  "paura": [
@@ -4082,6 +4156,12 @@
   },
   "unrest": {
    "titolo": "Disordini"
+  },
+  "growth_through_sacrifice": {
+   "titolo": "Crescita attraverso il Sacrificio"
+  },
+  "roiling_bog_and_snagging_thorn": {
+   "titolo": "Palude Ribollente e Rovi Uncinati"
   }
  }
 }

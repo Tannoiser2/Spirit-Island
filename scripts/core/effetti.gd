@@ -163,6 +163,12 @@ func _op(op: Dictionary) -> void:
 				var p := _primo(terra, op["pezzi"])
 				if p.is_empty():
 					break
+				# Francia 6, esploratori tenaci: le carte Paura non tolgono Esploratori, al massimo li Spingono
+				if p["tipo"] == "esploratore" and s.avv("francia", 6) and s.fase == "paura":
+					var adj: Array = s.terre[terra]["adiacenti"].filter(func(a): return not s.e_oceano(a))
+					if not adj.is_empty():
+						m.sposta(p["id"], adj[0])
+					continue
 				m.rimuovi(p["id"])
 		"aggiungi":
 			for i in _n(op):
@@ -851,6 +857,29 @@ func _speciale(op: Dictionary) -> void:
 			_salta(terra, "presagi")
 		"salta_costruzione":
 			_salta(terra, "costruisci")
+		"isola":
+			_salta(terra, "isolata")
+		"dahan_fuori":
+			_salta(terra, "dahan_fuori")
+		"crescita_sacrificio":
+			# distruggi 1 tua Presenza; lo Spirito bersaglio toglie 1 Flagello da una sua terra o vi aggiunge 1 Presenza
+			m.distruggi_una_presenza(spirito)
+			var dest := _destinatario()
+			var sue: Array = s.terre_con_presenza(dest)
+			if sue.is_empty():
+				return
+			var con_fl := sue.filter(func(k): return s.conta(k, "flagello") > 0)
+			var k: String = con_fl[0] if not con_fl.is_empty() else sue[0]
+			var entrambi: bool = op.get("entrambi", false)
+			if s.conta(k, "flagello") > 0:
+				var p := _primo(k, ["flagello"])
+				if not p.is_empty():
+					m.rimuovi(p["id"])
+				if not entrambi:
+					return
+			var origine := Effetti.origine_consigliata(s, dest)
+			if origine != "":
+				aggiungi_presenza_da_traccia(dest, k, origine)
 		"dahan_salute_piu2":
 			s.salute_extra_dahan[terra] = maxi(int(s.salute_extra_dahan.get(terra, 0)), 2)
 		"serpenti_guardiani":

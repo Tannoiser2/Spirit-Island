@@ -30,6 +30,7 @@ const PAURA_AVV := {
 	"prussia": [[3, 3, 3], [3, 3, 3], [3, 3, 3], [3, 4, 3], [4, 4, 3], [4, 4, 3], [4, 4, 4]],
 	"inghilterra": [[3, 3, 3], [3, 4, 3], [4, 4, 3], [4, 5, 4], [4, 5, 5], [4, 5, 5], [4, 5, 4]],
 	"svezia": [[3, 3, 3], [3, 3, 3], [3, 4, 3], [3, 4, 3], [3, 4, 4], [4, 4, 4], [4, 4, 5]],
+	"francia": [[3, 3, 3], [3, 3, 3], [3, 4, 3], [4, 4, 3], [4, 4, 4], [4, 5, 4], [4, 5, 5]],
 }
 ## Mazzo Invasori della Prussia per livello (fasi in ordine, «-» separa solo per leggibilità).
 const MAZZO_PRUSSIA := ["111-2222-33333", "111-2222-33333", "111-3-2222-3333", "11-3-2222-3333",
@@ -65,6 +66,8 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 			carte_fl.append(id)
 	st.carta_flagello = String(opzioni.get("carta_flagello", carte_fl[randi() % carte_fl.size()]))
 	st.flagello_carta = 2 * spiriti_scelti.size() + 1
+	if "bc" in st.espansioni:
+		st.mazzo_eventi = Eventi.mazzo()
 	st.ordine_spiriti = spiriti_scelti.duplicate()
 	for sid in spiriti_scelti:
 		st.spiriti[sid] = {
@@ -166,6 +169,33 @@ func _mazzo_invasori() -> Array:
 	return r
 
 
+static func _fase_carta_statica(id: String) -> int:
+	for c in Dati.invasori:
+		if c["id"] == id:
+			return int(c["fase"])
+	return 1
+
+
+## Poteri Lenti usati subito (Eventi): per gli Spiriti indicati (tutti se vuoto), fino a «quanti» ciascuno.
+func usa_lenti_subito(chi: Array = [], quanti: int = 99) -> void:
+	var st := s()
+	for sid in st.ordine_spiriti:
+		if not chi.is_empty() and not sid in chi:
+			continue
+		var usati := 0
+		while usati < quanti:
+			var disp: Array = poteri_usabili(sid, "lenta").filter(func(v): return v["tipo"] == "carta")
+			if disp.is_empty():
+				break
+			var voce = await decisori[sid].scegli_potere(self, sid, disp)
+			if voce == null:
+				break
+			await usa_potere(sid, voce)
+			usati += 1
+			if _controlla_fine():
+				return
+
+
 func _fase_carta(id: String) -> int:
 	for c in Dati.invasori:
 		if c["id"] == id:
@@ -204,6 +234,14 @@ func _preparazione_avversario() -> void:
 			var t8 := _terra_numero(lettera, 8)
 			m.aggiungi("villaggio", t8)
 			m.aggiungi("flagello", t8)
+		if st.avv("francia", 3):
+			# piantagioni precoci: 1 Villaggio nella terra col numero più alto senza Villaggi, 1 nella terra 1
+			for n in range(8, 0, -1):
+				var k := _terra_numero(lettera, n)
+				if st.conta(k, "villaggio") == 0:
+					m.aggiungi("villaggio", k)
+					break
+			m.aggiungi("villaggio", _terra_numero(lettera, 1))
 
 
 ## Proteggere il cuore dell'isola: terre interne, via gli Esploratori, un Esploratore e una Presenza
@@ -829,6 +867,13 @@ func _fase_invasori() -> void:
 	await _effetti_isola_flagellata()
 	if _controlla_fine():
 		return
+	# Branch & Claw: fase degli Eventi (dal secondo turno)
+	if "bc" in st.espansioni and st.turno > 1 and not st.mazzo_eventi.is_empty():
+		var ev: String = st.mazzo_eventi.pop_front()
+		await Eventi.risolvi(self, ev)
+		aggiornata.emit()
+		if _controlla_fine():
+			return
 	# carte Paura guadagnate (coi Rituali del Terrore si risolvono solo durante il Rituale)
 	while not st.paura_da_risolvere.is_empty() and scenario != "rituali":
 		st.paura_risolta_fase = true
@@ -849,7 +894,14 @@ func _fase_invasori() -> void:
 		if _controlla_fine():
 			return
 	if st.slot_devasta != "":
-		m.devasta(terreni_carta(st.slot_devasta))
+		if st.mod_persistenti.get("devasta_diventa_costruzione", false):
+			# Istruire gli Invasori (Evento): la prossima Devastazione normale diventa una Costruzione
+			st.mod_persistenti.erase("devasta_diventa_costruzione")
+			m.costruisci(terreni_carta(st.slot_devasta))
+		else:
+			m.devasta(terreni_carta(st.slot_devasta))
+			st.mod_persistenti.erase("citta_extra")
+			st.mod_persistenti.erase("villaggi_extra")
 	if _controlla_fine():
 		return
 	if st.slot_costruisci != "":
@@ -879,10 +931,17 @@ func _fase_invasori() -> void:
 			st.salta_prossima.erase("esplora_minima")
 			_salta_minima(terreni_carta(st.slot_esplora), "esplora")
 		esplorate = m.esplora(terreni_carta(st.slot_esplora))
+		if st.avv("francia", 6):
+			# esploratori tenaci: dopo l'Esplorazione normale, su ogni plancia 1 Esploratore in una terra che non ne ha
+			for lettera in lettere:
+				var vuote: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and st.conta(k, "esploratore") == 0)
+				if not vuote.is_empty():
+					m.aggiungi("esploratore", vuote[0])
 	st.salta_prossima.erase("malattia_non_fonte")
 	if escalation:
 		_escalation_dopo(esplorate)
 	_avanza_carte_invasori()
+	Eventi.dopo_scorrimento(self)
 	aggiornata.emit()
 
 
@@ -1036,11 +1095,30 @@ func _escalation_dopo(esplorate: Array) -> void:
 				continue
 			terre.sort_custom(func(a, b): return st.conta_tipi(a, ["villaggio", "citta"]) > st.conta_tipi(b, ["villaggio", "citta"]))
 			m.costruisci_terra(terre[0])
+	elif st.avversario == "francia":
+		# domanda di nuove colture: su ogni plancia una terra del terreno mostrato, Flagello se ha Villaggi/Città, se no 1 Villaggio
+		m.effetto("escalation", "")
+		var terreni := terreni_carta(st.slot_esplora)
+		for lettera in lettere:
+			var terre: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and _corrisponde_terreno(k, terreni))
+			if terre.is_empty():
+				continue
+			var libere := terre.filter(func(k): return st.conta_tipi(k, ["villaggio", "citta"]) == 0)
+			if not libere.is_empty():
+				libere.sort_custom(func(a, b): return st.conta(a, "presenza") < st.conta(b, "presenza"))
+				m.aggiungi("villaggio", libere[0])
+			else:
+				m.aggiungi_flagello(terre[0])
 	elif st.avversario == "svezia":
 		m.effetto("escalation", "")
 		for k in esplorate:
 			if st.conta(k, "dahan") > 0 and st.invasori_in(k).size() >= st.conta(k, "dahan"):
 				m.sostituisci(st.pezzi_in(k, "dahan")[0]["id"], "villaggio")
+
+
+func _corrisponde_terreno(k: String, terreni: Array) -> bool:
+	var t: Dictionary = s().terre[k]
+	return t["terreno"] in terreni or ("costiera" in terreni and t["costiera"])
 
 
 func risolvi_paura(id: String, livello: int) -> void:
@@ -1273,6 +1351,14 @@ func _controlla_avversario_e_scenario() -> void:
 			if st.conta_tipi(k, ["villaggio", "citta"]) >= 7:
 				st.sconfitta = "capitale"
 				return
+	if st.avversario == "francia":
+		# piantagioni estese: ci sono solo 7 Villaggi per giocatore
+		var villaggi := 0
+		for k in st.terre_di_gioco():
+			villaggi += st.conta(k, "villaggio")
+		if villaggi > 7 * st.ordine_spiriti.size():
+			st.sconfitta = "piantagioni"
+			return
 	if scenario == "cuore_isola" and st.turno >= 2:
 		for k in st.terre_interne:
 			if st.conta_tipi(k, ["villaggio", "citta"]) > 0:

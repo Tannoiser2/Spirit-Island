@@ -732,11 +732,13 @@ const NOMI_FLAGELLO := {
 	"disintegrating_ecosystem": "Ecosistema in Disfacimento", "aid_from_lesser_spirits": "Aiuto dagli Spiriti Minori",
 	"erosion_of_will": "Erosione della Volontà", "a_pall_upon_the_land": "Un Velo Funebre sulla Terra",
 }
-const NOMI_AVVERSARI := {"": "Nessuno", "prussia": "Brandeburgo-Prussia", "inghilterra": "Inghilterra", "svezia": "Svezia"}
+const NOMI_AVVERSARI := {"": "Nessuno", "prussia": "Brandeburgo-Prussia", "inghilterra": "Inghilterra", "svezia": "Svezia",
+	"francia": "Francia"}
 const NOMI_SCENARI := {"": "Nessuno", "blitz": "Blitz", "cuore_isola": "Proteggere il cuore dell'isola",
 	"rituali": "Rituali del Terrore", "insurrezione": "Insurrezione dei Dahan"}
 ## Difficoltà dei livelli degli Avversari (0 = solo l'Escalation).
-const DIFF_AVV := {"prussia": [1, 2, 4, 6, 7, 9, 10], "inghilterra": [1, 3, 4, 6, 7, 9, 11], "svezia": [1, 2, 3, 5, 6, 7, 8]}
+const DIFF_AVV := {"prussia": [1, 2, 4, 6, 7, 9, 10], "inghilterra": [1, 3, 4, 6, 7, 9, 11], "svezia": [1, 2, 3, 5, 6, 7, 8],
+	"francia": [2, 3, 5, 7, 8, 9, 10]}
 const DIFF_SCEN := {"": 0, "blitz": 0, "cuore_isola": 0, "rituali": 3, "insurrezione": 4}
 
 
@@ -1203,6 +1205,63 @@ func _mostra_anteprima(cid: String) -> void:
 
 
 ## La carta Paura guadagnata compare grande sopra la mappa, poi sfuma mentre partono i suoi effetti.
+var pannello_evento: PanelContainer = null
+var _tween_evento: Tween = null
+
+
+## Carta Evento di Branch & Claw: riquadro a tema con le parti risolte (titolo e testo in italiano).
+func _mostra_evento(titolo: String, testo: String) -> void:
+	if radice == null:
+		return
+	if pannello_evento == null or not is_instance_valid(pannello_evento):
+		pannello_evento = PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.13, 0.10, 0.06, 0.92)
+		sb.border_color = Color(0.85, 0.68, 0.32, 0.95)
+		sb.set_border_width_all(3)
+		sb.set_corner_radius_all(10)
+		sb.content_margin_left = 18
+		sb.content_margin_right = 18
+		sb.content_margin_top = 12
+		sb.content_margin_bottom = 12
+		pannello_evento.add_theme_stylebox_override("panel", sb)
+		pannello_evento.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 8)
+		vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pannello_evento.add_child(vb)
+		radice.add_child(pannello_evento)
+	var vp := get_viewport().get_visible_rect().size
+	var larghezza := clampf(vp.x - 440 - 80, 320.0, 560.0)
+	var corpo: VBoxContainer = pannello_evento.get_child(0)
+	var t := Label.new()
+	t.text = titolo
+	t.add_theme_font_size_override("font_size", 22)
+	t.add_theme_color_override("font_color", Color(0.98, 0.84, 0.48))
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size = Vector2(larghezza, 0)
+	corpo.add_child(t)
+	var l := Label.new()
+	l.text = testo
+	l.add_theme_font_size_override("font_size", 17)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(larghezza, 0)
+	corpo.add_child(l)
+	pannello_evento.size = Vector2.ZERO
+	pannello_evento.position = Vector2(maxf(20.0, (vp.x - 440 - larghezza - 36) / 2), 110)
+	pannello_evento.modulate.a = 1.0
+	if _tween_evento and _tween_evento.is_valid():
+		_tween_evento.kill()
+	var v := maxf(0.2, tavolo.velocita)
+	_tween_evento = create_tween()
+	_tween_evento.tween_interval(6.0 / v)
+	_tween_evento.tween_property(pannello_evento, "modulate:a", 0.0, 0.6 / v)
+	_tween_evento.tween_callback(func():
+		if is_instance_valid(pannello_evento):
+			pannello_evento.queue_free()
+		pannello_evento = null)
+
+
 func _mostra_carta_paura(id: String, livello := 1) -> void:
 	var img := ""
 	for c in Dati.paura:
@@ -1286,6 +1345,9 @@ func _su_evento(e: Evento) -> void:
 		"carta_guadagnata": testo = "Nuovo Potere: %s" % Dati.poteri[d["carta"]]["nome"]
 		"carta_dimenticata": testo = "Potere dimenticato: %s" % Dati.poteri[d["carta"]]["nome"]
 		"isola_flagellata": testo = "L'Isola è Flagellata: %s" % NOMI_FLAGELLO.get(d["carta"], "")
+		"evento":
+			_mostra_evento(d["titolo"], d["testo"])
+			testo = "Evento: %s" % d["titolo"]
 		"potere_usato":
 			var nome: String = d["potere"]
 			if Dati.poteri.has(nome):
@@ -1554,9 +1616,11 @@ func chiedi_tra_testi(sid: String, titolo: String, testi: Array) -> int:
 	var riga := HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 12)
 	copertura.get_meta("corpo").add_child(riga)
+	var lungo := testi.any(func(x): return String(x).length() > 90)
+	var w := 380 if lungo else 240
 	for i in testi.size():
-		var b := _bottone(testi[i], func(): _rispondi(i), 240)
-		b.custom_minimum_size = Vector2(240, 90)
+		var b := _bottone(testi[i], func(): _rispondi(i), w)
+		b.custom_minimum_size = Vector2(w, 90)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		riga.add_child(b)
 	return await scelta_fatta

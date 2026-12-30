@@ -25,6 +25,10 @@ var soglie_terrore: Array = [3, 3, 3]
 var flagello_carta: int = 2
 var isola_flagellata: bool = false      # carta Flagello girata sul lato «Isola Flagellata»
 var carta_flagello: String = ""         # id della carta Flagello (vuoto = spazio della plancia Invasori)
+var flagello_francia := 0               # Francia 5: Flagello tolto in attesa sulla scheda
+var mazzo_eventi: Array = []           # Branch & Claw: carte Evento ancora da pescare
+var mod_turno: Dictionary = {}         # modifiche degli Eventi che valgono fino a fine turno
+var mod_persistenti: Dictionary = {}   # modifiche degli Eventi che valgono fino alla prossima Devastazione
 ## Carte Flagello: Flagello per giocatore sul lato Flagellata e regola
 const CARTE_FLAGELLO := {
 	"downward_spiral": {"n": 5, "esp": ""},
@@ -248,6 +252,16 @@ func salute_di(tipo: String) -> int:
 	var h := int(SALUTE.get(tipo, 1))
 	if avv("inghilterra", 5) and tipo in ["villaggio", "citta"]:
 		h += 1
+	# Eventi di Branch & Claw
+	if not mod_turno.is_empty():
+		if tipo in ["villaggio", "citta"]:
+			h += int(mod_turno.get("salute_edifici", 0))
+			if mod_turno.has("salute_meno_edifici") or mod_turno.has("salute_meno_tutti"):
+				h = maxi(1, h - 1)
+		elif tipo == "esploratore":
+			h += int(mod_turno.get("salute_esploratori", 0))
+		elif tipo == "dahan" and mod_turno.has("salute_meno_tutti"):
+			h = maxi(1, h - 1)
 	return h
 
 
@@ -299,6 +313,10 @@ func energia_per_turno(id: String) -> int:
 		if traccia[i] is float or traccia[i] is int:
 			m = maxi(m, int(traccia[i]))
 	return m
+
+
+func isolata(terra: String) -> bool:
+	return "isolata" in salta.get(terra, [])
 
 
 ## Flagello che si può ancora mettere prima di perdere (comprese le riserve del lato Flagellato).

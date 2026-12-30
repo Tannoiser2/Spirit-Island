@@ -34,7 +34,14 @@ func applica(e: Evento) -> void:
 			stato.pezzi.erase(d["id"])
 			# il Flagello tolto dall'isola torna sulla carta Flagello
 			if d.get("tipo", "") == "flagello" and stato.fase != "preparazione" and not d.get("scatola", false):
-				stato.flagello_carta += 1
+				if stato.avv("francia", 5):
+					# Francia 5, ecosistema lento a guarire: il Flagello aspetta sulla scheda dell'avversario
+					stato.flagello_francia += 1
+					if stato.flagello_francia >= 3 * stato.ordine_spiriti.size():
+						stato.flagello_carta += stato.flagello_francia
+						stato.flagello_francia = 0
+				else:
+					stato.flagello_carta += 1
 		Evento.Tipo.SPOSTA:
 			stato.pezzi[d["id"]]["terra"] = d["verso"]
 		Evento.Tipo.DANNO:
@@ -99,6 +106,9 @@ func sposta(id: int, verso: String) -> void:
 		return
 	var da: String = stato.pezzi[id]["terra"]
 	var tipo: String = stato.pezzi[id]["tipo"]
+	# terra Isolata: niente entra e niente esce (tranne la Presenza)
+	if da != verso and tipo != "presenza" and (stato.isolata(da) or stato.isolata(verso)):
+		return
 	applica(Evento.new(Evento.Tipo.SPOSTA, {"id": id, "da": da, "verso": verso, "tipo": tipo}))
 	# Insurrezione dei Dahan: ogni Dahan che cambia terra fa 1 Danno dove arriva
 	if tipo == "dahan" and stato.scenario == "insurrezione" and stato.fase != "preparazione" and da != verso:
@@ -244,12 +254,12 @@ func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: 
 
 
 ## Danno ai Dahan (li distrugge quando la salute finisce).
-func danneggia_dahan(terra: String, quantita: int, causa: String) -> int:
+func danneggia_dahan(terra: String, quantita: int, causa: String, esclusi: int = 0) -> int:
 	if quantita > 0:
 		quantita += stato.conta(terra, "terre_aride")
 	var resto := quantita
 	var morti := 0
-	for p in stato.pezzi_in(terra, "dahan"):
+	for p in stato.pezzi_in(terra, "dahan").slice(esclusi):
 		var serve := stato.salute_residua(p)
 		if serve <= resto:
 			resto -= serve
@@ -310,6 +320,12 @@ func esplora(terreni: Array) -> Array:
 			if stato.salta_azione(terra, "esplora"):
 				continue
 			var f := _fonte_esplorazione(terra)
+			# Esplorazione Lontana (Evento): la fonte può essere a distanza 2
+			if f == "" and stato.mod_turno.get("esplora_distanza", false) and not stato.isolata(terra):
+				for a in stato.terre[terra]["adiacenti"]:
+					if not stato.e_oceano(a) and not stato.isolata(a) and _fonte_esplorazione(a) != "":
+						f = a
+						break
 			if f != "" and stato.conta(terra, "selvaggio") > 0:
 				# le Terre Selvagge fermano l'Esplorazione e se ne va un segnalino
 				effetto("selvaggio_ferma", terra, ["pianta"])
@@ -320,10 +336,25 @@ func esplora(terreni: Array) -> Array:
 	var chiavi := fonti.keys()
 	chiavi.sort()
 	var plance_extra := {}
+	var plance_villaggio := {}
+	var senza_edifici := {}
 	for terra in chiavi:
-		aggiungi("esploratore", terra, fonti[terra])
-		# Blitz: una volta per plancia, un Esploratore in più
+		senza_edifici[terra] = stato.conta_tipi(terra, ["villaggio", "citta"]) == 0
+	for terra in chiavi:
 		var isola: String = stato.terre[terra]["isola"]
+		# Terre Promettenti (Evento): una volta per plancia un Villaggio invece di un Esploratore
+		if stato.mod_turno.get("esplora_villaggio", false) and not plance_villaggio.has(isola):
+			plance_villaggio[isola] = true
+			aggiungi("villaggio", terra, fonti[terra])
+		else:
+			aggiungi("esploratore", terra, fonti[terra])
+		# Francia 1, esploratori di frontiera: 1 Esploratore in più dove non c'erano Villaggi né Città
+		if stato.avv("francia", 1) and stato.fase != "preparazione" and senza_edifici[terra]:
+			aggiungi("esploratore", terra, fonti[terra])
+		# Ondata di Ricognizione (Evento): un Esploratore in più in ogni terra Esplorata
+		for i in int(stato.mod_turno.get("esplora_extra", 0)):
+			aggiungi("esploratore", terra, fonti[terra])
+		# Blitz: una volta per plancia, un Esploratore in più
 		if stato.scenario == "blitz" and not plance_extra.has(isola):
 			plance_extra[isola] = true
 			aggiungi("esploratore", terra, fonti[terra])
@@ -357,12 +388,25 @@ func costruisci_terra(terra: String) -> void:
 		return
 	if _soffoca_col_verde(terra):
 		return
-	if stato.conta(terra, "malattia") > 0:
+	if stato.conta(terra, "malattia") > 0 and not stato.mod_turno.get("malattia_non_ferma", false):
 		# la Malattia ferma la Costruzione e se ne va un segnalino
 		effetto("malattia_ferma", terra, ["animale"])
 		rimuovi(stato.pezzi_in(terra, "malattia")[0]["id"])
 		return
 	aggiungi("citta" if citta else "villaggio", terra)
+	# Francia 2, lavoro degli schiavi: dove ci sono 2 o più Esploratori, tutti tranne 1 diventano Villaggi
+	if stato.avv("francia", 2) and stato.conta(terra, "esploratore") >= 2:
+		var esp: Array = stato.pezzi_in(terra, "esploratore")
+		for i in range(1, esp.size()):
+			sostituisci(esp[i]["id"], "villaggio")
+	# Francia 4, commercio triangolare: una Città costiera porta 1 Villaggio nella terra adiacente con meno Villaggi
+	if citta and stato.avv("francia", 4) and stato.terre[terra]["costiera"]:
+		var dest := ""
+		for a in stato.terre[terra]["adiacenti"]:
+			if not stato.e_oceano(a) and (dest == "" or stato.conta(a, "villaggio") < stato.conta(dest, "villaggio")):
+				dest = a
+		if dest != "":
+			aggiungi("villaggio", dest, terra)
 
 
 func devasta(terreni: Array) -> void:
@@ -391,7 +435,19 @@ func devasta_terra(terra: String) -> void:
 			continue
 		danno += stato.danno_di(p["tipo"])
 	danno += int(stato.salta.get(terra + "#danno_extra", 0))
+	# Eventi di Branch & Claw: Invasori più aggressivi
+	if danno > 0:
+		danno += int(stato.mod_turno.get("devasta_extra", 0))
+		if stato.conta(terra, "presenza") > 0:
+			danno += int(stato.mod_turno.get("devasta_presenza", 0))
+		if invasori.size() >= 3:
+			danno += int(stato.mod_turno.get("devasta_affollata", 0))
+		danno += stato.conta(terra, "citta") * int(stato.mod_persistenti.get("citta_extra", 0))
+		danno += stato.conta(terra, "villaggio") * int(stato.mod_persistenti.get("villaggi_extra", 0))
 	var difesa := int(stato.difese.get(terra, 0))
+	# Difesa Astuta (Evento): Difesa 1 per ogni Dahan
+	if stato.mod_turno.get("difesa_dahan", false):
+		difesa += stato.conta(terra, "dahan")
 	for sid in stato.ordine_spiriti:
 		if stato._ha_regola(sid, "vitalita_della_terra") and stato.e_luogo_sacro(sid, terra):
 			difesa += 3
@@ -407,7 +463,9 @@ func devasta_terra(terra: String) -> void:
 			danneggia_invasori(vicina, danno, "discordia")
 		return
 	var dahan_simultanei: bool = "dahan_simultanei" in stato.salta.get(terra, [])
-	var dahan_prima := stato.conta(terra, "dahan")
+	# Palude Ribollente: 1 Dahan non partecipa alla Devastazione (non subisce Danni e non contrattacca)
+	var fuori: int = mini(stato.conta(terra, "dahan"), stato.salta.get(terra, []).count("dahan_fuori"))
+	var dahan_prima := stato.conta(terra, "dahan") - fuori
 	if danno > 0:
 		applica(Evento.new(Evento.Tipo.DANNO, {"terra": terra, "quantita": danno, "causa": "devastazione"}))
 		if danno >= 2:
@@ -422,9 +480,9 @@ func devasta_terra(terra: String) -> void:
 		if danno >= 6 and stato.avv("svezia", 1) and stato.sconfitta == "":
 			aggiungi_flagello(terra, false, false)
 		if not "dahan_protetti" in stato.salta.get(terra, []):
-			var morti := danneggia_dahan(terra, danno, "devastazione")
+			var morti := danneggia_dahan(terra, danno, "devastazione", fuori)
 			_giurato_ai_dahan(terra, morti)
-	var superstiti := dahan_prima if dahan_simultanei else stato.conta(terra, "dahan")
+	var superstiti := dahan_prima if dahan_simultanei else maxi(0, stato.conta(terra, "dahan") - fuori)
 	if superstiti > 0 and stato.ha_invasori(terra):
 		effetto("contrattacco_dahan", terra)
 		danneggia_invasori(terra, superstiti * 2, "dahan")
@@ -463,6 +521,7 @@ func _giurato_ai_dahan(terra: String, morti: int) -> void:
 
 func fine_turno() -> void:
 	stato.salute_meno_discordia = false
+	stato.mod_turno.clear()
 	stato.difese.clear()
 	stato.salta.clear()
 	stato.salute_extra_dahan.clear()
@@ -613,8 +672,11 @@ func _fonte_esplorazione(terra: String) -> String:
 	var no_malattia: bool = stato.salta_prossima.get("malattia_non_fonte", false)
 	if stato.conta(terra, "villaggio") + stato.conta(terra, "citta") > 0 and not (no_malattia and stato.conta(terra, "malattia") > 0):
 		return terra
+	# una terra Isolata non è adiacente a niente
+	if stato.isolata(terra):
+		return ""
 	for a in stato.terre[terra]["adiacenti"]:
-		if not stato.e_oceano(a) and stato.conta(a, "villaggio") + stato.conta(a, "citta") > 0 and not (no_malattia and stato.conta(a, "malattia") > 0):
+		if not stato.e_oceano(a) and not stato.isolata(a) and stato.conta(a, "villaggio") + stato.conta(a, "citta") > 0 and not (no_malattia and stato.conta(a, "malattia") > 0):
 			return a
 	if stato.terre[terra]["costiera"]:
 		return "%s0" % stato.terre[terra]["isola"]

@@ -62,6 +62,20 @@ AVVERSARI = {
     },
 }
 
+AVVERSARI["francia"] = {
+    "titolo": "Il Regno di Francia (colonia di piantagioni)", "orig": "france", "base": "2", "bandiera": (0.768, 0.025, 0.952, 0.2),
+    "perdita": "**Piantagioni estese:** prima della preparazione rimetti nella scatola tutti i {vil} tranne 7 per giocatore. Gli Invasori vincono se non puoi piazzare un {vil}.",
+    "escalation": "**Domanda di nuove colture:** dopo l'Esplorazione, su ogni plancia scegli una terra del terreno mostrato: se ha {vil}/{cit} aggiungi 1 {fla}, altrimenti aggiungi 1 {vil}.",
+    "livelli": [
+        ("1", "3", "9 (3/3/3)", "**Esploratori di frontiera:** tranne che nella preparazione, quando gli Invasori Esplorano con successo una terra che non aveva {vil}/{cit}, aggiungi 1 {esp} lì."),
+        ("2", "5", "10 (3/4/3)", "**Lavoro degli schiavi:** dopo che gli Invasori Costruiscono in una terra con 2 o più {esp}, sostituisci tutti gli {esp} tranne 1 con altrettanti {vil}. (L'Evento «Rivolta degli schiavi» non è ancora nel gioco.)"),
+        ("3", "7", "11 (4/4/3)", "**Piantagioni precoci:** nella preparazione, su ogni plancia aggiungi 1 {vil} nella terra col numero più alto senza {vil} e 1 {vil} nella terra 1."),
+        ("4", "8", "12 (4/4/4)", "**Commercio triangolare:** ogni volta che gli Invasori Costruiscono una {cit} Costiera, aggiungi 1 {vil} nella terra adiacente con meno {vil}."),
+        ("5", "9", "13 (4/5/4)", "**Ecosistema lento a guarire:** il {fla} tolto dalla plancia va sulla scheda della Francia invece che sulla carta Flagello. Appena ce ne sono 3 per giocatore, tornano tutti sulla carta Flagello."),
+        ("6", "10", "14 (4/5/5)", "**Esploratori tenaci:** dopo l'Esplorazione normale, su ogni plancia aggiungi 1 {esp} in una terra che non ne ha. Le carte Paura non tolgono mai {esp}: al loro posto li Spingono."),
+    ],
+}
+
 SCENARI = {
     "blitz": {
         "titolo": "Blitz", "difficolta": "0",
@@ -219,10 +233,11 @@ def avversario(aid, a):
     d.line((0, 212, W, 212), fill=(120, 90, 60), width=3)
     band = Image.open(orig).convert("RGB")
     bw, bh = band.size
-    flag = band.crop((int(bw * 0.755), int(bh * 0.01), int(bw * 0.985), int(bh * 0.24))).resize((300, 180), Image.LANCZOS)
+    bx0, by0, bx1, by1 = a.get("bandiera", (0.755, 0.01, 0.985, 0.24))
+    flag = band.crop((int(bw * bx0), int(bh * by0), int(bw * bx1), int(bh * by1))).resize((300, 180), Image.LANCZOS)
     img.paste(flag, (W - 340, 22))
     d.text((60, 30), a["titolo"].upper(), font=font(FONT_T, 64), fill=INCHIOSTRO)
-    d.text((60, 120), "DIFFICOLTÀ DI BASE 1", font=font(FONT_T, 30), fill=MARRONE)
+    d.text((60, 120), "DIFFICOLTÀ DI BASE %s" % a.get("base", "1"), font=font(FONT_T, 30), fill=MARRONE)
     # perdita ed escalation
     y0 = 300
     d.text((60, y0 - 50), "Condizione di sconfitta in più", font=font(FONT_I, 32), fill=MARRONE)

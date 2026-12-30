@@ -38,6 +38,11 @@ RITAGLI = {
     "pau": ("poteri_maggiori/indomitable_claim.jpg", 230, 727, 38, 39),
     "fla": ("poteri_maggiori/accelerated_rot.jpg", 494, 787, 33, 37),
     "pre": ("poteri_maggiori/indomitable_claim.jpg", 247, 551, 30, 14),
+    # segnalini di Branch & Claw (dalle carte dell'espansione); True = icona in più pezzi
+    "bes": ("bc/panicked_by_wild_beasts.jpg", 455, 280, 40, 38, True),
+    "mal": ("bc/quarantine.jpg", 257, 519, 34, 34),
+    "dis": ("bc/unrest.jpg", 367, 262, 41, 36, True),
+    "sel": ("bc/pyroclastic_flow.jpg", 472, 803, 44, 30, True),
 }
 
 BERSAGLIO_TESTO = {
@@ -47,6 +52,13 @@ BERSAGLIO_TESTO = {
     "costiera": ("COSTIERA", 450, 606),
     "invasori": ("INVASORI", 450, 606),
     "senza_invasori": ("INVASORI", 450, 606),
+    "interna": ("INTERNA", 450, 606),
+    "costiera_o_palude": ("COSTIERA O", 432, 560),
+}
+
+# carte con un bersaglio scritto in modo particolare
+BERSAGLIO_PER_CARTA = {
+    "fire_and_flood": ("DUE TERRE", 450, 606),
 }
 
 
@@ -64,7 +76,9 @@ def font(percorso, dim, peso=None):
 
 def prepara_icone():
     os.makedirs(ICONE_DIR, exist_ok=True)
-    for nome, (f, x, y, w, h) in RITAGLI.items():
+    for nome, voce in RITAGLI.items():
+        f, x, y, w, h = voce[:5]
+        tutto = len(voce) > 5 and voce[5]
         im = Image.open(os.path.join(RADICE, "assets", "carte", f)).convert("RGB")
         m = 3
         cr = np.asarray(im.crop((x - m, y - m, x + w + m, y + h + m))).astype(np.float32)
@@ -74,7 +88,7 @@ def prepara_icone():
         # tiene solo la componente principale (niente pezzi di lettere vicine)
         bw = (alfa > 0.35).astype(np.uint8)
         n, lab, st, _ = cv2.connectedComponentsWithStats(bw, 8)
-        if n > 1:
+        if n > 1 and not tutto:
             principale = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
             tieni = cv2.dilate((lab == principale).astype(np.uint8), np.ones((3, 3), np.uint8))
             alfa = alfa * tieni
@@ -312,6 +326,8 @@ def rendi(carta, it, uscita):
     # 3. testo del bersaglio
     bers = carta.get("bersaglio")
     bt = BERSAGLIO_TESTO.get(bers) if isinstance(bers, str) else None
+    if carta["id"] in BERSAGLIO_PER_CARTA:
+        bt = BERSAGLIO_PER_CARTA[carta["id"]]
     rossi = None
     if bt:
         _, bx0, bx1 = bt
@@ -456,6 +472,25 @@ def main():
         if scelte and c["id"] not in scelte:
             continue
         rendi_paura(c, testi_p[c["id"]], os.path.join(RADICE, "assets", "carte_it", "paura", c["id"] + ".jpg"))
+        print("ok", c["id"])
+    # Branch & Claw: titoli da dati/bc.json, testi da tools/bc/testi_it.json
+    bc = json.load(open(os.path.join(RADICE, "dati", "bc.json")))
+    testi_bc = json.load(open(os.path.join(RADICE, "tools", "bc", "testi_it.json")))
+    bande_bc = json.load(open(os.path.join(RADICE, "tools", "bc", "bande_bc.json")))
+    for c in bc["poteri"]:
+        if scelte and c["id"] not in scelte:
+            continue
+        it = dict(testi_bc["carte"][c["id"]])
+        it["titolo"] = bc["italiano"][c["id"]]["titolo"]
+        it["_banda"] = bande_bc.get(c["id"])
+        rendi(c, it, os.path.join(RADICE, "assets", "carte_it", "bc", c["id"] + ".jpg"))
+        print("ok", c["id"])
+    for c in bc["paura"]:
+        if scelte and c["id"] not in scelte:
+            continue
+        it = dict(testi_bc["paura"][c["id"]])
+        it["titolo"] = bc["italiano"][c["id"]]["titolo"]
+        rendi_paura(c, it, os.path.join(RADICE, "assets", "carte_it", "bc", c["id"] + ".jpg"))
         print("ok", c["id"])
 
 

@@ -1,0 +1,319 @@
+{
+ "carte": {
+  "absorb_corruption": {
+   "testo": "Raduna 1 {fla}.\noppure\nPaga 1 Energia per rimuovere 1 {fla}.",
+   "soglia": "Puoi fare entrambe le cose."
+  },
+  "animated_wrackroot": {
+   "testo": "1 {pau}. Distruggi 1 {esp}.\noppure\nAggiungi 1 {sel}."
+  },
+  "call_to_ferocity": {
+   "testo": "Raduna fino a 3 {dah}.\noppure\nSe nella terra bersaglio ci sono {dah}: 1 {pau}, Spingi 1 {esp} e 1 {vil}."
+  },
+  "call_to_trade": {
+   "testo": "Puoi Radunare 1 {dah}.\nSe il Livello di Terrore è 2 o inferiore: Raduna 1 {vil} e la prima Devastazione nella terra bersaglio in questo turno diventa invece una Costruzione."
+  },
+  "confounding_mists": {
+   "testo": "Difesa 4.\noppure\nOgni Invasore aggiunto alla terra bersaglio in questo turno può essere subito Spinto in una terra adiacente qualsiasi."
+  },
+  "cycles_of_time_and_tide": {
+   "testo": "Se ci sono {dah}, aggiungi 1 {dah}.\nSe non ci sono {dah}, rimuovi 1 {fla}."
+  },
+  "disorienting_landscape": {
+   "testo": "Spingi 1 {esp}.\nSe la terra bersaglio è Montagna o Giungla, aggiungi 1 {sel}."
+  },
+  "elusive_ambushes": {
+   "testo": "1 Danno.\noppure\nDifesa 4."
+  },
+  "fire_in_the_sky": {
+   "testo": "2 {pau}.\nAggiungi 1 {dis}."
+  },
+  "fleshrot_fever": {
+   "testo": "1 {pau}.\nAggiungi 1 {mal}."
+  },
+  "gold_s_allure": {
+   "testo": "Raduna 1 {esp} e 1 {vil}.\nAggiungi 1 {dis}."
+  },
+  "guardian_serpents": {
+   "testo": "Aggiungi 1 {bes} in una delle terre dello Spirito bersaglio.\nSe lo Spirito bersaglio ha un Luogo Sacro in quella terra, Difesa 4 lì."
+  },
+  "here_there_be_monsters": {
+   "testo": "Puoi Spingere 1 {esp}/{vil}/{dah}.\n2 {pau}.\nSe nella terra bersaglio ci sono {bes}, +1 {pau}."
+  },
+  "infested_aquifers": {
+   "testo": "Se nella terra bersaglio c'è {mal}, 1 Danno a ogni Invasore.\noppure\nSe la terra bersaglio è Montagna o Palude: 1 {pau} e aggiungi 1 {mal}."
+  },
+  "inflame_the_fires_of_life": {
+   "testo": "Aggiungi 1 {mal}.\noppure\n1 {pau}. Aggiungi 1 {dis}.",
+   "soglia": "Puoi fare entrambe le cose."
+  },
+  "pact_of_the_joined_hunt": {
+   "testo": "Lo Spirito bersaglio Raduna 1 {dah} in una delle sue terre.\n1 Danno in quella terra per ogni {dah} presente."
+  },
+  "poisoned_dew": {
+   "testo": "Distruggi 1 {esp}.\nSe la terra bersaglio è Giungla o Palude, distruggi tutti gli {esp}."
+  },
+  "portents_of_disaster": {
+   "testo": "2 {pau}.\nLa prossima volta che un Invasore viene distrutto nella terra bersaglio in questo turno: 1 {pau}."
+  },
+  "promises_of_protection": {
+   "testo": "Raduna fino a 2 {dah}.\nI {dah} hanno +2 Salute finché sono nella terra bersaglio."
+  },
+  "prowling_panthers": {
+   "testo": "1 {pau}. Aggiungi 1 {bes}.\noppure\nSe nella terra bersaglio ci sono {bes}, distruggi 1 {esp}/{vil}."
+  },
+  "razor_sharp_undergrowth": {
+   "testo": "Distruggi 1 {esp} e 1 {dah}.\nAggiungi 1 {sel}.\nDifesa 2."
+  },
+  "renewing_rain": {
+   "testo": "Se la terra bersaglio è Giungla o Deserto, rimuovi 1 {fla}.",
+   "soglia": "Aggiungi 1 {sel}."
+  },
+  "rites_of_the_land_s_rejection": {
+   "testo": "Gli Invasori non Costruiscono nella terra bersaglio in questo turno. 1 {pau} per ogni {vil}/{cit} oppure per ogni {dah}, il numero minore.\noppure\nSpingi fino a 3 {dah}."
+  },
+  "scour_the_land": {
+   "testo": "Distruggi 3 {vil} e tutti gli {esp}.\nAggiungi 1 {fla}.",
+   "soglia": "Questo Potere può essere Veloce."
+  },
+  "sky_stretches_to_shore": {
+   "testo": "In questo turno lo Spirito bersaglio può usare 1 Potere Lento come se fosse Veloce, o viceversa.\nLo Spirito bersaglio ha +3 Gittata per raggiungere le terre Costiere."
+  },
+  "spur_on_with_words_of_fire": {
+   "testo": "Se bersagli uno Spirito diverso da te, guadagna 1 Energia.\nLo Spirito bersaglio può giocare subito un'altra carta Potere pagandone il costo. Se è Lenta, si risolve più tardi."
+  },
+  "swarming_wasps": {
+   "testo": "Aggiungi 1 {bes}.\noppure\nSe nella terra bersaglio ci sono {bes}, Spingi fino a 2 {esp}."
+  },
+  "teeming_rivers": {
+   "testo": "Se nella terra bersaglio non c'è {fla}, aggiungi 1 {bes}.\nSe nella terra bersaglio c'è esattamente 1 {fla}, rimuovilo."
+  },
+  "tormenting_rotflies": {
+   "testo": "Aggiungi 1 {mal}.\noppure\nSe nella terra bersaglio ci sono Invasori: 2 {pau}. Se c'è {mal}, +1 {pau}. Se c'è {fla}, +1 {pau}."
+  },
+  "twilight_fog_brings_madness": {
+   "testo": "Aggiungi 1 {dis}.\nSpingi 1 {dah}.\nOgni {dah} rimasto subisce 1 Danno."
+  },
+  "bloodwrack_plague": {
+   "testo": "Aggiungi 2 {mal}.\nPer ogni {mal} nella terra bersaglio, Difesa 1 nella terra bersaglio e in tutte le terre adiacenti.",
+   "soglia": "Per ogni {mal} nella terra bersaglio, 1 {pau} e 1 Danno nella terra bersaglio o in una adiacente."
+  },
+  "cast_down_into_the_briny_deep": {
+   "testo": "6 {pau}.\nDistruggi tutti gli Invasori.",
+   "soglia": "Distruggi la plancia che contiene la terra bersaglio e tutto ciò che c'è sopra. Il {fla} distrutto esce dal gioco invece di tornare sulla carta Flagello."
+  },
+  "death_falls_gently_from_open_blossoms": {
+   "testo": "4 Danni.\nSe restano Invasori, aggiungi 1 {mal}.",
+   "soglia": "3 {pau}. Aggiungi 1 {mal} in 2 terre adiacenti con Invasori."
+  },
+  "fire_and_flood": {
+   "testo": "4 Danni in ognuna delle due terre bersaglio. La Gittata va misurata dallo stesso Luogo Sacro.",
+   "soglia": "+4 Danni in una delle due terre.\nSe hai 3{acqua}: +4 Danni in una delle due terre."
+  },
+  "flow_like_water_reach_like_air": {
+   "testo": "Lo Spirito bersaglio ha +2 Gittata con tutti i Poteri.\nLo Spirito bersaglio può Spingere 1 sua {pre} in una terra adiacente, portando con sé fino a 2 {esp}, 2 {vil} e 2 {dah}.",
+   "soglia": "La {pre} spostata può portare con sé anche fino a 2 {cit} e fino a 2 {fla}."
+  },
+  "grant_hatred_a_ravenous_form": {
+   "testo": "Per ogni {dis}/{fla} nella terra bersaglio: 1 {pau} e 2 Danni.\nSe questo distrugge tutti gli Invasori della terra bersaglio, aggiungi 1 {bes}.",
+   "soglia": "Aggiungi 1 {dis} in fino a 3 terre adiacenti."
+  },
+  "insatiable_hunger_of_the_swarm": {
+   "testo": "Aggiungi 1 {fla}. Aggiungi 2 {bes}.\nRaduna fino a 2 {bes}.\nOgni {bes}: 1 {pau}, 2 Danni agli Invasori e 2 Danni ai {dah}.\nDistruggi 1 {bes}.",
+   "soglia": "Ripeti questo Potere su una terra adiacente."
+  },
+  "instruments_of_their_own_ruin": {
+   "testo": "Aggiungi 1 {dis}.\nOgni Invasore con {dis} infligge Danni agli altri Invasori della terra bersaglio.",
+   "soglia": "Invece, se gli Invasori Devastano nella terra bersaglio, infliggono i Danni agli Invasori delle terre adiacenti invece che alla terra e ai {dah}. I {dah} della terra bersaglio non contrattaccano."
+  },
+  "manifest_incarnation": {
+   "testo": "6 {pau}. +1 {pau} per ogni {vil}/{cit} e per ogni tua {pre} nella terra bersaglio.\nRimuovi 1 {cit}, 1 {vil} e 1 {esp}.\nPoi gli Invasori della terra bersaglio Devastano.",
+   "soglia": "+3 {pau}. Nella loro Devastazione gli Invasori infliggono 6 Danni in meno."
+  },
+  "pent_up_calamity": {
+   "testo": "Aggiungi 1 {mal} e 1 {dis}.\noppure\nRimuovi quanti vuoi tra {bes}, {mal}, {dis} e {sel}. Per ogni segnalino rimosso, 1 {pau} e 3 Danni.",
+   "soglia": "Se hai rimosso segnalini, rimettine fino a 2. Altrimenti aggiungi 2 {dis}."
+  },
+  "pyroclastic_flow": {
+   "testo": "2 Danni.\nDistruggi tutti gli {esp}.\nSe la terra bersaglio è Giungla o Palude, aggiungi 1 {fla}.",
+   "soglia": "+4 Danni. Aggiungi 1 {sel}."
+  },
+  "savage_transformation": {
+   "testo": "2 {pau}.\nSostituisci 1 {esp} con 1 {bes}.",
+   "soglia": "Sostituisci un altro {esp} con 1 {bes}, nella terra bersaglio o in una adiacente."
+  },
+  "sea_monsters": {
+   "testo": "Aggiungi 1 {bes}.\nSe ci sono Invasori: 2 {pau} per ogni {bes} (massimo 8 {pau}).\n3 Danni per ogni {bes}. 1 Danno per ogni {fla}.",
+   "soglia": "Ripeti questo Potere."
+  },
+  "smothering_infestation": {
+   "testo": "Aggiungi 1 {mal}.\nSe la terra bersaglio è Giungla o Palude: 2 {pau} e 3 Danni.",
+   "soglia": "1 Danno a ogni Invasore."
+  },
+  "strangling_firevine": {
+   "testo": "Distruggi tutti gli {esp}.\nAggiungi 1 {sel}. Aggiungi 1 {sel} nel Deserto di origine.\n1 Danno per ogni {sel} nella terra bersaglio e nelle adiacenti.",
+   "soglia": "+1 Danno per ogni {sel} nella terra bersaglio e nelle adiacenti."
+  },
+  "sweep_into_the_sea": {
+   "testo": "Spingi tutti gli {esp} e i {vil} di una terra verso l'Oceano più vicino.\noppure\nSe la terra bersaglio è Costiera, distruggi tutti gli {esp} e i {vil}.",
+   "soglia": "Ripeti su una terra adiacente."
+  },
+  "tigers_hunting": {
+   "testo": "2 {pau}. Aggiungi 1 {bes}.\nRaduna fino a 1 {bes}.\n1 Danno per ogni {bes}.\nSpingi fino a 2 {bes}.",
+   "soglia": "1 Danno in una terra adiacente senza {dah}, e +1 Danno per ogni {bes} lì."
+  },
+  "twisted_flowers_murmur_ultimatums": {
+   "testo": "4 {pau}. Aggiungi 1 {dis}.\nSe il Livello di Terrore è 2 o superiore, rimuovi 2 Invasori.",
+   "soglia": "+3 {pau}, prima del controllo del Livello di Terrore. 3 Danni."
+  },
+  "unlock_the_gates_of_deepest_power": {
+   "testo": "Lo Spirito bersaglio guadagna un Potere Maggiore pescandone 2 e tenendone 1, senza dover dimenticare un'altra carta Potere.\nSe hai 2{sole} 2{luna} 2{fuoco} 2{aria} 2{acqua} 2{terra} 2{pianta} 2{animale}: lo Spirito bersaglio può giocare subito il Potere Maggiore tenuto pagando metà del costo (per eccesso) oppure dimenticandolo a fine turno. Ottiene tutte le soglie degli elementi."
+  },
+  "unrelenting_growth": {
+   "testo": "Lo Spirito bersaglio aggiunge 2 {pre} e 1 {sel} in una terra entro Gittata 1 da una sua {pre}.",
+   "soglia": "In quella terra aggiungi 1 {sel} in più e rimuovi 1 {fla}. Lo Spirito bersaglio guadagna una carta Potere."
+  },
+  "volcanic_eruption": {
+   "testo": "6 {pau}. 20 Danni.\nDistruggi tutti i {dah} e le {bes}.\nAggiungi 1 {fla}.",
+   "soglia": "Distruggi tutti gli Invasori. Aggiungi 1 {sel}. In ogni terra adiacente: 10 Danni, distruggi tutti i {dah} e le {bes}; se non c'è {fla}, aggiungi 1 {fla}."
+  },
+  "boon_of_growing_power": {
+   "testo": "Lo Spirito bersaglio guadagna una carta Potere.\nSe bersagli un altro Spirito, guadagna anche 1 Energia."
+  },
+  "regrow_from_roots": {
+   "testo": "Se nella terra bersaglio ci sono 2 {fla} o meno, rimuovi 1 {fla}."
+  },
+  "sacrosanct_wilderness": {
+   "testo": "Spingi 2 {dah}.\n2 Danni per ogni {sel} nella terra bersaglio.\noppure\nAggiungi 1 {sel}."
+  },
+  "towering_wrath": {
+   "testo": "2 {pau}.\nPer ognuno dei tuoi Luoghi Sacri nella terra bersaglio o adiacenti, 2 Danni.\nDistruggi tutti i {dah}."
+  },
+  "prey_on_the_builders": {
+   "testo": "Puoi Radunare 1 {bes}.\nSe nella terra bersaglio ci sono {bes}, gli Invasori non Costruiscono lì in questo turno."
+  },
+  "teeth_gleam_from_darkness": {
+   "testo": "1 {pau}. Aggiungi 1 {bes}.\noppure\nSe nella terra bersaglio ci sono sia {bes} che Invasori: 3 {pau}."
+  },
+  "terrifying_chase": {
+   "testo": "Spingi 2 {esp}/{vil}/{dah}.\nSpingi altri 2 {esp}/{vil}/{dah} per ogni {bes} nella terra bersaglio.\nSe hai Spinto Invasori: 2 {pau}."
+  },
+  "too_near_the_jungle": {
+   "testo": "1 {pau}.\nDistruggi 1 {esp}."
+  },
+  "growth_through_sacrifice": {
+   "testo": "Distruggi 1 tua {pre}.\nLo Spirito bersaglio sceglie se rimuovere 1 {fla} da una delle sue terre oppure aggiungere 1 {pre} in una delle sue terre.",
+   "soglia": "Può fare entrambe le cose, nella stessa terra."
+  },
+  "roiling_bog_and_snagging_thorn": {
+   "testo": "1 {pau}. Isola. Difesa 2.\n1 {dah} non partecipa alla Devastazione: non subisce Danni e non contrattacca."
+  }
+ },
+ "paura": {
+  "dahan_attack": {
+   "livelli": [
+    "Ogni giocatore rimuove 1 {esp} da una terra con {dah}.",
+    "Ogni giocatore sceglie una terra diversa con {dah}: 1 Danno per ogni {dah} lì.",
+    "Ogni giocatore sceglie una terra diversa con {vil}/{cit}: Raduna 1 {dah} in quella terra, poi 2 Danni per ogni {dah} lì."
+   ]
+  },
+  "dahan_threaten": {
+   "livelli": [
+    "Ogni giocatore aggiunge 1 {dis} in una terra con {dah}.",
+    "Ogni giocatore aggiunge 1 {dis} in una terra con {dah}. Per il resto del turno gli Invasori hanno -1 Salute per ogni {dis}, fino a un minimo di 1.",
+    "Ogni giocatore aggiunge 1 {dis} in una terra con {dah}. In ogni terra con {dis}: 1 Danno per ogni {dah}."
+   ]
+  },
+  "demoralized": {
+   "livelli": [
+    "Difesa 1 in tutte le terre.",
+    "Difesa 2 in tutte le terre.",
+    "Difesa 3 in tutte le terre."
+   ]
+  },
+  "depart_the_dangerous_land": {
+   "livelli": [
+    "Ogni giocatore rimuove 1 {esp} da una terra con {bes}, {mal} o almeno 2 {dah}.",
+    "Ogni giocatore rimuove 1 {esp}/{vil} da una terra con {bes}, {mal} o almeno 2 {dah}.",
+    "Ogni giocatore rimuove Invasori per un totale di fino a 4 Salute da una terra con {bes}, {mal} o almeno 2 {dah}."
+   ]
+  },
+  "discord": {
+   "livelli": [
+    "Ogni giocatore aggiunge 1 {dis} in una terra diversa con almeno 2 Invasori.",
+    "Ogni giocatore aggiunge 1 {dis} in una terra diversa con almeno 2 Invasori. Poi ogni Invasore subisce 1 Danno per ogni {dis} che ha.",
+    "Ogni giocatore aggiunge 1 {dis} in una terra diversa con almeno 2 Invasori. Poi ogni Invasore con {dis} infligge Danni agli altri Invasori della sua terra."
+   ]
+  },
+  "explorers_are_reluctant": {
+   "livelli": [
+    "Durante la prossima Esplorazione normale, salta la terra col numero più basso corrispondente alla carta Invasore su ogni plancia.",
+    "Salta la prossima Esplorazione normale. Durante la prossima fase degli Invasori pesca una carta Esplorazione in più.",
+    "Salta la prossima Esplorazione normale, ma rivela comunque una carta (eseguendo le eventuali regole speciali). Le carte scorrono a sinistra come al solito."
+   ]
+  },
+  "flee_the_pestilent_land": {
+   "livelli": [
+    "Ogni giocatore rimuove 1 {esp}/{vil} da una terra con {mal}.",
+    "Ogni giocatore rimuove Invasori per un totale di fino a 3 Salute da una terra con {mal}, oppure 1 {esp} da una terra Interna.",
+    "Ogni giocatore rimuove Invasori per un totale di fino a 5 Salute da una terra con {mal}, oppure 1 {esp}/{vil} da una terra Interna."
+   ]
+  },
+  "immigration_slows": {
+   "livelli": [
+    "Durante la prossima Costruzione normale, salta la terra col numero più basso corrispondente alla carta Invasore su ogni plancia.",
+    "Salta la prossima Costruzione normale. La carta Costruzione resta al suo posto invece di scorrere a sinistra.",
+    "Salta la prossima Costruzione normale. La carta Costruzione scorre a sinistra come al solito."
+   ]
+  },
+  "panic": {
+   "livelli": [
+    "Ogni giocatore aggiunge 1 {dis} in una terra con {bes}/{mal}/{dah}.",
+    "Ogni giocatore aggiunge 1 {dis} in una terra con {bes}/{mal}/{dah}. Per il resto del turno gli Invasori hanno -1 Salute per ogni {dis}, fino a un minimo di 1.",
+    "Ogni giocatore aggiunge 1 {dis} a un Invasore. Per il resto del turno gli Invasori hanno -1 Salute per ogni {dis}, fino a un minimo di 1."
+   ]
+  },
+  "panicked_by_wild_beasts": {
+   "livelli": [
+    "Ogni giocatore aggiunge 1 {dis} in una terra con {bes} o adiacente a {bes}.",
+    "Ogni giocatore aggiunge 1 {dis} in una terra con {bes} o adiacente a {bes}. Gli Invasori saltano Esplorazione e Costruzione normali nelle terre con {bes}.",
+    "Ogni giocatore aggiunge 1 {dis} in una terra con {bes} o adiacente a {bes}. Gli Invasori saltano tutte le Azioni normali nelle terre con {bes}."
+   ]
+  },
+  "plan_for_departure": {
+   "livelli": [
+    "Ogni giocatore può Radunare 1 {vil} in una terra Costiera.",
+    "Ogni giocatore può Radunare 1 {esp}/{vil} in una terra Costiera. Difesa 2 in tutte le terre Costiere.",
+    "Ogni giocatore può Radunare 2 {esp}/{vil} in una terra Costiera. Difesa 4 in tutte le terre Costiere."
+   ]
+  },
+  "quarantine": {
+   "livelli": [
+    "L'Esplorazione non riguarda le terre Costiere.",
+    "L'Esplorazione non riguarda le terre Costiere. Le terre con {mal} non sono fonte di Invasori quando si Esplora.",
+    "L'Esplorazione non riguarda le terre Costiere. Gli Invasori non agiscono nelle terre con {mal}."
+   ]
+  },
+  "too_many_monsters": {
+   "livelli": [
+    "Ogni giocatore rimuove 1 {esp}/{vil} da una terra con {bes}.",
+    "Ogni giocatore rimuove 1 {esp} e 1 {vil} da una terra con {bes}, oppure 1 {esp} da una terra adiacente a {bes}.",
+    "Ogni giocatore rimuove 2 {esp} e 2 {vil} da una terra con {bes}, oppure 1 {esp}/{vil} da una terra adiacente a {bes}."
+   ]
+  },
+  "tread_carefully": {
+   "livelli": [
+    "Ogni giocatore può scegliere una terra con {dah} o adiacente ad almeno 5 {dah}: lì gli Invasori non Devastano in questo turno.",
+    "Ogni giocatore può scegliere una terra con {dah} o adiacente ad almeno 3 {dah}: lì gli Invasori non Devastano in questo turno.",
+    "Ogni giocatore può scegliere una terra con {dah} o adiacente a {dah}: lì gli Invasori non Devastano in questo turno."
+   ]
+  },
+  "unrest": {
+   "livelli": [
+    "Ogni giocatore aggiunge 1 {dis} a un {vil}.",
+    "Ogni giocatore aggiunge 1 {dis} a un {vil}. Per il resto del turno gli Invasori hanno -1 Salute per ogni {dis}, fino a un minimo di 1.",
+    "Ogni giocatore aggiunge 1 {dis} a un Invasore. Per il resto del turno gli Invasori hanno -1 Salute per ogni {dis}, fino a un minimo di 1."
+   ]
+  }
+ }
+}

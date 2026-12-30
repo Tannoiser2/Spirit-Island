@@ -14,7 +14,7 @@ const FASI := {"preparazione": "Preparazione", "crescita": "Crescita", "energia"
 	"carte": "Carte Potere", "veloci": "Poteri Veloci", "invasori": "Fase degli Invasori",
 	"devasta": "Devastazione", "costruisci": "Costruzione", "esplora": "Esplorazione",
 	"lenti": "Poteri Lenti", "tempo": "Il tempo passa", "paura": "Carta Paura", "fine": "Fine della partita",
-	"alta_immigrazione": "Alta immigrazione"}
+	"alta_immigrazione": "Alta immigrazione", "evento": "Evento"}
 const ESITI := {
 	"terrore_1": "Terrore I: sull'isola non resta nessun Invasore.",
 	"terrore_2": "Terrore II: sull'isola non restano Villaggi né Città.",
@@ -29,6 +29,7 @@ const ESITI := {
 	"insurrezione_fallita": "L'insurrezione coordinata dei Dahan non è bastata a cacciare gli Invasori.",
 	"insurrezione": "L'insurrezione coordinata dei Dahan ha cacciato gli Invasori.",
 	"rituali": "Il terzo Rituale del Terrore ha messo in fuga gli Invasori.",
+	"piantagioni": "Non ci sono più Villaggi da piazzare: le piantagioni della Francia hanno vinto.",
 }
 
 

@@ -4,7 +4,7 @@ extends SceneTree
 func _initialize() -> void:
 	Dati.carica()
 	var prove: Array = []
-	for av in ["prussia", "inghilterra", "svezia"]:
+	for av in ["prussia", "inghilterra", "svezia", "francia"]:
 		for lv in [0, 3, 6]:
 			prove.append({"avversario": av, "livello": lv})
 	for sc in ["blitz", "cuore_isola", "rituali", "insurrezione"]:

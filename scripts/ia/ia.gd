@@ -14,6 +14,7 @@ static var DEBUG_CRESCITA := false
 
 
 func _init(f: int = 2) -> void:
+	_carica_pesi()
 	forza = f
 
 
@@ -32,9 +33,9 @@ static func valuta(st: Stato) -> float:
 		for p in st.invasori_in(k):
 			danno += st.danno_di(p["tipo"])
 			salute += st.salute_residua(p)
-		v -= salute * 0.6
+		v -= salute * W_SALUTE
 		# gli edifici crescono e devastano ogni turno: pesano più della loro sola Salute
-		v -= st.conta(k, "villaggio") * 2.4 + st.conta(k, "citta") * 3.8
+		v -= st.conta(k, "villaggio") * W_VILLAGGIO + st.conta(k, "citta") * W_CITTA
 		if in_dev and danno > 0 and not st.salta_azione(k, "devasta"):
 			var minaccia := danno - int(st.difese.get(k, 0))
 			if minaccia >= 2:
@@ -47,22 +48,22 @@ static func valuta(st: Stato) -> float:
 				v -= 2.0 * PESO_MINACCIA
 		if not in_dev and not in_cos and danno >= 2:
 			v -= 0.8
-		v -= st.conta(k, "flagello") * 3.0
-		v += st.conta(k, "dahan") * 1.6
+		v -= st.conta(k, "flagello") * W_FLAGELLO_TERRA
+		v += st.conta(k, "dahan") * W_DAHAN
 		# segnalini di Branch & Claw: fermano Costruzioni ed Esplorazioni, le Bestie cacciano
 		v += st.conta(k, "malattia") * (1.6 if in_cos else 0.8) + st.conta(k, "selvaggio") * 0.9 + st.conta(k, "bestia") * 0.8
 		v += st.conta_discordia(k) * (1.5 if in_dev else 0.6)
 		for p in st.pezzi_in(k, "presenza"):
-			v += 2.5
+			v += W_PRESENZA
 	v += (st.paura + (st.paura_risolte + st.paura_da_risolvere.size()) * st.paura_per_carta) * PESO_PAURA
 	var fl := st.flagello_totale()
-	v += fl * 8.0
+	v += fl * W_FLAGELLO
 	# girare la carta Flagello costa (effetti dell'Isola Flagellata)
 	if st.isola_flagellata:
 		v -= 14.0
 	# con poco Flagello rimasto ogni altro Flagello pesa molto di più
 	if fl <= 3:
-		v -= (4 - fl) * 12.0
+		v -= (4 - fl) * W_POCO_FLAGELLO
 	for sid in st.ordine_spiriti:
 		# l'Energia serve finché si spende: oltre 5 vale poco (niente accumulo inutile)
 		var e := int(st.spiriti[sid]["energia"])
@@ -576,6 +577,49 @@ static var COMBO_CONGIUNTE := 6
 static var COORDINA := true
 static var PESO_MINACCIA := 1.0
 static var PESO_SCOPERTE := 0.0
+# pesi della valutazione dello stato (regolati dall'allenatore, tools/allena.py)
+static var W_SALUTE := 0.6
+static var W_VILLAGGIO := 2.4
+static var W_CITTA := 3.8
+static var W_FLAGELLO_TERRA := 3.0
+static var W_DAHAN := 1.6
+static var W_PRESENZA := 2.5
+static var W_FLAGELLO := 8.0
+static var W_POCO_FLAGELLO := 12.0
+
+
+static var _pesi_caricati := false
+
+
+## Pesi trovati dall'allenatore (dati/ia_pesi.json), se ci sono.
+static func _carica_pesi() -> void:
+	if _pesi_caricati:
+		return
+	_pesi_caricati = true
+	if FileAccess.file_exists("res://dati/ia_pesi.json"):
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://dati/ia_pesi.json"))
+		if d is Dictionary:
+			imposta_pesi(d)
+
+
+## Imposta i pesi da un dizionario {nome: valore} (per l'allenatore).
+static func imposta_pesi(d: Dictionary) -> void:
+	for k in d:
+		match k:
+			"PESO_PRESENZA": PESO_PRESENZA = float(d[k])
+			"PESO_ENERGIA": PESO_ENERGIA = float(d[k])
+			"PESO_GIOCATE": PESO_GIOCATE = float(d[k])
+			"PESO_QUALITA": PESO_QUALITA = float(d[k])
+			"PESO_PAURA": PESO_PAURA = float(d[k])
+			"PESO_MINACCIA": PESO_MINACCIA = float(d[k])
+			"W_SALUTE": W_SALUTE = float(d[k])
+			"W_VILLAGGIO": W_VILLAGGIO = float(d[k])
+			"W_CITTA": W_CITTA = float(d[k])
+			"W_FLAGELLO_TERRA": W_FLAGELLO_TERRA = float(d[k])
+			"W_DAHAN": W_DAHAN = float(d[k])
+			"W_PRESENZA": W_PRESENZA = float(d[k])
+			"W_FLAGELLO": W_FLAGELLO = float(d[k])
+			"W_POCO_FLAGELLO": W_POCO_FLAGELLO = float(d[k])
 var _in_crescita := false
 
 
