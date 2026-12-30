@@ -333,7 +333,7 @@ func _mostra_menu() -> void:
 	re.add_child(sel_bc)
 	sel_ff = CheckButton.new()
 	sel_ff.text = "Feather & Flame"
-	sel_ff.tooltip_text = "Cuore dell'Incendio e 5 carte Paura nuove"
+	sel_ff.tooltip_text = "Cuore dell'Incendio, la Scozia e 5 carte Paura nuove"
 	sel_ff.add_theme_font_size_override("font_size", 17)
 	sel_ff.add_theme_color_override("font_color", COL_TESTO)
 	sel_ff.toggled.connect(func(_on): _espansioni_cambiate())
@@ -767,13 +767,13 @@ const TESTI_FLAGELLO := {
 	"a_pall_upon_the_land": "Subito, su ogni plancia: distruggi 1 Presenza e rimuovi 1 Città.",
 }
 const NOMI_AVVERSARI := {"": "Nessuno", "prussia": "Brandeburgo-Prussia", "inghilterra": "Inghilterra", "svezia": "Svezia",
-	"francia": "Francia"}
+	"francia": "Francia", "scozia": "Scozia"}
 const NOMI_SCENARI := {"": "Nessuno", "blitz": "Blitz", "cuore_isola": "Proteggere il cuore dell'isola",
 	"rituali": "Rituali del Terrore", "insurrezione": "Insurrezione dei Dahan", "coste": "Custodire le Coste",
 	"fiamma": "Rituali della Fiamma Distruttrice", "dimenticati": "Poteri Dimenticati", "seconda_ondata": "Seconda Ondata"}
 ## Difficoltà dei livelli degli Avversari (0 = solo l'Escalation).
 const DIFF_AVV := {"prussia": [1, 2, 4, 6, 7, 9, 10], "inghilterra": [1, 3, 4, 6, 7, 9, 11], "svezia": [1, 2, 3, 5, 6, 7, 8],
-	"francia": [2, 3, 5, 7, 8, 9, 10]}
+	"francia": [2, 3, 5, 7, 8, 9, 10], "scozia": [1, 3, 4, 6, 7, 8, 10]}
 const DIFF_SCEN := {"": 0, "blitz": 0, "cuore_isola": 0, "rituali": 3, "insurrezione": 4, "coste": 2, "fiamma": 3, "dimenticati": 1, "seconda_ondata": 0}
 
 

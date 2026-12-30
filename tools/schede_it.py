@@ -68,11 +68,25 @@ AVVERSARI["francia"] = {
     "escalation": "**Domanda di nuove colture:** dopo l'Esplorazione, su ogni plancia scegli una terra del terreno mostrato: se ha {vil}/{cit} aggiungi 1 {fla}, altrimenti aggiungi 1 {vil}.",
     "livelli": [
         ("1", "3", "9 (3/3/3)", "**Esploratori di frontiera:** tranne che nella preparazione, quando gli Invasori Esplorano con successo una terra che non aveva {vil}/{cit}, aggiungi 1 {esp} lì."),
-        ("2", "5", "10 (3/4/3)", "**Lavoro degli schiavi:** dopo che gli Invasori Costruiscono in una terra con 2 o più {esp}, sostituisci tutti gli {esp} tranne 1 con altrettanti {vil}. (L'Evento «Rivolta degli schiavi» non è ancora nel gioco.)"),
+        ("2", "5", "10 (3/4/3)", "**Lavoro degli schiavi:** dopo che gli Invasori Costruiscono in una terra con 2 o più {esp}, sostituisci tutti gli {esp} tranne 1 con altrettanti {vil}. L'Evento «Rivolta degli schiavi» entra nel mazzo degli Eventi come terzo o quarto."),
         ("3", "7", "11 (4/4/3)", "**Piantagioni precoci:** nella preparazione, su ogni plancia aggiungi 1 {vil} nella terra col numero più alto senza {vil} e 1 {vil} nella terra 1."),
         ("4", "8", "12 (4/4/4)", "**Commercio triangolare:** ogni volta che gli Invasori Costruiscono una {cit} Costiera, aggiungi 1 {vil} nella terra adiacente con meno {vil}."),
         ("5", "9", "13 (4/5/4)", "**Ecosistema lento a guarire:** il {fla} tolto dalla plancia va sulla scheda della Francia invece che sulla carta Flagello. Appena ce ne sono 3 per giocatore, tornano tutti sulla carta Flagello."),
         ("6", "10", "14 (4/5/5)", "**Esploratori tenaci:** dopo l'Esplorazione normale, su ogni plancia aggiungi 1 {esp} in una terra che non ne ha. Le carte Paura non tolgono mai {esp}: al loro posto li Spingono."),
+    ],
+}
+
+AVVERSARI["scozia"] = {
+    "titolo": "Il Regno di Scozia", "orig": "scotland", "base": "1", "bandiera": (0.761, 0.043, 0.95, 0.22),
+    "perdita": "**Porto commerciale:** se le terre Costiere con {cit} sono più del doppio delle plance, gli Invasori vincono.",
+    "escalation": "**I porti si allargano:** (prima di Esplorare) sulla plancia con più {vil}/{cit} Costieri aggiungi 1 {vil} nelle N terre Costiere con meno {vil} (N = numero di giocatori).",
+    "livelli": [
+        ("1", "3", "10 (3/4/3)", "**Porto commerciale:** durante la partita, nelle terre Costiere le carte Esplorazione aggiungono 1 {vil} invece di 1 {esp}. La carta «Terre Costiere» lo fa al massimo in 2 terre per plancia."),
+        ("2", "4", "11 (4/4/3)", "**Cogliere l'occasione:** nella preparazione aggiungi 1 {cit} nella terra 2. La carta «Terre Costiere» è la terza della fase II (mazzo 11-22-1-C2-33333)."),
+        ("3", "6", "13 (4/5/4)", "**Mappare la costa:** nelle terre Costiere le carte Costruzione riguardano anche le terre senza Invasori, purché adiacenti a una {cit}."),
+        ("4", "7", "14 (5/5/4)", "**Ambizioni di una piccola nazione:** nella preparazione l'ultima carta della fase I diventa l'ultima della fase III (mazzo 11-22-3-C2-3333)."),
+        ("5", "8", "15 (5/6/4)", "**Scarichi e acque di sentina:** quando una Devastazione aggiunge {fla} in una terra Costiera, aggiungi 1 {fla} nell'Oceano della plancia (senza cascata)."),
+        ("6", "10", "16 (6/6/4)", "**L'esportazione spinge la crescita:** dopo la Devastazione aggiungi 1 {vil} in ogni terra Interna della carta Devastazione che sia entro 1 da {vil}/{cit}."),
     ],
 }
 

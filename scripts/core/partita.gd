@@ -31,6 +31,7 @@ const PAURA_AVV := {
 	"inghilterra": [[3, 3, 3], [3, 4, 3], [4, 4, 3], [4, 5, 4], [4, 5, 5], [4, 5, 5], [4, 5, 4]],
 	"svezia": [[3, 3, 3], [3, 3, 3], [3, 4, 3], [3, 4, 3], [3, 4, 4], [4, 4, 4], [4, 4, 5]],
 	"francia": [[3, 3, 3], [3, 3, 3], [3, 4, 3], [4, 4, 3], [4, 4, 4], [4, 5, 4], [4, 5, 5]],
+	"scozia": [[3, 3, 3], [3, 4, 3], [4, 4, 3], [4, 5, 4], [5, 5, 4], [5, 6, 4], [6, 6, 4]],
 }
 ## Mazzo Invasori della Prussia per livello (fasi in ordine, «-» separa solo per leggibilità).
 const MAZZO_PRUSSIA := ["111-2222-33333", "111-2222-33333", "111-3-2222-3333", "11-3-2222-3333",
@@ -199,8 +200,15 @@ func _mazzo_invasori() -> Array:
 	var schema := "111-2222-33333"
 	if avversario == "prussia":
 		schema = MAZZO_PRUSSIA[mini(livello_avv, MAZZO_PRUSSIA.size() - 1)]
+	if avversario == "scozia" and livello_avv >= 2:
+		# Scozia: la carta «Terre Costiere» è la terza della fase II (C); dal livello 4 l'ultima della fase I diventa una III
+		schema = "11-22-1-C2-33333" if livello_avv < 4 else "11-22-3-C2-3333"
+		per_fase[2].erase("c")
 	var r: Array = []
 	for ch in schema.replace("-", ""):
+		if ch == "C":
+			r.append("c")
+			continue
 		var f := int(ch)
 		if not per_fase[f].is_empty():
 			r.append(per_fase[f].pop_front())
@@ -272,6 +280,8 @@ func _preparazione_avversario() -> void:
 			var t8 := _terra_numero(lettera, 8)
 			m.aggiungi("villaggio", t8)
 			m.aggiungi("flagello", t8)
+		if st.avv("scozia", 2):
+			m.aggiungi("citta", _terra_numero(lettera, 2))
 		if st.avv("francia", 3):
 			# piantagioni precoci: 1 Villaggio nella terra col numero più alto senza Villaggi, 1 nella terra 1
 			for n in range(8, 0, -1):
@@ -994,6 +1004,12 @@ func _fase_invasori() -> void:
 				st.mod_turno["devasta_meno3"] = true
 			m.devasta(terreni_carta(st.slot_devasta))
 			st.mod_turno.erase("devasta_meno3")
+			if st.avv("scozia", 6) and st.sconfitta == "":
+				# l'esportazione spinge la crescita: 1 Villaggio nelle terre Interne devastate vicine a Villaggi/Città
+				for k in st.terre_di_gioco():
+					if not st.terre[k]["costiera"] and _corrisponde_terreno(k, terreni_carta(st.slot_devasta)):
+						if st.entro([k], 1).any(func(a): return st.conta_tipi(a, ["villaggio", "citta"]) > 0):
+							m.aggiungi("villaggio", k)
 			st.mod_persistenti.erase("citta_extra")
 			st.mod_persistenti.erase("villaggi_extra")
 	if _controlla_fine():
@@ -1025,6 +1041,7 @@ func _fase_invasori() -> void:
 			st.salta_prossima.erase("esplora_minima")
 			_salta_minima(terreni_carta(st.slot_esplora), "esplora")
 		st.mod_turno["esplora_fase"] = _fase_carta_statica(st.slot_esplora)
+		st.mod_turno["esplora_costiera"] = terreni_carta(st.slot_esplora) == ["costiera"]
 		esplorate = m.esplora(terreni_carta(st.slot_esplora))
 		if st.avv("francia", 6):
 			# esploratori tenaci: dopo l'Esplorazione normale, su ogni plancia 1 Esploratore in una terra che non ne ha
@@ -1396,6 +1413,24 @@ func _salta_minima(terreni: Array, azione: String) -> void:
 ## Escalation delle carte di fase II, prima dell'Esplorazione (Prussia: corsa alla terra).
 func _escalation_prima() -> void:
 	var st := s()
+	if st.avversario == "scozia":
+		# i porti si allargano: sulla plancia con più Villaggi/Città Costieri, 1 Villaggio nelle N terre Costiere con meno Villaggi
+		var migliore := ""
+		var mv := -1
+		for lettera in lettere:
+			var n := 0
+			for k in st.terre_di_gioco():
+				if st.terre[k]["isola"] == lettera and st.terre[k]["costiera"]:
+					n += st.conta_tipi(k, ["villaggio", "citta"])
+			if n > mv:
+				mv = n
+				migliore = lettera
+		m.effetto("escalation", "")
+		var coste: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == migliore and st.terre[k]["costiera"])
+		coste.sort_custom(func(a, b): return st.conta(a, "villaggio") < st.conta(b, "villaggio"))
+		for k in coste.slice(0, st.ordine_spiriti.size()):
+			m.aggiungi("villaggio", k)
+		return
 	if st.avversario != "prussia":
 		return
 	m.effetto("escalation", "")
@@ -1709,6 +1744,12 @@ func _controlla_avversario_e_scenario() -> void:
 			if st.conta_tipi(k, ["villaggio", "citta"]) >= 7:
 				st.sconfitta = "capitale"
 				return
+	if st.avversario == "scozia":
+		# porto commerciale: troppe terre Costiere con Città
+		var n := st.terre_di_gioco().filter(func(k): return st.terre[k]["costiera"] and st.conta(k, "citta") > 0).size()
+		if n > 2 * lettere.size():
+			st.sconfitta = "porto"
+			return
 	if st.avversario == "francia":
 		# piantagioni estese: ci sono solo 7 Villaggi per giocatore
 		var villaggi := 0

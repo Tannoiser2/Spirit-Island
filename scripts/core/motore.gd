@@ -453,6 +453,11 @@ func esplora(terreni: Array) -> Array:
 		if stato.mod_turno.get("esplora_villaggio", false) and not plance_villaggio.has(isola):
 			plance_villaggio[isola] = true
 			aggiungi("villaggio", terra, fonti[terra])
+		elif stato.avv("scozia", 1) and stato.fase != "preparazione" and stato.terre[terra]["costiera"] \
+				and (not stato.mod_turno.get("esplora_costiera", false) or int(plance_villaggio.get(isola + "#scozia", 0)) < 2):
+			# Scozia 1, porto commerciale: sulle coste arriva un Villaggio invece di un Esploratore
+			plance_villaggio[isola + "#scozia"] = int(plance_villaggio.get(isola + "#scozia", 0)) + 1
+			aggiungi("villaggio", terra, fonti[terra])
 		else:
 			aggiungi("esploratore", terra, fonti[terra])
 		# Francia 1, esploratori di frontiera: 1 Esploratore in più dove non c'erano Villaggi né Città
@@ -478,7 +483,9 @@ func costruisci(terreni: Array, nome_fase := "costruisci") -> void:
 	fase(nome_fase, {"terreni": terreni})
 	for terreno in terreni:
 		for terra in stato.terre_di_terreno(terreno):
-			if not stato.ha_invasori(terra) and not _deserti_uniti(terra, false):
+			# Scozia 3: sulle coste si costruisce anche senza Invasori, accanto a una Città
+			var mappa: bool = stato.avv("scozia", 3) and stato.terre[terra]["costiera"] and stato.terre[terra]["adiacenti"].any(func(a): return stato.conta(a, "citta") > 0)
+			if not stato.ha_invasori(terra) and not _deserti_uniti(terra, false) and not mappa:
 				# Inghilterra 1: i servi a contratto si guadagnano la terra
 				if not (stato.avv("inghilterra", 1) and _edifici_adiacenti(terra) >= 2):
 					continue
@@ -595,6 +602,11 @@ func devasta_terra(terra: String) -> void:
 		applica(Evento.new(Evento.Tipo.DANNO, {"terra": terra, "quantita": danno, "causa": "devastazione"}))
 		if danno >= 2:
 			aggiungi_flagello(terra)
+			# Scozia 5: scarichi in mare, 1 Flagello anche nell'Oceano della plancia
+			if stato.avv("scozia", 5) and stato.terre[terra]["costiera"] and stato.sconfitta == "":
+				var oceano := "%s0" % stato.terre[terra]["isola"]
+				if stato.terre.has(oceano):
+					aggiungi_flagello(oceano, false, false)
 			# Svezia 5: corsa alle miniere
 			if stato.avv("svezia", 5) and stato.sconfitta == "":
 				for a in stato.terre[terra]["adiacenti"]:

@@ -31,6 +31,7 @@ const ESITI := {
 	"insurrezione": "L'insurrezione coordinata dei Dahan ha cacciato gli Invasori.",
 	"rituali": "Il terzo Rituale del Terrore ha messo in fuga gli Invasori.",
 	"coste": "Ogni terra costiera è custodita da un Disegno di Protezione: gli Invasori non possono più sbarcare.",
+	"porto": "Troppe terre Costiere hanno una Città: il commercio della Scozia ha vinto.",
 	"piantagioni": "Non ci sono più Villaggi da piazzare: le piantagioni della Francia hanno vinto.",
 }
 
