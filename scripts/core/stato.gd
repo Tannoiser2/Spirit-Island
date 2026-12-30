@@ -27,6 +27,7 @@ var isola_flagellata: bool = false      # carta Flagello girata sul lato «Isola
 var carta_flagello: String = ""         # id della carta Flagello (vuoto = spazio della plancia Invasori)
 var flagello_francia := 0               # Francia 5: Flagello tolto in attesa sulla scheda
 var mazzo_eventi: Array = []           # Branch & Claw: carte Evento ancora da pescare
+var paura_usate: Array = []           # carte Paura già risolte (Custodire le Coste le rimescola)
 var mod_turno: Dictionary = {}         # modifiche degli Eventi che valgono fino a fine turno
 var mod_persistenti: Dictionary = {}   # modifiche degli Eventi che valgono fino alla prossima Devastazione
 ## Carte Flagello: Flagello per giocatore sul lato Flagellata e regola

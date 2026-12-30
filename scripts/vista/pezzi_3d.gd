@@ -297,6 +297,7 @@ static func _procedurale(tipo: String, spirito: String = "") -> Node3D:
 		"selvaggio": _selvaggio(n)
 		"malattia": _malattia(n)
 		"terre_aride": _terre_aride(n)
+		"protezione": _protezione(n)
 		_:
 			_parte(n, BoxMesh.new(), _mat("ignoto", Color.MAGENTA), Vector3(0, 0.1, 0), Vector3.ZERO, Vector3.ONE * 0.2)
 	n.rotation.y = randf() * TAU
@@ -441,6 +442,22 @@ static func _selvaggio(n: Node3D) -> void:
 		_parte(n, r, legno, Vector3(cos(a) * 0.06, 0.04, sin(a) * 0.06), Vector3(PI / 2, a, 0.4), Vector3(1, 1, 0.6))
 	var cuore := SphereMesh.new(); cuore.radius = 0.07; cuore.height = 0.1
 	_parte(n, cuore, foglia, Vector3(0, 0.06, 0))
+
+
+# Disegno di Protezione (Custodire le Coste): cerchio di pietre con una spirale azzurra tenue.
+static func _protezione(n: Node3D) -> void:
+	var pietra := _mat("pietra_pr", Color(0.52, 0.5, 0.46), 0.9)
+	var runa := _mat("runa_pr", Color(0.34, 0.55, 0.6), 0.7, 0.0, Color(0.02, 0.06, 0.07))
+	var base := CylinderMesh.new(); base.top_radius = 0.15; base.bottom_radius = 0.16; base.height = 0.025
+	_parte(n, base, pietra, Vector3(0, 0.012, 0))
+	for i in 3:
+		var r := TorusMesh.new(); r.inner_radius = 0.035 + i * 0.035; r.outer_radius = r.inner_radius + 0.012
+		_parte(n, r, runa, Vector3(0, 0.03, 0), Vector3.ZERO, Vector3(1, 0.5, 1))
+	for i in 5:
+		var a := float(i) / 5.0 * TAU
+		var m := CylinderMesh.new(); m.top_radius = 0.012; m.bottom_radius = 0.022; m.height = 0.11
+		m.radial_segments = 5
+		_parte(n, m, pietra, Vector3(cos(a) * 0.15, 0.055, sin(a) * 0.15), Vector3(0.08, a, 0.05))
 
 
 # Malattia: funghi marci viola e giallo-verdi che rilasciano spore.

@@ -203,10 +203,15 @@ func aggiungi_paura(n: int) -> void:
 		totale -= stato.paura_per_carta
 		if not stato.mazzo_paura.is_empty():
 			stato.paura_da_risolvere.append(stato.mazzo_paura.pop_front())
+			# Custodire le Coste: finito il mazzo Paura si rimescola (non si vince per Paura)
+			if stato.mazzo_paura.is_empty() and stato.scenario == "coste":
+				stato.mazzo_paura = stato.paura_usate.duplicate()
+				stato.mazzo_paura.shuffle()
+				stato.paura_usate.clear()
 			stato.carte_paura_guadagnate = stato.paura_da_risolvere.size()
 			if not simula:
 				messaggio("carta_paura_guadagnata")
-		elif stato.scenario != "rituali":
+		elif stato.scenario != "rituali" and stato.scenario != "coste":
 			stato.vittoria = "paura"
 	applica(Evento.new(Evento.Tipo.PAURA, {"quantita": n, "totale": totale}))
 
@@ -354,6 +359,9 @@ func esplora(terreni: Array) -> Array:
 		# Ondata di Ricognizione (Evento): un Esploratore in più in ogni terra Esplorata
 		for i in int(stato.mod_turno.get("esplora_extra", 0)):
 			aggiungi("esploratore", terra, fonti[terra])
+		# Custodire le Coste, ondata della fase III: anche 1 Villaggio
+		if stato.scenario == "coste" and stato.mod_turno.get("esplora_fase", 0) >= 3:
+			aggiungi("villaggio", terra, fonti[terra])
 		# Blitz: una volta per plancia, un Esploratore in più
 		if stato.scenario == "blitz" and not plance_extra.has(isola):
 			plance_extra[isola] = true
@@ -445,6 +453,8 @@ func devasta_terra(terra: String) -> void:
 		danno += stato.conta(terra, "citta") * int(stato.mod_persistenti.get("citta_extra", 0))
 		danno += stato.conta(terra, "villaggio") * int(stato.mod_persistenti.get("villaggi_extra", 0))
 	var difesa := int(stato.difese.get(terra, 0))
+	# Custodire le Coste: ogni Disegno di Protezione dà Difesa 3
+	difesa += 3 * stato.conta(terra, "protezione")
 	# Difesa Astuta (Evento): Difesa 1 per ogni Dahan
 	if stato.mod_turno.get("difesa_dahan", false):
 		difesa += stato.conta(terra, "dahan")
@@ -545,6 +555,9 @@ func aggiungi_flagello(terra: String, a_cascata: bool = true, distrugge_presenza
 		if stato.sconfitta != "":
 			return
 	aggiungi("flagello", terra)
+	# Custodire le Coste: il Flagello cancella i Disegni di Protezione della terra
+	for pz in stato.pezzi_in(terra, "protezione"):
+		distruggi(pz["id"], "flagello")
 	var visti := {}
 	for p in stato.pezzi_in(terra, "presenza"):
 		if distrugge_presenza and not visti.has(p["spirito"]):

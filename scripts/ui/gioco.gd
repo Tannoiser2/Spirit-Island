@@ -746,11 +746,11 @@ const TESTI_FLAGELLO := {
 const NOMI_AVVERSARI := {"": "Nessuno", "prussia": "Brandeburgo-Prussia", "inghilterra": "Inghilterra", "svezia": "Svezia",
 	"francia": "Francia"}
 const NOMI_SCENARI := {"": "Nessuno", "blitz": "Blitz", "cuore_isola": "Proteggere il cuore dell'isola",
-	"rituali": "Rituali del Terrore", "insurrezione": "Insurrezione dei Dahan"}
+	"rituali": "Rituali del Terrore", "insurrezione": "Insurrezione dei Dahan", "coste": "Custodire le Coste"}
 ## Difficoltà dei livelli degli Avversari (0 = solo l'Escalation).
 const DIFF_AVV := {"prussia": [1, 2, 4, 6, 7, 9, 10], "inghilterra": [1, 3, 4, 6, 7, 9, 11], "svezia": [1, 2, 3, 5, 6, 7, 8],
 	"francia": [2, 3, 5, 7, 8, 9, 10]}
-const DIFF_SCEN := {"": 0, "blitz": 0, "cuore_isola": 0, "rituali": 3, "insurrezione": 4}
+const DIFF_SCEN := {"": 0, "blitz": 0, "cuore_isola": 0, "rituali": 3, "insurrezione": 4, "coste": 2}
 
 
 ## Schede in italiano di Avversario e Scenario, grandi a tutto schermo.
@@ -1370,6 +1370,7 @@ func _su_evento(e: Evento) -> void:
 			testo = "%s su %s" % [nome, _nome_bersaglio(d["bersaglio"])]
 		"carta_paura_guadagnata": testo = "Hai guadagnato una carta Paura"
 		"paura_rivelata": testo = "Prossima carta Paura: %s" % _nome_paura(d["carta"])
+		"protezione": testo = "Disegno di Protezione in %s" % _nome_bersaglio(d["terra"])
 		"rituale_celebrato": testo = "Rituale del Terrore in %s (%d / 3)" % [d["terra"], int(d["rituali"])]
 		"recupero_carte": testo = "Carte recuperate in mano"
 		"nessun_bersaglio": testo = "Nessun bersaglio valido"

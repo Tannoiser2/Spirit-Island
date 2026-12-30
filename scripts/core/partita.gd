@@ -89,8 +89,9 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 	paura.shuffle()
 	var soglie: Array = PAURA_AVV.get(avversario, PAURA_AVV[""])[mini(livello_avv, PAURA_AVV.get(avversario, PAURA_AVV[""]).size() - 1)]
 	st.soglie_terrore = soglie.duplicate()
-	if scenario == "rituali":
-		# Rituali del Terrore: tutte le carte Paura nel mazzo, il Terrore sale solo coi Rituali
+	if scenario == "rituali" or scenario == "coste":
+		# Rituali del Terrore: tutte le carte Paura nel mazzo, il Terrore sale solo coi Rituali.
+		# Custodire le Coste: le carte rimaste vanno in fondo al mazzo (che si rimescola se finisce).
 		st.mazzo_paura = paura
 	else:
 		st.mazzo_paura = paura.slice(0, soglie[0] + soglie[1] + soglie[2])
@@ -670,6 +671,10 @@ func _fase_poteri(velocita: String) -> void:
 		await _offri_rituale()
 		if _controlla_fine():
 			return
+	if scenario == "coste" and velocita == "veloce":
+		await _offri_protezioni()
+		if _controlla_fine():
+			return
 	for sid in st.ordine_spiriti:
 		while true:
 			var disp := poteri_usabili(sid, velocita)
@@ -884,6 +889,7 @@ func _fase_invasori() -> void:
 		var livello := st.livello_terrore()
 		m.fase("paura", {"carta": id, "livello": livello})
 		await risolvi_paura(id, livello)
+		st.paura_usate.append(id)
 		st.paura_risolte += 1
 		aggiornata.emit()
 		if _controlla_fine():
@@ -932,6 +938,7 @@ func _fase_invasori() -> void:
 		if st.salta_prossima.get("esplora_minima", false):
 			st.salta_prossima.erase("esplora_minima")
 			_salta_minima(terreni_carta(st.slot_esplora), "esplora")
+		st.mod_turno["esplora_fase"] = _fase_carta_statica(st.slot_esplora)
 		esplorate = m.esplora(terreni_carta(st.slot_esplora))
 		if st.avv("francia", 6):
 			# esploratori tenaci: dopo l'Esplorazione normale, su ogni plancia 1 Esploratore in una terra che non ne ha
@@ -999,6 +1006,84 @@ func terre_rituale() -> Array:
 		if st.ordine_spiriti.all(func(sid): return st.presenza_di(sid, k) > 0):
 			r.append(k)
 	return r
+
+
+# ---------------------------------------------------------------- Custodire le Coste (scenario)
+
+## Costo di un Disegno di Protezione: 2 Energia per Flagello e per Villaggio o Città nella terra.
+func costo_protezione(k: String) -> int:
+	var st := s()
+	return 2 * (st.conta(k, "flagello") + st.conta_tipi(k, ["villaggio", "citta"]))
+
+
+## Carte giocate in questo turno (senza i Poteri degli Spiriti Minori, che non contano).
+func giocate_turno(sid: String) -> int:
+	var sp: Dictionary = s().spiriti[sid]
+	var n := 0
+	for c in sp["giocate"]:
+		if not c in sp.get("aiuti", []):
+			n += 1
+	return n + int(sp.get("protezioni_turno", 0))
+
+
+## Terre dove lo Spirito può tracciare un Disegno di Protezione adesso (Gittata 0, uno per terra).
+func terre_protezione(sid: String) -> Array:
+	var st := s()
+	var sp: Dictionary = st.spiriti[sid]
+	if int(sp.get("protezioni_turno", 0)) > 0 or sp["mano"].is_empty():
+		return []
+	if giocate_turno(sid) >= st.giocate_per_turno(sid):
+		return []
+	var r: Array = []
+	for k in st.terre_con_presenza(sid):
+		if st.conta(k, "protezione") == 0 and costo_protezione(k) <= int(sp["energia"]):
+			r.append(k)
+	return r
+
+
+func _offri_protezioni() -> void:
+	var st := s()
+	for sid in st.ordine_spiriti:
+		var cand := terre_protezione(sid)
+		if cand.is_empty():
+			continue
+		var dove := ""
+		if decisori.has(sid) and decisori[sid].has_method("scegli_protezione"):
+			dove = await decisori[sid].scegli_protezione(self, sid, cand)
+		if dove == "" or not dove in cand:
+			continue
+		var carta := ""
+		if decisori[sid].has_method("scegli_carta_coperta"):
+			carta = await decisori[sid].scegli_carta_coperta(self, sid)
+		traccia_protezione(sid, dove, carta)
+		aggiornata.emit()
+
+
+## Gioca una carta coperta (va negli scarti) e paga per mettere un Disegno di Protezione.
+func traccia_protezione(sid: String, k: String, carta: String = "") -> void:
+	var st := s()
+	var sp: Dictionary = st.spiriti[sid]
+	if carta == "" or not carta in sp["mano"]:
+		carta = sp["mano"][0]
+	sp["mano"].erase(carta)
+	sp["scarti"].append(carta)
+	sp["protezioni_turno"] = 1
+	var costo := costo_protezione(k)
+	if costo > 0:
+		m.energia(sid, -costo)
+	m.effetto("protezione", k, ["aria", "terra"])
+	m.aggiungi("protezione", k, "", sid)
+	m.messaggio("protezione", {"spirito": sid, "terra": k})
+
+
+func _vittoria_coste() -> void:
+	var st := s()
+	if st.livello_terrore() < 2:
+		return
+	for k in st.terre_di_gioco():
+		if st.terre[k]["costiera"] and st.conta(k, "protezione") == 0:
+			return
+	st.vittoria = "coste"
 
 
 func _offri_rituale() -> void:
@@ -1305,6 +1390,7 @@ func _tempo_passa() -> void:
 		sp["ripeti_costo_max"] = -1
 		sp["ripeti_pagando"] = 0
 		sp["presenza_alleata"] = []
+		sp["protezioni_turno"] = 0
 	m.fine_turno()
 
 
@@ -1318,6 +1404,9 @@ func _controlla_fine() -> bool:
 	_controlla_avversario_e_scenario()
 	if st.sconfitta == "" and st.vittoria == "" and scenario == "insurrezione":
 		_vittoria_insurrezione()
+	elif st.sconfitta == "" and st.vittoria == "" and scenario == "coste":
+		# niente vittoria per Paura: servono i Disegni di Protezione su tutte le coste
+		_vittoria_coste()
 	elif st.sconfitta == "" and st.vittoria == "":
 		var lv := st.livello_terrore()
 		var inv := 0

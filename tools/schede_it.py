@@ -119,6 +119,20 @@ SCENARI = {
              ("p", "Tutte le carte Paura vanno nel mazzo, senza divisori. Se finiscono, non se ne guadagnano altre.")],
         ],
     },
+    "coste": {
+        "titolo": "Custodire le Coste", "difficolta": "2",
+        "colonne": [
+            [("h", "Cambi alle regole"),
+             ("p", "Una volta per turno ogni Spirito può giocare una carta Potere coperta come se fosse un Potere Veloce con Gittata 0 dalla sua {pre}, che costa 0 Energia: paghi 2 Energia per ogni {fla} e per ogni {vil}/{cit} della terra e vi aggiungi un **Disegno di Protezione**. La carta conta come una giocata."),
+             ("p", "Ogni Disegno di Protezione dà Difesa 3 nella sua terra. Viene distrutto appena nella terra arriva un {fla}."),
+             ("p", "**Ondata della fase III:** nella fase III l'Esplorazione aggiunge 1 {vil} oltre al solito {esp}.")],
+            [("h", "Cambi alla preparazione"),
+             ("p", "Preparato il mazzo Paura, tutte le altre carte Paura vanno in fondo. Se il mazzo finisce, si rimescola."),
+             ("h", "Vittoria"),
+             ("p", "Non c'è la normale vittoria per Paura. Invece:"),
+             ("p", "**Terrore 2 o più:** in ogni terra costiera c'è un Disegno di Protezione.")],
+        ],
+    },
     "insurrezione": {
         "titolo": "Insurrezione dei Dahan", "difficolta": "4",
         "colonne": [

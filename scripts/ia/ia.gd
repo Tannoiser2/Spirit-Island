@@ -440,6 +440,12 @@ func scegli_presenza(p: Partita, sid: String, origini: Array, terre: Array, orig
 			elif nuova:
 				v += 0.3
 		v += st.conta(k, "dahan") * 0.3
+		# Custodire le Coste: servono Presenze su ogni costa ancora scoperta
+		if st.scenario == "coste" and st.terre[k]["costiera"] and st.conta(k, "protezione") == 0:
+			var mie := false
+			for altro in st.ordine_spiriti:
+				mie = mie or st.presenza_di(altro, k) > 0
+			v += 1.0 if mie else 3.0
 		v += randf() * (2.0 if forza == 1 else 0.2)
 		if v > best:
 			best = v
@@ -514,6 +520,62 @@ func pianifica(p: Partita, sid: String) -> void:
 
 
 func scegli_carte_da_giocare(p: Partita, sid: String) -> Array:
+	var scelte: Array = _scegli_carte_base(p, sid)
+	# Custodire le Coste: tiene libera una giocata per il Disegno di Protezione su una costa scoperta
+	var st := p.s()
+	if st.scenario == "coste" and not scelte.is_empty() and scelte.size() >= st.giocate_per_turno(sid):
+		var costa := _costa_da_proteggere(p, sid, int(st.spiriti[sid]["energia"]))
+		if costa != "" and st.spiriti[sid]["mano"].size() > scelte.size():
+			var peggiore: String = scelte[0]
+			for c in scelte:
+				if valore_statico(st, sid, c) < valore_statico(st, sid, peggiore):
+					peggiore = c
+			scelte.erase(peggiore)
+	return scelte
+
+
+## Terra costiera con la propria Presenza ancora senza Disegno di Protezione, alla portata dell'Energia.
+func _costa_da_proteggere(p: Partita, sid: String, energia: int) -> String:
+	var st := p.s()
+	var best := ""
+	for k in st.terre_con_presenza(sid):
+		if st.terre[k]["costiera"] and st.conta(k, "protezione") == 0 and p.costo_protezione(k) <= energia:
+			if best == "" or p.costo_protezione(k) < p.costo_protezione(best):
+				best = k
+	return best
+
+
+func scegli_protezione(p: Partita, sid: String, terre: Array) -> String:
+	var st := p.s()
+	var best := ""
+	var bv := 0.0
+	for k in terre:
+		var v := 0.0
+		if st.terre[k]["costiera"]:
+			v += 10.0
+		# Difesa 3 dove gli Invasori stanno per devastare
+		var devasta: Array = []
+		for t in Partita.terreni_carta(st.slot_devasta) if st.slot_devasta != "" else []:
+			devasta.append_array(st.terre_di_terreno(t))
+		if k in devasta:
+			v += 2.0 * st.invasori_in(k).size()
+		v -= 0.8 * p.costo_protezione(k)
+		if v > bv:
+			bv = v
+			best = k
+	return best
+
+
+func scegli_carta_coperta(p: Partita, sid: String) -> String:
+	var sp: Dictionary = p.s().spiriti[sid]
+	var peggiore: String = sp["mano"][0]
+	for c in sp["mano"]:
+		if valore_statico(p.s(), sid, c) < valore_statico(p.s(), sid, peggiore):
+			peggiore = c
+	return peggiore
+
+
+func _scegli_carte_base(p: Partita, sid: String) -> Array:
 	var st := p.s()
 	var sp: Dictionary = st.spiriti[sid]
 	if not _in_crescita:

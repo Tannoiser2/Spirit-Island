@@ -4,10 +4,11 @@ extends RefCounted
 
 const NOMI_PEZZI := {"esploratore": "Esploratore", "villaggio": "Villaggio", "citta": "Città",
 	"dahan": "Dahan", "flagello": "Flagello", "presenza": "Presenza",
-	"bestia": "Bestia", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride"}
+	"bestia": "Bestia", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride", "protezione": "Disegno di Protezione"}
 const NOMI_PEZZI_PL := {"esploratore": "Esploratori", "villaggio": "Villaggi", "citta": "Città",
 	"dahan": "Dahan", "flagello": "Flagello", "presenza": "Presenze",
-	"bestia": "Bestie", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride"}
+	"bestia": "Bestie", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride",
+	"protezione": "Disegni di Protezione"}
 const TERRENI := {"montagna": "Montagna", "giungla": "Giungla", "palude": "Palude", "deserto": "Deserto",
 	"costiera": "Costiere", "oceano": "Oceano"}
 const FASI := {"preparazione": "Preparazione", "crescita": "Crescita", "energia": "Energia",
@@ -29,6 +30,7 @@ const ESITI := {
 	"insurrezione_fallita": "L'insurrezione coordinata dei Dahan non è bastata a cacciare gli Invasori.",
 	"insurrezione": "L'insurrezione coordinata dei Dahan ha cacciato gli Invasori.",
 	"rituali": "Il terzo Rituale del Terrore ha messo in fuga gli Invasori.",
+	"coste": "Ogni terra costiera è custodita da un Disegno di Protezione: gli Invasori non possono più sbarcare.",
 	"piantagioni": "Non ci sono più Villaggi da piazzare: le piantagioni della Francia hanno vinto.",
 }
 
