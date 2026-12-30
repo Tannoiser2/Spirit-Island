@@ -2011,6 +2011,608 @@
      "titolo"
     ]
    ]
+  },
+  "keeper_of_the_forbidden_wilds": {
+   "innati": [
+    {
+     "box": [
+      746,
+      650,
+      962,
+      686
+     ],
+     "testo": "2 Danni. Distruggi 1 {dah}."
+    },
+    {
+     "box": [
+      746,
+      716,
+      962,
+      778
+     ],
+     "testo": "+1 Danno per ogni coppia {sole}{pianta} che hai."
+    },
+    {
+     "box": [
+      628,
+      790,
+      962,
+      868
+     ],
+     "testo": "Puoi dividere a piacere i Danni di questo Potere tra la terra bersaglio e una delle tue terre."
+    },
+    {
+     "box": [
+      1058,
+      648,
+      1380,
+      706
+     ],
+     "testo": "Spingi 1 {esp} dalla terra bersaglio ogni 2 {sole} che hai."
+    },
+    {
+     "box": [
+      1058,
+      716,
+      1380,
+      772
+     ],
+     "testo": "Se nella terra bersaglio non ci sono {esp}, aggiungi 1 {sel}."
+    },
+    {
+     "box": [
+      1058,
+      790,
+      1380,
+      824
+     ],
+     "testo": "Questo Potere ha +1 Gittata."
+    },
+    {
+     "box": [
+      1058,
+      858,
+      1380,
+      894
+     ],
+     "testo": "Questo Potere ha +1 Gittata."
+    }
+   ],
+   "regole": {
+    "box": [
+     24,
+     826,
+     537,
+     906
+    ],
+    "testo": [
+     "*TERRENO PROIBITO*",
+     "Ogni volta che crei un Luogo Sacro, Spingi tutti i {dah} da quella terra. Gli Eventi dei Dahan non spostano mai {dah} nei tuoi Luoghi Sacri, ma i Poteri sì."
+    ]
+   },
+   "etichette": [
+    [
+     7,
+     692,
+     484,
+     768,
+     "IL CUSTODE DELLE TERRE SELVAGGE PROIBITE",
+     "nome"
+    ],
+    [
+     25,
+     792,
+     167,
+     819,
+     "REGOLE SPECIALI",
+     "titolo"
+    ],
+    [
+     559,
+     16,
+     749,
+     49,
+     "CRESCITA (SCEGLINE DUE)",
+     "titolo"
+    ],
+    [
+     562,
+     533,
+     714,
+     561,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     563,
+     564,
+     830,
+     585,
+     "PUNIRE CHI OLTREPASSA",
+     "innato"
+    ],
+    [
+     567,
+     334,
+     657,
+     356,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     573,
+     134,
+     675,
+     152,
+     "Recupera le carte",
+     "etichetta"
+    ],
+    [
+     573,
+     481,
+     648,
+     502,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     599,
+     584,
+     645,
+     602,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     679,
+     136,
+     767,
+     156,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     697,
+     335,
+     728,
+     353,
+     "Sole",
+     "etichetta"
+    ],
+    [
+     713,
+     584,
+     762,
+     601,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     796,
+     135,
+     897,
+     169,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     822,
+     584,
+     915,
+     601,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     847,
+     609,
+     884,
+     634,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     999,
+     334,
+     1040,
+     352,
+     "Pianta",
+     "etichetta"
+    ],
+    [
+     1044,
+     135,
+     1133,
+     156,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     1055,
+     481,
+     1190,
+     500,
+     "5 e recuperane una",
+     "etichetta"
+    ],
+    [
+     1142,
+     584,
+     1192,
+     601,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1157,
+     135,
+     1259,
+     171,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1251,
+     584,
+     1344,
+     601,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     559,
+     196,
+     655,
+     223,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     992,
+     563,
+     1170,
+     585,
+     "TERRE SELVAGGE CHE DILAGANO",
+     "innato"
+    ],
+    [
+     906,
+     128,
+     1046,
+     179,
+     "Aggiungi Presenza in terra con Selvaggio o tua Presenza",
+     "etichetta"
+    ],
+    [
+     1238,
+     144,
+     1380,
+     179,
+     "Aggiungi Presenza in terra senza Flagello",
+     "etichetta"
+    ],
+    [
+     1140,
+     96,
+     1185,
+     117,
+     "Costo",
+     "etichetta"
+    ],
+    [
+     1028,
+     584,
+     1074,
+     602,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     961,
+     74,
+     985,
+     92,
+     "o",
+     "sotto"
+    ]
+   ]
+  },
+  "sharp_fangs_behind_the_leaves": {
+   "innati": [
+    {
+     "box": [
+      624,
+      652,
+      962,
+      688
+     ],
+     "testo": "Puoi Radunare 1 {bes}."
+    },
+    {
+     "box": [
+      686,
+      708,
+      962,
+      746
+     ],
+     "testo": "1 Danno per ogni {bes}."
+    },
+    {
+     "box": [
+      624,
+      764,
+      962,
+      802
+     ],
+     "testo": "Puoi Spingere fino a 2 {bes}."
+    },
+    {
+     "box": [
+      1176,
+      652,
+      1380,
+      712
+     ],
+     "testo": "1 {pau} e 2 Danni. Rimuovi 1 {bes}."
+    },
+    {
+     "box": [
+      1176,
+      730,
+      1380,
+      770
+     ],
+     "testo": "+1 {pau} e +1 Danno."
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     726,
+     537,
+     904
+    ],
+    "testo": [
+     "*ALLEATO DELLE BESTIE*",
+     "La tua {pre} può muoversi con le {bes}. [Quando una {bes} si sposta da una tua terra a un'altra, sposti 1 {pre} con lei.]",
+     "*RICHIAMO DEI PREDATORI*",
+     "In ogni fase degli Spiriti puoi sostituire 1 tua {pre} con 1 {bes}. La {pre} sostituita esce dal gioco. [Gli effetti che riportano {pre} distrutte non possono farla tornare.]"
+    ]
+   },
+   "etichette": [
+    [
+     22,
+     687,
+     164,
+     715,
+     "REGOLE SPECIALI",
+     "titolo"
+    ],
+    [
+     21,
+     609,
+     498,
+     652,
+     "ZANNE AFFILATE DIETRO LE FOGLIE",
+     "nome"
+    ],
+    [
+     556,
+     101,
+     592,
+     118,
+     "Costo",
+     "etichetta"
+    ],
+    [
+     559,
+     16,
+     749,
+     49,
+     "CRESCITA (SCEGLINE DUE)",
+     "titolo"
+    ],
+    [
+     559,
+     196,
+     655,
+     223,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     562,
+     533,
+     714,
+     561,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     563,
+     563,
+     701,
+     585,
+     "CACCIA ERRANTE",
+     "innato"
+    ],
+    [
+     567,
+     334,
+     657,
+     356,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     578,
+     136,
+     668,
+     174,
+     "Recupera carte",
+     "etichetta"
+    ],
+    [
+     680,
+     140,
+     782,
+     174,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     876,
+     481,
+     967,
+     500,
+     "Recuperane una",
+     "etichetta"
+    ],
+    [
+     992,
+     563,
+     1156,
+     585,
+     "ASSALTO FRENETICO",
+     "innato"
+    ],
+    [
+     1060,
+     481,
+     1194,
+     500,
+     "5 e recuperane una",
+     "etichetta"
+    ],
+    [
+     1256,
+     140,
+     1344,
+     160,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     680,
+     333,
+     740,
+     355,
+     "Animale",
+     "etichetta"
+    ],
+    [
+     986,
+     333,
+     1052,
+     355,
+     "Animale",
+     "etichetta"
+    ],
+    [
+     788,
+     333,
+     838,
+     355,
+     "Pianta",
+     "etichetta"
+    ],
+    [
+     573,
+     481,
+     648,
+     502,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     599,
+     584,
+     645,
+     602,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     713,
+     584,
+     762,
+     601,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     822,
+     584,
+     915,
+     601,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1028,
+     584,
+     1074,
+     602,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1142,
+     584,
+     1192,
+     601,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1251,
+     584,
+     1344,
+     601,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1008,
+     140,
+     1098,
+     175,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1100,
+     140,
+     1190,
+     160,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     823,
+     130,
+     960,
+     179,
+     "Aggiungi una Presenza in Giungla o in una terra con Bestie",
+     "etichetta"
+    ],
+    [
+     883,
+     74,
+     905,
+     92,
+     "o",
+     "sotto"
+    ],
+    [
+     576,
+     134,
+     690,
+     160,
+     " ",
+     "etichetta"
+    ]
+   ]
   }
  }
 }

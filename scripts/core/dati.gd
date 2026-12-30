@@ -67,6 +67,10 @@ static func carica() -> void:
 			var sp: Dictionary = bc["spiriti"][sid]
 			sp["id"] = sid
 			sp["espansione"] = "bc"
+			var pl_bc := "res://assets/spiriti_it/%s/plancia.webp" % sid
+			if ResourceLoader.exists(pl_bc):
+				sp["plancia_en"] = sp["plancia"]
+				sp["plancia"] = pl_bc
 			spiriti[sid] = sp
 		regole_speciali.merge(bc.get("regole_speciali", {}))
 	invasori = m["invasori"]

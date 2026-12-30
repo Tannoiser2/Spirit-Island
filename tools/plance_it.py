@@ -30,6 +30,10 @@ TESTO_BI = os.path.join(C.FONT, "Philosopher-BoldItalic.ttf")
 # frase inglese (prima riga) -> (italiano, stile, righe da cancellare sotto)
 DIZ = {
     "growth (pick one)": ("CRESCITA (SCEGLINE UNA)", "titolo", 0),
+    "growth (pick two)": ("CRESCITA (SCEGLINE DUE)", "titolo", 0),
+    "cost": ("Costo", "etichetta", 0),
+    "animal": ("Animale", "etichetta", 0),
+    "5 and reclaim one": ("5 e recuperane una", "etichetta", 0),
     "growth": ("CRESCITA", "titolo", 0),
     "always...": ("SEMPRE...", "sotto", 0),
     "plus pick one:": ("E INOLTRE SCEGLINE UNA:", "sotto", 0),
@@ -341,6 +345,7 @@ def main():
     tutto = json.load(open(percorso))
     cfg = tutto["plance"]
     spiriti = json.load(open(os.path.join(RADICE, "dati", "spiriti_base.json")))["spiriti"]
+    spiriti.update(json.load(open(os.path.join(RADICE, "dati", "bc.json")))["spiriti"])
     C.prepara_icone()
     scelte = set(a for a in sys.argv[1:] if not a.startswith("-"))
     for sid, c in cfg.items():
