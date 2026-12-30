@@ -1,0 +1,54 @@
+{
+ "carte": {
+  "asphyxiating_smoke": {
+   "testo": "1 {pau}.\nDistruggi 1 {vil}.\nSpingi 1 {dah}."
+  },
+  "flame_s_fury": {
+   "testo": "Lo Spirito bersaglio guadagna 1 Energia. In questo turno fa +1 Danno con ogni Potere che infligge Danni.\n(Chi fa Danni in più terre o a ogni Invasore ha solo 1 Danno in più in tutto; le distruzioni non hanno bonus.)"
+  },
+  "flash_fires": {
+   "testo": "1 {pau}.\n1 Danno.",
+   "soglia": "Questo Potere è Veloce."
+  },
+  "threatening_flames": {
+   "testo": "2 {pau}.\nSpingi 1 {esp}/{vil} per ogni Livello di Terrore dalla terra bersaglio verso terre adiacenti senza la tua {pre}.\nSe non ci sono terre così, +2 {pau}."
+  }
+ },
+ "paura": {
+  "angry_mobs": {
+   "livelli": [
+    "Ogni giocatore può Sostituire 1 {vil} con 2 {esp}. 1 {pau} per ogni giocatore che lo fa.",
+    "In ogni terra con almeno 2 {esp}, distruggi 1 {esp}/{vil} ogni 2 {esp}.",
+    "In ogni terra con almeno 2 {esp}, distruggi 1 Invasore ogni 2 {esp}."
+   ]
+  },
+  "communities_in_disarray": {
+   "livelli": [
+    "Le {cit} fanno 1 Danno in meno nella Devastazione. Gli Invasori non guariscono dai Danni a fine turno.",
+    "{vil} e {cit} fanno 1 Danno in meno nella Devastazione. Gli Invasori non guariscono dai Danni a fine turno.",
+    "{vil} e {cit} fanno 2 Danni in meno nella Devastazione. Gli Invasori non guariscono dai Danni a fine turno."
+   ]
+  },
+  "depopulation": {
+   "livelli": [
+    "Su ogni plancia: Sostituisci 1 {vil} con 1 {esp}.",
+    "Su ogni plancia: rimuovi 1 {vil}.",
+    "Su ogni plancia: rimuovi 1 {vil}, oppure Sostituisci 1 {cit} con 1 {vil}."
+   ]
+  },
+  "mimic_the_dahan": {
+   "livelli": [
+    "Ogni giocatore rimuove 1 {esp}/{vil} da una terra con almeno 2 {dah}.",
+    "Ogni giocatore Sostituisce 1 {esp}/{vil} con 1 {dah} in una terra con almeno 2 {dah}.",
+    "Ogni giocatore Sostituisce 1 {esp}/{vil} con 1 {dah} in una terra con {dah} o adiacente ad almeno 3 {dah}."
+   ]
+  },
+  "spreading_timidity": {
+   "livelli": [
+    "Ogni giocatore sceglie una terra da Isolare.",
+    "Ogni giocatore sceglie una terra diversa da Isolare. Difesa 2 in quelle terre.",
+    "Ogni giocatore sceglie una terra diversa da Isolare. Difesa 4 in quelle terre."
+   ]
+  }
+ }
+}

@@ -155,6 +155,7 @@ func aggiungi(tipo: String, terra: String, da: String = "", spirito: String = ""
 		aggiungi_flagello(terra)
 	if tipo == "presenza" and spirito != "":
 		_terreno_proibito(spirito, terra)
+		_presenza_ardente(spirito, terra)
 	# Nebbie Confondenti: ogni Invasore aggiunto qui in questo turno viene subito Spinto via
 	if tipo in Stato.INVASORI and "nebbie" in stato.salta.get(terra, []) and stato.fase != "preparazione":
 		var vie: Array = stato.terre[terra]["adiacenti"].filter(func(a): return not stato.e_oceano(a))
@@ -178,6 +179,8 @@ func sposta(id: int, verso: String) -> void:
 		if stato.ha_invasori(verso):
 			effetto("incursione_dahan", verso)
 			danneggia_invasori(verso, 1, "incursione")
+	if tipo == "presenza" and da != verso:
+		_presenza_ardente(String(stato.pezzi[id].get("spirito", "")), verso)
 	# Zanne Affilate: la Presenza si muove con le Bestie
 	if tipo == "bestia":
 		for sid in stato.ordine_spiriti:
@@ -194,6 +197,30 @@ func sposta(id: int, verso: String) -> void:
 					if p["spirito"] == sid:
 						applica(Evento.new(Evento.Tipo.SPOSTA, {"id": p["id"], "da": da, "verso": verso, "tipo": "presenza"}))
 						break
+
+
+## Cuore dell'Incendio, Presenza Ardente: dove arriva la sua Presenza, 1 Danno per Fuoco visibile sulle
+## tracce, con 2 o più Fuochi anche 1 Flagello; le Bestie fuggono.
+func _presenza_ardente(sid: String, terra: String) -> void:
+	if not stato._ha_regola(sid, "presenza_ardente") or stato.fase == "preparazione" or stato.e_oceano(terra):
+		return
+	var fuochi := int(stato.elementi_tracce(sid).get("fuoco", 0))
+	var vecchio := pagante
+	var vecchi_el := elementi_contesto
+	nuovo_contesto(sid, ["fuoco"])
+	effetto("fuoco", terra, ["fuoco"])
+	if fuochi > 0 and stato.ha_invasori(terra):
+		danneggia_invasori(terra, fuochi, "presenza_ardente")
+	if fuochi >= 2 and stato.sconfitta == "":
+		aggiungi_flagello(terra)
+	var vie: Array = stato.terre[terra]["adiacenti"].filter(func(a): return not stato.e_oceano(a))
+	if not vie.is_empty():
+		var i := 0
+		for p in stato.pezzi_in(terra, "bestia"):
+			sposta(p["id"], vie[i % vie.size()])
+			i += 1
+	pagante = vecchio
+	elementi_contesto = vecchi_el
 
 
 ## Custode delle Terre Selvagge: quando nasce un suo Luogo Sacro, i Dahan se ne vanno.
@@ -298,6 +325,10 @@ func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: 
 		return 0
 	if not invasori_vulnerabili(terra):
 		return 0
+	# Furia della Fiamma: +1 Danno con ogni Potere dello Spirito bersaglio, una volta per Potere
+	if pagante != "" and stato.spiriti.has(pagante) and int(stato.spiriti[pagante].get("furia", 0)) > 0 and not _contesto_extra.has("furia"):
+		_contesto_extra["furia"] = true
+		quantita += 1
 	# reliquia 1 degli Spiriti: i Poteri col Fuoco fanno 1 Danno in più (una volta per Potere)
 	if stato.scenario == "dimenticati" and pagante != "" and "fuoco" in elementi_contesto and Reliquie.attiva(stato, 1, "spiriti") and not _contesto_extra.has("fuoco_bonus"):
 		_contesto_extra["fuoco_bonus"] = true
@@ -516,7 +547,13 @@ func devasta_terra(terra: String) -> void:
 		if stato.discordia_di(p) > 0:
 			applica(Evento.new(Evento.Tipo.EFFETTO, {"nome": "discordia_usata", "terra": terra, "id": p["id"]}))
 			continue
-		danno += stato.danno_di(p["tipo"])
+		var d_p := stato.danno_di(p["tipo"])
+		# Comunità allo Sbando (Paura): Città e Villaggi fanno meno Danno
+		if p["tipo"] == "citta":
+			d_p = maxi(0, d_p - int(stato.mod_turno.get("meno_danno_citta", 0)))
+		elif p["tipo"] == "villaggio":
+			d_p = maxi(0, d_p - int(stato.mod_turno.get("meno_danno_villaggio", 0)))
+		danno += d_p
 	danno += int(stato.salta.get(terra + "#danno_extra", 0))
 	# Eventi di Branch & Claw: Invasori più aggressivi
 	if danno > 0:
@@ -609,12 +646,14 @@ func _giurato_ai_dahan(terra: String, morti: int) -> void:
 
 func fine_turno() -> void:
 	stato.salute_meno_discordia = false
+	var guariscono: bool = not stato.mod_turno.get("non_guariscono", false)
 	stato.mod_turno.clear()
 	stato.difese.clear()
 	stato.salta.clear()
 	stato.salute_extra_dahan.clear()
 	for p in stato.pezzi.values():
-		p["danno"] = 0
+		if guariscono or not p["tipo"] in Stato.INVASORI:
+			p["danno"] = 0
 	stato.turno += 1
 
 
@@ -638,6 +677,9 @@ func aggiungi_flagello(terra: String, a_cascata: bool = true, distrugge_presenza
 		distruggi(pz["id"], "flagello")
 	var visti := {}
 	for p in stato.pezzi_in(terra, "presenza"):
+		# Cuore dell'Incendio, Natura Distruttiva: il Flagello degli Spiriti non distrugge la sua Presenza
+		if pagante != "" and stato._ha_regola(p["spirito"], "natura_distruttiva"):
+			continue
 		if distrugge_presenza and not visti.has(p["spirito"]):
 			visti[p["spirito"]] = true
 			distruggi(p["id"], "flagello")

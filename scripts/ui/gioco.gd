@@ -203,6 +203,11 @@ const COMPLESSITA := {
 	"a_spread_of_rampant_green": "media", "thunderspeaker": "media",
 	"bringer_of_dreams_and_nightmares": "alta", "ocean_s_hungry_grasp": "alta",
 }
+const COMPLESSITA_ESP := {"keeper_of_the_forbidden_wilds": "media", "sharp_fangs_behind_the_leaves": "media",
+	"heart_of_the_wildfire": "alta"}
+## Spiriti delle espansioni, per espansione.
+const SPIRITI_ESP := {"bc": ["keeper_of_the_forbidden_wilds", "sharp_fangs_behind_the_leaves"],
+	"ff": ["heart_of_the_wildfire"]}
 
 
 func _ritratto(sid: String) -> Texture2D:
@@ -320,11 +325,19 @@ func _mostra_menu() -> void:
 	v.add_child(re)
 	re.add_child(_etichetta("Espansioni", 19, true, COL_ORO))
 	sel_bc = CheckButton.new()
-	sel_bc.text = "Branch & Claw  (Bestie, Malattia, Discordia, Terre Selvagge, 2 Spiriti, carte nuove)"
+	sel_bc.text = "Branch & Claw"
+	sel_bc.tooltip_text = "Bestie, Malattia, Discordia, Terre Selvagge, Eventi, Francia, 2 Spiriti, carte nuove"
 	sel_bc.add_theme_font_size_override("font_size", 17)
 	sel_bc.add_theme_color_override("font_color", COL_TESTO)
 	sel_bc.toggled.connect(func(_on): _espansioni_cambiate())
 	re.add_child(sel_bc)
+	sel_ff = CheckButton.new()
+	sel_ff.text = "Feather & Flame"
+	sel_ff.tooltip_text = "Cuore dell'Incendio e 5 carte Paura nuove"
+	sel_ff.add_theme_font_size_override("font_size", 17)
+	sel_ff.add_theme_color_override("font_color", COL_TESTO)
+	sel_ff.toggled.connect(func(_on): _espansioni_cambiate())
+	re.add_child(sel_ff)
 	# Avversario, livello e Scenario
 	var rs := HBoxContainer.new()
 	rs.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -379,6 +392,7 @@ func _mostra_menu() -> void:
 
 
 var sel_bc: CheckButton
+var sel_ff: CheckButton
 var sel_avv: OptionButton
 var sel_liv: OptionButton
 var sel_scen: OptionButton
@@ -429,14 +443,19 @@ func _apri_schede_menu() -> void:
 
 
 func _espansioni_scelte() -> Array:
-	return ["bc"] if sel_bc and sel_bc.button_pressed else []
+	var r: Array = []
+	if sel_bc and sel_bc.button_pressed:
+		r.append("bc")
+	if sel_ff and sel_ff.button_pressed:
+		r.append("ff")
+	return r
 
 
 ## Spiriti scelgibili: quelli del base più quelli delle espansioni attive.
 func _spiriti_disponibili() -> Array:
 	var r: Array = COMPLESSITA.keys()
-	if "bc" in _espansioni_scelte():
-		r += ["keeper_of_the_forbidden_wilds", "sharp_fangs_behind_the_leaves"]
+	for esp in _espansioni_scelte():
+		r += SPIRITI_ESP.get(esp, [])
 	return r
 
 
@@ -571,7 +590,7 @@ func _apri_galleria(i: int) -> void:
 		n.custom_minimum_size = Vector2(cw - 24, 42)
 		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		cv.add_child(n)
-		var info: String = ("Già scelto da %s" % _posti[chi]["nome"].text) if chi >= 0 else ("Complessità " + COMPLESSITA.get(sid, "media"))
+		var info: String = ("Già scelto da %s" % _posti[chi]["nome"].text) if chi >= 0 else ("Complessità " + COMPLESSITA.get(sid, COMPLESSITA_ESP.get(sid, "media")))
 		var l := _etichetta(info, 14, false, Color(0.82, 0.76, 0.62) if chi < 0 else Color(0.85, 0.5, 0.4))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.custom_minimum_size = Vector2(cw - 24, 0)

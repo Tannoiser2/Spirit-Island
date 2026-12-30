@@ -59,6 +59,7 @@ BERSAGLIO_TESTO = {
 # carte con un bersaglio scritto in modo particolare
 BERSAGLIO_PER_CARTA = {
     "fire_and_flood": ("DUE TERRE", 450, 606),
+    "threatening_flames": ("+ INVASORI", 481, 606),
 }
 
 
@@ -493,6 +494,25 @@ def main():
         rendi_paura(c, it, os.path.join(RADICE, "assets", "carte_it", "bc", c["id"] + ".jpg"))
         print("ok", c["id"])
 
+    # Feather & Flame: stessa procedura, testi in tools/ff
+    ff = json.load(open(os.path.join(RADICE, "dati", "ff.json")))
+    testi_ff = json.load(open(os.path.join(RADICE, "tools", "ff", "testi_it.json")))
+    bande_ff = json.load(open(os.path.join(RADICE, "tools", "ff", "bande_ff.json")))
+    for c in ff["poteri"]:
+        if scelte and c["id"] not in scelte:
+            continue
+        it = dict(testi_ff["carte"][c["id"]])
+        it["titolo"] = ff["italiano"][c["id"]]["titolo"]
+        it["_banda"] = bande_ff.get(c["id"])
+        rendi(c, it, os.path.join(RADICE, "assets", "carte_it", "ff", c["id"] + ".jpg"))
+        print("ok", c["id"])
+    for c in ff["paura"]:
+        if scelte and c["id"] not in scelte:
+            continue
+        it = dict(testi_ff["paura"][c["id"]])
+        it["titolo"] = ff["italiano"][c["id"]]["titolo"]
+        rendi_paura(c, it, os.path.join(RADICE, "assets", "carte_it", "ff", c["id"] + ".jpg"))
+        print("ok", c["id"])
 
 if __name__ == "__main__":
     main()

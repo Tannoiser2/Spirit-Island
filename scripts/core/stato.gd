@@ -366,17 +366,29 @@ func elementi(id: String) -> Dictionary:
 		e[el] = 0
 	e["qualsiasi"] = 0
 	var s: Dictionary = spiriti[id]
-	var tracce := [[Dati.spiriti[id]["energia"], s["rivelate_energia"]], [Dati.spiriti[id]["giocate"], s["rivelate_giocate"]]]
-	for t in tracce:
-		for i in range(0, int(t[1]) + 1):
-			var v = t[0][i]
-			if v is String and e.has(v):
-				e[v] += 1
+	var tr := elementi_tracce(id)
+	for el in tr:
+		e[el] += tr[el]
 	for cid in s["giocate"]:
 		for el in Dati.poteri[cid]["elementi"]:
 			e[el] += 1
 	for el in s.get("elementi_extra", {}).keys():
 		e[el] += int(s["elementi_extra"][el])
+	return e
+
+
+## Elementi visibili sulle tracce Presenza (le caselle scoperte); "fuoco+pianta" vale per entrambi.
+func elementi_tracce(id: String) -> Dictionary:
+	var e := {}
+	var s: Dictionary = spiriti[id]
+	var tracce := [[Dati.spiriti[id]["energia"], s["rivelate_energia"]], [Dati.spiriti[id]["giocate"], s["rivelate_giocate"]]]
+	for t in tracce:
+		for i in range(0, mini(int(t[1]) + 1, t[0].size())):
+			var v = t[0][i]
+			if v is String:
+				for parte in v.split("+"):
+					if parte in ELEMENTI or parte == "qualsiasi":
+						e[parte] = int(e.get(parte, 0)) + 1
 	return e
 
 

@@ -1,0 +1,622 @@
+{
+ "poteri": [
+  {
+   "id": "asphyxiating_smoke",
+   "nome_en": "Asphyxiating Smoke",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "pianta"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "distruggi",
+     "pezzi": [
+      "villaggio"
+     ],
+     "n": 1
+    },
+    {
+     "op": "spingi",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/asphyxiating_smoke.jpg"
+  },
+  {
+   "id": "flame_s_fury",
+   "nome_en": "Flame's Fury",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "pianta"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "energia",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "furia_della_fiamma"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/flame_s_fury.jpg"
+  },
+  {
+   "id": "flash_fires",
+   "nome_en": "Flash-Fires",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "aria"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "danno",
+     "n": 1
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "aria": 2
+     },
+     "veloce": true,
+     "eff": []
+    }
+   ],
+   "immagine": "res://assets/carte/ff/flash_fires.jpg"
+  },
+  {
+   "id": "threatening_flames",
+   "nome_en": "Threatening Flames",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "pianta"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "flagello_e_invasori",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 2
+    },
+    {
+     "op": "speciale",
+     "id": "fiamme_minacciose"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ff/threatening_flames.jpg"
+  }
+ ],
+ "paura": [
+  {
+   "id": "angry_mobs",
+   "nome_en": "Angry Mobs",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_villaggio",
+      "eff": [
+       {
+        "op": "sostituisci",
+        "da": [
+         "villaggio"
+        ],
+        "a": "esploratore",
+        "quanti": 2,
+        "n": 1
+       },
+       {
+        "op": "paura",
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "ogni_terra",
+      "filtro": "esploratori_2",
+      "eff": [
+       {
+        "op": "distruggi",
+        "pezzi": [
+         "villaggio",
+         "esploratore"
+        ],
+        "n": 1,
+        "per_pezzo_diviso": [
+         "esploratore",
+         2
+        ]
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "ogni_terra",
+      "filtro": "esploratori_2",
+      "eff": [
+       {
+        "op": "distruggi",
+        "pezzi": [
+         "citta",
+         "villaggio",
+         "esploratore"
+        ],
+        "n": 1,
+        "per_pezzo_diviso": [
+         "esploratore",
+         2
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/ff/angry_mobs.jpg"
+  },
+  {
+   "id": "communities_in_disarray",
+   "nome_en": "Communities in Disarray",
+   "livelli": [
+    [
+     {
+      "op": "edifici_deboli",
+      "citta": 1,
+      "villaggio": 0
+     }
+    ],
+    [
+     {
+      "op": "edifici_deboli",
+      "citta": 1,
+      "villaggio": 1
+     }
+    ],
+    [
+     {
+      "op": "edifici_deboli",
+      "citta": 2,
+      "villaggio": 2
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/ff/communities_in_disarray.jpg"
+  },
+  {
+   "id": "depopulation",
+   "nome_en": "Depopulation",
+   "livelli": [
+    [
+     {
+      "op": "per_plancia",
+      "filtro": "con_villaggio",
+      "eff": [
+       {
+        "op": "sostituisci",
+        "da": [
+         "villaggio"
+        ],
+        "a": "esploratore",
+        "quanti": 1,
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_plancia",
+      "filtro": "con_villaggio",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "villaggio"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_plancia",
+      "filtro": "con_edifici",
+      "eff": [
+       {
+        "op": "rimuovi_villaggio_o_declassa"
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/ff/depopulation.jpg"
+  },
+  {
+   "id": "mimic_the_dahan",
+   "nome_en": "Mimic the Dahan",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "dahan_2_esp_vil",
+      "eff": [
+       {
+        "op": "rimuovi",
+        "pezzi": [
+         "villaggio",
+         "esploratore"
+        ],
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "dahan_2_esp_vil",
+      "eff": [
+       {
+        "op": "sostituisci",
+        "da": [
+         "villaggio",
+         "esploratore"
+        ],
+        "a": "dahan",
+        "quanti": 1,
+        "n": 1
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "dahan_o_3_vicini_esp_vil",
+      "eff": [
+       {
+        "op": "sostituisci",
+        "da": [
+         "villaggio",
+         "esploratore"
+        ],
+        "a": "dahan",
+        "quanti": 1,
+        "n": 1
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/ff/mimic_the_dahan.jpg"
+  },
+  {
+   "id": "spreading_timidity",
+   "nome_en": "Spreading Timidity",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_invasori",
+      "eff": [
+       {
+        "op": "isola"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_invasori",
+      "eff": [
+       {
+        "op": "isola"
+       },
+       {
+        "op": "difesa",
+        "n": 2
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_invasori",
+      "eff": [
+       {
+        "op": "isola"
+       },
+       {
+        "op": "difesa",
+        "n": 4
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/ff/spreading_timidity.jpg"
+  }
+ ],
+ "spiriti": {
+  "heart_of_the_wildfire": {
+   "nome_en": "Heart of the Wildfire",
+   "nome": "Cuore dell'Incendio",
+   "nome_breve": "Cuore dell'Incendio",
+   "colore": "#e2571e",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "energia",
+      "n": 1
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 3
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 1
+     },
+     {
+      "op": "energia_fuoco_tracce",
+      "n": 2
+     }
+    ]
+   ],
+   "energia": [
+    0,
+    "fuoco",
+    1,
+    2,
+    "fuoco+pianta",
+    3
+   ],
+   "giocate": [
+    1,
+    "fuoco",
+    2,
+    3,
+    "fuoco",
+    4
+   ],
+   "regole_speciali": [
+    "presenza_ardente",
+    "natura_distruttiva"
+   ],
+   "carte_uniche": [
+    "asphyxiating_smoke",
+    "flame_s_fury",
+    "flash_fires",
+    "threatening_flames"
+   ],
+   "preparazione": [
+    {
+     "terreno": "deserto",
+     "scelta": "piu_alta",
+     "presenze": 3,
+     "flagelli": 2
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Firestorm",
+     "nome": "Tempesta di Fuoco",
+     "velocita": "veloce",
+     "gittata": 0,
+     "da": "presenza",
+     "bersaglio": "flagello",
+     "livelli": [
+      {
+       "el": {
+        "pianta": 1
+       },
+       "eff": [
+        {
+         "op": "danno",
+         "n": 1,
+         "per_elemento_diviso": [
+          "fuoco",
+          2
+         ]
+        }
+       ]
+      },
+      {
+       "el": {
+        "pianta": 3
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "danno",
+         "n": 1,
+         "per_elemento": "fuoco"
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 4,
+        "aria": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "tempesta_divisa"
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 7
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "tempesta_totale"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "The Burned Land Regrows",
+     "nome": "La Terra Bruciata Rinasce",
+     "velocita": "lenta",
+     "gittata": 0,
+     "da": "presenza",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "fuoco": 4,
+        "pianta": 1
+       },
+       "eff": [
+        {
+         "op": "se_almeno",
+         "pezzi": [
+          "flagello"
+         ],
+         "n": 2,
+         "eff": [
+          {
+           "op": "rimuovi",
+           "pezzi": [
+            "flagello"
+           ],
+           "n": 1
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 4,
+        "pianta": 2
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "rimuovi",
+         "pezzi": [
+          "flagello"
+         ],
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 5,
+        "pianta": 2,
+        "terra": 2
+       },
+       "eff": [
+        {
+         "op": "rimuovi",
+         "pezzi": [
+          "flagello"
+         ],
+         "n": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/heart_of_the_wildfire/plancia.webp"
+  }
+ },
+ "regole_speciali": {
+  "presenza_ardente": "Dopo la preparazione, quando aggiungi o sposti la tua Presenza in una terra: 1 Danno per ogni Fuoco visibile sulle tue tracce Presenza; se ne vedi 2 o più aggiungi 1 Flagello; Spingi tutte le Bestie e quanti Dahan vuoi.",
+  "natura_distruttiva": "Il Flagello aggiunto dagli effetti degli Spiriti (Poteri, regole speciali, Rituali degli scenari) non distrugge la tua Presenza, nemmeno a cascata."
+ },
+ "italiano": {
+  "asphyxiating_smoke": {
+   "titolo": "Fumo Asfissiante"
+  },
+  "flame_s_fury": {
+   "titolo": "Furia della Fiamma"
+  },
+  "flash_fires": {
+   "titolo": "Fiammate Improvvise"
+  },
+  "threatening_flames": {
+   "titolo": "Fiamme Minacciose"
+  },
+  "angry_mobs": {
+   "titolo": "Folle Inferocite"
+  },
+  "communities_in_disarray": {
+   "titolo": "Comunità allo Sbando"
+  },
+  "depopulation": {
+   "titolo": "Spopolamento"
+  },
+  "mimic_the_dahan": {
+   "titolo": "Imitare i Dahan"
+  },
+  "spreading_timidity": {
+   "titolo": "Timore che Dilaga"
+  }
+ }
+}

@@ -2613,6 +2613,313 @@
      "etichetta"
     ]
    ]
+  },
+  "heart_of_the_wildfire": {
+   "innati": [
+    {
+     "box": [
+      632,
+      652,
+      962,
+      688
+     ],
+     "testo": "1 Danno ogni 2 {fuoco} che hai."
+    },
+    {
+     "box": [
+      632,
+      698,
+      962,
+      732
+     ],
+     "testo": "Invece, 1 Danno per ogni {fuoco} che hai."
+    },
+    {
+     "box": [
+      692,
+      746,
+      984,
+      824
+     ],
+     "testo": "Dividi a piacere i Danni di questo Potere tra la terra bersaglio e quante vuoi delle tue terre con {fla}."
+    },
+    {
+     "box": [
+      632,
+      838,
+      1004,
+      896
+     ],
+     "testo": "In una terra con {fla} dove hai {pre}, Spingi tutti i {dah}. Distruggi tutti gli Invasori e le {bes}. Aggiungi 1 {fla}."
+    },
+    {
+     "box": [
+      1126,
+      656,
+      1382,
+      714
+     ],
+     "testo": "Se nella terra bersaglio ci sono almeno 2 {fla}, rimuovi 1 {fla}."
+    },
+    {
+     "box": [
+      1126,
+      726,
+      1382,
+      760
+     ],
+     "testo": "Invece, rimuovi 1 {fla}."
+    },
+    {
+     "box": [
+      1188,
+      770,
+      1382,
+      808
+     ],
+     "testo": "Rimuovi un altro {fla}."
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     640,
+     537,
+     906
+    ],
+    "testo": [
+     "*PRESENZA ARDENTE*",
+     "Dopo la preparazione, quando aggiungi o sposti una tua {pre}, nella terra dove arriva: 1 Danno per ogni {fuoco} visibile sulle tue tracce Presenza; se ne vedi almeno 2, aggiungi 1 {fla}; Spingi tutte le {bes} e quanti {dah} vuoi. Se aggiungi più {pre} insieme nella stessa terra, questi effetti valgono una volta sola.",
+     "*NATURA DISTRUTTIVA*",
+     "Il {fla} aggiunto dagli effetti degli Spiriti (Poteri, regole speciali, Rituali degli scenari) non distrugge la tua {pre}, nemmeno a cascata."
+    ]
+   },
+   "etichette": [
+    [
+     21,
+     607,
+     164,
+     635,
+     "REGOLE SPECIALI",
+     "titolo"
+    ],
+    [
+     20,
+     522,
+     475,
+     575,
+     "CUORE DELL'INCENDIO",
+     "nome"
+    ],
+    [
+     559,
+     16,
+     745,
+     49,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     559,
+     194,
+     655,
+     222,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     561,
+     533,
+     714,
+     561,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     563,
+     563,
+     665,
+     584,
+     "TEMPESTA DI FUOCO",
+     "innato"
+    ],
+    [
+     567,
+     342,
+     657,
+     364,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     572,
+     490,
+     648,
+     511,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     574,
+     136,
+     662,
+     174,
+     "Recupera carte",
+     "etichetta"
+    ],
+    [
+     599,
+     584,
+     645,
+     601,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     701,
+     490,
+     732,
+     508,
+     "Fuoco",
+     "etichetta"
+    ],
+    [
+     702,
+     344,
+     733,
+     361,
+     "Fuoco",
+     "etichetta"
+    ],
+    [
+     713,
+     584,
+     763,
+     601,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     822,
+     584,
+     916,
+     601,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     993,
+     491,
+     1037,
+     514,
+     "Fuoco",
+     "etichetta"
+    ],
+    [
+     993,
+     564,
+     1242,
+     585,
+     "LA TERRA BRUCIATA RINASCE",
+     "innato"
+    ],
+    [
+     1027,
+     584,
+     1073,
+     602,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1142,
+     584,
+     1192,
+     601,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1250,
+     584,
+     1344,
+     601,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1273,
+     609,
+     1311,
+     634,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     679,
+     140,
+     768,
+     176,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     768,
+     140,
+     856,
+     162,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     878,
+     140,
+     966,
+     176,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     966,
+     140,
+     1080,
+     162,
+     "Aggiungi una Presenza",
+     "etichetta"
+    ],
+    [
+     1100,
+     140,
+     1214,
+     162,
+     "Aggiungi una Presenza",
+     "etichetta"
+    ],
+    [
+     1214,
+     150,
+     1376,
+     186,
+     "Guadagna 2 Energia e +1 per ogni Fuoco visibile",
+     "etichetta"
+    ],
+    [
+     970,
+     342,
+     1076,
+     364,
+     "Fuoco e Pianta",
+     "etichetta"
+    ],
+    [
+     571,
+     142,
+     679,
+     160,
+     " ",
+     "etichetta"
+    ]
+   ]
   }
  }
 }

@@ -10,6 +10,7 @@ static var paura: Array = []
 static var invasori: Array = []
 static var isole: Dictionary = {}
 static var mazzo_invasori: Array = [3, 4, 5]
+const ESPANSIONI := ["bc", "ff"]
 
 
 static func carica() -> void:
@@ -43,30 +44,33 @@ static func carica() -> void:
 		if ResourceLoader.exists(img_p):
 			c["immagine_en"] = c["immagine"]
 			c["immagine"] = img_p
-	# Branch & Claw: carte, Spiriti e regole in più (si usano solo se l'espansione è attiva)
-	if FileAccess.file_exists("res://dati/bc.json"):
-		var bc: Dictionary = _json("res://dati/bc.json")
+	# Espansioni (Branch & Claw, Feather & Flame): carte, Spiriti e regole in più (si usano solo se attive)
+	for esp in ESPANSIONI:
+		var file := "res://dati/%s.json" % esp
+		if not FileAccess.file_exists(file):
+			continue
+		var bc: Dictionary = _json(file)
 		var it_bc: Dictionary = bc.get("italiano", {})
-		for c in bc["poteri"]:
-			c["espansione"] = "bc"
+		for c in bc.get("poteri", []):
+			c["espansione"] = esp
 			c["nome"] = it_bc.get(c["id"], {}).get("titolo", c["nome_en"])
 			c["immagine_en"] = c["immagine"]
-			var img_bc := "res://assets/carte_it/bc/%s.jpg" % c["id"]
+			var img_bc := "res://assets/carte_it/%s/%s.jpg" % [esp, c["id"]]
 			if ResourceLoader.exists(img_bc):
 				c["immagine"] = img_bc
 			poteri[c["id"]] = c
-		for c in bc["paura"]:
-			c["espansione"] = "bc"
+		for c in bc.get("paura", []):
+			c["espansione"] = esp
 			c["nome"] = it_bc.get(c["id"], {}).get("titolo", c["nome_en"])
-			var img_p := "res://assets/carte_it/bc/%s.jpg" % c["id"]
+			var img_p := "res://assets/carte_it/%s/%s.jpg" % [esp, c["id"]]
 			if ResourceLoader.exists(img_p):
 				c["immagine_en"] = c["immagine"]
 				c["immagine"] = img_p
 			paura.append(c)
-		for sid in bc["spiriti"]:
+		for sid in bc.get("spiriti", {}):
 			var sp: Dictionary = bc["spiriti"][sid]
 			sp["id"] = sid
-			sp["espansione"] = "bc"
+			sp["espansione"] = esp
 			var pl_bc := "res://assets/spiriti_it/%s/plancia.webp" % sid
 			if ResourceLoader.exists(pl_bc):
 				sp["plancia_en"] = sp["plancia"]

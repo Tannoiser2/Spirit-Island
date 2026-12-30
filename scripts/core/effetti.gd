@@ -147,6 +147,9 @@ func _n(op: Dictionary) -> int:
 		n = int(op.get("n", 1)) * (int(s.elementi(spirito).get(pe[0], 0)) / int(pe[1]))
 	if op.has("per_elemento"):
 		n = int(op.get("n", 1)) * int(s.elementi(spirito).get(op["per_elemento"], 0))
+	if op.has("per_pezzo_diviso"):
+		var pp: Array = op["per_pezzo_diviso"]
+		n = int(op.get("n", 1)) * (s.conta(terra, pp[0]) / int(pp[1]))
 	if op.has("per_dahan"):
 		n = int(op.get("n", 1)) * (s.conta(terra, "dahan") / int(op["per_dahan"]))
 	if op.has("max"):
@@ -726,6 +729,34 @@ func _elementi_extra(sid: String, n: int) -> void:
 
 func _speciale(op: Dictionary) -> void:
 	match op["id"]:
+		# ---- Feather & Flame: Cuore dell'Incendio
+		"furia_della_fiamma":
+			# lo Spirito bersaglio fa +1 Danno con ogni Potere che fa Danno, per questo turno
+			s.spiriti[_destinatario()]["furia"] = 1
+		"fiamme_minacciose":
+			# Spingi 1 Esploratore/Villaggio per livello di Terrore verso terre senza la tua Presenza; se non ce ne sono, +2 Paura
+			var vie: Array = s.terre[terra]["adiacenti"].filter(func(a): return not s.e_oceano(a) and s.presenza_di(spirito, a) == 0)
+			if vie.is_empty():
+				m.aggiungi_paura(2)
+			else:
+				for i in s.livello_terrore():
+					var p := _primo(terra, ["villaggio", "esploratore"])
+					if p.is_empty():
+						break
+					m.sposta(p["id"], vie[i % vie.size()])
+		"tempesta_divisa":
+			# i Danni si possono dividere con le tue terre col Flagello: qui il gioco aggiunge 1 Danno
+			# in ognuna delle tue altre terre col Flagello e con Invasori (stima semplice della divisione)
+			for k in s.terre_con_presenza(spirito):
+				if k != terra and s.conta(k, "flagello") > 0 and s.ha_invasori(k):
+					m.danneggia_invasori(k, 1, "potere")
+		"tempesta_totale":
+			# in una terra col Flagello e la tua Presenza: Spingi tutti i Dahan, distruggi Invasori e Bestie, +1 Flagello
+			spingi(["dahan"], 99, terra)
+			for t in ["citta", "villaggio", "esploratore", "bestia"]:
+				for p in s.pezzi_in(terra, t):
+					m.distruggi(p["id"], "potere")
+			m.aggiungi_flagello(terra)
 		"dahan_protetti_devastazione", "dahan_invulnerabili":
 			_salta(terra, "dahan_protetti")
 		"dahan_simultanei":

@@ -155,7 +155,11 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 		for regola in Dati.spiriti[sid]["preparazione"]:
 			var dove := _terra_preparazione(lettera, regola)
 			if dove != "":
-				m.aggiungi("presenza", dove, "", sid)
+				for j in int(regola.get("presenze", 1)):
+					m.aggiungi("presenza", dove, "", sid)
+				# Cuore dell'Incendio: Flagello preso dalla scatola, non dalla carta
+				for j in int(regola.get("flagelli", 0)):
+					m.aggiungi("flagello", dove)
 				if regola.has("segnalino"):
 					m.aggiungi(regola["segnalino"], dove)
 	# Svezia 4: si scarta la prima carta Invasore e si aggiunge un Villaggio per plancia
@@ -498,6 +502,9 @@ func _crescita(sid: String) -> void:
 				m.energia(sid, -int(a["n"]))
 			"giocata_extra":
 				sp["giocate_extra"] = int(sp["giocate_extra"]) + 1
+			"energia_fuoco_tracce":
+				# Cuore dell'Incendio: 2 Energia e 1 in più per ogni Fuoco visibile sulle tracce
+				m.energia(sid, int(a["n"]) + int(st.elementi_tracce(sid).get("fuoco", 0)))
 			"presenza":
 				var terre := terre_per_presenza(sid, a)
 				var origini := Effetti.origini_presenza(st, sid)
@@ -936,6 +943,7 @@ func _filtro_bersaglio(k: String, b) -> bool:
 		"costiera_o_palude": return t["costiera"] or t["terreno"] in ["palude", "oceano"]
 		"bestie": return st.conta(k, "bestia") > 0
 		"citta": return st.conta(k, "citta") > 0
+		"flagello_e_invasori": return st.conta(k, "flagello") > 0 and st.ha_invasori(k)
 	return true
 
 
@@ -1483,6 +1491,14 @@ func _terre_filtro(filtro: String) -> Array:
 				ok = st.ha_invasori(k) and ([k] + st.terre[k]["adiacenti"]).any(func(a): return st.conta(a, "bestia") > 0)
 			"interna_con_esploratori": ok = not st.terre[k]["costiera"] and st.conta(k, "esploratore") > 0
 			"interna_con_invasori": ok = not st.terre[k]["costiera"] and st.ha_invasori(k)
+			# Feather & Flame
+			"esploratori_2": ok = st.conta(k, "esploratore") >= 2
+			"dahan_2_esp_vil": ok = st.conta(k, "dahan") >= 2 and st.conta_tipi(k, ["esploratore", "villaggio"]) > 0
+			"dahan_o_3_vicini_esp_vil":
+				var vic := 0
+				for a in st.terre[k]["adiacenti"]:
+					vic += st.conta(a, "dahan")
+				ok = st.conta_tipi(k, ["esploratore", "villaggio"]) > 0 and (st.conta(k, "dahan") > 0 or vic >= 3)
 			"dahan_vicini_5", "dahan_vicini_3", "dahan_vicini_1":
 				var soglia := int(filtro.right(1))
 				var vicini := 0
@@ -1563,6 +1579,20 @@ func _paura_op(op: Dictionary) -> void:
 			st.salta_prossima[op["azione"]] = true
 		"malattia_non_fonte":
 			st.salta_prossima["malattia_non_fonte"] = true
+		# Feather & Flame
+		"edifici_deboli":
+			# Città e Villaggi fanno meno Danno in Devastazione e gli Invasori non guariscono a fine turno
+			st.mod_turno["meno_danno_citta"] = int(op.get("citta", 0))
+			st.mod_turno["meno_danno_villaggio"] = int(op.get("villaggio", 0))
+			st.mod_turno["non_guariscono"] = true
+		"per_plancia":
+			for lettera in lettere:
+				var cand := _terre_filtro(op["filtro"]).filter(func(k): return st.terre[k]["isola"] == lettera)
+				if cand.is_empty():
+					continue
+				var migliore := Ia.migliore_terra_per(self, st.ordine_spiriti[0], cand, op["eff"])
+				if migliore != "":
+					_paura_effetti(st.ordine_spiriti[0], migliore, op["eff"])
 
 
 func _paura_effetti(sid: String, k: String, eff: Array) -> void:
@@ -1592,6 +1622,11 @@ func _paura_effetti(sid: String, k: String, eff: Array) -> void:
 					ef.raduna(["dahan"], 1, k)
 			"esploratore_verso_edifici", "raduna_verso_edifici":
 				ef.raduna(["esploratore"], 1, k)
+			"rimuovi_villaggio_o_declassa":
+				if st.conta(k, "villaggio") > 0:
+					m.rimuovi(st.pezzi_in(k, "villaggio")[0]["id"])
+				elif st.conta(k, "citta") > 0:
+					m.sostituisci(st.pezzi_in(k, "citta")[0]["id"], "villaggio", 1)
 			_:
 				ef.esegui([op])
 
@@ -1622,6 +1657,7 @@ func _tempo_passa() -> void:
 		sp["ripeti_pagando"] = 0
 		sp["presenza_alleata"] = []
 		sp["protezioni_turno"] = 0
+		sp["furia"] = 0
 	m.fine_turno()
 
 
