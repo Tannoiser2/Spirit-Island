@@ -1346,7 +1346,7 @@ func _su_evento(e: Evento) -> void:
 		"carta_dimenticata": testo = "Potere dimenticato: %s" % Dati.poteri[d["carta"]]["nome"]
 		"isola_flagellata": testo = "L'Isola è Flagellata: %s" % NOMI_FLAGELLO.get(d["carta"], "")
 		"evento":
-			_mostra_evento(d["titolo"], d["testo"])
+			_mostra_evento(d["titolo"], d.get("corpo", ""))
 			testo = "Evento: %s" % d["titolo"]
 		"potere_usato":
 			var nome: String = d["potere"]

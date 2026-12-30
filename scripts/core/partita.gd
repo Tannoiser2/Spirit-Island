@@ -68,6 +68,8 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 	st.flagello_carta = 2 * spiriti_scelti.size() + 1
 	if "bc" in st.espansioni:
 		st.mazzo_eventi = Eventi.mazzo()
+		if st.avv("francia", 2):
+			Eventi.inserisci_rivolta(st)
 	st.ordine_spiriti = spiriti_scelti.duplicate()
 	for sid in spiriti_scelti:
 		st.spiriti[sid] = {

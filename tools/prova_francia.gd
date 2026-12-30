@@ -9,6 +9,8 @@ func _initialize() -> void:
 		for sid in spiriti:
 			p.decisori[sid] = Ia.new(1)
 		var paura := p.s().mazzo_paura.size()
+		print("  mazzo eventi: ", p.s().mazzo_eventi.slice(0, 5))
+		p.m.evento_applicato.connect(func(e): if e.tipo == Evento.Tipo.MESSAGGIO and e.dati.get("carta", "") == Eventi.RIVOLTA: print("  RIVOLTA turno ", p.s().turno, ": ", e.dati.get("corpo","").left(50)))
 		var villaggi0 := 0
 		for k in p.s().terre_di_gioco():
 			villaggi0 += p.s().conta(k, "villaggio")

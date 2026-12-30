@@ -147,6 +147,86 @@ const DAHAN := {
 }
 
 
+## Francia 2 (Lavoro Forzato): la Rivolta degli Schiavi entra nel mazzo come 3o o 4o Evento.
+const RIVOLTA := "rivolta_degli_schiavi"
+const RIVOLTA_TITOLO := "Rivolta degli Schiavi"
+const RIVOLTA_TESTI := {
+	"a": "Piccola Sommossa: su ogni plancia aggiungi 1 Discordia a 1 Villaggio. Poi si pesca un altro Evento e questa carta torna nel mazzo degli Eventi.",
+	"b": "Rivolta: su ogni plancia distruggi 1 Villaggio e aggiungi 1 Discordia a 2 Villaggi o Città. Poi ogni Invasore subisce 1 Danno per ogni Discordia che ha. Si pesca un altro Evento e questa carta viene scartata.",
+	"aiuto": "Sostenere la Rivolta: gli Invasori con Discordia subiscono 1 Danno per ogni Dahan presente. Aggiungi 1 Dahan per ogni Villaggio o Città distrutti così.",
+}
+
+
+static func inserisci_rivolta(st: Stato) -> void:
+	st.mazzo_eventi.erase(RIVOLTA)
+	st.mazzo_eventi.insert(mini(st.mazzo_eventi.size(), 2 + randi() % 2), RIVOLTA)
+
+
+static func _danneggia_pezzo(m: Motore, pz: Dictionary, quanti: int, causa: String) -> bool:
+	var st := m.stato
+	if quanti <= 0 or not st.pezzi.has(pz["id"]):
+		return false
+	if quanti >= st.salute_residua(pz):
+		m.distruggi(pz["id"], causa)
+		return true
+	m.applica(Evento.new(Evento.Tipo.DANNO, {"terra": pz["terra"], "quantita": quanti, "bersaglio_id": pz["id"]}))
+	return false
+
+
+static func _rivolta_degli_schiavi(p: Partita) -> void:
+	var st := p.s()
+	var m := p.m
+	m.fase("evento", {"carta": RIVOLTA})
+	var fase3 := fase_invasori(st) >= 3
+	m.messaggio("evento", {"carta": RIVOLTA, "titolo": RIVOLTA_TITOLO, "corpo": RIVOLTA_TESTI["b" if fase3 else "a"]})
+	var discordia := func(pz: Dictionary) -> void:
+		m.applica(Evento.new(Evento.Tipo.EFFETTO, {"nome": "discordia", "terra": pz["terra"], "id": pz["id"], "elementi": ["fuoco"]}))
+	for lettera in _plance(st):
+		var con_villaggi := _terre(st, lettera, func(k): return st.conta(k, "villaggio") > 0)
+		if not fase3:
+			if not con_villaggi.is_empty():
+				# dove ci sono più Dahan, così il Sostegno colpisce
+				discordia.call(st.pezzi_in(_migliore(con_villaggi, func(t): return st.conta(t, "dahan")), "villaggio")[0])
+			continue
+		if not con_villaggi.is_empty():
+			m.distruggi(st.pezzi_in(_migliore(con_villaggi, func(t): return st.conta(t, "dahan")), "villaggio")[0]["id"], "rivolta")
+		var edifici: Array = []
+		for k in _terre(st, lettera):
+			edifici.append_array(st.pezzi_in(k, "citta") + st.pezzi_in(k, "villaggio"))
+		edifici.sort_custom(func(x, y): return st.conta(x["terra"], "dahan") > st.conta(y["terra"], "dahan"))
+		for i in mini(2, edifici.size()):
+			discordia.call(edifici[i])
+	if fase3:
+		for k in st.terre_di_gioco():
+			for pz in st.invasori_in(k):
+				_danneggia_pezzo(m, pz, st.discordia_di(pz), "rivolta")
+	if st.sconfitta != "" or st.vittoria != "":
+		return
+	# Sostenere la Rivolta (Evento dei Dahan)
+	m.messaggio("evento", {"carta": RIVOLTA, "titolo": "Evento dei Dahan", "corpo": RIVOLTA_TESTI["aiuto"]})
+	for k in st.terre_di_gioco():
+		var dahan := st.conta(k, "dahan")
+		if dahan == 0:
+			continue
+		var nuovi := 0
+		for pz in st.invasori_in(k):
+			if st.discordia_di(pz) > 0 and _danneggia_pezzo(m, pz, dahan, "dahan") and pz["tipo"] != "esploratore":
+				nuovi += 1
+		for i in nuovi:
+			m.aggiungi("dahan", k)
+	if not fase3:
+		inserisci_rivolta(st)
+	if not st.mazzo_eventi.is_empty() and st.sconfitta == "" and st.vittoria == "":
+		var altro: String = st.mazzo_eventi.pop_front()
+		if altro == RIVOLTA:
+			if st.mazzo_eventi.is_empty():
+				return
+			var dopo: String = st.mazzo_eventi.pop_front()
+			st.mazzo_eventi.insert(0, RIVOLTA)
+			altro = dopo
+		await risolvi(p, altro)
+
+
 static func mazzo() -> Array:
 	var r: Array = EVENTI.keys()
 	r.shuffle()
@@ -167,6 +247,9 @@ static func fase_invasori(st: Stato) -> int:
 static func risolvi(p: Partita, id: String) -> void:
 	var st := p.s()
 	var m := p.m
+	if id == RIVOLTA:
+		await _rivolta_degli_schiavi(p)
+		return
 	var ev: Dictionary = EVENTI[id]
 	m.fase("evento", {"carta": id})
 	var parte := "a"
@@ -179,17 +262,17 @@ static func risolvi(p: Partita, id: String) -> void:
 			parte = "b" if st.isola_flagellata else "a"
 		"scelta":
 			parte = await _scelta(p, id, ev)
-	m.messaggio("evento", {"carta": id, "titolo": ev["titolo"], "testo": ev[parte]})
+	m.messaggio("evento", {"carta": id, "titolo": ev["titolo"], "corpo": ev[parte]})
 	await _principale(p, id, parte)
 	if st.sconfitta != "":
 		return
 	if ev["seg"] != "":
-		m.messaggio("evento", {"carta": id, "titolo": "Evento dei segnalini", "testo": SEGNALINI[ev["seg"]]})
+		m.messaggio("evento", {"carta": id, "titolo": "Evento dei segnalini", "corpo": SEGNALINI[ev["seg"]]})
 		_segnalini(p, ev["seg"])
 	if st.sconfitta != "":
 		return
 	if ev["dah"] != "":
-		m.messaggio("evento", {"carta": id, "titolo": "Evento dei Dahan", "testo": DAHAN[ev["dah"]]})
+		m.messaggio("evento", {"carta": id, "titolo": "Evento dei Dahan", "corpo": DAHAN[ev["dah"]]})
 		await _dahan(p, ev["dah"])
 
 
@@ -847,6 +930,15 @@ static func _segnalini(p: Partita, chiave: String) -> void:
 
 # ---------------------------------------------------------------- eventi dei Dahan
 
+## Terreno Proibito (Custode delle Terre Selvagge Proibite): gli Eventi dei Dahan
+## non spostano mai Dahan nei suoi Luoghi Sacri.
+static func _vietata_ai_dahan(st: Stato, k: String) -> bool:
+	for sid in st.ordine_spiriti:
+		if sid == "keeper_of_the_forbidden_wilds" and st.e_luogo_sacro(sid, k):
+			return true
+	return false
+
+
 static func _dahan(p: Partita, chiave: String) -> void:
 	var st := p.s()
 	var m := p.m
@@ -865,7 +957,7 @@ static func _dahan(p: Partita, chiave: String) -> void:
 				var da := _terre(st, lettera, func(k): return cattiva.call(k) and st.conta(k, "dahan") > 0)
 				if da.is_empty():
 					continue
-				var dest := _adiacenti(st, da[0]).filter(func(a): return not cattiva.call(a))
+				var dest := _adiacenti(st, da[0]).filter(func(a): return not cattiva.call(a) and not _vietata_ai_dahan(st, a))
 				if dest.is_empty():
 					continue
 				for i in mini(2, st.conta(da[0], "dahan")):
@@ -967,6 +1059,9 @@ static func _dahan(p: Partita, chiave: String) -> void:
 				if cand.is_empty():
 					break
 				var k: String = cand[0]
-				var verso := _migliore(_adiacenti(st, k), func(a): return st.invasori_in(a).size())
+				var vie := _adiacenti(st, k).filter(func(a): return not _vietata_ai_dahan(st, a))
+				if vie.is_empty():
+					continue
+				var verso := _migliore(vie, func(a): return st.invasori_in(a).size())
 				m.sposta(st.pezzi_in(k, "dahan")[0]["id"], verso)
 				m.danneggia_invasori(verso, 1, "dahan")
