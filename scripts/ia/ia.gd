@@ -5,8 +5,11 @@ extends RefCounted
 
 var forza := 2
 static var PESO_PRESENZA := 1.0
-static var PESO_ENERGIA := 0.45
-static var PESO_GIOCATE := 0.6
+static var PESO_ENERGIA := 0.8
+static var PESO_GIOCATE := 1.2
+static var PESO_QUALITA := 0.2
+static var PESO_PAURA := 6.0
+static var COSTO_GIOCATA := 0.0
 static var DEBUG_CRESCITA := false
 
 
@@ -51,7 +54,7 @@ static func valuta(st: Stato) -> float:
 		v += st.conta_discordia(k) * (1.5 if in_dev else 0.6)
 		for p in st.pezzi_in(k, "presenza"):
 			v += 2.5
-	v += (st.paura + (st.paura_risolte + st.paura_da_risolvere.size()) * st.paura_per_carta) * 1.4
+	v += (st.paura + (st.paura_risolte + st.paura_da_risolvere.size()) * st.paura_per_carta) * PESO_PAURA
 	var fl := st.flagello_totale()
 	v += fl * 8.0
 	# girare la carta Flagello costa (effetti dell'Isola Flagellata)
@@ -135,7 +138,10 @@ static func base_futura(p: Partita, lento: bool = false) -> float:
 	var en := 0
 	for x in p.s().ordine_spiriti:
 		en += int(p.s().spiriti[x]["energia"]) * 31 + p.s().terre_con_presenza(x).size()
-	var chiave := "%d_%d_%d_%d_%s_%s_%d" % [p.m.get_instance_id(), p.m.registro.size(), p.s().prossimo_id, p.s().turno, p.s().fase, lento, en]
+	# impronta completa dello stato: due stati diversi non devono mai condividere la stessa base
+	var st := p.s()
+	var chiave := "%d|%s|%s|%s|%s|%s|%s|%d|%d|%s|%s" % [hash(str(st.pezzi)), st.slot_devasta, st.slot_costruisci, st.fase, lento,
+		str(st.difese), str(st.salta), st.flagello_carta, st.paura, str(st.salta_prossima), str(st.spiriti.keys())]
 	if not _cache_base.has(chiave):
 		if _cache_base.size() > 8:
 			_cache_base.clear()
@@ -191,8 +197,28 @@ func scegli_crescita(p: Partita, sid: String, opzioni: Array) -> int:
 func _crescita_simulata(p: Partita, sid: String, opzioni: Array) -> int:
 	var migliore := 0
 	var best := -INF
+	var miglior_piano: Array = []
 	var sempre: Array = Dati.spiriti[sid].get("crescita_sempre", [])
+	# ogni opzione si prova con ogni scelta di tracciato per le sue Presenze (Energia o carte giocabili)
+	var prove: Array = []
 	for i in opzioni.size():
+		var n_pres := 0
+		for a in sempre + opzioni[i]:
+			if a["op"] == "presenza":
+				n_pres += 1
+		var piani: Array = [[]]
+		for _k in mini(n_pres, 3):
+			var nuovi: Array = []
+			for pi in piani:
+				nuovi.append(pi + ["energia"])
+				nuovi.append(pi + ["giocate"])
+			piani = nuovi
+		for pi in piani:
+			prove.append([i, pi])
+	for prova in prove:
+		var i: int = prova[0]
+		var piano: Array = prova[1].duplicate()
+		var piano_usato: Array = []
 		var p2 := Partita.new()
 		p2.m = p.m.copia_per_simulazione()
 		p2.lettere = p.lettere
@@ -208,8 +234,8 @@ func _crescita_simulata(p: Partita, sid: String, opzioni: Array) -> int:
 					if not sp2["scarti"].is_empty():
 						sp2["mano"].append(sp2["scarti"].pop_back())
 				"carta_potere":
-					# si guarda davvero quale carta arriverebbe (si sceglie fra le prime 4 dei Minori)
-					var pesca: Array = st2.mazzo_minori.slice(0, 4)
+					# si guarda davvero quale carta arriverebbe (si sceglie fra le prime 4 del mazzo che prenderebbe)
+					var pesca: Array = st2.mazzo_maggiori.slice(0, 4) if _vuole_maggiore(st2, sid) else st2.mazzo_minori.slice(0, 4)
 					if not pesca.is_empty():
 						var cm: String = pesca[0]
 						for c in pesca:
@@ -228,26 +254,76 @@ func _crescita_simulata(p: Partita, sid: String, opzioni: Array) -> int:
 					var origini := Effetti.origini_presenza(st2, sid)
 					if terre.is_empty() or origini.is_empty():
 						continue
-					var sc := scegli_presenza(p2, sid, origini, terre)
+					var forzata: String = piano.pop_front() if not piano.is_empty() else ""
+					var sc := scegli_presenza(p2, sid, origini, terre, forzata if forzata in origini else origini[0])
+					piano_usato.append(sc[0])
 					Effetti.new(p2.m, sid).aggiungi_presenza_da_traccia(sid, sc[1], sc[0])
 					extra += PESO_PRESENZA
 		sp2["energia"] = int(sp2["energia"]) + st2.energia_per_turno(sid)
+		_in_crescita = true
 		var combo := scegli_carte_da_giocare(p2, sid)
+		_in_crescita = false
 		var v := extra + _ultimo_valore_combo + int(sp2["energia"]) * 0.1
-		# a lungo andare contano energia e carte giocabili per turno
-		# ogni casella scoperta sulla plancia vale per tutto il resto della partita: nei primi turni pesa molto
+		# a lungo andare contano energia e carte giocabili per turno, ma solo quanto si riesce davvero a spendere
 		var resto: float = clampf(9.0 - float(st2.turno), 2.0, 8.0)
-		v += st2.energia_per_turno(sid) * PESO_ENERGIA * resto + st2.giocate_per_turno(sid) * PESO_GIOCATE * resto
+		v += economia(st2, sid) * resto
 		# poche carte fra mano e scarti: una carta nuova vale di più
 		if int(sp2["mano"].size()) + int(sp2["scarti"].size()) < 7:
 			v += extra * 0.5
 		v += randf() * 0.2
 		if DEBUG_CRESCITA:
-			print("  crescita ", i, " v=%.2f extra=%.1f combo=%.2f E/t=%d G/t=%d" % [v, extra, _ultimo_valore_combo, st2.energia_per_turno(sid), st2.giocate_per_turno(sid)])
+			print("  crescita ", i, " ", JSON.stringify(opzioni[i].map(func(x): return x["op"])), " v=%.2f extra=%.1f combo=%.2f econ=%.2f E/t=%d G/t=%d" % [v, extra, _ultimo_valore_combo, economia(st2, sid), st2.energia_per_turno(sid), st2.giocate_per_turno(sid)])
 		if v > best:
 			best = v
 			migliore = i
+			miglior_piano = piano_usato
+	_piano_origini = miglior_piano.duplicate()
 	return migliore
+
+
+## Quanto rende per turno la plancia dello Spirito: Energia che si riesce a spendere nelle carte migliori,
+## carte giocabili (se ce ne sono) e qualità delle carte possedute. L'Energia in eccesso non vale nulla.
+static func economia(st: Stato, sid: String) -> float:
+	var sp: Dictionary = st.spiriti[sid]
+	var possedute: Array = sp["mano"] + sp["scarti"] + sp["giocate"]
+	possedute.sort_custom(func(a, b): return valore_statico(st, sid, a) > valore_statico(st, sid, b))
+	var g := st.giocate_per_turno(sid)
+	var e := st.energia_per_turno(sid)
+	# carte che si riescono davvero a giocare ogni turno: le migliori, finché bastano giocate ed Energia
+	var budget := e + 1
+	var n := 0
+	var spesa := 0
+	var qualita := 0.0
+	for c in possedute:
+		if n >= g:
+			break
+		var costo := st.costo_carta(c)
+		if costo > budget - spesa:
+			continue
+		spesa += costo
+		n += 1
+		qualita += maxf(0.0, valore_statico(st, sid, c))
+	var v := mini(e, spesa + 1) * PESO_ENERGIA + n * PESO_GIOCATE + qualita * PESO_QUALITA
+	# giocate in più senza Energia per usarle, o Energia senza giocate per spenderla: valgono poco
+	v += mini(g - n, 2) * PESO_GIOCATE * 0.25
+	var scorta := int(sp["energia"]) + e - spesa
+	if scorta > 3:
+		v -= (scorta - 3) * 0.15
+	return v
+
+
+## Prende un Potere Maggiore quando l'Energia avanza e le carte non bastano a spenderla.
+static func _vuole_maggiore(st: Stato, sid: String) -> bool:
+	var sp: Dictionary = st.spiriti[sid]
+	var possedute: Array = sp["mano"] + sp["scarti"] + sp["giocate"]
+	if possedute.size() < 5:
+		return false
+	var costo := 0
+	var lista := possedute.duplicate()
+	lista.sort_custom(func(a, b): return st.costo_carta(a) > st.costo_carta(b))
+	for c in lista.slice(0, st.giocate_per_turno(sid)):
+		costo += st.costo_carta(c)
+	return st.energia_per_turno(sid) >= 4 or int(sp["energia"]) + st.energia_per_turno(sid) - costo >= 4
 
 
 func _crescita_euristica(p: Partita, sid: String, opzioni: Array) -> int:
@@ -276,9 +352,17 @@ func _crescita_euristica(p: Partita, sid: String, opzioni: Array) -> int:
 	return migliore
 
 
-func scegli_presenza(p: Partita, sid: String, origini: Array, terre: Array) -> Array:
+## Tracciati da cui prendere la Presenza, decisi dalla simulazione della Crescita.
+var _piano_origini: Array = []
+
+
+func scegli_presenza(p: Partita, sid: String, origini: Array, terre: Array, origine_forzata: String = "") -> Array:
 	var st := p.s()
-	var origine := Effetti.origine_consigliata(st, sid)
+	var origine := origine_forzata
+	if origine == "" and not _piano_origini.is_empty():
+		origine = _piano_origini.pop_front()
+	if origine == "" or not origine in origini:
+		origine = Effetti.origine_consigliata(st, sid)
 	if origine == "" or not origine in origini:
 		origine = origini[0]
 	var migliore: String = terre[0]
@@ -312,7 +396,7 @@ func scegli_presenza(p: Partita, sid: String, origini: Array, terre: Array) -> A
 
 func scegli_tipo_carta(p: Partita, sid: String) -> String:
 	var st := p.s()
-	if forza >= 2 and st.energia_per_turno(sid) >= 3 and st.spiriti[sid]["mano"].size() + st.spiriti[sid]["scarti"].size() >= 5 and randf() < 0.35:
+	if forza >= 2 and _vuole_maggiore(st, sid):
 		return "maggiore"
 	return "minore"
 
@@ -388,6 +472,7 @@ func scegli_carte_da_giocare(p: Partita, sid: String) -> Array:
 	var migliore: Array = []
 	var best := -INF
 	var cache_innati := {}
+	var classifica: Array = []
 	for combo in _combinazioni(guadagno.keys(), max_g):
 		var costo := 0
 		var tot := 0.0
@@ -397,12 +482,83 @@ func scegli_carte_da_giocare(p: Partita, sid: String) -> Array:
 		if costo > energia:
 			continue
 		tot += _bonus_innati(p, sid, combo, cache_innati)
+		# ogni carta giocata finisce negli scarti e dovrà essere recuperata: giocarla ha un costo
+		tot -= combo.size() * COSTO_GIOCATA
 		tot += mini(energia - costo, 3) * 0.08
+		classifica.append([tot, combo])
 		if tot > best:
 			best = tot
 			migliore = combo
+	# le combinazioni più promettenti si provano davvero insieme: carta dopo carta, ognuna sul bersaglio migliore
+	if forza >= 2 and not _in_crescita and classifica.size() > 1:
+		classifica.sort_custom(func(a, b): return a[0] > b[0])
+		var best_j := -INF
+		for voce_c in classifica.slice(0, COMBO_CONGIUNTE):
+			var combo: Array = voce_c[1]
+			var vj := _valuta_congiunta(p, sid, combo) + _bonus_innati(p, sid, combo, cache_innati) - combo.size() * COSTO_GIOCATA
+			if vj > best_j:
+				best_j = vj
+				migliore = combo
+		best = best_j
 	_ultimo_valore_combo = maxf(0.0, best)
 	return migliore
+
+
+static var COMBO_CONGIUNTE := 6
+var _in_crescita := false
+
+
+## Valore di una combinazione di carte provata insieme: ogni carta (prima le veloci) sul bersaglio
+## che rende di più dopo quelle già scelte, poi Invasori di questo turno e del successivo.
+func _valuta_congiunta(p: Partita, sid: String, combo: Array) -> float:
+	if combo.is_empty():
+		return 0.0
+	var lista := combo.duplicate()
+	lista.sort_custom(func(a, b): return int(Dati.poteri[a]["velocita"] == "veloce") > int(Dati.poteri[b]["velocita"] == "veloce"))
+	var scelte: Array = []
+	var valore := 0.0
+	var base := base_futura(p, false)
+	for c in lista:
+		var voce := {"tipo": "carta", "id": c, "velocita": Dati.poteri[c]["velocita"]}
+		var pot := p.dati_potere(sid, voce)
+		var bersagli: Array = p.bersagli_validi(sid, pot)
+		if bersagli.is_empty():
+			continue
+		var miglior_b: String = bersagli[0]
+		var mv := -INF
+		for b in bersagli.slice(0, 14):
+			var v := _futuro_combo(p, sid, scelte + [[voce, b, pot]])
+			if v > mv:
+				mv = v
+				miglior_b = b
+		scelte.append([voce, miglior_b, pot])
+		valore = mv
+	return valore - base
+
+
+static func _futuro_combo(p: Partita, sid: String, scelte: Array) -> float:
+	var m2 := p.m.copia_per_simulazione()
+	var applica_tutte := func(m: Motore, lente: bool):
+		for sc in scelte:
+			var voce: Dictionary = sc[0]
+			if (voce["velocita"] == "lenta") != lente:
+				continue
+			var pot: Dictionary = sc[2]
+			var ef := Effetti.new(m, sid)
+			if pot.get("gittata") == null:
+				ef.bersaglio_spirito = sc[1]
+			else:
+				ef.terra = sc[1]
+			ef.esegui_carta(pot)
+	if _prima_degli_invasori(m2.stato):
+		applica_tutte.call(m2, false)
+		simula_invasori(m2)
+		applica_tutte.call(m2, true)
+	else:
+		applica_tutte.call(m2, false)
+		applica_tutte.call(m2, true)
+	simula_invasori(m2)
+	return valuta(m2.stato)
 
 
 var _ultimo_valore_combo := 0.0
