@@ -6,6 +6,12 @@ func _initialize() -> void:
 	var g := int(args[1]) if args.size() > 1 else 2
 	var forza := int(args[2]) if args.size() > 2 else 2
 	Dati.carica()
+	if args.size() > 3:
+		Ia.COORDINA = args[3] == "1"
+	if args.size() > 4:
+		Ia.PESO_MINACCIA = float(args[4])
+	if args.size() > 5:
+		Ia.PESO_SCOPERTE = float(args[5])
 	var base: Array = Dati.spiriti.keys().filter(func(k): return Dati.spiriti[k].get("espansione", "") == "")
 	var vinte := 0
 	var turni := 0

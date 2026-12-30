@@ -83,6 +83,9 @@ class IaVisibile:
 		await _pausa()
 		return ia.scegli_presenza(p, sid, origini, terre)
 
+	func pianifica(p, sid):
+		ia.pianifica(p, sid)
+
 	func scegli_tipo_carta(p, sid):
 		return ia.scegli_tipo_carta(p, sid)
 

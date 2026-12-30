@@ -38,13 +38,13 @@ static func valuta(st: Stato) -> float:
 		if in_dev and danno > 0 and not st.salta_azione(k, "devasta"):
 			var minaccia := danno - int(st.difese.get(k, 0))
 			if minaccia >= 2:
-				v -= 9.0
-			v -= maxf(0, minaccia) * 0.8
+				v -= 9.0 * PESO_MINACCIA
+			v -= maxf(0, minaccia) * 0.8 * PESO_MINACCIA
 		if in_cos and danno > 0 and not st.salta_azione(k, "costruisci"):
-			v -= 2.5
+			v -= 2.5 * PESO_MINACCIA
 			# le terre della Costruzione saranno devastate al turno dopo
 			if danno + 2 >= 2:
-				v -= 2.0
+				v -= 2.0 * PESO_MINACCIA
 		if not in_dev and not in_cos and danno >= 2:
 			v -= 0.8
 		v -= st.conta(k, "flagello") * 3.0
@@ -119,15 +119,59 @@ static func _prima_degli_invasori(st: Stato) -> bool:
 static func _futuro(m2: Motore, applica: Callable, lento: bool) -> float:
 	var st := m2.stato
 	if _prima_degli_invasori(st):
+		_applica_piani(m2, false)
 		if not lento:
 			applica.call(m2)
 		simula_invasori(m2)
+		_applica_piani(m2, true)
 		if lento:
 			applica.call(m2)
 	else:
+		_applica_piani(m2, true)
 		applica.call(m2)
 	simula_invasori(m2)
 	return valuta(m2.stato)
+
+
+# ---------------------------------------------------------------- coordinamento fra Spiriti
+## Poteri già scelti dagli altri Spiriti in questo turno e non ancora risolti: [sid, voce, bersaglio, potere].
+## Chi decide dopo li considera come già giocati, così non si colpisce due volte la stessa minaccia.
+static var _piani: Array = []
+static var _piani_turno := -1
+static var _escluso := ""
+
+
+static func _applica_piani(m2: Motore, lente: bool) -> void:
+	for pi in _piani:
+		if pi[0] == _escluso:
+			continue
+		var voce: Dictionary = pi[1]
+		if (voce.get("velocita", "veloce") == "lenta") != lente:
+			continue
+		var pot: Dictionary = pi[3]
+		var ef := Effetti.new(m2, pi[0])
+		if pot.get("gittata") == null:
+			ef.bersaglio_spirito = pi[2]
+		else:
+			ef.terra = pi[2]
+		if voce["tipo"] == "carta":
+			ef.esegui_carta(pot)
+		else:
+			ef.esegui_innato(pot)
+
+
+static func _prepara_piani(st: Stato, sid: String) -> void:
+	if _piani_turno != st.turno:
+		_piani.clear()
+		_piani_turno = st.turno
+	_escluso = sid
+
+
+static func _togli_piano(sid: String, id: String) -> void:
+	for i in range(_piani.size() - 1, -1, -1):
+		if _piani[i][0] == sid and _piani[i][1].get("id", "") == id:
+			_piani.remove_at(i)
+			return
 
 
 static var _cache_base := {}
@@ -141,7 +185,7 @@ static func base_futura(p: Partita, lento: bool = false) -> float:
 	# impronta completa dello stato: due stati diversi non devono mai condividere la stessa base
 	var st := p.s()
 	var chiave := "%d|%s|%s|%s|%s|%s|%s|%d|%d|%s|%s" % [hash(str(st.pezzi)), st.slot_devasta, st.slot_costruisci, st.fase, lento,
-		str(st.difese), str(st.salta), st.flagello_carta, st.paura, str(st.salta_prossima), str(st.spiriti.keys())]
+		str(st.difese), str(st.salta), st.flagello_carta, st.paura, str(st.salta_prossima), str(_piani.size()) + _escluso]
 	if not _cache_base.has(chiave):
 		if _cache_base.size() > 8:
 			_cache_base.clear()
@@ -187,6 +231,7 @@ static func migliore_terra_per(p: Partita, sid: String, cand: Array, eff: Array)
 # ---------------------------------------------------------------- decisioni
 
 func scegli_crescita(p: Partita, sid: String, opzioni: Array) -> int:
+	_prepara_piani(p.s(), sid)
 	if forza >= 2:
 		return _crescita_simulata(p, sid, opzioni)
 	return _crescita_euristica(p, sid, opzioni)
@@ -369,6 +414,11 @@ func scegli_presenza(p: Partita, sid: String, origini: Array, terre: Array, orig
 	var best := -INF
 	var minacciate := _terre_minacciate(st)
 	var coperte := st.entro(st.terre_con_presenza(sid), 1)
+	# terre che nessuno Spirito raggiunge: con più Spiriti, ognuno si allarga dove gli altri non arrivano
+	var tutte_presenze: Array = []
+	for altro in st.ordine_spiriti:
+		tutte_presenze.append_array(st.terre_con_presenza(altro))
+	var coperte_da_tutti := st.entro(tutte_presenze, 1)
 	for k in terre:
 		var v := 0.0
 		var n := st.presenza_di(sid, k)
@@ -382,6 +432,8 @@ func scegli_presenza(p: Partita, sid: String, origini: Array, terre: Array, orig
 			var nuova: bool = not vic in coperte
 			if st.ha_invasori(vic):
 				v += 1.5 if nuova else 0.3
+				if not vic in coperte_da_tutti:
+					v += PESO_SCOPERTE
 			if vic in minacciate:
 				v += 1.2 if nuova else 0.4
 			elif nuova:
@@ -454,9 +506,20 @@ static func valore_statico(st: Stato, sid: String, c: String) -> float:
 	return v
 
 
+## Primo giro: sceglie le carte solo per far conoscere ai compagni le sue intenzioni.
+func pianifica(p: Partita, sid: String) -> void:
+	if COORDINA:
+		scegli_carte_da_giocare(p, sid)
+
+
 func scegli_carte_da_giocare(p: Partita, sid: String) -> Array:
 	var st := p.s()
 	var sp: Dictionary = st.spiriti[sid]
+	if not _in_crescita:
+		_prepara_piani(st, sid)
+		for i in range(_piani.size() - 1, -1, -1):
+			if _piani[i][0] == sid:
+				_piani.remove_at(i)
 	var guadagno := {}
 	for c in sp["mano"]:
 		var voce := {"tipo": "carta", "id": c, "velocita": Dati.poteri[c]["velocita"]}
@@ -493,18 +556,26 @@ func scegli_carte_da_giocare(p: Partita, sid: String) -> Array:
 	if forza >= 2 and not _in_crescita and classifica.size() > 1:
 		classifica.sort_custom(func(a, b): return a[0] > b[0])
 		var best_j := -INF
+		var scelte_migliori: Array = []
 		for voce_c in classifica.slice(0, COMBO_CONGIUNTE):
 			var combo: Array = voce_c[1]
 			var vj := _valuta_congiunta(p, sid, combo) + _bonus_innati(p, sid, combo, cache_innati) - combo.size() * COSTO_GIOCATA
 			if vj > best_j:
 				best_j = vj
 				migliore = combo
+				scelte_migliori = _ultime_scelte
 		best = best_j
+		if COORDINA:
+			for sc in scelte_migliori:
+				_piani.append([sid, sc[0], sc[1], sc[2]])
 	_ultimo_valore_combo = maxf(0.0, best)
 	return migliore
 
 
 static var COMBO_CONGIUNTE := 6
+static var COORDINA := true
+static var PESO_MINACCIA := 1.0
+static var PESO_SCOPERTE := 0.0
 var _in_crescita := false
 
 
@@ -533,7 +604,11 @@ func _valuta_congiunta(p: Partita, sid: String, combo: Array) -> float:
 				miglior_b = b
 		scelte.append([voce, miglior_b, pot])
 		valore = mv
+	_ultime_scelte = scelte
 	return valore - base
+
+
+var _ultime_scelte: Array = []
 
 
 static func _futuro_combo(p: Partita, sid: String, scelte: Array) -> float:
@@ -551,10 +626,13 @@ static func _futuro_combo(p: Partita, sid: String, scelte: Array) -> float:
 				ef.terra = sc[1]
 			ef.esegui_carta(pot)
 	if _prima_degli_invasori(m2.stato):
+		_applica_piani(m2, false)
 		applica_tutte.call(m2, false)
 		simula_invasori(m2)
+		_applica_piani(m2, true)
 		applica_tutte.call(m2, true)
 	else:
+		_applica_piani(m2, true)
 		applica_tutte.call(m2, false)
 		applica_tutte.call(m2, true)
 	simula_invasori(m2)
@@ -598,6 +676,7 @@ func _bonus_innati(p: Partita, sid: String, combo: Array, cache: Dictionary) -> 
 
 
 func scegli_potere(p: Partita, sid: String, disp: Array):
+	_prepara_piani(p.s(), sid)
 	var migliore = disp[0]
 	var best := -INF
 	for voce in disp:
@@ -609,6 +688,8 @@ func scegli_potere(p: Partita, sid: String, disp: Array):
 
 
 func scegli_bersaglio(p: Partita, sid: String, voce: Dictionary, bersagli: Array) -> String:
+	_prepara_piani(p.s(), sid)
+	_togli_piano(sid, voce.get("id", ""))
 	return _miglior_uso(p, sid, voce, bersagli)[0]
 
 
