@@ -674,6 +674,116 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/ni/surrounded_by_the_dahan.jpg"
+  },
+  {
+   "id": "blooming_of_the_rocks_and_trees",
+   "nome_en": "Blooming of the Rocks and Trees",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "aria",
+    "terra",
+    "pianta"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "fioritura"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "pianta": 3
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "fioritura",
+       "entrambe": true
+      }
+     ],
+     "invece": true
+    }
+   ],
+   "immagine": "res://assets/carte/ni/blooming_of_the_rocks_and_trees.jpg"
+  },
+  {
+   "id": "boon_of_resilient_power",
+   "nome_en": "Boon of Resilient Power",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "luna",
+    "acqua",
+    "pianta"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "dono_resiliente"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/boon_of_resilient_power.jpg"
+  },
+  {
+   "id": "entwine_the_fates_of_all",
+   "nome_en": "Entwine the Fates of All",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "acqua",
+    "terra",
+    "pianta"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "intreccia_destini"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/entwine_the_fates_of_all.jpg"
+  },
+  {
+   "id": "radiant_and_hallowed_grove",
+   "nome_en": "Radiant and Hallowed Grove",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "fuoco",
+    "pianta"
+   ],
+   "gittata": 99,
+   "da": "presenza",
+   "bersaglio": "incarna",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "boschetto_radioso"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/radiant_and_hallowed_grove.jpg"
   }
  ],
  "paura": [
@@ -1028,6 +1138,18 @@
   },
   "surrounded_by_the_dahan": {
    "titolo": "Circondati dai Dahan"
+  },
+  "blooming_of_the_rocks_and_trees": {
+   "titolo": "Fioritura delle Rocce e degli Alberi"
+  },
+  "boon_of_resilient_power": {
+   "titolo": "Dono del Potere Resiliente"
+  },
+  "entwine_the_fates_of_all": {
+   "titolo": "Intrecciare i Destini di Tutti"
+  },
+  "radiant_and_hallowed_grove": {
+   "titolo": "Boschetto Radioso e Consacrato"
   }
  },
  "spiriti": {
@@ -1223,11 +1345,254 @@
     }
    ],
    "plancia": "res://assets/spiriti/hearth_vigil/plancia.webp"
+  },
+  "towering_roots_of_the_jungle": {
+   "nome_en": "Towering Roots of the Jungle",
+   "nome": "Radici Torreggianti della Giungla",
+   "nome_breve": "Radici Torreggianti",
+   "colore": "#6a4fa0",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "presenza",
+      "g": 0
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 1
+     },
+     {
+      "op": "vitalita_incarna"
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 3
+     },
+     {
+      "op": "sostituisci_con_incarna"
+     },
+     {
+      "op": "energia",
+      "n": 1
+     }
+    ]
+   ],
+   "energia": [
+    1,
+    2,
+    "terra",
+    4,
+    "pianta",
+    6
+   ],
+   "giocate": [
+    1,
+    2,
+    "sole",
+    3,
+    "pianta",
+    4
+   ],
+   "regole_speciali": [
+    "vitalita_duratura",
+    "albero_cuore"
+   ],
+   "carte_uniche": [
+    "blooming_of_the_rocks_and_trees",
+    "boon_of_resilient_power",
+    "entwine_the_fates_of_all",
+    "radiant_and_hallowed_grove"
+   ],
+   "preparazione": [
+    {
+     "terreno": "giungla",
+     "scelta": "piu_alta_senza_flagello",
+     "presenze": 1,
+     "segnalino": "incarna"
+    },
+    {
+     "terreno": "montagna",
+     "presenze": 1
+    },
+    {
+     "terreno": "palude",
+     "presenze": 1
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Shelter Under Towering Branches",
+     "nome": "Riparo sotto i Rami Torreggianti",
+     "velocita": "lenta",
+     "gittata": 0,
+     "da": "presenza",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "sole": 1,
+        "pianta": 1
+       },
+       "eff": [
+        {
+         "op": "raduna",
+         "pezzi": [
+          "dahan"
+         ],
+         "n": 1,
+         "fino": true
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 1,
+        "terra": 1,
+        "pianta": 2
+       },
+       "eff": [
+        {
+         "op": "raduna",
+         "pezzi": [
+          "esploratore"
+         ],
+         "n": 1,
+         "fino": true
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 2,
+        "terra": 1,
+        "pianta": 3
+       },
+       "eff": [
+        {
+         "op": "raduna",
+         "pezzi": [
+          "villaggio"
+         ],
+         "n": 1,
+         "fino": true
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 3,
+        "terra": 2,
+        "pianta": 4
+       },
+       "eff": [
+        {
+         "op": "raduna",
+         "pezzi": [
+          "citta"
+         ],
+         "n": 1,
+         "fino": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Revoke Sanctuary and Cast Out",
+     "nome": "Revocare il Rifugio e Scacciare",
+     "velocita": "lenta",
+     "gittata": 0,
+     "da": "presenza",
+     "bersaglio": "incarna_invasori",
+     "livelli": [
+      {
+       "el": {
+        "sole": 1,
+        "luna": 1,
+        "pianta": 2
+       },
+       "eff": [
+        {
+         "op": "paura",
+         "n": 1
+        },
+        {
+         "op": "rimuovi",
+         "pezzi": [
+          "esploratore",
+          "villaggio"
+         ],
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 2,
+        "luna": 1,
+        "pianta": 3
+       },
+       "eff": [
+        {
+         "op": "paura",
+         "n": 1
+        },
+        {
+         "op": "rimuovi",
+         "pezzi": [
+          "esploratore",
+          "villaggio"
+         ],
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 2,
+        "luna": 2,
+        "pianta": 4
+       },
+       "eff": [
+        {
+         "op": "paura",
+         "n": 1
+        },
+        {
+         "op": "rimuovi",
+         "pezzi": [
+          "esploratore",
+          "villaggio",
+          "citta"
+         ],
+         "n": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/towering_roots_of_the_jungle/plancia.webp"
   }
  },
  "regole_speciali": {
   "radicata_nella_comunita": "Il Flagello aggiunto nelle tue terre non distrugge la tua Presenza se ci sono Dahan.",
   "fortificare_focolare": "Nelle tue terre i Dahan hanno +4 Salute ciascuno; le carte Evento e Flagello non danneggiano, distruggono né sostituiscono i Dahan delle tue terre.",
-  "guardiano_fedele": "Quando tutti i Dahan lasciano una tua terra, la tua Presenza può spostarsi con loro."
+  "guardiano_fedele": "Quando tutti i Dahan lasciano una tua terra, la tua Presenza può spostarsi con loro.",
+  "vitalita_duratura": "Alcune tue Azioni aggiungono segnalini Vitalità: ognuno, in una terra senza Flagello, impedisce che vi si aggiunga 1 Flagello, poi si toglie.",
+  "albero_cuore": "Hai un'Incarna. I tuoi Poteri hanno +1 Gittata se l'Incarna è nella terra di origine. Invasori, Dahan e Bestie non subiscono Danni né vengono distrutti dove si trova. La prima volta che è in una terra con 3 o più Vitalità si potenzia: lì si salta ogni Costruzione."
  }
 }

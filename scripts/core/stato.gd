@@ -284,6 +284,22 @@ func entro(origini: Array, gittata: int) -> Array:
 	return r
 
 
+## Nature Incarnate: la terra dove si trova l'Incarna dello Spirito ("" se non è sull'isola).
+func incarna_di(sid: String) -> String:
+	for p in pezzi.values():
+		if p["tipo"] == "incarna" and p.get("spirito", "") == sid:
+			return p["terra"]
+	return ""
+
+
+## Radici Torreggianti: all'Albero-Cuore Invasori, Dahan e Bestie non subiscono Danni né vengono distrutti.
+func protetta_da_incarna(terra: String) -> bool:
+	for sid in ordine_spiriti:
+		if _ha_regola(sid, "albero_cuore") and incarna_di(sid) == terra:
+			return true
+	return false
+
+
 ## Asburgo minerario: terra Miniera = 3 o più Invasori.
 func terra_miniera(k: String) -> bool:
 	return invasori_in(k).size() >= 3

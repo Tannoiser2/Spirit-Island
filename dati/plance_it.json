@@ -9304,6 +9304,338 @@
      758
     ]
    ]
+  },
+  "towering_roots_of_the_jungle": {
+   "innati": [
+    {
+     "box": [
+      668,
+      740,
+      940,
+      768
+     ],
+     "testo": "Raduna fino a 1 {dah}.",
+     "dim": 18
+    },
+    {
+     "box": [
+      728,
+      786,
+      940,
+      815
+     ],
+     "testo": "Raduna fino a 1 {esp}.",
+     "dim": 18
+    },
+    {
+     "box": [
+      728,
+      834,
+      945,
+      863
+     ],
+     "testo": "Raduna fino a 1 {vil}.",
+     "dim": 18
+    },
+    {
+     "box": [
+      728,
+      882,
+      950,
+      912
+     ],
+     "testo": "Raduna fino a 1 {cit}.",
+     "dim": 18
+    },
+    {
+     "box": [
+      1148,
+      743,
+      1392,
+      771
+     ],
+     "testo": "1 {pau}. Togli 1 {esp}/{vil}.",
+     "dim": 18
+    },
+    {
+     "box": [
+      1148,
+      789,
+      1392,
+      817
+     ],
+     "testo": "1 {pau}. Togli 1 {esp}/{vil}.",
+     "dim": 18
+    },
+    {
+     "box": [
+      1148,
+      836,
+      1392,
+      864
+     ],
+     "testo": "1 {pau}. Togli 1 Invasore.",
+     "dim": 18
+    }
+   ],
+   "regole": {
+    "box": [
+     24,
+     646,
+     535,
+     918
+    ],
+    "dim": 17,
+    "testo": [
+     "*VITALITÀ DURATURA*",
+     "Alcune tue Azioni aggiungono segnalini Vitalità. (Ogni Vitalità in una terra senza {fla} impedisce che vi si aggiunga 1 {fla}, poi si toglie.)",
+     "*L'ALBERO-CUORE CUSTODISCE LA TERRA*",
+     "Hai un'Incarna. I tuoi Poteri hanno +1 Gittata se l'Incarna è nella terra di origine. Invasori, {dah} e {bes} non subiscono Danni né vengono distrutti dove si trova l'Incarna. Potenzia l'Incarna la prima volta che è in una terra con 3 o più Vitalità: lì si salta ogni Costruzione."
+    ]
+   },
+   "etichette": [
+    [
+     24,
+     605,
+     165,
+     633,
+     "REGOLE SPECIALI",
+     "titolo"
+    ],
+    [
+     26,
+     528,
+     520,
+     592,
+     "RADICI TORREGGIANTI DELLA GIUNGLA",
+     "nome"
+    ],
+    [
+     555,
+     13,
+     742,
+     47,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     555,
+     297,
+     652,
+     325,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     555,
+     616,
+     708,
+     644,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     557,
+     138,
+     661,
+     156,
+     "Recupera le carte",
+     "etichetta"
+    ],
+    [
+     555,
+     250,
+     658,
+     284,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     563,
+     437,
+     654,
+     459,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     589,
+     671,
+     637,
+     689,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     711,
+     136,
+     825,
+     154,
+     "Aggiungi una Presenza",
+     "etichetta"
+    ],
+    [
+     805,
+     437,
+     847,
+     455,
+     "Terra",
+     "etichetta"
+    ],
+    [
+     811,
+     585,
+     843,
+     603,
+     "Sole",
+     "etichetta"
+    ],
+    [
+     911,
+     258,
+     1001,
+     278,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     922,
+     129,
+     1025,
+     163,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1006,
+     669,
+     1061,
+     688,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1028,
+     584,
+     1070,
+     602,
+     "Pianta",
+     "etichetta"
+    ],
+    [
+     1051,
+     136,
+     1164,
+     154,
+     "Aggiungi una Presenza",
+     "etichetta"
+    ],
+    [
+     1133,
+     671,
+     1183,
+     689,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1203,
+     127,
+     1320,
+     167,
+     "Aggiungi Vitalità\nalla tua Incarna",
+     "etichetta"
+    ],
+    [
+     655,
+     256,
+     772,
+     278,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     768,
+     238,
+     897,
+     292,
+     "Puoi sostituire\n1 Presenza con\nla tua Incarna",
+     "etichetta"
+    ],
+    [
+     1026,
+     437,
+     1074,
+     456,
+     "Pianta",
+     "etichetta"
+    ],
+    [
+     566,
+     583,
+     650,
+     605,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     556,
+     647,
+     890,
+     668,
+     "RIPARO SOTTO I RAMI TORREGGIANTI",
+     "innato"
+    ],
+    [
+     983,
+     647,
+     1290,
+     668,
+     "REVOCARE IL RIFUGIO E SCACCIARE",
+     "innato"
+    ],
+    [
+     708,
+     672,
+     762,
+     688,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     815,
+     672,
+     907,
+     688,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1240,
+     672,
+     1332,
+     688,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     800,
+     692,
+     917,
+     722,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     1258,
+     693,
+     1354,
+     723,
+     "+ INVASORI",
+     "cella"
+    ]
+   ],
+   "nome_max": 490
   }
  }
 }

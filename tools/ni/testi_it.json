@@ -67,6 +67,19 @@
   },
   "surrounded_by_the_dahan": {
    "testo": "2 {pau} se ci sono Invasori.\n1 {pau} se i {dah} sono più dei {vil}/{cit}.\nIsola la terra bersaglio."
+  },
+  "blooming_of_the_rocks_and_trees": {
+   "testo": "Se non ci sono {fla}, aggiungi 1 Vitalità.\noppure\nSe non ci sono Invasori, aggiungi 1 {sel}.",
+   "soglia": "Puoi fare entrambe le cose."
+  },
+  "boon_of_resilient_power": {
+   "testo": "Lo Spirito bersaglio può aggiungere 1 {pre} distrutta in una delle tue terre.\nSe bersagli te stesso, guadagni un Potere Maggiore. Altrimenti lo Spirito bersaglio guadagna una carta Potere."
+  },
+  "entwine_the_fates_of_all": {
+   "testo": "In una delle terre dello Spirito bersaglio, Difesa 2 per ogni {pre} (di tutti gli Spiriti)."
+  },
+  "radiant_and_hallowed_grove": {
+   "testo": "2 {pau} se ci sono Invasori nella terra o adiacenti.\nNella terra bersaglio e in una adiacente puoi togliere un Invasore con Salute pari o inferiore al Livello di Terrore.\n(Il Danno non riduce la Salute.)"
   }
  },
  "paura": {

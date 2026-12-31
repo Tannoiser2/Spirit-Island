@@ -184,7 +184,7 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 				for j in int(regola.get("flagelli", 0)):
 					m.aggiungi("flagello", dove)
 				if regola.has("segnalino"):
-					m.aggiungi(regola["segnalino"], dove)
+					m.aggiungi(regola["segnalino"], dove, "", sid if regola["segnalino"] == "incarna" else "")
 	# Svezia 4: si scarta la prima carta Invasore e si aggiunge un Villaggio per plancia
 	if st.avv("svezia", 4) and not st.mazzo_invasori.is_empty():
 		var scartata: String = st.mazzo_invasori.pop_front()
@@ -456,6 +456,9 @@ func _terra_preparazione(lettera: String, regola: Dictionary) -> String:
 		"con_flagello":
 			candidati = candidati.filter(func(k): return st.conta(k, "flagello") > 0)
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
+		"piu_alta_senza_flagello":
+			candidati = candidati.filter(func(k): return st.conta(k, "flagello") == 0)
+			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
 		"piu_alta_con_dahan":
 			candidati = candidati.filter(func(k): return st.conta(k, "dahan") > 0)
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
@@ -708,6 +711,22 @@ func _crescita(sid: String) -> void:
 					ef6.esegui([{"op": "danno", "n": int(a.get("n", 2))}])
 			"muovi_presenza":
 				await _muovi_presenza(sid, int(a.get("g", 1)))
+			"vitalita_incarna":
+				var ki8 := st.incarna_di(sid)
+				if ki8 != "":
+					m.nuovo_contesto(sid)
+					m.aggiungi("vitalita", ki8, ki8)
+			"sostituisci_con_incarna":
+				# Radici Torreggianti: l'Incarna prende il posto di 1 Presenza (nella terra più minacciata con 2+ Presenze)
+				var mie8: Array = st.terre_con_presenza(sid).filter(func(x): return st.presenza_di(sid, x) >= 2 and x != st.incarna_di(sid))
+				mie8.sort_custom(func(x, y): return st.invasori_in(x).size() + st.conta(x, "dahan") > st.invasori_in(y).size() + st.conta(y, "dahan"))
+				if not mie8.is_empty() and (st.incarna_di(sid) == "" or st.invasori_in(mie8[0]).size() > st.invasori_in(st.incarna_di(sid)).size()):
+					m.nuovo_contesto(sid)
+					for pz8 in st.pezzi_in(mie8[0], "presenza"):
+						if pz8["spirito"] == sid:
+							m.distruggi(pz8["id"], "incarna")
+							break
+					_sposta_incarna(sid, mie8[0])
 			"raduna_dahan_crescita":
 				# Veglia del Focolare: Raduna 1 Dahan in una delle sue terre (quella più minacciata)
 				var mie7: Array = st.terre_con_presenza(sid).filter(func(x): return not st.e_oceano(x) and st.terre[x]["adiacenti"].any(func(a): return st.conta(a, "dahan") > 0))
@@ -1376,6 +1395,14 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 	var st := s()
 	_bersagli_ombre = []
 	var b = pot.get("bersaglio", "qualsiasi")
+	# Nature Incarnate: bersaglio «la tua Incarna»
+	if b is String and b.begins_with("incarna"):
+		var ki := st.incarna_di(sid)
+		if ki == "" or (b == "incarna_invasori" and not st.ha_invasori(ki)):
+			return []
+		if pot.get("gittata") != null and not ki in st.entro(st.terre_con_presenza(sid), int(pot["gittata"])):
+			return []
+		return [ki]
 	if pot.get("gittata") == null:
 		if b == "altro_spirito":
 			return st.ordine_spiriti.filter(func(x): return x != sid)
@@ -1418,6 +1445,11 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 			if e["op"] == "gittata" and st.soddisfa(sid, lv["el"]):
 				g += int(e.get("n", 1))
 	var cand := st.entro(origini, g)
+	# Radici Torreggianti: +1 Gittata se l'Incarna è nella terra di origine
+	if st._ha_regola(sid, "albero_cuore") and st.incarna_di(sid) in origini:
+		for k in st.entro([st.incarna_di(sid)], g + 1):
+			if not k in cand:
+				cand.append(k)
 	# Vulcano, I Picchi Torreggiano sul Paesaggio: +1 Gittata alle carte dalle terre con 3+ Presenze
 	if st._ha_regola(sid, "picchi_torreggianti") and pot.get("tipo", "") != "" and not pot.has("livelli"):
 		var alte: Array = origini.filter(func(k): return st.presenza_di(sid, k) >= 3)
@@ -2144,6 +2176,16 @@ func _escalation_dopo(esplorate: Array) -> void:
 		for k in esplorate:
 			if st.conta(k, "dahan") > 0 and st.invasori_in(k).size() >= st.conta(k, "dahan"):
 				m.sostituisci(st.pezzi_in(k, "dahan")[0]["id"], "villaggio")
+
+
+## Sposta (o mette sull'isola) l'Incarna dello Spirito.
+func _sposta_incarna(sid: String, verso: String) -> void:
+	var st := s()
+	for p in st.pezzi.values():
+		if p["tipo"] == "incarna" and p.get("spirito", "") == sid:
+			m.sposta(p["id"], verso)
+			return
+	m.aggiungi("incarna", verso, verso, sid)
 
 
 ## Asburgo minerario 6, l'Impero Ascendente: sulle plance con 3 o meno Flagelli +1 Esploratore

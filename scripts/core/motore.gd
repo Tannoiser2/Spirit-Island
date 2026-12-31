@@ -55,6 +55,8 @@ func paga_reliquia(chiave: String) -> bool:
 ## solo entro 1 da un segnale di Fiamma, oppure se uno Spirito paga 2 Energia (una volta per terra
 ## e per contesto). Il gioco paga da solo quando può: chi usa il Potere, o lo Spirito con più Energia.
 func invasori_vulnerabili(terra: String) -> bool:
+	if stato.protetta_da_incarna(terra):
+		return false
 	# Poteri Dimenticati, reliquia 1 degli Invasori: il Fuoco non ferisce senza 1 Energia in più
 	if stato.scenario == "dimenticati" and pagante != "" and "fuoco" in elementi_contesto and Reliquie.attiva(stato, 1, "invasori"):
 		if not paga_reliquia("fuoco"):
@@ -170,7 +172,19 @@ func aggiungi(tipo: String, terra: String, da: String = "", spirito: String = ""
 			vie.sort_custom(func(x, y): return stato.invasori_in(x).size() < stato.invasori_in(y).size())
 			sposta(id, vie[0])
 	_sentiero(id, terra)
+	if tipo in ["vitalita", "incarna"]:
+		_controlla_potenziamento()
 	return id
+
+
+## Radici Torreggianti: l'Incarna si potenzia la prima volta che è in una terra con 3 o più Vitalità.
+func _controlla_potenziamento() -> void:
+	for sid in stato.ordine_spiriti:
+		if stato._ha_regola(sid, "albero_cuore") and not stato.spiriti[sid].get("incarna_potenziata", false):
+			var k := stato.incarna_di(sid)
+			if k != "" and stato.conta(k, "vitalita") >= 3:
+				stato.spiriti[sid]["incarna_potenziata"] = true
+				effetto("vitalita", k, ["pianta"])
 
 
 ## Patto dei Sentieri che Scorrono: gli Invasori che arrivano in una terra segnata
@@ -331,6 +345,8 @@ func distruggi(id: int, causa: String = "") -> void:
 	var tipo: String = p["tipo"]
 	var terra: String = p["terra"]
 	if tipo in Stato.INVASORI and not invasori_vulnerabili(terra):
+		return
+	if tipo in ["dahan", "bestia"] and stato.protetta_da_incarna(terra):
 		return
 	# Cercatore: si segna che una sua azione ha distrutto Dahan o Invasori
 	if (tipo in Stato.INVASORI or tipo == "dahan") and pagante != "" and stato.spiriti.has(pagante) and stato._ha_regola(pagante, "responsabilita_verso_i_morti"):
@@ -516,6 +532,8 @@ func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: 
 
 ## Danno ai Dahan (li distrugge quando la salute finisce).
 func danneggia_dahan(terra: String, quantita: int, causa: String, esclusi: int = 0) -> int:
+	if stato.protetta_da_incarna(terra):
+		return 0
 	if causa in ["evento", "flagello"]:
 		for sid in stato.ordine_spiriti:
 			if stato._ha_regola(sid, "fortificare_focolare") and stato.presenza_di(sid, terra) > 0:
@@ -688,6 +706,11 @@ func _edifici_adiacenti(terra: String) -> int:
 func costruisci_terra(terra: String) -> void:
 	if stato.salta_azione(terra, "costruisci"):
 		return
+	# Radici Torreggianti: all'Incarna potenziata si salta ogni Costruzione
+	for sid in stato.ordine_spiriti:
+		if stato._ha_regola(sid, "albero_cuore") and stato.spiriti[sid].get("incarna_potenziata", false) and stato.incarna_di(sid) == terra:
+			effetto("vitalita", terra, ["pianta"])
+			return
 	var citta := stato.conta(terra, "villaggio") > stato.conta(terra, "citta")
 	if citta and stato.salta_azione(terra, "costruisci_citta"):
 		return

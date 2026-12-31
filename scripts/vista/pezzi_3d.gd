@@ -21,6 +21,7 @@ const COLORI_SPIRITO := {
 	"rising_heat_of_stone_and_sand": Color(0.9, 0.4, 0.15),
 	"sun_bright_whirlwind": Color(0.92, 0.85, 0.35),
 	"hearth_vigil": Color(0.78, 0.45, 0.8),
+	"towering_roots_of_the_jungle": Color(0.45, 0.36, 0.7),
 	"keeper_of_the_forbidden_wilds": Color(0.45, 0.62, 0.2),
 	"sharp_fangs_behind_the_leaves": Color(0.78, 0.12, 0.14),
 	"river_surges_in_sunlight": Color(0.25, 0.65, 0.95),
@@ -319,6 +320,7 @@ static func _procedurale(tipo: String, spirito: String = "") -> Node3D:
 		"malattia": _malattia(n)
 		"terre_aride": _terre_aride(n)
 		"vitalita": _vitalita(n)
+		"incarna": _incarna(n, COLORI_SPIRITO.get(spirito, Color(0.8, 0.9, 1.0)))
 		"protezione": _protezione(n)
 		"fiamma": _fiamma(n)
 		"reliquia": _reliquia(n)
@@ -595,6 +597,20 @@ static func _terre_aride(n: Node3D) -> void:
 		var a := float(i) * 2.1 + 0.5
 		var crepa := BoxMesh.new(); crepa.size = Vector3(0.12, 0.004, 0.01)
 		_parte(n, crepa, brace, Vector3(cos(a) * 0.06, 0.022, sin(a) * 0.06), Vector3(0, a, 0))
+
+
+# Incarna (Nature Incarnate): una figura alta del colore dello Spirito, su una base a disco, con un'aura chiara.
+static func _incarna(n: Node3D, colore: Color) -> void:
+	var corpo := _mat("incarna_" + colore.to_html(), colore, 0.5, 0.0, colore * 0.25)
+	var chiaro := _mat("incarna_aura_" + colore.to_html(), colore.lightened(0.45), 0.4, 0.0, colore.lightened(0.3) * 0.35)
+	var base := CylinderMesh.new(); base.top_radius = 0.12; base.bottom_radius = 0.14; base.height = 0.03
+	_parte(n, base, chiaro, Vector3(0, 0.015, 0))
+	var tronco := CylinderMesh.new(); tronco.top_radius = 0.045; tronco.bottom_radius = 0.085; tronco.height = 0.26
+	_parte(n, tronco, corpo, Vector3(0, 0.16, 0))
+	var testa := SphereMesh.new(); testa.radius = 0.07; testa.height = 0.14
+	_parte(n, testa, corpo, Vector3(0, 0.33, 0))
+	var anello := TorusMesh.new(); anello.inner_radius = 0.075; anello.outer_radius = 0.095
+	_parte(n, anello, chiaro, Vector3(0, 0.33, 0), Vector3(PI / 2.4, 0, 0))
 
 
 # Vitalità (Nature Incarnate): un germoglio verde brillante su un disco di muschio.

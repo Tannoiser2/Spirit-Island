@@ -207,13 +207,13 @@ const COMPLESSITA_ESP := {"keeper_of_the_forbidden_wilds": "media", "sharp_fangs
 	"heart_of_the_wildfire": "alta", "serpent_slumbering_beneath_the_island": "alta", "downpour_drenches_the_world": "alta",
 	"finder_of_paths_unseen": "molto alta", "volcano_looming_high": "media", "stone_s_unyielding_defiance": "media", "lure_of_the_deep_wilderness": "media", "grinning_trickster_stirs_up_trouble": "media", "shroud_of_silent_mist": "alta", "vengeance_as_a_burning_plague": "alta", "many_minds_move_as_one": "alta", "fractured_days_split_the_sky": "molto alta", "shifting_memory_of_ages": "alta", "starlight_seeks_its_form": "molto alta",
 	"devouring_teeth_lurk_underfoot": "bassa", "eyes_watch_from_the_trees": "bassa", "fathomless_mud_of_the_swamp": "bassa", "rising_heat_of_stone_and_sand": "bassa", "sun_bright_whirlwind": "bassa",
-	"hearth_vigil": "media"}
+	"hearth_vigil": "media", "towering_roots_of_the_jungle": "media"}
 ## Spiriti delle espansioni, per espansione.
 const SPIRITI_ESP := {"bc": ["keeper_of_the_forbidden_wilds", "sharp_fangs_behind_the_leaves"],
 	"ff": ["heart_of_the_wildfire", "serpent_slumbering_beneath_the_island", "downpour_drenches_the_world", "finder_of_paths_unseen"],
 	"je": ["volcano_looming_high", "stone_s_unyielding_defiance", "lure_of_the_deep_wilderness", "grinning_trickster_stirs_up_trouble", "shroud_of_silent_mist", "vengeance_as_a_burning_plague", "many_minds_move_as_one", "fractured_days_split_the_sky", "shifting_memory_of_ages", "starlight_seeks_its_form"],
 	"hz": ["devouring_teeth_lurk_underfoot", "eyes_watch_from_the_trees", "fathomless_mud_of_the_swamp", "rising_heat_of_stone_and_sand", "sun_bright_whirlwind"],
-	"ni": ["hearth_vigil"]}
+	"ni": ["hearth_vigil", "towering_roots_of_the_jungle"]}
 
 
 func _ritratto(sid: String) -> Texture2D:

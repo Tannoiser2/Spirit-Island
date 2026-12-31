@@ -449,7 +449,7 @@ func _danno(n: int, op: Dictionary) -> void:
 
 
 func _danno_pezzo(p: Dictionary, n: int) -> void:
-	if not s.pezzi.has(p["id"]):
+	if not s.pezzi.has(p["id"]) or s.protetta_da_incarna(p["terra"]):
 		return
 	if mille_morti:
 		if s.salute_residua(p) <= n:
@@ -1054,6 +1054,45 @@ func _speciale(op: Dictionary) -> void:
 				terra = d
 				_danno(1, {})
 			terra = vecchia
+		# ---- Nature Incarnate: Radici Torreggianti della Giungla
+		"fioritura":
+			var entrambe: bool = op.get("entrambe", false)
+			var fatta := false
+			if s.conta(terra, "flagello") == 0:
+				m.aggiungi("vitalita", terra, terra)
+				fatta = true
+			if (entrambe or not fatta) and not s.ha_invasori(terra):
+				m.aggiungi("selvaggio", terra, terra)
+		"dono_resiliente":
+			var dest := _destinatario()
+			if int(s.spiriti[dest]["presenza_distrutta"]) > 0:
+				var mie: Array = s.terre_con_presenza(spirito).filter(func(k): return not s.e_oceano(k))
+				if not mie.is_empty():
+					mie.sort_custom(func(a, b): return s.presenza_di(dest, a) < s.presenza_di(dest, b))
+					aggiungi_presenza_da_traccia(dest, mie[0], "distrutta")
+			s.spiriti[dest]["carte_da_guadagnare"].append("maggiore" if dest == spirito else "")
+		"intreccia_destini":
+			var dest := _destinatario()
+			var sue: Array = s.terre_con_presenza(dest).filter(func(k): return s.ha_invasori(k))
+			if sue.is_empty():
+				sue = s.terre_con_presenza(dest)
+			if not sue.is_empty():
+				var tutte := func(k: String) -> int: return s.conta(k, "presenza")
+				sue.sort_custom(func(a, b): return s.invasori_in(a).size() * 2 + tutte.call(a) > s.invasori_in(b).size() * 2 + tutte.call(b))
+				m.difendi(sue[0], 2 * s.conta(sue[0], "presenza"))
+		"boschetto_radioso":
+			var vicini: bool = s.ha_invasori(terra) or s.terre[terra]["adiacenti"].any(func(a): return s.ha_invasori(a))
+			if vicini:
+				m.aggiungi_paura(2)
+				_apparizioni(terra, 2)
+			var terrore := s.livello_terrore()
+			var adiacenti: Array = s.terre[terra]["adiacenti"].filter(func(a): return s.ha_invasori(a))
+			adiacenti.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+			for k in [terra] + adiacenti.slice(0, 1):
+				for tipo in ["citta", "villaggio", "esploratore"]:
+					if s.salute_di(tipo) <= terrore and s.conta(k, tipo) > 0:
+						m.rimuovi(s.pezzi_in(k, tipo)[0]["id"])
+						break
 		# ---- Nature Incarnate: la Veglia del Focolare
 		"vigilanza":
 			var origini: Array = s.entro([terra], 1).filter(func(k): return s.presenza_di(spirito, k) > 0 and s.conta(k, "dahan") > 0)

@@ -4,10 +4,10 @@ extends RefCounted
 
 const NOMI_PEZZI := {"esploratore": "Esploratore", "villaggio": "Villaggio", "citta": "Città",
 	"dahan": "Dahan", "flagello": "Flagello", "presenza": "Presenza",
-	"bestia": "Bestia", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride", "vitalita": "Vitalità", "protezione": "Disegno di Protezione", "fiamma": "Segnale di Fiamma", "reliquia": "Segnalino nascosto"}
+	"bestia": "Bestia", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride", "vitalita": "Vitalità", "incarna": "Incarna", "protezione": "Disegno di Protezione", "fiamma": "Segnale di Fiamma", "reliquia": "Segnalino nascosto"}
 const NOMI_PEZZI_PL := {"esploratore": "Esploratori", "villaggio": "Villaggi", "citta": "Città",
 	"dahan": "Dahan", "flagello": "Flagello", "presenza": "Presenze",
-	"bestia": "Bestie", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride", "vitalita": "Vitalità",
+	"bestia": "Bestie", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride", "vitalita": "Vitalità", "incarna": "Incarna",
 	"protezione": "Disegni di Protezione", "fiamma": "Segnali di Fiamma", "reliquia": "Segnalini nascosti"}
 const TERRENI := {"montagna": "Montagna", "giungla": "Giungla", "palude": "Palude", "deserto": "Deserto",
 	"costiera": "Costiere", "oceano": "Oceano"}

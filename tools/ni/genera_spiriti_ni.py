@@ -56,6 +56,44 @@ REGOLE["radicata_nella_comunita"] = "Il Flagello aggiunto nelle tue terre non di
 REGOLE["fortificare_focolare"] = "Nelle tue terre i Dahan hanno +4 Salute ciascuno; le carte Evento e Flagello non danneggiano, distruggono né sostituiscono i Dahan delle tue terre."
 REGOLE["guardiano_fedele"] = "Quando tutti i Dahan lasciano una tua terra, la tua Presenza può spostarsi con loro."
 
+# ---------------------------------------------------------------- Radici Torreggianti della Giungla
+unica("blooming_of_the_rocks_and_trees", "Blooming of the Rocks and Trees", 0, "lenta", ["sole", "aria", "terra", "pianta"], 1, "qualsiasi",
+      [sp("fioritura")], [{"el": {"pianta": 3}, "eff": [sp("fioritura", entrambe=True)], "invece": True}], da="luogo_sacro",
+      it="Fioritura delle Rocce e degli Alberi")
+unica("boon_of_resilient_power", "Boon of Resilient Power", 1, "lenta", ["sole", "luna", "acqua", "pianta"], None, "spirito",
+      [sp("dono_resiliente")], it="Dono del Potere Resiliente")
+unica("entwine_the_fates_of_all", "Entwine the Fates of All", 1, "veloce", ["luna", "acqua", "terra", "pianta"], None, "spirito",
+      [sp("intreccia_destini")], it="Intrecciare i Destini di Tutti")
+unica("radiant_and_hallowed_grove", "Radiant and Hallowed Grove", 2, "veloce", ["sole", "luna", "fuoco", "pianta"], 99, "incarna",
+      [sp("boschetto_radioso")], it="Boschetto Radioso e Consacrato")
+SPIRITI["towering_roots_of_the_jungle"] = {
+    "nome_en": "Towering Roots of the Jungle", "nome": "Radici Torreggianti della Giungla", "nome_breve": "Radici Torreggianti", "colore": "#6a4fa0",
+    "crescita": [[op("recupera_carte"), op("presenza", g=0)],
+                 [op("carta_potere"), op("presenza", g=1), op("vitalita_incarna")],
+                 [op("carta_potere"), op("presenza", g=3), op("sostituisci_con_incarna"), op("energia", n=1)]],
+    "energia": [1, 2, "terra", 4, "pianta", 6], "giocate": [1, 2, "sole", 3, "pianta", 4],
+    "regole_speciali": ["vitalita_duratura", "albero_cuore"],
+    "carte_uniche": ["blooming_of_the_rocks_and_trees", "boon_of_resilient_power", "entwine_the_fates_of_all", "radiant_and_hallowed_grove"],
+    "preparazione": [{"terreno": "giungla", "scelta": "piu_alta_senza_flagello", "presenze": 1, "segnalino": "incarna"},
+                     {"terreno": "montagna", "presenze": 1}, {"terreno": "palude", "presenze": 1}],
+    "innati": [
+        {"nome_en": "Shelter Under Towering Branches", "nome": "Riparo sotto i Rami Torreggianti", "velocita": "lenta", "gittata": 0,
+         "da": "presenza", "bersaglio": "qualsiasi",
+         "livelli": [{"el": {"sole": 1, "pianta": 1}, "eff": [op("raduna", pezzi=["dahan"], n=1, fino=True)]},
+                     {"el": {"sole": 1, "terra": 1, "pianta": 2}, "eff": [op("raduna", pezzi=["esploratore"], n=1, fino=True)]},
+                     {"el": {"sole": 2, "terra": 1, "pianta": 3}, "eff": [op("raduna", pezzi=["villaggio"], n=1, fino=True)]},
+                     {"el": {"sole": 3, "terra": 2, "pianta": 4}, "eff": [op("raduna", pezzi=["citta"], n=1, fino=True)]}]},
+        {"nome_en": "Revoke Sanctuary and Cast Out", "nome": "Revocare il Rifugio e Scacciare", "velocita": "lenta", "gittata": 0,
+         "da": "presenza", "bersaglio": "incarna_invasori",
+         "livelli": [{"el": {"sole": 1, "luna": 1, "pianta": 2}, "eff": [op("paura", n=1), op("rimuovi", pezzi=["esploratore", "villaggio"], n=1)]},
+                     {"el": {"sole": 2, "luna": 1, "pianta": 3}, "eff": [op("paura", n=1), op("rimuovi", pezzi=["esploratore", "villaggio"], n=1)]},
+                     {"el": {"sole": 2, "luna": 2, "pianta": 4}, "eff": [op("paura", n=1), op("rimuovi", pezzi=INV, n=1)]}]},
+    ],
+    "plancia": "res://assets/spiriti/towering_roots_of_the_jungle/plancia.webp",
+}
+REGOLE["vitalita_duratura"] = "Alcune tue Azioni aggiungono segnalini Vitalità: ognuno, in una terra senza Flagello, impedisce che vi si aggiunga 1 Flagello, poi si toglie."
+REGOLE["albero_cuore"] = "Hai un'Incarna. I tuoi Poteri hanno +1 Gittata se l'Incarna è nella terra di origine. Invasori, Dahan e Bestie non subiscono Danni né vengono distrutti dove si trova. La prima volta che è in una terra con 3 o più Vitalità si potenzia: lì si salta ogni Costruzione."
+
 # ----------------------------------------------------------------
 uniche_ids = {c["id"] for c in UNICHE}
 d["poteri"] = [c for c in d.get("poteri", []) if c.get("tipo") != "unica" or c["id"] not in uniche_ids] + UNICHE
