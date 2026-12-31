@@ -2469,6 +2469,21 @@ func _fine_partita(esito: String, motivo: String) -> void:
 ## Replay continuo di tutta la partita sulla mappa; a fine replay torna la schermata finale.
 func _replay(finestra: Control, esito: String, motivo: String) -> void:
 	finestra.queue_free()
+	# replay a schermo intero: si nasconde tutta l'interfaccia (carte, pannelli, riquadri)
+	# e resta solo il pulsante per interromperlo
+	var nascosti: Array = []
+	for c in radice.get_children():
+		if c is CanvasItem and c.visible:
+			c.visible = false
+			nascosti.append(c)
+	# senza pannelli l'isola va al centro dello schermo e un po' più vicina
+	var cam_prima := [camera.bersaglio, camera.distanza]
+	var dim: Vector2 = tavolo.isola.dimensioni
+	var vp := get_viewport().get_visible_rect().size
+	var fattore := clampf(1.6 / (vp.x / vp.y), 1.0, 1.5)
+	if partita.lettere.size() >= 5:
+		fattore *= 1.15
+	camera.inquadra(Vector3(0, 0, dim.y * 0.05), maxf(11.0, dim.x * 0.95) * fattore)
 	var barra := PanelContainer.new()
 	barra.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	barra.offset_top = -80
@@ -2480,6 +2495,10 @@ func _replay(finestra: Control, esito: String, motivo: String) -> void:
 	radice.add_child(barra)
 	await tavolo.avvia_replay(2.5)
 	barra.queue_free()
+	for c in nascosti:
+		if is_instance_valid(c):
+			c.visible = true
+	camera.inquadra(cam_prima[0], cam_prima[1])
 	_fine_partita(esito, motivo)
 
 
