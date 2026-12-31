@@ -585,6 +585,10 @@ func giocate_per_turno(id: String) -> int:
 				bonus += 1
 	if una_giocata_turno == turno:
 		return 1
+	# Acque Ferite: la casella «1 Energia, 2 carte giocabili» sta sulla traccia dell'Energia
+	var gde: Array = Dati.spiriti[id].get("giocate_da_energia", [])
+	if not gde.is_empty() and int(s["rivelate_energia"]) >= int(gde[0]):
+		m = maxi(m, int(gde[1]))
 	return m + bonus + int(s.get("giocate_extra", 0))
 
 

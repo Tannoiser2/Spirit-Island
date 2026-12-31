@@ -283,6 +283,58 @@ SPIRITI["dances_up_earthquakes"] = {
 REGOLE["danza_decenni"] = "Quando giocheresti una carta Potere puoi invece pagarci sopra quanta Energia vuoi: diventa imminente e si mette da parte per un turno futuro. (Non dà Elementi; resta tua e si può Dimenticare.)"
 REGOLE["crescendo_cataclismico"] = "Quando guadagni Energia dalla traccia Presenza, ogni carta resa imminente in un turno precedente guadagna anche l'Energia indicata. Se una ha Energia almeno pari al suo costo, scarta l'Energia e gioca la carta (senza usare carte giocabili)."
 
+# ---------------------------------------------------------------- Acque Ferite che Sanguinano
+unica("blood_water_and_bloodlust", "Blood Water and Bloodlust", 1, "lenta", ["fuoco", "acqua", "animale"], 1, "qualsiasi",
+      [op("aggiungi", pezzo="bestia", n=1), op("aggiungi", pezzo="malattia", n=1)], da="presenza_flagello", it="Acqua di Sangue e Sete di Sangue")
+unica("boon_of_corrupted_blood", "Boon of Corrupted Blood", 1, "veloce", ["sole", "fuoco", "animale"], None, "spirito",
+      [sp("sangue_corrotto")], it="Dono del Sangue Corrotto")
+unica("draw_to_the_water_s_edge", "Draw to the Water's Edge", 1, "veloce", ["sole", "acqua", "pianta"], 0, "qualsiasi",
+      [op("raduna", pezzi=["villaggio"], n=2, fino=True)], it="Attirare in Riva all'Acqua")
+unica("wrack_with_pain_and_grief", "Wrack with Pain and Grief", 1, "lenta", ["acqua", "pianta", "animale"], 1, "invasori",
+      [op("paura", n=2), op("spingi", pezzi=["esploratore"], n=1), op("spingi", pezzi=["villaggio"], n=1)], da="presenza_flagello",
+      it="Straziare di Dolore e di Lutto")
+SPIRITI["wounded_waters_bleeding"] = {
+    "nome_en": "Wounded Waters Bleeding", "nome": "Acque Ferite che Sanguinano", "nome_breve": "Acque Ferite", "colore": "#3a9a9a",
+    "crescita": [[op("recupera_carte"), op("carta_potere"), op("energia", n=1)],
+                 [op("carta_potere"), op("presenza", g=2)],
+                 [op("richiede_guarigione"), op("presenza", g=3), op("energia", n=3), op("presenza_distrutta_crescita", g=1)]],
+    "energia": [0, "qualsiasi", "raduna_flagello", 1, 3, "4+qualsiasi", "5+qualsiasi"],
+    "giocate": [1, 3, "recupera_una", 4],
+    "vincoli_tracce": {"giocate": {"1": ["energia", 3]}},
+    "giocate_da_energia": [3, 2],
+    "energia_iniziale": 4,
+    "regole_speciali": ["via_guarigione"],
+    "carte_uniche": ["blood_water_and_bloodlust", "boon_of_corrupted_blood", "draw_to_the_water_s_edge", "wrack_with_pain_and_grief"],
+    "preparazione": [{"scelta": "con_flagello", "presenze": 2},
+                     {"scelta": "piu_alta_villaggio_stampato", "presenze": 2, "flagelli": 1}],
+    "innati": [
+        {"nome_en": "Swirl and Spill", "nome": "Turbinare e Riversarsi", "velocita": "lenta", "gittata": 1,
+         "da": "presenza", "bersaglio": "qualsiasi", "rimosso_da": "waters_taste_of_ruin",
+         "livelli": [{"el": {"acqua": 2}, "eff": [op("spingi", pezzi=["esploratore", "dahan", "flagello"], n=2, fino=True)]},
+                     {"el": {"acqua": 3, "animale": 1}, "eff": [op("paura", n=1), op("spingi", pezzi=["villaggio", "bestia"], n=2, fino=True)]},
+                     {"el": {"acqua": 5, "pianta": 2, "animale": 2}, "eff": [sp("peggiora_dove_spinti")]}]},
+        {"nome_en": "Sanguinary Taint", "nome": "Contagio Sanguinario", "velocita": "lenta", "gittata": 1,
+         "da": "presenza", "bersaglio": "qualsiasi", "rimosso_da": "waters_renew",
+         "livelli": [{"el": {"animale": 2}, "eff": [op("paura", n=1), op("danno", n=1), op("spingi", pezzi=["dahan"], n=1)]},
+                     {"el": {"acqua": 1, "animale": 3}, "eff": [op("danno", n=1), op("aggiungi", pezzo="bestia", n=1)]},
+                     {"el": {"fuoco": 2, "acqua": 2, "animale": 5}, "eff": [op("paura", n=1), op("danno", n=4), op("aggiungi", pezzo="malattia", n=1)]}]},
+        {"nome_en": "Call to a Fastness of Renewal", "nome": "Richiamo a un Rifugio di Rinnovamento", "velocita": "veloce", "gittata": 1,
+         "da": "presenza", "bersaglio": "qualsiasi", "richiede": "waters_renew",
+         "livelli": [{"el": {"acqua": 1}, "eff": [op("raduna", pezzi=["dahan"], n=2, fino=True)]},
+                     {"el": {"acqua": 2, "pianta": 1}, "eff": [sp("difesa_o_peggiora")]},
+                     {"el": {"acqua": 3, "pianta": 1}, "eff": [op("aggiungi", pezzo="bestia", n=1)]},
+                     {"el": {"sole": 1, "acqua": 4, "pianta": 2}, "eff": [sp("invasore_in_dahan")]}]},
+        {"nome_en": "Afflict with Bloodthirst", "nome": "Affliggere con la Sete di Sangue", "velocita": "veloce", "gittata": 1,
+         "da": "presenza", "bersaglio": "qualsiasi", "richiede": "waters_taste_of_ruin",
+         "livelli": [{"el": {"animale": 1}, "eff": [op("raduna", pezzi=["bestia"], n=1)]},
+                     {"el": {"fuoco": 1, "animale": 3}, "eff": [op("se_invasori", eff=[op("paura", n=2)])]},
+                     {"el": {"sole": 1, "fuoco": 2, "animale": 4}, "eff": [sp("sete_di_sangue")]},
+                     {"el": {"fuoco": 1, "animale": 2}, "eff": [sp("bestie_spingono")]}]},
+    ],
+    "plancia": "res://assets/spiriti/wounded_waters_bleeding/plancia.webp",
+}
+REGOLE["via_guarigione"] = "Dopo aver giocato le carte, a ogni fase degli Spiriti: prendi un Segno di Guarigione dell'Elemento fra Acqua e Animale che hai di più; poi puoi prendere una carta Guarigione se ne soddisfi i requisiti (la prima dal turno 3); poi distruggi 1 Presenza o Dimentica una carta Potere (a meno che una carta Guarigione abbia tolto questa regola)."
+
 # ----------------------------------------------------------------
 uniche_ids = {c["id"] for c in UNICHE}
 d["poteri"] = [c for c in d.get("poteri", []) if c.get("tipo") != "unica" or c["id"] not in uniche_ids] + UNICHE

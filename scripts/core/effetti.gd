@@ -151,6 +151,16 @@ func _esegui_innato(innato: Dictionary) -> void:
 			ultimo = eff
 
 
+## Acque Ferite: alcuni Innati arrivano o se ne vanno con le carte Guarigione.
+static func innato_attivo(st: Stato, sid: String, innato: Dictionary) -> bool:
+	var g: Array = st.spiriti[sid].get("guarigioni", [])
+	if innato.has("richiede") and not innato["richiede"] in g:
+		return false
+	if innato.has("rimosso_da") and innato["rimosso_da"] in g:
+		return false
+	return true
+
+
 static func livello_innato(st: Stato, sid: String, innato: Dictionary) -> int:
 	var n := 0
 	for lv in innato["livelli"]:
@@ -1088,6 +1098,55 @@ func _speciale(op: Dictionary) -> void:
 				terra = d
 				_danno(1, {})
 			terra = vecchia
+		# ---- Nature Incarnate: Acque Ferite che Sanguinano
+		"sangue_corrotto":
+			var dest := _destinatario()
+			var sue: Array = s.terre_con_presenza(dest).filter(func(k): return s.ha_invasori(k))
+			if sue.is_empty():
+				return
+			sue.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+			var t0 := terra
+			terra = sue[0]
+			_danno(1, {})
+			if dest != spirito and s.presenze_sull_isola(dest) > 2:
+				m.distruggi_una_presenza(dest, terra)
+				_danno(1, {})
+				raduna(["bestia"], 1, terra, true)
+			terra = t0
+		"peggiora_dove_spinti":
+			for d in spinti_invasori.slice(0, 1):
+				for p in s.pezzi_in(d, "villaggio") + s.pezzi_in(d, "citta"):
+					m.declassa(p["id"])
+		"difesa_o_peggiora":
+			if s.invasori_in(terra).size() >= 3 or s.conta(terra, "dahan") > 0:
+				m.difendi(terra, 3)
+			else:
+				var p := _primo(terra, ["citta", "villaggio", "esploratore"])
+				if not p.is_empty():
+					if p["tipo"] == "esploratore":
+						m.rimuovi(p["id"])
+					else:
+						m.declassa(p["id"])
+		"invasore_in_dahan":
+			if s.conta(terra, "dahan") >= 2:
+				var p := _primo(terra, ["citta", "villaggio", "esploratore"])
+				if not p.is_empty():
+					m.sostituisci(p["id"], "dahan")
+		"sete_di_sangue":
+			var forza := 0
+			if s.conta(terra, "esploratore") > 0:
+				forza += 1
+			if s.conta(terra, "villaggio") > 0:
+				forza += 2
+			elif s.conta(terra, "dahan") > 0:
+				forza += 2
+			if forza > 0 and s.invasori_in(terra).size() > 1:
+				m.effetto("discordia", terra, ["animale"])
+				m.danneggia_invasori(terra, forza, "discordia")
+		"bestie_spingono":
+			for i in s.conta(terra, "bestia"):
+				spingi(["esploratore"], 1, terra, true)
+				spingi(["villaggio", "dahan"], 1, terra, true)
 		# ---- Nature Incarnate: Danza che Risveglia i Terremoti
 		"passi_eco":
 			for chi in [_destinatario(), spirito]:

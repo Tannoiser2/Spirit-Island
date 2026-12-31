@@ -11467,6 +11467,364 @@
      842
     ]
    ]
+  },
+  "wounded_waters_bleeding": {
+   "innati": [
+    {
+     "box": [
+      625,
+      719,
+      935,
+      748
+     ],
+     "testo": "Spingi fino a 2 {esp}/{dah}/{fla}.",
+     "dim": 18
+    },
+    {
+     "box": [
+      678,
+      776,
+      935,
+      805
+     ],
+     "testo": "1 {pau}. Spingi fino a 2 {vil}/{pre}/{bes}.",
+     "dim": 17
+    },
+    {
+     "box": [
+      734,
+      824,
+      935,
+      898
+     ],
+     "testo": "In una terra dove hai Spinto pezzi, Peggiora tutti i {vil} e tutte le {cit}.",
+     "dim": 17
+    },
+    {
+     "box": [
+      1050,
+      717,
+      1380,
+      745
+     ],
+     "testo": "1 {pau}. 1 Danno. Spingi 1 {dah}.",
+     "dim": 18
+    },
+    {
+     "box": [
+      1104,
+      776,
+      1380,
+      805
+     ],
+     "testo": "1 Danno. Aggiungi 1 {bes}.",
+     "dim": 18
+    },
+    {
+     "box": [
+      1162,
+      833,
+      1380,
+      881
+     ],
+     "testo": "1 {pau}. 4 Danni. Aggiungi 1 {mal}.",
+     "dim": 18
+    }
+   ],
+   "regole": {
+    "box": [
+     24,
+     668,
+     522,
+     914
+    ],
+    "dim": 16,
+    "testo": [
+     "*IN CERCA DI UNA VIA VERSO LA GUARIGIONE*",
+     "Dopo aver giocato le carte, a ogni fase degli Spiriti:",
+     "- Prendi un Segno di Guarigione (segnalino Elemento) dell'Elemento fra Acqua e Animale che hai di più. (Gli spareggi li decidi tu.)",
+     "- Poi puoi prendere una carta Guarigione se ne soddisfi i requisiti. (La prima si può prendere dal turno 3.)",
+     "- Poi distruggi 1 {pre} o Dimentica una carta Potere (a meno che una carta Guarigione appena presa abbia tolto questa regola)."
+    ]
+   },
+   "etichette": [
+    [
+     24,
+     627,
+     165,
+     654,
+     "REGOLE SPECIALI",
+     "titolo"
+    ],
+    [
+     542,
+     135,
+     645,
+     153,
+     "Recupera le carte",
+     "etichetta"
+    ],
+    [
+     554,
+     625,
+     704,
+     647,
+     "TURBINARE E RIVERSARSI",
+     "innato"
+    ],
+    [
+     555,
+     13,
+     742,
+     47,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     555,
+     586,
+     708,
+     614,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     557,
+     340,
+     653,
+     368,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     589,
+     648,
+     635,
+     666,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     707,
+     649,
+     757,
+     667,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     743,
+     135,
+     834,
+     156,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     812,
+     649,
+     905,
+     667,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     839,
+     675,
+     878,
+     700,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     843,
+     129,
+     945,
+     163,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     938,
+     135,
+     1052,
+     154,
+     "Aggiungi una Presenza",
+     "etichetta"
+    ],
+    [
+     981,
+     625,
+     1153,
+     647,
+     "CONTAGIO SANGUINARIO",
+     "innato"
+    ],
+    [
+     1015,
+     648,
+     1061,
+     666,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1116,
+     560,
+     1209,
+     579,
+     "Recuperane una",
+     "etichetta"
+    ],
+    [
+     1133,
+     649,
+     1182,
+     667,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1238,
+     649,
+     1331,
+     667,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1264,
+     675,
+     1303,
+     700,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     22,
+     560,
+     420,
+     600,
+     "ACQUE FERITE CHE SANGUINANO",
+     "nome"
+    ],
+    [
+     652,
+     129,
+     738,
+     164,
+     "Guadagna carta\nPotere",
+     "etichetta"
+    ],
+    [
+     528,
+     215,
+     700,
+     259,
+     "SERVE ALMENO\n1 CARTA GUARIGIONE",
+     "etichetta"
+    ],
+    [
+     718,
+     262,
+     832,
+     283,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     836,
+     262,
+     924,
+     283,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     930,
+     253,
+     1052,
+     289,
+     "Aggiungi una\nPresenza distrutta",
+     "etichetta"
+    ],
+    [
+     1174,
+     181,
+     1264,
+     247,
+     "SEGNI DI\nGUARIGIONE\nPRESI",
+     "etichetta"
+    ],
+    [
+     566,
+     491,
+     654,
+     526,
+     "0 Energia,\n1 carta giocabile",
+     "etichetta"
+    ],
+    [
+     684,
+     491,
+     764,
+     526,
+     "Acqua O\nAnimale",
+     "etichetta"
+    ],
+    [
+     776,
+     491,
+     892,
+     539,
+     "Raduna 1 Flagello\nin una delle\ntue terre",
+     "etichetta"
+    ],
+    [
+     898,
+     491,
+     992,
+     526,
+     "1 Energia,\n2 carte giocabili",
+     "etichetta"
+    ],
+    [
+     1104,
+     423,
+     1226,
+     442,
+     "4, Fuoco O Pianta",
+     "etichetta"
+    ],
+    [
+     1244,
+     423,
+     1302,
+     442,
+     "5, Qualsiasi",
+     "etichetta"
+    ]
+   ],
+   "pulisci": [
+    [
+     564,
+     494,
+     656,
+     528
+    ],
+    [
+     776,
+     494,
+     894,
+     541
+    ],
+    [
+     898,
+     494,
+     990,
+     528
+    ]
+   ]
   }
  }
 }

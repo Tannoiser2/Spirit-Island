@@ -180,6 +180,18 @@
      702
     ]
    ]
+  },
+  "blood_water_and_bloodlust": {
+   "testo": "Aggiungi 1 {bes} e 1 {mal}."
+  },
+  "boon_of_corrupted_blood": {
+   "testo": "1 Danno in una delle terre dello Spirito bersaglio.\nSe bersagli un altro Spirito, in quella terra anche: distruggi 1 sua {pre}. 1 Danno. Raduna 1 {bes}."
+  },
+  "draw_to_the_water_s_edge": {
+   "testo": "Raduna fino a 2 {vil} da una sola terra."
+  },
+  "wrack_with_pain_and_grief": {
+   "testo": "2 {pau}.\nSpingi 1 {esp} e 1 {vil}."
   }
  },
  "paura": {

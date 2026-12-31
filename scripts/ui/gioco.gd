@@ -210,13 +210,13 @@ const COMPLESSITA_ESP := {"keeper_of_the_forbidden_wilds": "media", "sharp_fangs
 	"hearth_vigil": "media", "towering_roots_of_the_jungle": "media",
 	"ember_eyed_behemoth": "bassa", "relentless_gaze_of_the_sun": "media",
 	"wandering_voice_keens_delirium": "media",
-	"breath_of_darkness_down_your_spine": "alta", "dances_up_earthquakes": "alta"}
+	"breath_of_darkness_down_your_spine": "alta", "dances_up_earthquakes": "alta", "wounded_waters_bleeding": "alta"}
 ## Spiriti delle espansioni, per espansione.
 const SPIRITI_ESP := {"bc": ["keeper_of_the_forbidden_wilds", "sharp_fangs_behind_the_leaves"],
 	"ff": ["heart_of_the_wildfire", "serpent_slumbering_beneath_the_island", "downpour_drenches_the_world", "finder_of_paths_unseen"],
 	"je": ["volcano_looming_high", "stone_s_unyielding_defiance", "lure_of_the_deep_wilderness", "grinning_trickster_stirs_up_trouble", "shroud_of_silent_mist", "vengeance_as_a_burning_plague", "many_minds_move_as_one", "fractured_days_split_the_sky", "shifting_memory_of_ages", "starlight_seeks_its_form"],
 	"hz": ["devouring_teeth_lurk_underfoot", "eyes_watch_from_the_trees", "fathomless_mud_of_the_swamp", "rising_heat_of_stone_and_sand", "sun_bright_whirlwind"],
-	"ni": ["hearth_vigil", "towering_roots_of_the_jungle", "ember_eyed_behemoth", "relentless_gaze_of_the_sun", "wandering_voice_keens_delirium", "breath_of_darkness_down_your_spine", "dances_up_earthquakes"]}
+	"ni": ["hearth_vigil", "towering_roots_of_the_jungle", "ember_eyed_behemoth", "relentless_gaze_of_the_sun", "wandering_voice_keens_delirium", "breath_of_darkness_down_your_spine", "dances_up_earthquakes", "wounded_waters_bleeding"]}
 
 
 func _ritratto(sid: String) -> Texture2D:
@@ -1278,6 +1278,10 @@ func _aggiorna_spirito() -> void:
 		lbl_energia.text += "   Tempo %d" % int(sp.get("tempo", 0))
 	if st._ha_regola(sid, "terrore_terra"):
 		lbl_energia.text += "   Oscurità: %d" % st.buio.size()
+	if sp.has("segni_guarigione"):
+		lbl_energia.text += "   Guarigione: Acqua %d, Animale %d" % [int(sp["segni_guarigione"]["acqua"]), int(sp["segni_guarigione"]["animale"])]
+		for gid in sp.get("guarigioni", []):
+			lbl_energia.text += " - " + Partita.GUARIGIONI[gid]
 	if not sp.get("imminenti", []).is_empty():
 		var parti_i: Array = []
 		for x in sp["imminenti"]:
@@ -1309,6 +1313,8 @@ func _aggiorna_spirito() -> void:
 	var innati: Array = dati["innati"]
 	for i in innati.size():
 		var inn: Dictionary = innati[i]
+		if not Effetti.innato_attivo(st, sid, inn):
+			continue
 		var lv := Effetti.livello_innato(st, sid, inn)
 		var voce = _voce_innato(i)
 		var b := _bottone("%s  (livello %d)" % [inn.get("nome", inn["nome_en"]), lv], func(): _usa_voce(_voce_innato(i)), 400)

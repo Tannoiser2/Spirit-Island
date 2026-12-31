@@ -172,6 +172,7 @@ func aggiungi(tipo: String, terra: String, da: String = "", spirito: String = ""
 			vie.sort_custom(func(x, y): return stato.invasori_in(x).size() < stato.invasori_in(y).size())
 			sposta(id, vie[0])
 	_sentiero(id, terra)
+	_acque_guarite(tipo, terra)
 	if tipo in ["vitalita", "incarna"]:
 		_controlla_potenziamento()
 	if tipo == "incarna" and stato.fase != "preparazione":
@@ -202,6 +203,27 @@ func fuggono(sid: String, n: int) -> void:
 		dest.sort_custom(func(a, b): return stato.conta(a, "dahan") * 2 + (3 if a == stato.incarna_di(sid) else 0) > stato.conta(b, "dahan") * 2 + (3 if b == stato.incarna_di(sid) else 0))
 		var t: String = stato.buio.pop_front()
 		aggiungi(t, dest[0], dest[0])
+
+
+## Acque Ferite, carte Guarigione Acque Tumultuose e Acque Serene: effetti quando i suoi Poteri portano pezzi in una terra.
+func _acque_guarite(tipo: String, terra: String) -> void:
+	if pagante == "" or not stato.spiriti.has(pagante) or stato.fase in ["preparazione", "crescita"]:
+		return
+	var g: Array = stato.spiriti[pagante].get("guarigioni", [])
+	if g.is_empty() or not stato.terre.has(terra):
+		return
+	if "roiling_waters" in g:
+		if tipo == "bestia":
+			danneggia_invasori(terra, 1, "potere")
+		elif tipo == "dahan" and not _contesto_extra.has("tumulto_dahan"):
+			_contesto_extra["tumulto_dahan"] = true
+			danneggia_invasori(terra, 1, "potere")
+	if "serene_waters" in g and stato.presenza_di(pagante, terra) > 0:
+		if (tipo in Stato.INVASORI or tipo == "dahan") and not _contesto_extra.has("sereno_" + tipo):
+			_contesto_extra["sereno_" + tipo] = true
+			var ed := stato.pezzi_in(terra, "citta") + stato.pezzi_in(terra, "villaggio")
+			if not ed.is_empty():
+				declassa(ed[0]["id"])
 
 
 ## Voce Errante, Diffondere Tumulto e Delirio: l'Incarna che arriva fra gli Invasori porta 1 Discordia.
@@ -281,6 +303,7 @@ func sposta(id: int, verso: String) -> void:
 		_presenza_ardente(String(stato.pezzi[id].get("spirito", "")), verso)
 	if da != verso:
 		_sentiero(id, verso)
+		_acque_guarite(tipo, verso)
 	if tipo == "incarna" and da != verso and stato.pezzi.has(id):
 		_tumulto(String(stato.pezzi[id].get("spirito", "")), verso)
 	# Veglia del Focolare, Guardiano Fedele: quando l'ultimo Dahan lascia una sua terra minacciata, la Presenza lo segue

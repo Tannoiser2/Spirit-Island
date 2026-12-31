@@ -458,6 +458,13 @@ func _terra_preparazione(lettera: String, regola: Dictionary) -> String:
 		"con_flagello":
 			candidati = candidati.filter(func(k): return st.conta(k, "flagello") > 0)
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
+		"piu_alta_villaggio_stampato":
+			var stampati: Array = []
+			for t in Dati.isole[lettera]["terre"]:
+				if "villaggio" in t["preparazione"]:
+					stampati.append("%s%d" % [lettera, int(t["n"])])
+			candidati = candidati.filter(func(k): return k in stampati)
+			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
 		"piu_alta_vicino_giungla":
 			candidati = candidati.filter(func(k): return st.terre[k]["adiacenti"].any(func(a): return st.terre.has(a) and st.terre[a]["terreno"] == "giungla"))
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
@@ -569,6 +576,8 @@ func turno() -> void:
 		gioca_carte(sid, scelte)
 		if st._ha_regola(sid, "danza_decenni"):
 			_rendi_imminenti(sid)
+		if st._ha_regola(sid, "via_guarigione"):
+			await _via_guarigione(sid)
 		# Aiuto dagli Spiriti Minori (carta Flagello): il Potere ricevuto si usa ogni turno senza costo
 		for c in st.spiriti[sid].get("aiuti", []):
 			if not c in st.spiriti[sid]["giocate"]:
@@ -634,6 +643,8 @@ func _crescita(sid: String) -> void:
 		# Nature Incarnate: opzioni di Crescita usabili una sola volta per partita
 		if o.any(func(a): return a["op"] == "una_volta") and sp.get("una_volta_usata", false):
 			continue
+		if o.any(func(a): return a["op"] == "richiede_guarigione") and sp.get("guarigioni", []).is_empty():
+			continue
 		var costo := 0
 		for a in o:
 			if a["op"] == "costo":
@@ -688,6 +699,14 @@ func _crescita(sid: String) -> void:
 								prep[e] = int(prep[e]) - 1
 								break
 					sp["giocate_extra"] = int(sp["giocate_extra"]) + 1
+			elif str(traccia[i]) == "raduna_flagello":
+				# Acque Ferite: Raduna 1 Flagello in una sua terra (da una terra vicina con 2+ Flagelli)
+				for k17 in st.terre_con_presenza(sid):
+					var fonti17: Array = st.terre[k17]["adiacenti"].filter(func(x): return st.conta(x, "flagello") >= 2 and st.presenza_di(sid, x) == 0)
+					if not fonti17.is_empty() and st.conta(k17, "flagello") == 0:
+						m.nuovo_contesto(sid)
+						m.sposta(st.pezzi_in(fonti17[0], "flagello")[0]["id"], k17)
+						break
 			elif str(traccia[i]) == "raduna_dahan":
 				azioni.append({"op": "raduna_dahan_crescita"})
 			elif str(traccia[i]) == "potenzia_incarna":
@@ -749,6 +768,14 @@ func _crescita(sid: String) -> void:
 					ef6.esegui([{"op": "danno", "n": int(a.get("n", 2))}])
 			"muovi_presenza":
 				await _muovi_presenza(sid, int(a.get("g", 1)))
+			"richiede_guarigione":
+				pass
+			"presenza_distrutta_crescita":
+				var terre16 := terre_per_presenza(sid, a)
+				if not terre16.is_empty() and int(sp["presenza_distrutta"]) > 0:
+					terre16.sort_custom(func(x, y): return st.invasori_in(x).size() > st.invasori_in(y).size())
+					m.nuovo_contesto(sid)
+					Effetti.new(m, sid).aggiungi_presenza_da_traccia(sid, terre16[0], "distrutta")
 			"presenze_distrutte_insieme":
 				# fino a 3 Presenze distrutte insieme in una terra entro la Gittata (quella con più Invasori)
 				var terre10 := terre_per_presenza(sid, a)
@@ -1329,7 +1356,7 @@ func poteri_usabili(sid: String, velocita: String) -> Array:
 		var chiave := "innato_%d" % i
 		if chiave in sp["usati"]:
 			continue
-		if Effetti.livello_innato(st, sid, inn) == 0:
+		if Effetti.livello_innato(st, sid, inn) == 0 or not Effetti.innato_attivo(st, sid, inn):
 			continue
 		var v: String = inn["velocita"]
 		for lv in inn["livelli"]:
@@ -1558,6 +1585,7 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 		"presenza_deserto": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "deserto")
 		"presenza_montagna_giungla": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] in ["montagna", "giungla"])
 		"presenza_dahan": origini = st.terre_con_presenza(sid).filter(func(k): return st.conta(k, "dahan") > 0)
+		"presenza_flagello": origini = st.terre_con_presenza(sid).filter(func(k): return st.conta(k, "flagello") > 0)
 		_: origini = st.terre_con_presenza(sid)
 	# Nature Incarnate: l'Incarna conta come Presenza (e come Luogo Sacro se potenziata)
 	var ki_o := st.incarna_di(sid)
@@ -2323,6 +2351,55 @@ func _escalation_dopo(esplorate: Array) -> void:
 		for k in esplorate:
 			if st.conta(k, "dahan") > 0 and st.invasori_in(k).size() >= st.conta(k, "dahan"):
 				m.sostituisci(st.pezzi_in(k, "dahan")[0]["id"], "villaggio")
+
+
+## Acque Ferite, In Cerca della Guarigione: un Segno di Guarigione, forse una carta Guarigione, poi il prezzo.
+const GUARIGIONI := {"roiling_waters": "Acque Tumultuose", "serene_waters": "Acque Serene",
+	"waters_renew": "Le Acque si Rinnovano", "waters_taste_of_ruin": "Le Acque Assaggiano la Rovina"}
+const TESTI_GUARIGIONI := {
+	"roiling_waters": "Terre di Sangue e Ferocia: quando i tuoi Poteri aggiungono o spostano Bestie in una terra, 1 Danno lì per ogni Bestia; quando vi aggiungono o spostano Dahan, 1 Danno (una volta per Potere).",
+	"serene_waters": "Terre di Pace e Armonia: quando i tuoi Poteri spostano Invasori o aggiungono o spostano Dahan in una tua terra, puoi Peggiorare lì 1 Invasore (una volta per Potere).",
+	"waters_renew": "Sostituisce Contagio Sanguinario e In Cerca della Guarigione: nuovo Potere Innato Richiamo a un Rifugio di Rinnovamento (Veloce, Gittata 1): Raduna Dahan, Difendi o Peggiora, aggiungi Bestie, trasforma un Invasore in Dahan.",
+	"waters_taste_of_ruin": "Sostituisce Turbinare e Riversarsi e In Cerca della Guarigione: nuovo Potere Innato Affliggere con la Sete di Sangue (Veloce, Gittata 1): Raduna Bestie, Paura, gli Invasori si colpiscono fra loro, le Bestie Spingono Invasori."}
+func _via_guarigione(sid: String) -> void:
+	var st := s()
+	var sp: Dictionary = st.spiriti[sid]
+	var g: Array = sp.get("guarigioni", [])
+	if "waters_renew" in g or "waters_taste_of_ruin" in g:
+		return
+	var segni: Dictionary = sp.get("segni_guarigione", {"acqua": 0, "animale": 0})
+	var el := st.elementi(sid)
+	var a := int(el.get("acqua", 0))
+	var b := int(el.get("animale", 0))
+	var tipo := "acqua" if a > b or (a == b and int(segni["acqua"]) >= int(segni["animale"])) else "animale"
+	segni[tipo] = int(segni[tipo]) + 1
+	sp["segni_guarigione"] = segni
+	var tot := int(segni["acqua"]) + int(segni["animale"])
+	var nuova := ""
+	if st.turno >= 3:
+		if tot >= 5 and int(segni["acqua"]) >= 3:
+			nuova = "waters_renew"
+		elif tot >= 5 and int(segni["animale"]) >= 3:
+			nuova = "waters_taste_of_ruin"
+		elif g.is_empty() and tot >= 3 and int(segni["acqua"]) >= 2:
+			nuova = "serene_waters"
+		elif g.is_empty() and tot >= 3 and int(segni["animale"]) >= 2:
+			nuova = "roiling_waters"
+	if nuova != "" and not nuova in g:
+		g.append(nuova)
+		sp["guarigioni"] = g
+		m.messaggio("evento", {"carta": nuova, "titolo": "Carta Guarigione: " + GUARIGIONI[nuova], "corpo": TESTI_GUARIGIONI[nuova]})
+		if nuova in ["waters_renew", "waters_taste_of_ruin"]:
+			return
+	# il prezzo: 1 Presenza distrutta oppure un Potere Dimenticato
+	var carte: int = sp["mano"].size() + sp["scarti"].size()
+	if st.presenze_sull_isola(sid) >= 4 or carte <= 4:
+		m.nuovo_contesto(sid)
+		m.distruggi_una_presenza(sid)
+	else:
+		var c: String = await decisori[sid].scegli_carta_da_dimenticare(self, sid)
+		dimentica(sid, c)
+		m.messaggio("carta_dimenticata", {"spirito": sid, "carta": c})
 
 
 ## Danza dei Terremoti: con le giocate «solo per carte imminenti» le carte più care della mano diventano imminenti.

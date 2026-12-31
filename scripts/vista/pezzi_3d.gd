@@ -27,6 +27,7 @@ const COLORI_SPIRITO := {
 	"wandering_voice_keens_delirium": Color(0.6, 0.4, 0.78),
 	"breath_of_darkness_down_your_spine": Color(0.32, 0.3, 0.45),
 	"dances_up_earthquakes": Color(0.7, 0.28, 0.38),
+	"wounded_waters_bleeding": Color(0.3, 0.62, 0.62),
 	"keeper_of_the_forbidden_wilds": Color(0.45, 0.62, 0.2),
 	"sharp_fangs_behind_the_leaves": Color(0.78, 0.12, 0.14),
 	"river_surges_in_sunlight": Color(0.25, 0.65, 0.95),
