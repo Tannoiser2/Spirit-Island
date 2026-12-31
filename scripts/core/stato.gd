@@ -370,6 +370,12 @@ func salute_residua(p: Dictionary) -> int:
 			if _ha_regola(sid, "calore_bruciante") and e_luogo_sacro(sid, p["terra"]):
 				base = maxi(1, base - 1)
 				break
+	# Veglia del Focolare, Fortificare Cuore e Focolare: nelle sue terre i Dahan hanno +4 Salute
+	if p["tipo"] == "dahan":
+		for sid in ordine_spiriti:
+			if _ha_regola(sid, "fortificare_focolare") and presenza_di(sid, p["terra"]) > 0:
+				base += 4
+				break
 	# Asburgo 4: le mandrie prosperano nelle terre senza Flagello
 	if p["tipo"] == "villaggio" and avv("asburgo", 4) and conta(p["terra"], "flagello") == 0:
 		base += 2
@@ -487,7 +493,7 @@ func energia_per_turno(id: String) -> int:
 	var s: Dictionary = spiriti[id]
 	var traccia: Array = Dati.spiriti[id]["energia"]
 	var m := 0
-	for i in range(0, int(s["rivelate_energia"]) + 1):
+	for i in range(0, mini(int(s["rivelate_energia"]) + 1, traccia.size())):
 		if traccia[i] is float or traccia[i] is int:
 			m = maxi(m, int(traccia[i]))
 		elif traccia[i] is String and "+" in traccia[i] and traccia[i].split("+")[0].is_valid_int():
@@ -550,7 +556,7 @@ func giocate_per_turno(id: String) -> int:
 
 func recupera_una_rivelata(id: String) -> bool:
 	var traccia: Array = Dati.spiriti[id]["giocate"]
-	for i in range(0, int(spiriti[id]["rivelate_giocate"]) + 1):
+	for i in range(0, mini(int(spiriti[id]["rivelate_giocate"]) + 1, traccia.size())):
 		if str(traccia[i]) == "recupera_una" or str(traccia[i]).ends_with("r") or "recupera_una" in str(traccia[i]).split("+"):
 			return true
 	# il Serpente ha «Recupera una» sulla traccia dell'Energia

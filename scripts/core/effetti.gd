@@ -745,6 +745,8 @@ func aggiungi_presenza_da_traccia(sid: String, k: String, origine: String = "") 
 		m.aggiungi("presenza", k, "", sid)
 		return
 	match origine:
+		"bonus":
+			sp["bonus_rivelato"] = true
 		"energia":
 			sp["rivelate_energia"] = int(sp["rivelate_energia"]) + 1
 		"giocate":
@@ -798,6 +800,9 @@ static func origini_presenza(st: Stato, sid: String) -> Array:
 		if v != null and int(sp["rivelate_" + String(v[0])]) < int(v[1]):
 			continue
 		r.append(tr)
+	# Nature Incarnate: la casella Bonus accanto alle tracce
+	if Dati.spiriti[sid].has("bonus") and not sp.get("bonus_rivelato", false):
+		r.append("bonus")
 	if sp.has("rivelate_c"):
 		var tcs: Array = Dati.spiriti[sid]["tracce_crescita"]
 		for i in tcs.size():
@@ -857,6 +862,8 @@ static func origine_consigliata(st: Stato, sid: String) -> String:
 				bv = v
 				migliore = x
 		return migliore if migliore != "" else o[0]
+	if o.has("bonus"):
+		return "bonus"
 	if o.has("energia") and o.has("giocate"):
 		var sp: Dictionary = st.spiriti[sid]
 		return "energia" if int(sp["rivelate_energia"]) <= int(sp["rivelate_giocate"]) else "giocate"
@@ -1047,6 +1054,65 @@ func _speciale(op: Dictionary) -> void:
 				terra = d
 				_danno(1, {})
 			terra = vecchia
+		# ---- Nature Incarnate: la Veglia del Focolare
+		"vigilanza":
+			var origini: Array = s.entro([terra], 1).filter(func(k): return s.presenza_di(spirito, k) > 0 and s.conta(k, "dahan") > 0)
+			var n := 0
+			for k in origini:
+				n = maxi(n, s.conta(k, "dahan"))
+			spingi(["esploratore", "villaggio"], n, terra, true)
+		"favori_storie":
+			var dest := _destinatario()
+			var sue: Array = s.terre_con_presenza(dest).filter(func(k): return not s.e_oceano(k))
+			if not sue.is_empty():
+				var vicini := func(k: String) -> int:
+					var n := 0
+					for a in s.terre[k]["adiacenti"]:
+						n += s.conta(a, "dahan")
+					return n + s.invasori_in(k).size()
+				sue.sort_custom(func(a, b): return vicini.call(a) > vicini.call(b))
+				var t0 := terra
+				terra = sue[0]
+				raduna(["dahan"], 3, terra, true)
+				terra = t0
+			var tot := 0
+			for k in s.terre_con_presenza(dest):
+				tot += s.conta(k, "dahan")
+			if tot >= 3:
+				m.energia(dest, 1)
+				s.spiriti[dest]["recuperi_extra"] = int(s.spiriti[dest]["recuperi_extra"]) + 1
+		"dahan_superano_edifici_paura":
+			if s.conta(terra, "dahan") > s.conta_tipi(terra, ["villaggio", "citta"]):
+				m.aggiungi_paura(1)
+		"dahan_prima":
+			var k: String = s.mod_turno.get("dahan_prima_terra", "")
+			if k == "":
+				var dev: Array = []
+				if s.slot_devasta != "":
+					for t in Partita.terreni_carta(s.slot_devasta):
+						dev.append_array(s.terre_di_terreno(t))
+				var mie: Array = s.terre_con_presenza(spirito).filter(func(x): return s.conta(x, "dahan") > 0 and not s.e_oceano(x))
+				mie.sort_custom(func(a, b): return (100 if a in dev else 0) + s.invasori_in(a).size() > (100 if b in dev else 0) + s.invasori_in(b).size())
+				if mie.is_empty():
+					return
+				k = mie[0]
+				s.mod_turno["dahan_prima_terra"] = k
+			s.salta[k + "#dahan_prima"] = int(s.salta.get(k + "#dahan_prima", 0)) + int(op.get("n", 1))
+			m.effetto("vigilanza", k, ["sole"])
+		"dahan_prima_ovunque":
+			for k in s.terre_con_presenza(spirito):
+				s.salta[k + "#dahan_prima"] = 99
+		"raduna_dahan_dalle_mie":
+			var resta := int(op.get("n", 2))
+			for a in s.terre[terra]["adiacenti"]:
+				if s.presenza_di(spirito, a) == 0:
+					continue
+				for pz in s.pezzi_in(a, "dahan"):
+					if resta > 0:
+						m.sposta(pz["id"], terra)
+						resta -= 1
+		"veglia_arrivi":
+			_salta(terra, "veglia")
 		# ---- Nature Incarnate: Poteri Maggiori
 		"patto_dalle_tracce":
 			_flag.append("patto_traccia")

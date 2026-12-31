@@ -549,6 +549,131 @@
     }
    ],
    "immagine": "res://assets/carte/ni/unearth_a_beast_of_wrathful_stone.jpg"
+  },
+  {
+   "id": "call_to_vigilance",
+   "nome_en": "Call to Vigilance",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "aria",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza_dahan",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "se_invasori",
+     "eff": [
+      {
+       "op": "paura",
+       "n": 2
+      }
+     ]
+    },
+    {
+     "op": "speciale",
+     "id": "vigilanza"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/call_to_vigilance.jpg"
+  },
+  {
+   "id": "coordinated_raid",
+   "nome_en": "Coordinated Raid",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "terra",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza_dahan",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "danno",
+     "n": 1
+    },
+    {
+     "op": "se_presente",
+     "pezzo": "dahan",
+     "eff": [
+      {
+       "op": "danno",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/coordinated_raid.jpg"
+  },
+  {
+   "id": "favors_of_story_and_season",
+   "nome_en": "Favors of Story and Season",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "terra",
+    "pianta",
+    "animale"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "altro_spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "favori_storie"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/favors_of_story_and_season.jpg"
+  },
+  {
+   "id": "surrounded_by_the_dahan",
+   "nome_en": "Surrounded by the Dahan",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "aria",
+    "animale"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "dahan",
+   "effetti": [
+    {
+     "op": "se_invasori",
+     "eff": [
+      {
+       "op": "paura",
+       "n": 2
+      }
+     ]
+    },
+    {
+     "op": "speciale",
+     "id": "dahan_superano_edifici_paura"
+    },
+    {
+     "op": "speciale",
+     "id": "isola"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/surrounded_by_the_dahan.jpg"
   }
  ],
  "paura": [
@@ -891,8 +1016,218 @@
   },
   "unsettled": {
    "titolo": "Inquieti"
+  },
+  "call_to_vigilance": {
+   "titolo": "Chiamata alla Vigilanza"
+  },
+  "coordinated_raid": {
+   "titolo": "Incursione Coordinata"
+  },
+  "favors_of_story_and_season": {
+   "titolo": "Favori di Storie e Stagioni"
+  },
+  "surrounded_by_the_dahan": {
+   "titolo": "Circondati dai Dahan"
   }
  },
- "spiriti": {},
- "regole_speciali": {}
+ "spiriti": {
+  "hearth_vigil": {
+   "nome_en": "Hearth-Vigil",
+   "nome": "La Veglia del Focolare",
+   "nome_breve": "Veglia del Focolare",
+   "colore": "#c070c8",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "presenza",
+      "g": 0
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 3,
+      "terreni": "dahan"
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 2
+     },
+     {
+      "op": "energia",
+      "n": 3
+     }
+    ]
+   ],
+   "energia": [
+    0,
+    "1+sole",
+    2,
+    "3+animale",
+    4,
+    "5+sole"
+   ],
+   "giocate": [
+    1,
+    2,
+    "aria",
+    3,
+    "animale",
+    4
+   ],
+   "bonus": [
+    {
+     "op": "raduna_dahan_crescita"
+    }
+   ],
+   "energia_iniziale": 1,
+   "regole_speciali": [
+    "radicata_nella_comunita",
+    "fortificare_focolare",
+    "guardiano_fedele"
+   ],
+   "carte_uniche": [
+    "call_to_vigilance",
+    "coordinated_raid",
+    "favors_of_story_and_season",
+    "surrounded_by_the_dahan"
+   ],
+   "preparazione": [
+    {
+     "scelta": "piu_alta_con_dahan",
+     "presenze": 1,
+     "segnalino": "dahan"
+    },
+    {
+     "scelta": "piu_bassa_due_dahan",
+     "presenze": 2,
+     "segnalino": "dahan"
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Warn of Impending Conflict",
+     "nome": "Avvertire del Conflitto Imminente",
+     "velocita": "veloce",
+     "gittata": null,
+     "da": "presenza",
+     "bersaglio": "io",
+     "livelli": [
+      {
+       "el": {
+        "sole": 2,
+        "terra": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "dahan_prima",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 3,
+        "terra": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "dahan_prima",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 4,
+        "terra": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "dahan_prima",
+         "n": 99
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 5,
+        "terra": 3
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "dahan_prima_ovunque"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Keep Watch for New Incursions",
+     "nome": "Vegliare sulle Nuove Incursioni",
+     "velocita": "veloce",
+     "gittata": 1,
+     "da": "presenza_dahan",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "animale": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "raduna_dahan_dalle_mie",
+         "n": 2
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 1,
+        "aria": 2,
+        "animale": 3
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "veglia_arrivi"
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 2,
+        "aria": 3,
+        "animale": 4
+       },
+       "eff": [
+        {
+         "op": "ripeti_adiacente"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/hearth_vigil/plancia.webp"
+  }
+ },
+ "regole_speciali": {
+  "radicata_nella_comunita": "Il Flagello aggiunto nelle tue terre non distrugge la tua Presenza se ci sono Dahan.",
+  "fortificare_focolare": "Nelle tue terre i Dahan hanno +4 Salute ciascuno; le carte Evento e Flagello non danneggiano, distruggono né sostituiscono i Dahan delle tue terre.",
+  "guardiano_fedele": "Quando tutti i Dahan lasciano una tua terra, la tua Presenza può spostarsi con loro."
+ }
 }

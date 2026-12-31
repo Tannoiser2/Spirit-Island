@@ -231,6 +231,13 @@ func sposta(id: int, verso: String) -> void:
 		_presenza_ardente(String(stato.pezzi[id].get("spirito", "")), verso)
 	if da != verso:
 		_sentiero(id, verso)
+	# Veglia del Focolare, Guardiano Fedele: quando l'ultimo Dahan lascia una sua terra minacciata, la Presenza lo segue
+	if tipo == "dahan" and da != verso and stato.conta(da, "dahan") == 0 and not stato.e_oceano(verso):
+		for sid in stato.ordine_spiriti:
+			if stato._ha_regola(sid, "guardiano_fedele") and stato.presenza_di(sid, da) > 0 and stato.ha_invasori(da):
+				for pz in stato.pezzi_in(da, "presenza"):
+					if pz["spirito"] == sid:
+						applica(Evento.new(Evento.Tipo.SPOSTA, {"id": pz["id"], "da": da, "verso": verso, "tipo": "presenza"}))
 	# Zanne Affilate: la Presenza si muove con le Bestie
 	if tipo == "bestia":
 		for sid in stato.ordine_spiriti:
@@ -252,6 +259,16 @@ func sposta(id: int, verso: String) -> void:
 ## Cuore dell'Incendio, Presenza Ardente: dove arriva la sua Presenza, 1 Danno per Fuoco visibile sulle
 ## tracce, con 2 o più Fuochi anche 1 Flagello; le Bestie fuggono.
 func _arrivo_sorvegliato(id: int, terra: String) -> void:
+	# Vegliare sulle Nuove Incursioni: una volta in questo turno, chi arriva subisce 1 Danno per Dahan
+	if stato.fase in ["invasori", "esplora", "costruisci", "devasta"] and "veglia" in stato.salta.get(terra, []) and stato.pezzi.has(id):
+		var forza := stato.conta(terra, "dahan")
+		if forza > 0:
+			effetto("contrattacco_dahan", terra)
+			if stato.salute_residua(stato.pezzi[id]) <= forza:
+				distruggi(id, "dahan")
+			else:
+				applica(Evento.new(Evento.Tipo.DANNO, {"terra": terra, "quantita": forza, "bersaglio_id": id}))
+			stato.salta[terra].erase("veglia")
 	if not "guardia" in stato.salta.get(terra, []) or not stato.pezzi.has(id):
 		return
 	var p: Dictionary = stato.pezzi[id]
@@ -499,6 +516,10 @@ func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: 
 
 ## Danno ai Dahan (li distrugge quando la salute finisce).
 func danneggia_dahan(terra: String, quantita: int, causa: String, esclusi: int = 0) -> int:
+	if causa in ["evento", "flagello"]:
+		for sid in stato.ordine_spiriti:
+			if stato._ha_regola(sid, "fortificare_focolare") and stato.presenza_di(sid, terra) > 0:
+				return 0
 	if "dahan_fermi" in stato.salta.get(terra, []):
 		return 0
 	if quantita > 0:
@@ -751,6 +772,14 @@ func devasta_terra(terra: String) -> void:
 		effetto("malattia_ferma", terra, ["animale"])
 		rimuovi(stato.pezzi_in(terra, "malattia")[0]["id"])
 		return
+	# Avvertire del Conflitto Imminente: alcuni Dahan colpiscono prima degli Invasori
+	var primi := mini(stato.conta(terra, "dahan"), int(stato.salta.get(terra + "#dahan_prima", 0)))
+	if primi > 0:
+		effetto("contrattacco_dahan", terra)
+		danneggia_invasori(terra, 2 * primi, "dahan")
+		invasori = stato.invasori_in(terra)
+		if invasori.is_empty():
+			return
 	var danno := 0
 	# Richiamo delle Terre Selvagge, Incantare gli Esploratori: fino a 2 Esploratori per Presenza non devastano
 	var incantati := 0
@@ -923,6 +952,7 @@ func devasta_terra(terra: String) -> void:
 		if not ed.is_empty():
 			rimuovi(ed[0]["id"])
 	var superstiti := dahan_prima if dahan_simultanei else maxi(0, stato.conta(terra, "dahan") - fuori)
+	superstiti = maxi(0, superstiti - primi)
 	if superstiti > 0 and stato.ha_invasori(terra):
 		effetto("contrattacco_dahan", terra)
 		# Pioggia e Fango: il contrattacco dei Dahan fa meno Danno
@@ -1031,6 +1061,9 @@ func aggiungi_flagello(terra: String, a_cascata: bool = true, distrugge_presenza
 	for p in stato.pezzi_in(terra, "presenza"):
 		# Cuore dell'Incendio, Natura Distruttiva: il Flagello degli Spiriti non distrugge la sua Presenza
 		if pagante != "" and stato._ha_regola(p["spirito"], "natura_distruttiva"):
+			continue
+		# Veglia del Focolare, Radicata nella Comunità: coi Dahan presenti la Presenza resta
+		if stato._ha_regola(p["spirito"], "radicata_nella_comunita") and stato.conta(terra, "dahan") > 0:
 			continue
 		if distrugge_presenza and not visti.has(p["spirito"]):
 			visti[p["spirito"]] = true

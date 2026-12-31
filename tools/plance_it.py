@@ -293,6 +293,9 @@ def rendi(sid, cfg, spirito):
     for r in cfg.get("innati", []) + [cfg["regole"]]:
         x0, y0, x1, y1 = r["box"]
         m[y0:y1, x0:x1] |= C.maschera_scura(bgr[y0:y1, x0:x1], 125, 125)
+    # righe di testo che vanno a capo sotto gli Elementi: si cancella solo lo scuro, senza scriverci
+    for (x0, y0, x1, y1) in cfg.get("cancella_scuro", []):
+        m[y0:y1, x0:x1] |= C.maschera_scura(bgr[y0:y1, x0:x1], 125, 125)
     bgr = C.cancella(bgr, m, 4)
     # zone chiare da ripulire a mano (icone che la maschera scura non prende)
     for (px0, py0, px1, py1) in cfg.get("pulisci", []):
@@ -363,6 +366,7 @@ def main():
     spiriti.update(json.load(open(os.path.join(RADICE, "dati", "ff.json")))["spiriti"])
     spiriti.update(json.load(open(os.path.join(RADICE, "dati", "je.json")))["spiriti"])
     spiriti.update(json.load(open(os.path.join(RADICE, "dati", "hz.json")))["spiriti"])
+    spiriti.update(json.load(open(os.path.join(RADICE, "dati", "ni.json")))["spiriti"])
     C.prepara_icone()
     scelte = set(a for a in sys.argv[1:] if not a.startswith("-"))
     for sid, c in cfg.items():

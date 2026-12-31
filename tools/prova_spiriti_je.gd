@@ -8,7 +8,7 @@ func _initialize() -> void:
 	for sid in lista:
 		for c in Dati.spiriti[sid]["carte_uniche"]:
 			var p := Partita.new()
-			p.prepara([sid, "thunderspeaker"], ["A", "B"], 9, {"espansioni": ["je", "bc", "hz"]})
+			p.prepara([sid, "thunderspeaker"], ["A", "B"], 9, {"espansioni": ["je", "bc", "hz", "ni"]})
 			var pot: Dictionary = Dati.poteri[c]
 			var b: Array = p.bersagli_validi(sid, pot)
 			if not b.is_empty():
@@ -20,7 +20,7 @@ func _initialize() -> void:
 		for i in 4:
 			var spl: Array = [sid] if i % 2 == 0 else [sid, "river_surges_in_sunlight"]
 			var q := Partita.new()
-			q.prepara(spl, ["A", "B"].slice(0, spl.size()), 600 + i, {"espansioni": ["je", "bc", "hz"]})
+			q.prepara(spl, ["A", "B"].slice(0, spl.size()), 600 + i, {"espansioni": ["je", "bc", "hz", "ni"]})
 			for x in spl:
 				q.decisori[x] = Ia.new(2)
 			var st := q.s()

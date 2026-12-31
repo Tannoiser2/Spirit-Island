@@ -20,6 +20,7 @@ const COLORI_SPIRITO := {
 	"fathomless_mud_of_the_swamp": Color(0.45, 0.34, 0.22),
 	"rising_heat_of_stone_and_sand": Color(0.9, 0.4, 0.15),
 	"sun_bright_whirlwind": Color(0.92, 0.85, 0.35),
+	"hearth_vigil": Color(0.78, 0.45, 0.8),
 	"keeper_of_the_forbidden_wilds": Color(0.45, 0.62, 0.2),
 	"sharp_fangs_behind_the_leaves": Color(0.78, 0.12, 0.14),
 	"river_surges_in_sunlight": Color(0.25, 0.65, 0.95),

@@ -8965,6 +8965,345 @@
      "etichetta"
     ]
    ]
+  },
+  "hearth_vigil": {
+   "innati": [
+    {
+     "box": [
+      678,
+      604,
+      975,
+      693
+     ],
+     "testo": "In una tua terra, 1 {dah} fa Danno prima degli Invasori nelle Devastazioni. (Scegli la terra quando gli Invasori vi Devastano.)",
+     "dim": 18
+    },
+    {
+     "box": [
+      678,
+      696,
+      975,
+      763
+     ],
+     "testo": "In quella terra, un altro {dah} fa Danno prima degli Invasori nelle Devastazioni.",
+     "dim": 18
+    },
+    {
+     "box": [
+      678,
+      779,
+      975,
+      823
+     ],
+     "testo": "In quella terra, tutti i {dah} fanno Danno prima degli Invasori nelle Devastazioni.",
+     "dim": 18
+    },
+    {
+     "box": [
+      678,
+      838,
+      975,
+      906
+     ],
+     "testo": "Invece, tutti i {dah} in tutte le tue terre fanno Danno prima degli Invasori nelle Devastazioni.",
+     "dim": 18
+    },
+    {
+     "box": [
+      1050,
+      617,
+      1378,
+      645
+     ],
+     "testo": "Raduna fino a 2 {dah}, solo dalle tue terre.",
+     "dim": 18
+    },
+    {
+     "box": [
+      1172,
+      664,
+      1384,
+      758
+     ],
+     "testo": "Una volta in questo turno, dopo che degli Invasori sono aggiunti o spostati nella terra bersaglio: 1 Danno per {dah} della terra, solo a quegli Invasori.",
+     "dim": 17
+    },
+    {
+     "box": [
+      1180,
+      782,
+      1384,
+      810
+     ],
+     "testo": "Ripeti questo Potere.",
+     "dim": 18
+    }
+   ],
+   "regole": {
+    "box": [
+     24,
+     612,
+     518,
+     896
+    ],
+    "dim": 17,
+    "testo": [
+     "*RADICATA NELLA COMUNITÀ*",
+     "Il {fla} aggiunto nelle tue terre non distrugge la tua {pre} se ci sono {dah}. (Le Devastazioni distruggono i {dah} prima che il {fla} aggiunto distrugga {pre} e faccia la cascata.)",
+     "*FORTIFICARE CUORE E FOCOLARE*",
+     "I {dah} hanno +4 Salute (ciascuno) mentre sono nelle tue terre. Le azioni delle carte Evento e Flagello non danneggiano, distruggono né sostituiscono i {dah} nelle tue terre.",
+     "*GUARDIANO FEDELE*",
+     "Quando tutti i {dah} lasciano una tua terra, la tua {pre} può Spostarsi con loro."
+    ]
+   },
+   "etichette": [
+    [
+     24,
+     569,
+     165,
+     596,
+     "REGOLE SPECIALI",
+     "titolo"
+    ],
+    [
+     22,
+     485,
+     354,
+     557,
+     "LA VEGLIA DEL FOCOLARE",
+     "nome"
+    ],
+    [
+     549,
+     140,
+     652,
+     159,
+     "Recupera le carte",
+     "etichetta"
+    ],
+    [
+     555,
+     13,
+     742,
+     47,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     555,
+     180,
+     652,
+     208,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     555,
+     485,
+     708,
+     513,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     658,
+     311,
+     749,
+     333,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     665,
+     457,
+     742,
+     478,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     668,
+     140,
+     782,
+     159,
+     "Aggiungi una Presenza",
+     "etichetta"
+    ],
+    [
+     708,
+     538,
+     758,
+     557,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     810,
+     313,
+     841,
+     330,
+     "Sole",
+     "etichetta"
+    ],
+    [
+     832,
+     539,
+     888,
+     557,
+     "BERSAGLIO",
+     "fascia"
+    ],
+    [
+     834,
+     134,
+     936,
+     166,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     914,
+     457,
+     941,
+     474,
+     "Aria",
+     "etichetta"
+    ],
+    [
+     945,
+     133,
+     1078,
+     167,
+     "Aggiungi una Presenza in una terra con Dahan",
+     "etichetta"
+    ],
+    [
+     994,
+     538,
+     1069,
+     558,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1130,
+     457,
+     1175,
+     475,
+     "Animale",
+     "etichetta"
+    ],
+    [
+     1135,
+     140,
+     1249,
+     159,
+     "Aggiungi una Presenza",
+     "etichetta"
+    ],
+    [
+     1142,
+     538,
+     1192,
+     557,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1246,
+     538,
+     1340,
+     557,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1267,
+     141,
+     1357,
+     162,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     1273,
+     571,
+     1312,
+     596,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     985,
+     311,
+     1078,
+     333,
+     "3, Animale",
+     "etichetta"
+    ],
+    [
+     1212,
+     311,
+     1292,
+     333,
+     "5, Sole",
+     "etichetta"
+    ],
+    [
+     528,
+     388,
+     652,
+     442,
+     "Raduna 1 Dahan\nin una delle\ntue terre",
+     "etichetta"
+    ],
+    [
+     556,
+     516,
+     840,
+     536,
+     "AVVERTIRE DEL CONFLITTO IMMINENTE",
+     "innato"
+    ],
+    [
+     990,
+     516,
+     1300,
+     536,
+     "VEGLIARE SULLE NUOVE INCURSIONI",
+     "innato"
+    ],
+    [
+     572,
+     540,
+     650,
+     557,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     795,
+     563,
+     925,
+     593,
+     "TE STESSO",
+     "cella"
+    ]
+   ],
+   "cancella_scuro": [
+    [
+     555,
+     650,
+     678,
+     693
+    ],
+    [
+     995,
+     700,
+     1172,
+     758
+    ]
+   ]
   }
  }
 }

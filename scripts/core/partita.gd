@@ -97,7 +97,7 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 	st.ordine_spiriti = spiriti_scelti.duplicate()
 	for sid in spiriti_scelti:
 		st.spiriti[sid] = {
-			"id": sid, "energia": 0, "mano": Dati.spiriti[sid]["carte_uniche"].duplicate(),
+			"id": sid, "energia": int(Dati.spiriti[sid].get("energia_iniziale", 0)), "mano": Dati.spiriti[sid]["carte_uniche"].duplicate(),
 			"giocate": [], "scarti": [], "dimenticate": [],
 			"rivelate_energia": 0, "rivelate_giocate": 0, "presenza_distrutta": 0,
 			"elementi_extra": {}, "giocate_extra": 0, "gittata_extra": 0,
@@ -456,6 +456,12 @@ func _terra_preparazione(lettera: String, regola: Dictionary) -> String:
 		"con_flagello":
 			candidati = candidati.filter(func(k): return st.conta(k, "flagello") > 0)
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
+		"piu_alta_con_dahan":
+			candidati = candidati.filter(func(k): return st.conta(k, "dahan") > 0)
+			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
+		"piu_bassa_due_dahan":
+			candidati = candidati.filter(func(k): return st.conta(k, "dahan") >= 2)
+			candidati.sort_custom(func(a, b): return st.terre[a]["n"] < st.terre[b]["n"])
 		"piu_bassa_con_dahan":
 			candidati = candidati.filter(func(k): return st.conta(k, "dahan") > 0)
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] < st.terre[b]["n"])
@@ -655,6 +661,9 @@ func _crescita(sid: String) -> void:
 				# Molte Menti: paga 2 Energia per guadagnare una carta Potere
 				m.energia(sid, -2)
 				await guadagna_carta(sid, "minore")
+	# Nature Incarnate: la casella Bonus scoperta dà la sua azione a ogni Crescita
+	if sp.get("bonus_rivelato", false):
+		azioni.append_array(Dati.spiriti[sid].get("bonus", []))
 	if st.recupera_una_rivelata(sid) and not sp["scarti"].is_empty():
 		var c: String = await decisori[sid].scegli_carta_da_recuperare(self, sid)
 		_recupera(sid, c)
@@ -699,6 +708,16 @@ func _crescita(sid: String) -> void:
 					ef6.esegui([{"op": "danno", "n": int(a.get("n", 2))}])
 			"muovi_presenza":
 				await _muovi_presenza(sid, int(a.get("g", 1)))
+			"raduna_dahan_crescita":
+				# Veglia del Focolare: Raduna 1 Dahan in una delle sue terre (quella più minacciata)
+				var mie7: Array = st.terre_con_presenza(sid).filter(func(x): return not st.e_oceano(x) and st.terre[x]["adiacenti"].any(func(a): return st.conta(a, "dahan") > 0))
+				mie7.sort_custom(func(x, y): return st.invasori_in(x).size() - st.conta(x, "dahan") > st.invasori_in(y).size() - st.conta(y, "dahan"))
+				if not mie7.is_empty():
+					for a7 in st.terre[mie7[0]]["adiacenti"]:
+						if st.conta(a7, "dahan") > 0 and st.conta(a7, "dahan") > 1 or (st.conta(a7, "dahan") > 0 and st.presenza_di(sid, a7) == 0):
+							m.nuovo_contesto(sid)
+							m.sposta(st.pezzi_in(a7, "dahan")[0]["id"], mie7[0])
+							break
 			"ignora_gittata":
 				sp["ignora_gittata"] = true
 			"elementi":
@@ -1372,6 +1391,7 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 		"presenza_montagna": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "montagna")
 		"presenza_deserto": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "deserto")
 		"presenza_montagna_giungla": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] in ["montagna", "giungla"])
+		"presenza_dahan": origini = st.terre_con_presenza(sid).filter(func(k): return st.conta(k, "dahan") > 0)
 		_: origini = st.terre_con_presenza(sid)
 	# Potere Intrecciato: si usano anche le Presenze dello Spirito alleato
 	for alleato in sp.get("presenza_alleata", []):

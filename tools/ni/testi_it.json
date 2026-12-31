@@ -55,6 +55,18 @@
   "unearth_a_beast_of_wrathful_stone": {
    "testo": "Dopo la prossima fase degli Invasori senza Devastazioni né Costruzioni nella terra bersaglio: 3 {pau}. 12 Danni. Aggiungi 1 {bes}; puoi Spingerla. 1 {pau} e 2 Danni nella sua terra.",
    "soglia": "Segna quella {bes}: non lascia l'isola. A ogni fase degli Invasori puoi Spingerla: 1 {pau} e 2 Danni dove arriva."
+  },
+  "call_to_vigilance": {
+   "testo": "2 {pau} se ci sono Invasori.\nPer ogni {dah} nella terra di origine, Spingi fino a 1 {esp}/{vil}."
+  },
+  "coordinated_raid": {
+   "testo": "1 Danno.\nSe ci sono {dah}, 1 Danno."
+  },
+  "favors_of_story_and_season": {
+   "testo": "Lo Spirito bersaglio può Radunare fino a 3 {dah} in una delle sue terre.\nSe ha almeno 3 {dah} fra le sue terre, guadagna 1 Energia e può Recuperare 1 carta Potere invece di scartarla a fine turno."
+  },
+  "surrounded_by_the_dahan": {
+   "testo": "2 {pau} se ci sono Invasori.\n1 {pau} se i {dah} sono più dei {vil}/{cit}.\nIsola la terra bersaglio."
   }
  },
  "paura": {
