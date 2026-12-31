@@ -6495,6 +6495,342 @@
      "titolo"
     ]
    ]
+  },
+  "fractured_days_split_the_sky": {
+   "innati": [
+    {
+     "box": [
+      561,
+      684,
+      940,
+      726
+     ],
+     "testo": "Puoi usare questo Potere quante volte vuoi. Costo d'uso: 1 Tempo per ogni uso precedente in questo turno."
+    },
+    {
+     "box": [
+      680,
+      730,
+      960,
+      772
+     ],
+     "testo": "Lo Spirito bersaglio può risolvere ora 1 Potere Lento."
+    },
+    {
+     "box": [
+      680,
+      790,
+      960,
+      832
+     ],
+     "testo": "Lo Spirito bersaglio può Recuperare 1 carta Potere"
+    },
+    {
+     "box": [
+      561,
+      832,
+      960,
+      862
+     ],
+     "testo": "dalle sue scartate o giocate. (Se la recupera dal gioco, ne perde gli Elementi.)"
+    },
+    {
+     "box": [
+      684,
+      874,
+      960,
+      918
+     ],
+     "testo": "Lo Spirito bersaglio può giocare una carta Potere pagandone il costo."
+    },
+    {
+     "box": [
+      1146,
+      692,
+      1380,
+      734
+     ],
+     "testo": "Guarda la prima carta del mazzo Invasori o (se c'è)"
+    },
+    {
+     "box": [
+      966,
+      734,
+      1380,
+      796
+     ],
+     "testo": "del mazzo Eventi. Rimettila, poi mescola le prime 2 carte di quel mazzo. (Nel mazzo Invasori le fasi diverse possono rivelare la prossima carta.)"
+    },
+    {
+     "box": [
+      1150,
+      816,
+      1380,
+      842
+     ],
+     "testo": "Invece di rimetterla e mescolare,"
+    },
+    {
+     "box": [
+      966,
+      852,
+      1380,
+      906
+     ],
+     "testo": "puoi mettere la carta che hai guardato in fondo al mazzo. Non con le carte messe in modo speciale nella preparazione."
+    },
+    {
+     "box": [
+      1146,
+      840,
+      1382,
+      854
+     ],
+     "testo": " "
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     612,
+     546,
+     904
+    ],
+    "dim": 17,
+    "testo": [
+     "*FRAMMENTI DI TEMPO INFRANTO*",
+     "Ogni {pre} su questa abilità vale 1 Tempo. Molti tuoi Poteri costano anche Tempo: lo spendi quando risolvi il Potere (non quando lo giochi).",
+     "Quando guadagni 1 Tempo, metti qui 1 tua {pre} dalla tua traccia (o, se vuoi, dall'isola). Quando spendi 1 Tempo, rimettila su una traccia, o Distruggila se non ci sono caselle libere.",
+     "*GIORNI MAI ESISTITI*",
+     "La tua terza opzione di Crescita ti fa guadagnare una carta Potere a scelta da un mazzetto speciale creato nella preparazione. Quando guadagni una carta Potere in altro modo, puoi aggiungervi una carta non scelta."
+    ]
+   },
+   "etichette": [
+    [
+     560,
+     17,
+     745,
+     45,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     574,
+     124,
+     640,
+     141,
+     "Aria",
+     "etichetta"
+    ],
+    [
+     660,
+     124,
+     752,
+     141,
+     "Recupera carte",
+     "etichetta"
+    ],
+    [
+     766,
+     124,
+     846,
+     156,
+     "Fino a 2 Tempo",
+     "etichetta"
+    ],
+    [
+     890,
+     122,
+     970,
+     139,
+     "Luna",
+     "etichetta"
+    ],
+    [
+     998,
+     122,
+     1080,
+     156,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1100,
+     124,
+     1176,
+     156,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1220,
+     124,
+     1330,
+     156,
+     "x2: 1 Tempo o +2 carte giocabili",
+     "etichetta"
+    ],
+    [
+     574,
+     238,
+     640,
+     255,
+     "Sole",
+     "etichetta"
+    ],
+    [
+     662,
+     242,
+     752,
+     272,
+     "Sposta Presenza",
+     "etichetta"
+    ],
+    [
+     770,
+     242,
+     920,
+     272,
+     "Carta Potere dai Giorni Mai Esistiti",
+     "etichetta"
+    ],
+    [
+     934,
+     242,
+     1050,
+     272,
+     "x3: 1 Tempo o 2 Energia",
+     "etichetta"
+    ],
+    [
+     560,
+     280,
+     656,
+     308,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     572,
+     413,
+     664,
+     432,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     580,
+     545,
+     656,
+     564,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     560,
+     574,
+     712,
+     602,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     560,
+     604,
+     850,
+     622,
+     "SCIVOLARE NEL FLUSSO DEL TEMPO",
+     "innato"
+    ],
+    [
+     964,
+     604,
+     1270,
+     622,
+     "VISIONI DI UN FUTURO MUTEVOLE",
+     "innato"
+    ],
+    [
+     594,
+     625,
+     646,
+     641,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     710,
+     625,
+     762,
+     641,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     834,
+     625,
+     898,
+     641,
+     "BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1004,
+     625,
+     1056,
+     641,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1118,
+     625,
+     1172,
+     641,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1238,
+     625,
+     1302,
+     641,
+     "BERSAGLIO",
+     "fascia"
+    ],
+    [
+     820,
+     650,
+     906,
+     674,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     1222,
+     650,
+     1310,
+     674,
+     "TE STESSO",
+     "cella"
+    ],
+    [
+     25,
+     514,
+     470,
+     554,
+     "GIORNI SPEZZATI SQUARCIANO IL CIELO",
+     "nome"
+    ],
+    [
+     25,
+     576,
+     168,
+     606,
+     "REGOLE SPECIALI",
+     "titolo"
+    ]
+   ]
   }
  }
 }

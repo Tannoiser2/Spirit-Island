@@ -62,7 +62,8 @@ const CARTE_FLAGELLO := {
 	"unnatural_proliferation": {"n": 3, "esp": "je"},
 	"untended_land_crumbles": {"n": 4, "esp": "je"},
 }
-var turno_indebolimento := -1           # Tutto si Indebolisce: turno da cui vale
+var turno_indebolimento := -1
+var scarti_invasori: Array = []         # carte Invasore uscite dalla Devastazione (Il Passato Ritorna Ancora)           # Tutto si Indebolisce: turno da cui vale
 var difese: Dictionary = {}
 var salta: Dictionary = {}              # terra -> Array di azioni saltate ("devasta", "costruisci", "esplora", "tutte")
 var salute_extra_dahan: Dictionary = {} # terra -> salute in più
@@ -354,6 +355,33 @@ func chiudi_vie(sid: String) -> void:
 		terre[v[0]]["adiacenti"].erase(v[1])
 		terre[v[1]]["adiacenti"].erase(v[0])
 	vie_aperte.erase(sid)
+
+
+# ---- Giorni Spezzati: il Tempo è fatto di Presenze prese dalle tracce
+
+func guadagna_tempo(id: String) -> bool:
+	var s: Dictionary = spiriti[id]
+	for tr in ["energia", "giocate"]:
+		if int(s["rivelate_" + tr]) + 1 < Dati.spiriti[id][tr].size():
+			s["rivelate_" + tr] = int(s["rivelate_" + tr]) + 1
+			s["tempo"] = int(s.get("tempo", 0)) + 1
+			return true
+	return false
+
+
+func spendi_tempo(id: String, n: int) -> bool:
+	var s: Dictionary = spiriti[id]
+	if int(s.get("tempo", 0)) < n:
+		return false
+	for i in n:
+		s["tempo"] = int(s["tempo"]) - 1
+		# torna sulla traccia più avanzata (coprendo una casella), o viene Distrutta
+		var tr := "energia" if int(s["rivelate_energia"]) >= int(s["rivelate_giocate"]) else "giocate"
+		if int(s["rivelate_" + tr]) > 0:
+			s["rivelate_" + tr] = int(s["rivelate_" + tr]) - 1
+		else:
+			s["presenza_distrutta"] = int(s["presenza_distrutta"]) + 1
+	return true
 
 
 func grafo_di(id: String) -> Dictionary:

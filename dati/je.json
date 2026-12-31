@@ -1347,6 +1347,190 @@
     }
    ],
    "plancia": "res://assets/spiriti/many_minds_move_as_one/plancia.webp"
+  },
+  "fractured_days_split_the_sky": {
+   "nome_en": "Fractured Days Split the Sky",
+   "nome": "Giorni Spezzati Squarciano il Cielo",
+   "nome_breve": "Giorni Spezzati",
+   "colore": "#3f6fc4",
+   "crescita": [
+    [
+     {
+      "op": "elementi",
+      "el": {
+       "aria": 1
+      }
+     },
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "tempo",
+      "n": 2
+     }
+    ],
+    [
+     {
+      "op": "elementi",
+      "el": {
+       "luna": 1
+      }
+     },
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 2
+     },
+     {
+      "op": "tempo_o_giocate",
+      "n": 2
+     }
+    ],
+    [
+     {
+      "op": "elementi",
+      "el": {
+       "sole": 1
+      }
+     },
+     {
+      "op": "muovi_presenza",
+      "g": 4
+     },
+     {
+      "op": "carta_giorni"
+     },
+     {
+      "op": "tempo_o_energia",
+      "n": 3
+     }
+    ]
+   ],
+   "energia": [
+    1,
+    1,
+    2,
+    2,
+    2,
+    3
+   ],
+   "giocate": [
+    1,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "regole_speciali": [
+    "frammenti_di_tempo",
+    "giorni_mai_esistiti"
+   ],
+   "carte_uniche": [
+    "absolute_stasis",
+    "blur_the_arc_of_years",
+    "pour_time_sideways",
+    "the_past_returns_again"
+   ],
+   "preparazione": [
+    {
+     "scelta": "piu_bassa_con_dahan"
+    },
+    {
+     "scelta": "senza_dahan",
+     "presenze": 2
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Slip the Flow of Time",
+     "nome": "Scivolare nel Flusso del Tempo",
+     "velocita": "veloce",
+     "gittata": null,
+     "da": "presenza",
+     "bersaglio": "spirito",
+     "livelli": [
+      {
+       "el": {
+        "luna": 3,
+        "aria": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "lente_come_veloci",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 2,
+        "luna": 2
+       },
+       "eff": [
+        {
+         "op": "recupera_invece_di_scartare",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 3,
+        "aria": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "giocata_extra_dest"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Visions of a Shifting Future",
+     "nome": "Visioni di un Futuro Mutevole",
+     "velocita": "lenta",
+     "gittata": null,
+     "da": "presenza",
+     "bersaglio": "io",
+     "livelli": [
+      {
+       "el": {
+        "sole": 1,
+        "luna": 2,
+        "aria": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "visioni_futuro"
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 2,
+        "luna": 3,
+        "aria": 2
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "visioni_futuro",
+         "fondo": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/fractured_days_split_the_sky/plancia.webp"
   }
  },
  "regole_speciali": {
@@ -1366,7 +1550,9 @@
   "pestilenza_persistente": "Dopo che la tua Presenza viene Distrutta da qualcosa che non è un'azione di uno Spirito, aggiungi 1 Malattia dove era ogni Presenza Distrutta.",
   "vendetta_per_la_corruzione": "Per le tue azioni il Flagello sull'isola conta anche come Terre Aride.",
   "veloci_come_il_pensiero": "Quando Raduni o Spingi Bestie, possono arrivare da (o andare in) terre fino a 2 di distanza. (Qui vale per la Crescita e per l'Orda Brulicante.)",
-  "unione_di_sciami": "I tuoi Luoghi Sacri possono contare anche come Bestie (mai più di 1 per terra)."
+  "unione_di_sciami": "I tuoi Luoghi Sacri possono contare anche come Bestie (mai più di 1 per terra).",
+  "frammenti_di_tempo": "Ogni Presenza su questa abilità vale 1 Tempo; molti tuoi Poteri costano Tempo, da spendere quando li risolvi. Quando guadagni 1 Tempo prendi una Presenza dalla tua traccia (scoprendo la casella); quando spendi 1 Tempo la rimetti su una traccia, o la Distruggi se non ci sono caselle libere.",
+  "giorni_mai_esistiti": "La tua terza opzione di Crescita ti fa guadagnare una carta Potere a scelta da un mazzetto speciale creato nella preparazione. Quando guadagni una carta Potere in altro modo, puoi aggiungere al mazzetto una carta non scelta."
  },
  "poteri": [
   {
@@ -4716,6 +4902,123 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/je/pursue_with_scratches_pecks_and_stings.jpg"
+  },
+  {
+   "id": "absolute_stasis",
+   "nome_en": "Absolute Stasis",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "aria",
+    "terra"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "paga_tempo",
+     "n": 1,
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "stasi_assoluta"
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/absolute_stasis.jpg"
+  },
+  {
+   "id": "blur_the_arc_of_years",
+   "nome_en": "Blur the Arc of Years",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "aria"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "arco_degli_anni"
+    },
+    {
+     "op": "speciale",
+     "id": "paga_tempo",
+     "n": 1,
+     "facoltativo": true,
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "arco_degli_anni"
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/blur_the_arc_of_years.jpg"
+  },
+  {
+   "id": "pour_time_sideways",
+   "nome_en": "Pour Time Sideways",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "aria",
+    "acqua"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "io",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "paga_tempo",
+     "n": 3,
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "tempo_di_lato"
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/pour_time_sideways.jpg"
+  },
+  {
+   "id": "the_past_returns_again",
+   "nome_en": "The Past Returns Again",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "io",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "passato_ritorna"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/the_past_returns_again.jpg"
   }
  ],
  "paura": [
@@ -5289,6 +5592,18 @@
   },
   "pursue_with_scratches_pecks_and_stings": {
    "titolo": "Inseguire con Graffi, Beccate e Punture"
+  },
+  "absolute_stasis": {
+   "titolo": "Stasi Assoluta"
+  },
+  "blur_the_arc_of_years": {
+   "titolo": "Confondere l'Arco degli Anni"
+  },
+  "pour_time_sideways": {
+   "titolo": "Versare il Tempo di Lato"
+  },
+  "the_past_returns_again": {
+   "titolo": "Il Passato Ritorna Ancora"
   }
  }
 }

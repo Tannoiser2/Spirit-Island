@@ -182,6 +182,16 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 				m.aggiungi("villaggio", cand[0])
 	if scenario == "dimenticati":
 		Reliquie.prepara(m, lettere)
+	# Giorni Spezzati: il mazzetto dei Giorni Mai Esistiti (4 Minori e 4 Maggiori, 6 e 6 con 1-2 giocatori)
+	for sid in spiriti_scelti:
+		if st._ha_regola(sid, "giorni_mai_esistiti"):
+			var nn := 6 if spiriti_scelti.size() <= 2 else 4
+			st.spiriti[sid]["giorni"] = st.mazzo_minori.slice(0, nn) + st.mazzo_maggiori.slice(0, nn)
+			for c in st.spiriti[sid]["giorni"]:
+				st.mazzo_minori.erase(c)
+				st.mazzo_maggiori.erase(c)
+			if lettere.size() == 1:
+				st.guadagna_tempo(sid)
 	if scenario == "furto":
 		ScenariFF.prepara_furto(st)
 	if scenario == "invocazione":
@@ -390,6 +400,9 @@ func _terra_preparazione(lettera: String, regola: Dictionary) -> String:
 		"con_flagello":
 			candidati = candidati.filter(func(k): return st.conta(k, "flagello") > 0)
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
+		"piu_bassa_con_dahan":
+			candidati = candidati.filter(func(k): return st.conta(k, "dahan") > 0)
+			candidati.sort_custom(func(a, b): return st.terre[a]["n"] < st.terre[b]["n"])
 		"piu_alta_con_dahan":
 			candidati = candidati.filter(func(k): return st.conta(k, "dahan") > 0)
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
@@ -423,6 +436,8 @@ func _avanza_carte_invasori() -> void:
 		if not st.avv("inghilterra", 4) and _fase_carta(st.alta_immigrazione) == 2:
 			st.alta_immigrazione = ""
 			st.riquadro_immigrazione = false
+	if st.slot_devasta != "":
+		st.scarti_invasori.append(st.slot_devasta)
 	st.slot_devasta = st.slot_costruisci
 	st.slot_costruisci = st.slot_esplora
 	st.slot_esplora = ""
@@ -596,6 +611,25 @@ func _crescita(sid: String) -> void:
 					if c in sp["mano"]:
 						sp["mano"].erase(c)
 						sp["scarti"].append(c)
+			"tempo":
+				for i in int(a.get("n", 1)):
+					st.guadagna_tempo(sid)
+			"tempo_o_giocate", "tempo_o_energia":
+				# ogni volta: 1 Tempo, oppure +2 carte giocabili / +2 Energia (la IA tiene 2-3 Tempo di scorta)
+				for i in int(a.get("n", 1)):
+					if int(sp.get("tempo", 0)) < 3 and st.guadagna_tempo(sid):
+						continue
+					if a["op"] == "tempo_o_giocate":
+						sp["giocate_extra"] = int(sp["giocate_extra"]) + 2
+					else:
+						m.energia(sid, 2)
+			"carta_giorni":
+				var giorni: Array = sp.get("giorni", [])
+				if not giorni.is_empty():
+					var c: String = await decisori[sid].scegli_tra_carte(self, sid, giorni)
+					giorni.erase(c)
+					sp["mano"].append(c)
+					m.messaggio("carta_guadagnata", {"spirito": sid, "carta": c})
 			"presenza_con_bestia":
 				var terre3 := terre_per_presenza(sid, a)
 				var origini3 := Effetti.origini_presenza(st, sid)
@@ -935,6 +969,12 @@ func guadagna_carta(sid: String, tipo: String) -> void:
 			scarti.append(c)
 	st.spiriti[sid]["mano"].append(scelta)
 	m.messaggio("carta_guadagnata", {"spirito": sid, "carta": scelta})
+	# Giorni Spezzati, Giorni Mai Esistiti: una carta non scelta va nel mazzetto
+	if st._ha_regola(sid, "giorni_mai_esistiti") and pescate.size() > 1:
+		var altre: Array = pescate.filter(func(c): return c != scelta)
+		altre.sort_custom(func(a, b): return int(Dati.poteri[a]["costo"]) > int(Dati.poteri[b]["costo"]))
+		st.spiriti[sid]["giorni"].append(altre[0])
+		scarti.erase(altre[0])
 	# Coltre di Nebbia, Forza dal Freddo e dal Buio: una carta senza Fuoco dà 1 Energia (una volta per turno)
 	if st._ha_regola(sid, "forza_freddo_buio") and not "fuoco" in Dati.poteri[scelta]["elementi"] and st.spiriti[sid].get("freddo_turno", -1) != st.turno:
 		st.spiriti[sid]["freddo_turno"] = st.turno

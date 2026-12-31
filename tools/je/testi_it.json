@@ -280,6 +280,18 @@
   },
   "pursue_with_scratches_pecks_and_stings": {
    "testo": "1 {pau}.\nPer ogni {bes} oltre la prima, Spingi 1 {esp}/{vil}."
+  },
+  "absolute_stasis": {
+   "testo": "Costo d'uso: 1 Tempo.\nFino alla fine della fase Lenta, la terra bersaglio e tutto ciò che contiene smettono di esistere, tranne che per controllare vittoria e sconfitta.\n(Non puoi bersagliarla né passarci.) Non può bersagliare un Oceano."
+  },
+  "blur_the_arc_of_years": {
+   "testo": "Se non ci sono {dah}/Invasori: Rimuovi 1 {fla}.\nSe ci sono Invasori: Costruiscono, poi Devastano.\nSe ci sono {dah}: aggiungi 1 {dah}. Spingi fino a 2 {dah}.\nPuoi Ripetere questo Potere (una volta) sulla stessa terra spendendo 1 Tempo."
+  },
+  "pour_time_sideways": {
+   "testo": "Costo d'uso: 3 Tempo.\nSposta 1 tua {pre} in un'altra terra con la tua {pre}.\nSulla plancia di partenza gli Invasori fanno un'Azione in meno; su quella d'arrivo una in più."
+  },
+  "the_past_returns_again": {
+   "testo": "Costo d'uso: N Tempo, e gli Spiriti pagano insieme N Energia (N = numero di giocatori).\nScambia la prima carta del mazzo Invasori con una carta scartata che sia entro 1 fase."
   }
  },
  "paura": {

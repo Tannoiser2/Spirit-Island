@@ -12,6 +12,7 @@ const COLORI_SPIRITO := {
 	"shroud_of_silent_mist": Color(0.7, 0.86, 0.88),
 	"vengeance_as_a_burning_plague": Color(0.88, 0.3, 0.16),
 	"many_minds_move_as_one": Color(0.35, 0.35, 0.45),
+	"fractured_days_split_the_sky": Color(0.3, 0.5, 0.9),
 	"keeper_of_the_forbidden_wilds": Color(0.45, 0.62, 0.2),
 	"sharp_fangs_behind_the_leaves": Color(0.78, 0.12, 0.14),
 	"river_surges_in_sunlight": Color(0.25, 0.65, 0.95),

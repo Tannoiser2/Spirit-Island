@@ -266,6 +266,38 @@ SPIRITI["many_minds_move_as_one"] = {
 REGOLE["veloci_come_il_pensiero"] = "Quando Raduni o Spingi Bestie, possono arrivare da (o andare in) terre fino a 2 di distanza. (Qui vale per la Crescita e per l'Orda Brulicante.)"
 REGOLE["unione_di_sciami"] = "I tuoi Luoghi Sacri possono contare anche come Bestie (mai più di 1 per terra)."
 
+# ---------------------------------------------------------------- Giorni Spezzati Squarciano il Cielo
+unica("absolute_stasis", "Absolute Stasis", 1, "veloce", ["sole", "aria", "terra"], 2, "qualsiasi",
+      [sp("paga_tempo", n=1, eff=[sp("stasi_assoluta")])], da="luogo_sacro", it="Stasi Assoluta")
+unica("blur_the_arc_of_years", "Blur the Arc of Years", 1, "veloce", ["sole", "luna", "aria"], 1, "qualsiasi",
+      [sp("arco_degli_anni"), sp("paga_tempo", n=1, facoltativo=True, eff=[sp("arco_degli_anni")])], it="Confondere l'Arco degli Anni")
+unica("pour_time_sideways", "Pour Time Sideways", 1, "veloce", ["luna", "aria", "acqua"], None, "io",
+      [sp("paga_tempo", n=3, eff=[sp("tempo_di_lato")])], it="Versare il Tempo di Lato")
+unica("the_past_returns_again", "The Past Returns Again", 0, "veloce", ["sole", "luna"], None, "io",
+      [sp("passato_ritorna")], it="Il Passato Ritorna Ancora")
+SPIRITI["fractured_days_split_the_sky"] = {
+    "nome_en": "Fractured Days Split the Sky", "nome": "Giorni Spezzati Squarciano il Cielo", "nome_breve": "Giorni Spezzati", "colore": "#3f6fc4",
+    "crescita": [[op("elementi", el={"aria": 1}), op("recupera_carte"), op("tempo", n=2)],
+                 [op("elementi", el={"luna": 1}), op("carta_potere"), op("presenza", g=2), op("tempo_o_giocate", n=2)],
+                 [op("elementi", el={"sole": 1}), op("muovi_presenza", g=4), op("carta_giorni"), op("tempo_o_energia", n=3)]],
+    "energia": [1, 1, 2, 2, 2, 3], "giocate": [1, 1, 1, 2, 2, 3],
+    "regole_speciali": ["frammenti_di_tempo", "giorni_mai_esistiti"],
+    "carte_uniche": ["absolute_stasis", "blur_the_arc_of_years", "pour_time_sideways", "the_past_returns_again"],
+    "preparazione": [{"scelta": "piu_bassa_con_dahan"}, {"scelta": "senza_dahan", "presenze": 2}],
+    "innati": [
+        {"nome_en": "Slip the Flow of Time", "nome": "Scivolare nel Flusso del Tempo", "velocita": "veloce", "gittata": None, "da": "presenza", "bersaglio": "spirito",
+         "livelli": [{"el": {"luna": 3, "aria": 1}, "eff": [sp("lente_come_veloci", n=1)]},
+                     {"el": {"sole": 2, "luna": 2}, "eff": [op("recupera_invece_di_scartare", n=1)]},
+                     {"el": {"sole": 3, "aria": 2}, "eff": [sp("giocata_extra_dest")]}]},
+        {"nome_en": "Visions of a Shifting Future", "nome": "Visioni di un Futuro Mutevole", "velocita": "lenta", "gittata": None, "da": "presenza", "bersaglio": "io",
+         "livelli": [{"el": {"sole": 1, "luna": 2, "aria": 2}, "eff": [sp("visioni_futuro")]},
+                     {"el": {"sole": 2, "luna": 3, "aria": 2}, "invece": True, "eff": [sp("visioni_futuro", fondo=True)]}]},
+    ],
+    "plancia": "res://assets/spiriti/fractured_days_split_the_sky/plancia.webp",
+}
+REGOLE["frammenti_di_tempo"] = "Ogni Presenza su questa abilità vale 1 Tempo; molti tuoi Poteri costano Tempo, da spendere quando li risolvi. Quando guadagni 1 Tempo prendi una Presenza dalla tua traccia (scoprendo la casella); quando spendi 1 Tempo la rimetti su una traccia, o la Distruggi se non ci sono caselle libere."
+REGOLE["giorni_mai_esistiti"] = "La tua terza opzione di Crescita ti fa guadagnare una carta Potere a scelta da un mazzetto speciale creato nella preparazione. Quando guadagni una carta Potere in altro modo, puoi aggiungere al mazzetto una carta non scelta."
+
 # ---------------------------------------------------------------- scrittura
 ids = {u["id"] for u in UNICHE}
 d["poteri"] = [x for x in d["poteri"] if x["id"] not in ids] + UNICHE

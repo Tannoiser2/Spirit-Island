@@ -842,6 +842,75 @@ func _elementi_extra(sid: String, n: int) -> void:
 
 func _speciale(op: Dictionary) -> void:
 	match op["id"]:
+		# ---- Jagged Earth: Giorni Spezzati Squarciano il Cielo
+		"paga_tempo":
+			# il Tempo si spende quando si risolve il Potere; senza Tempo il Potere non fa nulla
+			if op.get("facoltativo", false) and int(s.spiriti[spirito].get("tempo", 0)) <= 2:
+				return
+			if s.spendi_tempo(spirito, int(op.get("n", 1))):
+				esegui(op["eff"])
+		"stasi_assoluta":
+			_salta(terra, "tutte")
+			_salta(terra, "isolata")
+			_salta(terra, "dahan_protetti")
+			_salta(terra, "blocca_flagello")
+		"arco_degli_anni":
+			if not s.ha_invasori(terra) and s.conta(terra, "dahan") == 0:
+				var p := _primo(terra, ["flagello"])
+				if not p.is_empty():
+					m.rimuovi(p["id"])
+			elif s.ha_invasori(terra) and s.conta(terra, "dahan") >= 2 * s.invasori_in(terra).size():
+				# solo se i Dahan reggono l'urto: Costruiscono, poi Devastano
+				m.costruisci_terra(terra)
+				m.devasta_terra(terra)
+			if s.conta(terra, "dahan") > 0:
+				m.aggiungi("dahan", terra, terra)
+				spingi(["dahan"], 2, terra, true)
+		"tempo_di_lato":
+			var mie: Array = s.terre_con_presenza(spirito)
+			if mie.size() >= 2:
+				mie.sort_custom(func(a, b): return s.presenza_di(spirito, a) > s.presenza_di(spirito, b))
+				var da: String = mie[0]
+				var verso: String = mie.filter(func(k): return s.terre[k]["isola"] != s.terre[da]["isola"]).front() if mie.any(func(k): return s.terre[k]["isola"] != s.terre[da]["isola"]) else mie[1]
+				for p in s.pezzi_in(da, "presenza"):
+					if p["spirito"] == spirito:
+						m.sposta(p["id"], verso)
+						break
+				# sulla plancia di partenza gli Invasori fanno un'azione in meno: qui saltano l'Esplorazione
+				for k in s.terre_di_gioco():
+					if s.terre[k]["isola"] == s.terre[da]["isola"]:
+						_salta(k, "esplora")
+		"passato_ritorna":
+			var nn := s.ordine_spiriti.size()
+			if int(s.spiriti[spirito].get("tempo", 0)) >= nn and int(s.spiriti[spirito]["energia"]) >= nn and not s.mazzo_invasori.is_empty() and not s.scarti_invasori.is_empty():
+				var cima: String = s.mazzo_invasori[0]
+				var fc := Partita._fase_carta_statica(cima)
+				var cand: Array = s.scarti_invasori.filter(func(c): return absi(Partita._fase_carta_statica(c) - fc) <= 1)
+				if not cand.is_empty():
+					s.spendi_tempo(spirito, nn)
+					m.energia(spirito, -nn)
+					var vecchia: String = cand[cand.size() - 1]
+					s.scarti_invasori.erase(vecchia)
+					s.scarti_invasori.append(cima)
+					s.mazzo_invasori[0] = vecchia
+		"giocata_extra_dest":
+			s.spiriti[_destinatario()]["giocate_extra"] += 1
+		"visioni_futuro":
+			# guarda la prima carta Invasore: se esplora terre dove ci sono più Invasori o Presenze, la manda giù
+			if s.mazzo_invasori.size() >= 2:
+				var peso := func(c: String) -> int:
+					var t := Partita.terreni_carta(c)
+					var n := 0
+					for k in s.terre_di_gioco():
+						if s.terre[k]["terreno"] in t or ("costiera" in t and s.terre[k]["costiera"]):
+							n += s.invasori_in(k).size() + s.conta(k, "presenza")
+					return n
+				if int(peso.call(s.mazzo_invasori[0])) > int(peso.call(s.mazzo_invasori[1])):
+					var c0: String = s.mazzo_invasori.pop_front()
+					if op.get("fondo", false):
+						s.mazzo_invasori.append(c0)
+					else:
+						s.mazzo_invasori.insert(1, c0)
 		# ---- Jagged Earth: Molte Menti si Muovono come Una
 		"marea_orrenda":
 			var tolti := 0

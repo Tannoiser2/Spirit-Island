@@ -205,11 +205,11 @@ const COMPLESSITA := {
 }
 const COMPLESSITA_ESP := {"keeper_of_the_forbidden_wilds": "media", "sharp_fangs_behind_the_leaves": "media",
 	"heart_of_the_wildfire": "alta", "serpent_slumbering_beneath_the_island": "alta", "downpour_drenches_the_world": "alta",
-	"finder_of_paths_unseen": "molto alta", "volcano_looming_high": "media", "stone_s_unyielding_defiance": "media", "lure_of_the_deep_wilderness": "media", "grinning_trickster_stirs_up_trouble": "media", "shroud_of_silent_mist": "alta", "vengeance_as_a_burning_plague": "alta", "many_minds_move_as_one": "alta"}
+	"finder_of_paths_unseen": "molto alta", "volcano_looming_high": "media", "stone_s_unyielding_defiance": "media", "lure_of_the_deep_wilderness": "media", "grinning_trickster_stirs_up_trouble": "media", "shroud_of_silent_mist": "alta", "vengeance_as_a_burning_plague": "alta", "many_minds_move_as_one": "alta", "fractured_days_split_the_sky": "molto alta"}
 ## Spiriti delle espansioni, per espansione.
 const SPIRITI_ESP := {"bc": ["keeper_of_the_forbidden_wilds", "sharp_fangs_behind_the_leaves"],
 	"ff": ["heart_of_the_wildfire", "serpent_slumbering_beneath_the_island", "downpour_drenches_the_world", "finder_of_paths_unseen"],
-	"je": ["volcano_looming_high", "stone_s_unyielding_defiance", "lure_of_the_deep_wilderness", "grinning_trickster_stirs_up_trouble", "shroud_of_silent_mist", "vengeance_as_a_burning_plague", "many_minds_move_as_one"]}
+	"je": ["volcano_looming_high", "stone_s_unyielding_defiance", "lure_of_the_deep_wilderness", "grinning_trickster_stirs_up_trouble", "shroud_of_silent_mist", "vengeance_as_a_burning_plague", "many_minds_move_as_one", "fractured_days_split_the_sky"]}
 
 
 func _ritratto(sid: String) -> Texture2D:
@@ -1167,6 +1167,8 @@ func _aggiorna_spirito() -> void:
 			anello.position = b.position - Vector2(6, 6)
 			dischi.add_child(anello)
 	lbl_energia.text = "Energia %d" % int(sp["energia"])
+	if st._ha_regola(sid, "frammenti_di_tempo"):
+		lbl_energia.text += "   Tempo %d" % int(sp.get("tempo", 0))
 	for c in box_elementi.get_children():
 		c.queue_free()
 	var el := st.elementi(sid)
