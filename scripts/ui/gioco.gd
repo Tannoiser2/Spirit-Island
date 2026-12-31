@@ -911,6 +911,9 @@ func _avvia_partita() -> void:
 			return
 	menu.queue_free()
 	var lettere := ["A", "B", "C", "D"]
+	# Jagged Earth: anche le plance E e F
+	if not tutorial and "je" in _espansioni_scelte():
+		lettere += ["E", "F"]
 	lettere.shuffle()
 	lettere = lettere.slice(0, spiriti.size())
 	if not ondata.is_empty():
