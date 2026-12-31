@@ -262,9 +262,11 @@ func _mostra_menu() -> void:
 	riga.add_theme_constant_override("separation", 16)
 	riga.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(riga)
-	var ordine := ["river_surges_in_sunlight", "lightning_s_swift_strike", "vital_strength_of_the_earth", "shadows_flicker_like_flame"]
+	var ordine := ["river_surges_in_sunlight", "lightning_s_swift_strike", "vital_strength_of_the_earth", "shadows_flicker_like_flame", "thunderspeaker", "ocean_s_hungry_grasp"]
 	_posti.clear()
-	for i in 4:
+	_misure_posti = [lw, lh]
+	# 6 posti: il quinto e il sesto compaiono solo con Jagged Earth (fino a 6 giocatori)
+	for i in 6:
 		var po := {"sid": ordine[i]}
 		var carta := PanelContainer.new()
 		carta.custom_minimum_size = Vector2(lw, 0)
@@ -316,9 +318,10 @@ func _mostra_menu() -> void:
 		tipo.selected = 0 if i == 0 else 4
 		tipo.item_selected.connect(func(_x): _posto_cambiato(i))
 		cv.add_child(tipo)
-		po.merge({"carta": carta, "ritratto": rit, "nome_sp": nome_sp, "nome": nome, "tipo": tipo, "cambia": cambia})
+		po.merge({"carta": carta, "ritratto": rit, "nome_sp": nome_sp, "nome": nome, "tipo": tipo, "cambia": cambia, "invito": lc})
+		carta.visible = i < 4
 		_posti.append(po)
-	for i in 4:
+	for i in _posti.size():
 		_aggiorna_posto(i)
 	# Espansioni
 	var re := HBoxContainer.new()
@@ -377,7 +380,7 @@ func _mostra_menu() -> void:
 	lbl_sfida.custom_minimum_size = Vector2(min(dim.x - 80, 900), 0)
 	v.add_child(lbl_sfida)
 	_aggiorna_sfida()
-	var nota := _etichetta("Da 1 a 4 Spiriti, una plancia ciascuno. Ogni Spirito può sedere a un solo posto.", 17, false, Color(0.85, 0.8, 0.68))
+	var nota := _etichetta("Da 1 a 4 Spiriti (6 con Jagged Earth), una plancia ciascuno. Ogni Spirito può sedere a un solo posto.", 17, false, Color(0.85, 0.8, 0.68))
 	nota.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nota.custom_minimum_size = Vector2(min(dim.x - 80, 900), 0)
@@ -471,10 +474,43 @@ func _spiriti_disponibili() -> Array:
 	return r
 
 
+var _misure_posti: Array = [240.0, 200.0]
+
+
+## Con Jagged Earth i posti diventano 6: si stringono perché stiano tutti in una riga, senza scorrere.
+func _ridimensiona_posti() -> void:
+	if _posti.size() < 6:
+		return
+	var sei: bool = sel_je != null and sel_je.button_pressed
+	var dim := get_viewport().get_visible_rect().size
+	var lw: float = _misure_posti[0]
+	var lh: float = _misure_posti[1]
+	if sei:
+		lw = clamp((dim.x - 60) / 6.0 - 16, 140, 300)
+		lh = max(120.0, min(lw * 0.95, dim.y - 600))
+	for i in _posti.size():
+		var po: Dictionary = _posti[i]
+		var vis := sei or i < 4
+		po["carta"].visible = vis
+		if not vis and po["tipo"].selected != 4:
+			po["tipo"].selected = 4
+		po["carta"].custom_minimum_size = Vector2(lw, 0)
+		po["ritratto"].custom_minimum_size = Vector2(lw - 24, lh)
+		po["nome_sp"].custom_minimum_size = Vector2(lw - 24, 52)
+		po["nome_sp"].add_theme_font_size_override("font_size", 19 if lw >= 200 else 15)
+		po["nome"].custom_minimum_size = Vector2(lw - 24, 46)
+		po["tipo"].custom_minimum_size = Vector2(lw - 24, 46)
+		po["invito"].text = "Tocca per cambiare Spirito" if lw >= 200 else "Tocca per cambiare"
+		po["invito"].add_theme_font_size_override("font_size", 15 if lw >= 200 else 13)
+		# la carta torna stretta: senza questo il contenitore resterebbe largo come prima
+		po["carta"].size = Vector2.ZERO
+
+
 func _espansioni_cambiate() -> void:
 	# un posto con uno Spirito di un'espansione tolta torna a uno del base libero
 	var ok := _spiriti_disponibili()
-	for i in 4:
+	_ridimensiona_posti()
+	for i in _posti.size():
 		if not _posti[i]["sid"] in ok:
 			for sid in ok:
 				if _chi_ha(sid, i) < 0 and not _posti.any(func(po): return po["sid"] == sid):
@@ -490,7 +526,7 @@ func _attivo(i: int) -> bool:
 ## Chi siede al posto i è cambiato: se ora è attivo e il suo Spirito è già preso, gliene tocca uno libero.
 func _posto_cambiato(i: int) -> void:
 	if _attivo(i):
-		for j in 4:
+		for j in _posti.size():
 			if j != i and _attivo(j) and _posti[j]["sid"] == _posti[i]["sid"]:
 				for sid in _spiriti_disponibili():
 					if _chi_ha(sid, i) < 0:
@@ -502,7 +538,7 @@ func _posto_cambiato(i: int) -> void:
 
 ## Indice del posto attivo (diverso da escluso) che ha già quello Spirito, -1 se nessuno.
 func _chi_ha(sid: String, escluso: int) -> int:
-	for j in 4:
+	for j in _posti.size():
 		if j != escluso and _attivo(j) and _posti[j]["sid"] == sid:
 			return j
 	return -1
@@ -510,7 +546,7 @@ func _chi_ha(sid: String, escluso: int) -> int:
 
 ## Dà lo Spirito al posto i; un posto vuoto che lo teneva prende quello lasciato.
 func _scambia_spirito(i: int, sid: String) -> void:
-	for j in 4:
+	for j in _posti.size():
 		if j != i and _posti[j]["sid"] == sid:
 			_posti[j]["sid"] = _posti[i]["sid"]
 			_aggiorna_posto(j)
@@ -952,6 +988,9 @@ func _avvia_partita() -> void:
 	camera.distanza_max = maxf(30.0, dim.x * 1.9)
 	var vp := get_viewport().get_visible_rect().size
 	var fattore := clampf(1.6 / (vp.x / vp.y), 1.0, 1.5)
+	# 5 o 6 plance (Jagged Earth): un po' più lontano, perché si vedano tutte
+	if partita.lettere.size() >= 5:
+		fattore *= 1.15
 	camera.inquadra(Vector3(dim.x * 0.24, 0, dim.y * 0.22), maxf(13.0, dim.x * 1.15) * fattore)
 	_crea_hud()
 	aggiorna_hud()

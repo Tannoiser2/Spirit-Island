@@ -29,6 +29,12 @@ static func trasformazioni(n: int) -> Array:
 		r.append(Transform2D(Vector2(-1, 0), Vector2(0, -1), CENTRO * 2.0 + SCARTO_3))
 	if n >= 4:
 		r.append(Transform2D(Vector2(1, 0), Vector2(0, 1), SCARTO_4))
+	# Jagged Earth, 5 e 6 giocatori: simmetriche della terza e della quarta rispetto al centro della coppia,
+	# cioè incastrate sotto la coppia con l'Oceano verso l'esterno
+	if n >= 5:
+		r.append(Transform2D(Vector2(1, 0), Vector2(0, 1), SCARTO_2 - SCARTO_3))
+	if n >= 6:
+		r.append(Transform2D(Vector2(-1, 0), Vector2(0, -1), CENTRO * 2.0 + SCARTO_2 - SCARTO_4))
 	return r
 
 
