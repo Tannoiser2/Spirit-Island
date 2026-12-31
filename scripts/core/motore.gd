@@ -810,6 +810,12 @@ func devasta_terra(terra: String) -> void:
 		if stato._ha_regola(sid, "incanta_esploratori"):
 			incantati += 2 * stato.presenza_di(sid, terra)
 	var inerti := int(stato.salta.get(terra + "#inerti", 0))
+	# Furia Terrificante: alcuni Invasori (i più forti) non partecipano alla Devastazione
+	var fuori_d := int(stato.salta.get(terra + "#fuori", 0))
+	if fuori_d > 0:
+		invasori = invasori.duplicate()
+		invasori.sort_custom(func(a, b): return stato.danno_di(a["tipo"]) > stato.danno_di(b["tipo"]))
+		invasori = invasori.slice(fuori_d)
 	for p in invasori:
 		# Un Velo Inquietante: fino a 3 Invasori danneggiati non devastano
 		if inerti > 0 and int(p.get("danno", 0)) > 0:

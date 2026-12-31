@@ -80,6 +80,18 @@
   },
   "radiant_and_hallowed_grove": {
    "testo": "2 {pau} se ci sono Invasori nella terra o adiacenti.\nNella terra bersaglio e in una adiacente puoi togliere un Invasore con Salute pari o inferiore al Livello di Terrore.\n(Il Danno non riduce la Salute.)"
+  },
+  "blazing_intimidation": {
+   "testo": "1 {pau}.\nSpingi 2 {esp}/{vil} in una terra senza la tua Incarna."
+  },
+  "exaltation_of_grasping_roots": {
+   "testo": "Lo Spirito bersaglio può aggiungere 1 {sel} in una delle sue terre.\nTu puoi fare lo stesso."
+  },
+  "surging_lahar": {
+   "testo": "2 Danni.\nSe c'è la tua {pre}, aggiungi 1 {ari}."
+  },
+  "terrifying_rampage": {
+   "testo": "1 {pau}. 2 Invasori non partecipano alla Devastazione.\n(Scegli gli Invasori quando Devastano: non fanno Danno e non subiscono il contrattacco.)\nSpingi 3 {dah}."
   }
  },
  "paura": {

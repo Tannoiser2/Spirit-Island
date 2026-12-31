@@ -456,6 +456,9 @@ func _terra_preparazione(lettera: String, regola: Dictionary) -> String:
 		"con_flagello":
 			candidati = candidati.filter(func(k): return st.conta(k, "flagello") > 0)
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
+		"piu_alta_vicino_giungla":
+			candidati = candidati.filter(func(k): return st.terre[k]["adiacenti"].any(func(a): return st.terre.has(a) and st.terre[a]["terreno"] == "giungla"))
+			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
 		"piu_alta_senza_flagello":
 			candidati = candidati.filter(func(k): return st.conta(k, "flagello") == 0)
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
@@ -574,7 +577,11 @@ func turno() -> void:
 	if _controlla_fine():
 		return
 	# 6. Poteri Lenti
-	m.fase("lenti")
+	# Il Colosso si Alza: una volta per turno l'Incarna viene Spinta o va in un Luogo Sacro (scelta automatica)
+	for sid in st.ordine_spiriti:
+		if st._ha_regola(sid, "behemoth_sorge"):
+			_muovi_incarna_verso_invasori(sid, 1, true)
+		m.fase("lenti")
 	await _fase_poteri("lenta")
 	if _controlla_fine():
 		return
@@ -606,6 +613,9 @@ func _crescita(sid: String) -> void:
 			m.messaggio("crescita_sbloccata", {"spirito": sid})
 		sp["da_sbloccare"].clear()
 	for o in dati["crescita"] + sp.get("sbloccate", []):
+		# Nature Incarnate: opzioni di Crescita usabili una sola volta per partita
+		if o.any(func(a): return a["op"] == "una_volta") and sp.get("una_volta_usata", false):
+			continue
 		var costo := 0
 		for a in o:
 			if a["op"] == "costo":
@@ -618,6 +628,8 @@ func _crescita(sid: String) -> void:
 		var i: int = await decisori[sid].scegli_crescita(self, sid, disponibili)
 		var scelta_o: Array = disponibili[clampi(i, 0, disponibili.size() - 1)]
 		disponibili.erase(scelta_o)
+		if scelta_o.any(func(a): return a["op"] == "una_volta"):
+			sp["una_volta_usata"] = true
 		azioni.append_array(scelta_o)
 		# l'Energia per la seconda scelta va ricontata
 		var spesa := 0
@@ -711,6 +723,26 @@ func _crescita(sid: String) -> void:
 					ef6.esegui([{"op": "danno", "n": int(a.get("n", 2))}])
 			"muovi_presenza":
 				await _muovi_presenza(sid, int(a.get("g", 1)))
+			"scarta_carta_fuoco":
+				var fuoco9: Array = sp["mano"].filter(func(c): return "fuoco" in Dati.poteri[c]["elementi"])
+				if not fuoco9.is_empty():
+					fuoco9.sort_custom(func(x, y): return int(Dati.poteri[x]["costo"]) < int(Dati.poteri[y]["costo"]))
+					sp["mano"].erase(fuoco9[0])
+					sp["scarti"].append(fuoco9[0])
+			"recupera_fuoco":
+				sp["ha_recuperato"] = true
+				for c9 in sp["scarti"].duplicate():
+					if "fuoco" in Dati.poteri[c9]["elementi"]:
+						sp["scarti"].erase(c9)
+						sp["mano"].append(c9)
+			"potenzia_incarna":
+				sp["incarna_potenziata"] = true
+				if st.incarna_di(sid) != "":
+					m.effetto("potenziamento", st.incarna_di(sid), ["fuoco"])
+			"muovi_incarna":
+				_muovi_incarna_verso_invasori(sid, int(a.get("g", 1)), false)
+			"una_volta":
+				pass
 			"vitalita_incarna":
 				var ki8 := st.incarna_di(sid)
 				if ki8 != "":
@@ -1051,6 +1083,8 @@ func _recupera(sid: String, c: String) -> void:
 func terre_per_presenza(sid: String, a: Dictionary) -> Array:
 	var st := s()
 	var origini := st.terre_con_presenza(sid)
+	if st.incarna_di(sid) != "" and not st.incarna_di(sid) in origini:
+		origini.append(st.incarna_di(sid))
 	var cand: Array
 	if a.get("g") == null:
 		cand = st.terre.keys()
@@ -1081,6 +1115,7 @@ func terre_per_presenza(sid: String, a: Dictionary) -> Array:
 				match filtro:
 					"costiera": if not t["costiera"]: continue
 					"dahan": if st.conta(k, "dahan") == 0: continue
+					"giungla_o_presenza": if t["terreno"] != "giungla" and st.presenza_di(sid, k) == 0: continue
 					"dahan_o_invasori": if st.conta(k, "dahan") == 0 and not st.ha_invasori(k): continue
 					"selvaggio_o_presenza": if st.conta(k, "selvaggio") == 0 and st.presenza_di(sid, k) == 0: continue
 					"montagna_o_presenza": if t["terreno"] != "montagna" and st.presenza_di(sid, k) == 0: continue
@@ -1420,6 +1455,12 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 		"presenza_montagna_giungla": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] in ["montagna", "giungla"])
 		"presenza_dahan": origini = st.terre_con_presenza(sid).filter(func(k): return st.conta(k, "dahan") > 0)
 		_: origini = st.terre_con_presenza(sid)
+	# Nature Incarnate: l'Incarna conta come Presenza (e come Luogo Sacro se potenziata)
+	var ki_o := st.incarna_di(sid)
+	if ki_o != "" and not ki_o in origini:
+		var da_o: String = pot.get("da", "presenza")
+		if da_o == "presenza" or (da_o == "luogo_sacro" and sp.get("incarna_potenziata", false)):
+			origini.append(ki_o)
 	# Potere Intrecciato: si usano anche le Presenze dello Spirito alleato
 	for alleato in sp.get("presenza_alleata", []):
 		if pot.get("da", "presenza") == "presenza":
@@ -2176,6 +2217,26 @@ func _escalation_dopo(esplorate: Array) -> void:
 		for k in esplorate:
 			if st.conta(k, "dahan") > 0 and st.invasori_in(k).size() >= st.conta(k, "dahan"):
 				m.sostituisci(st.pezzi_in(k, "dahan")[0]["id"], "villaggio")
+
+
+## L'Incarna va dove ci sono più Invasori: entro la distanza data e, se si può, nei Luoghi Sacri.
+func _muovi_incarna_verso_invasori(sid: String, distanza: int, luoghi_sacri: bool) -> void:
+	var st := s()
+	var ki := st.incarna_di(sid)
+	var cand: Array = []
+	if ki != "":
+		cand = st.entro([ki], distanza).filter(func(k): return not st.e_oceano(k))
+	if luoghi_sacri or ki == "":
+		for k in st.luoghi_sacri(sid):
+			if not k in cand and not st.e_oceano(k):
+				cand.append(k)
+	if cand.is_empty():
+		return
+	var valore := func(k: String) -> int: return st.invasori_in(k).size() * 3 + st.conta_tipi(k, ["villaggio", "citta"]) * 2 - st.conta(k, "dahan")
+	cand.sort_custom(func(x, y): return valore.call(x) > valore.call(y))
+	if ki == "" or valore.call(cand[0]) > valore.call(ki):
+		m.nuovo_contesto(sid)
+		_sposta_incarna(sid, cand[0])
 
 
 ## Sposta (o mette sull'isola) l'Incarna dello Spirito.

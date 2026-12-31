@@ -784,6 +784,120 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/ni/radiant_and_hallowed_grove.jpg"
+  },
+  {
+   "id": "blazing_intimidation",
+   "nome_en": "Blazing Intimidation",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "intimidazione"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/blazing_intimidation.jpg"
+  },
+  {
+   "id": "exaltation_of_grasping_roots",
+   "nome_en": "Exaltation of Grasping Roots",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "terra",
+    "pianta"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "altro_spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "radici_avvinghianti"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/exaltation_of_grasping_roots.jpg"
+  },
+  {
+   "id": "surging_lahar",
+   "nome_en": "Surging Lahar",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "acqua",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "danno",
+     "n": 2
+    },
+    {
+     "op": "speciale",
+     "id": "se_mia_presenza_aggiungi",
+     "pezzo": "terre_aride"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/surging_lahar.jpg"
+  },
+  {
+   "id": "terrifying_rampage",
+   "nome_en": "Terrifying Rampage",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "fuori_devastazione",
+     "n": 2
+    },
+    {
+     "op": "spingi",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 3
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/terrifying_rampage.jpg"
   }
  ],
  "paura": [
@@ -1150,6 +1264,18 @@
   },
   "radiant_and_hallowed_grove": {
    "titolo": "Boschetto Radioso e Consacrato"
+  },
+  "blazing_intimidation": {
+   "titolo": "Intimidazione Ardente"
+  },
+  "exaltation_of_grasping_roots": {
+   "titolo": "Esaltazione delle Radici Avvinghianti"
+  },
+  "surging_lahar": {
+   "titolo": "Colata di Fango Impetuosa"
+  },
+  "terrifying_rampage": {
+   "titolo": "Furia Terrificante"
   }
  },
  "spiriti": {
@@ -1586,6 +1712,179 @@
     }
    ],
    "plancia": "res://assets/spiriti/towering_roots_of_the_jungle/plancia.webp"
+  },
+  "ember_eyed_behemoth": {
+   "nome_en": "Ember-Eyed Behemoth",
+   "nome": "Il Colosso dagli Occhi di Brace",
+   "nome_breve": "Colosso di Brace",
+   "colore": "#d07a30",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "carta_potere"
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 3,
+      "terreni": "giungla_o_presenza"
+     },
+     {
+      "op": "presenza",
+      "g": 0
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 1
+     },
+     {
+      "op": "energia",
+      "n": 3
+     },
+     {
+      "op": "scarta_carta_fuoco"
+     }
+    ],
+    [
+     {
+      "op": "una_volta"
+     },
+     {
+      "op": "recupera_fuoco"
+     },
+     {
+      "op": "potenzia_incarna"
+     },
+     {
+      "op": "muovi_incarna",
+      "g": 1
+     }
+    ]
+   ],
+   "energia": [
+    0,
+    1,
+    "2+fuoco",
+    3,
+    "terra",
+    "4+pianta",
+    "5+fuoco"
+   ],
+   "giocate": [
+    1,
+    2,
+    2,
+    3,
+    "fuoco",
+    4
+   ],
+   "regole_speciali": [
+    "behemoth_sorge",
+    "passi_implacabili"
+   ],
+   "carte_uniche": [
+    "blazing_intimidation",
+    "exaltation_of_grasping_roots",
+    "surging_lahar",
+    "terrifying_rampage"
+   ],
+   "preparazione": [
+    {
+     "terreno": "palude",
+     "scelta": "piu_alta_vicino_giungla",
+     "presenze": 2,
+     "segnalino": "incarna"
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Smash, Stomp, and Flatten",
+     "nome": "Schiacciare, Calpestare e Spianare",
+     "velocita": "lenta",
+     "gittata": 99,
+     "da": "presenza",
+     "bersaglio": "incarna",
+     "ripeti_se_potenziata": true,
+     "livelli": [
+      {
+       "el": {
+        "fuoco": 2,
+        "terra": 1
+       },
+       "eff": [
+        {
+         "op": "danno",
+         "n": 2
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 3,
+        "terra": 1,
+        "pianta": 1
+       },
+       "eff": [
+        {
+         "op": "danno",
+         "n": 1
+        },
+        {
+         "op": "spingi",
+         "pezzi": [
+          "dahan"
+         ],
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 4,
+        "terra": 2,
+        "pianta": 1
+       },
+       "eff": [
+        {
+         "op": "paura",
+         "n": 1
+        },
+        {
+         "op": "danno",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 5,
+        "terra": 2,
+        "pianta": 2
+       },
+       "eff": [
+        {
+         "op": "danno",
+         "n": 2
+        },
+        {
+         "op": "danno_dahan",
+         "n": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/ember_eyed_behemoth/plancia.webp"
   }
  },
  "regole_speciali": {
@@ -1593,6 +1892,8 @@
   "fortificare_focolare": "Nelle tue terre i Dahan hanno +4 Salute ciascuno; le carte Evento e Flagello non danneggiano, distruggono né sostituiscono i Dahan delle tue terre.",
   "guardiano_fedele": "Quando tutti i Dahan lasciano una tua terra, la tua Presenza può spostarsi con loro.",
   "vitalita_duratura": "Alcune tue Azioni aggiungono segnalini Vitalità: ognuno, in una terra senza Flagello, impedisce che vi si aggiunga 1 Flagello, poi si toglie.",
-  "albero_cuore": "Hai un'Incarna. I tuoi Poteri hanno +1 Gittata se l'Incarna è nella terra di origine. Invasori, Dahan e Bestie non subiscono Danni né vengono distrutti dove si trova. La prima volta che è in una terra con 3 o più Vitalità si potenzia: lì si salta ogni Costruzione."
+  "albero_cuore": "Hai un'Incarna. I tuoi Poteri hanno +1 Gittata se l'Incarna è nella terra di origine. Invasori, Dahan e Bestie non subiscono Danni né vengono distrutti dove si trova. La prima volta che è in una terra con 3 o più Vitalità si potenzia: lì si salta ogni Costruzione.",
+  "behemoth_sorge": "Hai un'Incarna. Una volta per turno, nella fase degli Spiriti o in quella dei Poteri Veloci o Lenti, puoi Spingere l'Incarna oppure aggiungerla o spostarla in un tuo Luogo Sacro.",
+  "passi_implacabili": "Nei turni in cui non usi Poteri Innati puoi usare Il Colosso si Alza una volta in più."
  }
 }

@@ -94,6 +94,38 @@ SPIRITI["towering_roots_of_the_jungle"] = {
 REGOLE["vitalita_duratura"] = "Alcune tue Azioni aggiungono segnalini Vitalità: ognuno, in una terra senza Flagello, impedisce che vi si aggiunga 1 Flagello, poi si toglie."
 REGOLE["albero_cuore"] = "Hai un'Incarna. I tuoi Poteri hanno +1 Gittata se l'Incarna è nella terra di origine. Invasori, Dahan e Bestie non subiscono Danni né vengono distrutti dove si trova. La prima volta che è in una terra con 3 o più Vitalità si potenzia: lì si salta ogni Costruzione."
 
+# ---------------------------------------------------------------- Il Colosso dagli Occhi di Brace (Ember-Eyed Behemoth)
+unica("blazing_intimidation", "Blazing Intimidation", 2, "veloce", ["fuoco", "pianta", "animale"], 1, "qualsiasi",
+      [op("paura", n=1), sp("intimidazione")], it="Intimidazione Ardente")
+unica("exaltation_of_grasping_roots", "Exaltation of Grasping Roots", 0, "lenta", ["luna", "fuoco", "terra", "pianta"], None, "altro_spirito",
+      [sp("radici_avvinghianti")], it="Esaltazione delle Radici Avvinghianti")
+unica("surging_lahar", "Surging Lahar", 2, "lenta", ["fuoco", "acqua", "terra"], 1, "qualsiasi",
+      [op("danno", n=2), sp("se_mia_presenza_aggiungi", pezzo="terre_aride")], da="luogo_sacro", it="Colata di Fango Impetuosa")
+unica("terrifying_rampage", "Terrifying Rampage", 1, "veloce", ["luna", "fuoco", "terra"], 1, "qualsiasi",
+      [op("paura", n=1), sp("fuori_devastazione", n=2), op("spingi", pezzi=["dahan"], n=3)], it="Furia Terrificante")
+SPIRITI["ember_eyed_behemoth"] = {
+    "nome_en": "Ember-Eyed Behemoth", "nome": "Il Colosso dagli Occhi di Brace", "nome_breve": "Colosso di Brace", "colore": "#d07a30",
+    "crescita": [[op("recupera_carte"), op("carta_potere")],
+                 [op("presenza", g=3, terreni="giungla_o_presenza"), op("presenza", g=0)],
+                 [op("carta_potere"), op("presenza", g=1), op("energia", n=3), op("scarta_carta_fuoco")],
+                 [op("una_volta"), op("recupera_fuoco"), op("potenzia_incarna"), op("muovi_incarna", g=1)]],
+    "energia": [0, 1, "2+fuoco", 3, "terra", "4+pianta", "5+fuoco"], "giocate": [1, 2, 2, 3, "fuoco", 4],
+    "regole_speciali": ["behemoth_sorge", "passi_implacabili"],
+    "carte_uniche": ["blazing_intimidation", "exaltation_of_grasping_roots", "surging_lahar", "terrifying_rampage"],
+    "preparazione": [{"terreno": "palude", "scelta": "piu_alta_vicino_giungla", "presenze": 2, "segnalino": "incarna"}],
+    "innati": [
+        {"nome_en": "Smash, Stomp, and Flatten", "nome": "Schiacciare, Calpestare e Spianare", "velocita": "lenta", "gittata": 99,
+         "da": "presenza", "bersaglio": "incarna", "ripeti_se_potenziata": True,
+         "livelli": [{"el": {"fuoco": 2, "terra": 1}, "eff": [op("danno", n=2)]},
+                     {"el": {"fuoco": 3, "terra": 1, "pianta": 1}, "eff": [op("danno", n=1), op("spingi", pezzi=["dahan"], n=1)]},
+                     {"el": {"fuoco": 4, "terra": 2, "pianta": 1}, "eff": [op("paura", n=1), op("danno", n=1)]},
+                     {"el": {"fuoco": 5, "terra": 2, "pianta": 2}, "eff": [op("danno", n=2), op("danno_dahan", n=2)]}]},
+    ],
+    "plancia": "res://assets/spiriti/ember_eyed_behemoth/plancia.webp",
+}
+REGOLE["behemoth_sorge"] = "Hai un'Incarna. Una volta per turno, nella fase degli Spiriti o in quella dei Poteri Veloci o Lenti, puoi Spingere l'Incarna oppure aggiungerla o spostarla in un tuo Luogo Sacro."
+REGOLE["passi_implacabili"] = "Nei turni in cui non usi Poteri Innati puoi usare Il Colosso si Alza una volta in più."
+
 # ----------------------------------------------------------------
 uniche_ids = {c["id"] for c in UNICHE}
 d["poteri"] = [c for c in d.get("poteri", []) if c.get("tipo") != "unica" or c["id"] not in uniche_ids] + UNICHE

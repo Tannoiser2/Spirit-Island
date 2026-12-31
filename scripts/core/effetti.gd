@@ -115,6 +115,9 @@ func esegui_innato(innato: Dictionary) -> void:
 	s.terra_elementi = terra
 	_usa_preparati(innato["livelli"].map(func(x): return x["el"]))
 	_esegui_innato(innato)
+	# Il Colosso: con l'Incarna potenziata il Potere si può ripetere una volta per turno
+	if innato.get("ripeti_se_potenziata", false) and s.spiriti[spirito].get("incarna_potenziata", false) and terra != "" and s.ha_invasori(terra):
+		_esegui_innato(innato)
 	_fine_preparati()
 	s.terra_elementi = ""
 
@@ -1054,6 +1057,29 @@ func _speciale(op: Dictionary) -> void:
 				terra = d
 				_danno(1, {})
 			terra = vecchia
+		# ---- Nature Incarnate: il Colosso dagli Occhi di Brace
+		"intimidazione":
+			var ki := s.incarna_di(spirito)
+			var vie: Array = s.terre[terra]["adiacenti"].filter(func(a): return not s.e_oceano(a) and a != ki)
+			if not vie.is_empty():
+				vie.sort_custom(func(a, b): return s.conta(a, "dahan") * 2 - s.conta(a, "presenza") > s.conta(b, "dahan") * 2 - s.conta(b, "presenza"))
+				for i in 2:
+					var pz: Array = s.pezzi_in(terra, "villaggio") + s.pezzi_in(terra, "esploratore")
+					if pz.is_empty():
+						break
+					m.sposta(pz[0]["id"], vie[i % vie.size()])
+		"radici_avvinghianti":
+			for chi in [_destinatario(), spirito]:
+				var sue: Array = s.terre_con_presenza(chi).filter(func(k): return not s.e_oceano(k) and s.conta(k, "selvaggio") == 0)
+				if sue.is_empty():
+					continue
+				sue.sort_custom(func(a, b): return s.terre[a]["adiacenti"].filter(func(x): return s.ha_invasori(x)).size() > s.terre[b]["adiacenti"].filter(func(x): return s.ha_invasori(x)).size())
+				m.aggiungi("selvaggio", sue[0], sue[0])
+		"se_mia_presenza_aggiungi":
+			if s.presenza_di(spirito, terra) > 0:
+				m.aggiungi(op["pezzo"], terra, terra)
+		"fuori_devastazione":
+			s.salta[terra + "#fuori"] = int(s.salta.get(terra + "#fuori", 0)) + int(op.get("n", 1))
 		# ---- Nature Incarnate: Radici Torreggianti della Giungla
 		"fioritura":
 			var entrambe: bool = op.get("entrambe", false)

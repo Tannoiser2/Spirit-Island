@@ -9636,6 +9636,309 @@
     ]
    ],
    "nome_max": 490
+  },
+  "ember_eyed_behemoth": {
+   "innati": [
+    {
+     "box": [
+      678,
+      742,
+      965,
+      768
+     ],
+     "testo": "2 Danni.",
+     "dim": 18
+    },
+    {
+     "box": [
+      732,
+      788,
+      965,
+      815
+     ],
+     "testo": "1 Danno. Spingi 1 {dah}.",
+     "dim": 18
+    },
+    {
+     "box": [
+      732,
+      836,
+      965,
+      866
+     ],
+     "testo": "1 {pau}. 1 Danno.",
+     "dim": 18
+    },
+    {
+     "box": [
+      736,
+      886,
+      980,
+      914
+     ],
+     "testo": "2 Danni. 2 Danni ai {dah}.",
+     "dim": 18
+    },
+    {
+     "box": [
+      935,
+      664,
+      1345,
+      740
+     ],
+     "testo": "Se l'Incarna è potenziata, puoi Ripetere questo Potere una volta per turno. (Puoi fare altre Azioni prima di ripeterlo, anche Il Colosso si Alza.)",
+     "dim": 17
+    }
+   ],
+   "regole": {
+    "box": [
+     24,
+     655,
+     530,
+     918
+    ],
+    "dim": 17,
+    "testo": [
+     "*IL COLOSSO SI ALZA*",
+     "Hai un'Incarna. Una volta per turno, nella fase degli Spiriti, dei Poteri Veloci o dei Lenti, puoi: Spingere l'Incarna; oppure aggiungere o Spostare l'Incarna in un tuo Luogo Sacro sull'isola.",
+     "*PASSI IMPLACABILI*",
+     "Nei turni in cui non usi Poteri Innati puoi usare Il Colosso si Alza una volta in più."
+    ]
+   },
+   "etichette": [
+    [
+     24,
+     614,
+     165,
+     641,
+     "REGOLE SPECIALI",
+     "titolo"
+    ],
+    [
+     22,
+     542,
+     348,
+     585,
+     "IL COLOSSO DAGLI OCCHI DI BRACE",
+     "nome"
+    ],
+    [
+     538,
+     124,
+     641,
+     142,
+     "Recupera le carte",
+     "etichetta"
+    ],
+    [
+     555,
+     14,
+     742,
+     42,
+     "CRESCITA (SCEGLI)",
+     "titolo"
+    ],
+    [
+     555,
+     618,
+     708,
+     646,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     590,
+     671,
+     633,
+     690,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     813,
+     457,
+     844,
+     475,
+     "Fuoco",
+     "etichetta"
+    ],
+    [
+     1008,
+     118,
+     1110,
+     152,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1026,
+     457,
+     1068,
+     475,
+     "Terra",
+     "etichetta"
+    ],
+    [
+     1035,
+     591,
+     1066,
+     609,
+     "Fuoco",
+     "etichetta"
+    ],
+    [
+     1150,
+     457,
+     1191,
+     475,
+     "Pianta",
+     "etichetta"
+    ],
+    [
+     1190,
+     125,
+     1280,
+     146,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     1236,
+     457,
+     1297,
+     477,
+     "5, Fuoco",
+     "etichetta"
+    ],
+    [
+     651,
+     119,
+     740,
+     151,
+     "Guadagna carta\nPotere",
+     "etichetta"
+    ],
+    [
+     770,
+     108,
+     910,
+     158,
+     "Aggiungi Presenza\nin Giungla o in\nuna tua terra",
+     "etichetta"
+    ],
+    [
+     912,
+     126,
+     998,
+     158,
+     "Aggiungi\nPresenza",
+     "etichetta"
+    ],
+    [
+     1105,
+     126,
+     1190,
+     158,
+     "Aggiungi\nPresenza",
+     "etichetta"
+    ],
+    [
+     1286,
+     108,
+     1378,
+     158,
+     "Scarta un\nPotere col\nFuoco",
+     "etichetta"
+    ],
+    [
+     652,
+     162,
+     780,
+     183,
+     "(MAX 1 A PARTITA)",
+     "etichetta"
+    ],
+    [
+     536,
+     267,
+     652,
+     303,
+     "Recupera tutte le\ncarte col Fuoco",
+     "etichetta"
+    ],
+    [
+     674,
+     271,
+     752,
+     303,
+     "Potenzia\nl'Incarna",
+     "etichetta"
+    ],
+    [
+     778,
+     277,
+     882,
+     297,
+     "Sposta l'Incarna",
+     "etichetta"
+    ],
+    [
+     555,
+     319,
+     652,
+     346,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     560,
+     456,
+     656,
+     478,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     564,
+     589,
+     650,
+     611,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     556,
+     650,
+     860,
+     670,
+     "SCHIACCIARE, CALPESTARE E SPIANARE",
+     "innato"
+    ],
+    [
+     704,
+     675,
+     762,
+     690,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     812,
+     675,
+     907,
+     690,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     832,
+     55,
+     858,
+     72,
+     "o",
+     "etichetta"
+    ]
+   ]
   }
  }
 }
