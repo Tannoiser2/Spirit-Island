@@ -179,6 +179,31 @@ func aggiungi(tipo: String, terra: String, da: String = "", spirito: String = ""
 	return id
 
 
+## Soffio di Tenebra: Rapisce un pezzo, che va nell'Oscurità Senza Fine.
+func rapisci(id: int) -> void:
+	if not stato.pezzi.has(id):
+		return
+	var p: Dictionary = stato.pezzi[id]
+	effetto("buio", p["terra"], ["luna"])
+	stato.buio.append(p["tipo"])
+	rimuovi(id)
+
+
+## Soffio di Tenebra: n pezzi Fuggono dall'Oscurità nelle terre con la Presenza o l'Incarna dello Spirito.
+func fuggono(sid: String, n: int) -> void:
+	for i in mini(n, stato.buio.size()):
+		var dest: Array = stato.terre_con_presenza(sid).filter(func(k): return not stato.e_oceano(k))
+		if stato.incarna_di(sid) != "" and not stato.incarna_di(sid) in dest:
+			dest.append(stato.incarna_di(sid))
+		if dest.is_empty():
+			stato.sconfitta = "buio"
+			return
+		# dove i Dahan possono contrattaccare, lontano dai Luoghi Sacri deboli
+		dest.sort_custom(func(a, b): return stato.conta(a, "dahan") * 2 + (3 if a == stato.incarna_di(sid) else 0) > stato.conta(b, "dahan") * 2 + (3 if b == stato.incarna_di(sid) else 0))
+		var t: String = stato.buio.pop_front()
+		aggiungi(t, dest[0], dest[0])
+
+
 ## Voce Errante, Diffondere Tumulto e Delirio: l'Incarna che arriva fra gli Invasori porta 1 Discordia.
 func _tumulto(sid: String, terra: String) -> void:
 	if sid == "" or not stato._ha_regola(sid, "tumulto_delirio") or not stato.ha_invasori(terra):

@@ -25,6 +25,7 @@ const COLORI_SPIRITO := {
 	"ember_eyed_behemoth": Color(0.85, 0.48, 0.2),
 	"relentless_gaze_of_the_sun": Color(0.98, 0.78, 0.25),
 	"wandering_voice_keens_delirium": Color(0.6, 0.4, 0.78),
+	"breath_of_darkness_down_your_spine": Color(0.32, 0.3, 0.45),
 	"keeper_of_the_forbidden_wilds": Color(0.45, 0.62, 0.2),
 	"sharp_fangs_behind_the_leaves": Color(0.78, 0.12, 0.14),
 	"river_surges_in_sunlight": Color(0.25, 0.65, 0.95),

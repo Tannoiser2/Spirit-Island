@@ -108,6 +108,8 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 			st.spiriti[sid]["grafo_rivelati"] = Dati.spiriti[sid]["grafo"]["inizio"].duplicate()
 		st.spiriti[sid]["presenza_distrutta"] = int(Dati.spiriti[sid].get("presenze_distrutte_iniziali", 0))
 		st.spiriti[sid]["preparati"] = Dati.spiriti[sid].get("preparati_iniziali", {}).duplicate()
+		if Dati.spiriti[sid].get("regole_speciali", []).has("terrore_terra"):
+			st.buio.append("esploratore")
 		if Dati.spiriti[sid].has("tracce_crescita"):
 			st.spiriti[sid]["rivelate_c"] = []
 			for i in Dati.spiriti[sid]["tracce_crescita"].size():
@@ -566,6 +568,14 @@ func turno() -> void:
 	aggiornata.emit()
 	# 4. Poteri Veloci
 	m.fase("veloci")
+	# Soffio di Tenebra: all'Incarna potenziata si Rapisce 1 Esploratore/Villaggio
+	for sid in st.ordine_spiriti:
+		if st._ha_regola(sid, "terrore_terra") and st.spiriti[sid].get("incarna_potenziata", false) and st.incarna_di(sid) != "":
+			var ki14 := st.incarna_di(sid)
+			var pz14: Array = st.pezzi_in(ki14, "villaggio") + st.pezzi_in(ki14, "esploratore")
+			if not pz14.is_empty():
+				m.nuovo_contesto(sid)
+				m.rapisci(pz14[0]["id"])
 	await _fase_poteri("veloce")
 	st.mod_turno["fine_veloci"] = true
 	var finita := _controlla_fine()
@@ -670,6 +680,8 @@ func _crescita(sid: String) -> void:
 								prep[e] = int(prep[e]) - 1
 								break
 					sp["giocate_extra"] = int(sp["giocate_extra"]) + 1
+			elif str(traccia[i]) == "potenzia_incarna":
+				sp["incarna_potenziata"] = true
 			elif str(traccia[i]) == "spingi_incarna":
 				var ef12 := Effetti.new(m, sid)
 				m.nuovo_contesto(sid)
@@ -753,6 +765,17 @@ func _crescita(sid: String) -> void:
 							if pz10["spirito"] == sid and mossi10 < 3 and st.presenza_di(sid, da10) > 0:
 								m.sposta(pz10["id"], dest10[0])
 								mossi10 += 1
+			"muovi_incarna_ovunque":
+				# Soffio di Tenebra: l'Incarna va nella terra con più Invasori dell'isola
+				var tutte13: Array = st.terre_di_gioco().filter(func(x): return not st.e_oceano(x))
+				tutte13.sort_custom(func(x, y): return st.invasori_in(x).size() > st.invasori_in(y).size())
+				if not tutte13.is_empty():
+					m.nuovo_contesto(sid)
+					_sposta_incarna(sid, tutte13[0])
+			"fuggono":
+				m.fuggono(sid, int(a.get("n", 1)))
+			"energia_per_giocate":
+				m.energia(sid, st.giocate_per_turno(sid))
 			"muovi_incarna_presenza":
 				# Voce Errante: aggiunge o sposta l'Incarna in una sua terra (quella con più Invasori)
 				var mie11: Array = st.terre_con_presenza(sid).filter(func(x): return not st.e_oceano(x))

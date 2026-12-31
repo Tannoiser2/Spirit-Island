@@ -10668,6 +10668,423 @@
     ]
    ],
    "nome_max": 470
+  },
+  "breath_of_darkness_down_your_spine": {
+   "innati": [
+    {
+     "box": [
+      666,
+      724,
+      968,
+      752
+     ],
+     "testo": "1 Danno all'Incarna. Puoi Spingere l'Incarna.",
+     "dim": 17
+    },
+    {
+     "box": [
+      724,
+      760,
+      968,
+      806
+     ],
+     "testo": "1 Danno all'Incarna. Puoi Spingere l'Incarna.",
+     "dim": 17
+    },
+    {
+     "box": [
+      733,
+      818,
+      968,
+      862
+     ],
+     "testo": "1 Danno all'Incarna. Puoi Spingere l'Incarna.",
+     "dim": 17
+    },
+    {
+     "box": [
+      733,
+      874,
+      968,
+      919
+     ],
+     "testo": "Sposta l'Incarna nell'Oscurità. Porta con sé 1 Invasore (dalla sua terra).",
+     "dim": 16
+    },
+    {
+     "box": [
+      1100,
+      720,
+      1384,
+      798
+     ],
+     "testo": "1 {pau} per Invasore (max 4). Puoi Peggiorare 1 Invasore. (Peggiorare toglie gli {esp}.)",
+     "dim": 17
+    },
+    {
+     "box": [
+      1100,
+      805,
+      1384,
+      876
+     ],
+     "testo": "1 {pau} per Invasore (max 4). Peggiora quanti Invasori vuoi.",
+     "dim": 17
+    },
+    {
+     "box": [
+      1100,
+      881,
+      1384,
+      908
+     ],
+     "testo": "Aggiungi 1 {bes}.",
+     "dim": 17
+    }
+   ],
+   "regole": {
+    "box": [
+     24,
+     568,
+     528,
+     914
+    ],
+    "dim": 16,
+    "testo": [
+     "*IL TERRORE SI AGGIRA PER LA TERRA*",
+     "Hai un'Incarna. Potenziala dopo averne scoperto la casella. A ogni fase dei Poteri Veloci puoi Rapire 1 {esp}/{vil} dove si trova l'Incarna potenziata.",
+     "Rapire un pezzo = Spostarlo nell'Oscurità Senza Fine. Quando i pezzi Fuggono, si Spostano nelle terre non Oceano con la tua {pre} o Incarna; se non hanno dove andare, perdete.",
+     "Quando i tuoi Poteri danneggerebbero o distruggerebbero direttamente l'unico Invasore di una terra, invece lo Rapiscono.",
+     "*REGNO TOCCATO DALL'OMBRA*",
+     "I tuoi Poteri che bersagliano una terra possono bersagliare l'Oscurità come se fosse una terra, ignorando la Gittata. (L'Oscurità è Interna e non ha terreno.)"
+    ]
+   },
+   "etichette": [
+    [
+     15,
+     454,
+     536,
+     496,
+     "UN SOFFIO DI TENEBRA LUNGO LA SCHIENA",
+     "nome"
+    ],
+    [
+     24,
+     525,
+     165,
+     552,
+     "REGOLE SPECIALI",
+     "titolo"
+    ],
+    [
+     555,
+     286,
+     652,
+     312,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     542,
+     124,
+     645,
+     142,
+     "Recupera le carte",
+     "etichetta"
+    ],
+    [
+     545,
+     245,
+     659,
+     267,
+     "Aggiungi una Presenza",
+     "etichetta"
+    ],
+    [
+     555,
+     14,
+     742,
+     42,
+     "CRESCITA (SCEGLI)",
+     "titolo"
+    ],
+    [
+     555,
+     604,
+     708,
+     632,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     563,
+     417,
+     654,
+     439,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     570,
+     565,
+     646,
+     586,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     595,
+     657,
+     630,
+     677,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     704,
+     657,
+     760,
+     676,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     812,
+     657,
+     900,
+     676,
+     "BERSAGLIO",
+     "fascia"
+    ],
+    [
+     803,
+     419,
+     850,
+     436,
+     "Luna",
+     "etichetta"
+    ],
+    [
+     914,
+     565,
+     960,
+     583,
+     "Luna",
+     "etichetta"
+    ],
+    [
+     1011,
+     565,
+     1095,
+     583,
+     "Recuperane una",
+     "etichetta"
+    ],
+    [
+     1019,
+     657,
+     1058,
+     675,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1118,
+     418,
+     1196,
+     437,
+     "4, Animale",
+     "etichetta"
+    ],
+    [
+     1158,
+     124,
+     1272,
+     143,
+     "Aggiungi una Presenza",
+     "etichetta"
+    ],
+    [
+     1246,
+     418,
+     1292,
+     437,
+     "5, Aria",
+     "etichetta"
+    ],
+    [
+     684,
+     120,
+     772,
+     155,
+     "Guadagna carta\nPotere",
+     "etichetta"
+    ],
+    [
+     806,
+     120,
+     912,
+     155,
+     "Sposta l'Incarna\nin qualsiasi terra",
+     "etichetta"
+    ],
+    [
+     946,
+     120,
+     1022,
+     155,
+     "Tutti i pezzi\nfuggono",
+     "etichetta"
+    ],
+    [
+     1056,
+     120,
+     1144,
+     155,
+     "Guadagna carta\nPotere",
+     "etichetta"
+    ],
+    [
+     1284,
+     120,
+     1370,
+     155,
+     "Due pezzi\nfuggono",
+     "etichetta"
+    ],
+    [
+     662,
+     224,
+     804,
+     273,
+     "Aggiungi/Sposta\nl'Incarna in una\ntua terra",
+     "etichetta"
+    ],
+    [
+     806,
+     239,
+     884,
+     274,
+     "Un pezzo\nfugge",
+     "etichetta"
+    ],
+    [
+     892,
+     239,
+     1026,
+     274,
+     "Energia pari alle\ncarte giocabili",
+     "etichetta"
+    ],
+    [
+     1011,
+     419,
+     1087,
+     453,
+     "Potenzia\nl'Incarna",
+     "etichetta"
+    ],
+    [
+     676,
+     567,
+     759,
+     601,
+     "Sposta una\nPresenza 1",
+     "etichetta"
+    ],
+    [
+     1138,
+     566,
+     1184,
+     585,
+     "4, Aria",
+     "etichetta"
+    ],
+    [
+     556,
+     636,
+     860,
+     656,
+     "LASCIARE UNA SCIA DI SILENZIO MORTALE",
+     "innato"
+    ],
+    [
+     983,
+     636,
+     1260,
+     656,
+     "PERDUTI NELL'OSCURITÀ SENZA FINE",
+     "innato"
+    ],
+    [
+     1135,
+     657,
+     1185,
+     676,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1240,
+     657,
+     1332,
+     676,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     812,
+     682,
+     903,
+     712,
+     "TE STESSO",
+     "cella"
+    ]
+   ],
+   "pulisci": [
+    [
+     768,
+     722,
+     803,
+     752
+    ],
+    [
+     925,
+     722,
+     962,
+     752
+    ],
+    [
+     830,
+     758,
+     864,
+     784
+    ],
+    [
+     843,
+     785,
+     877,
+     810
+    ],
+    [
+     830,
+     817,
+     864,
+     841
+    ],
+    [
+     848,
+     842,
+     882,
+     867
+    ],
+    [
+     773,
+     874,
+     808,
+     900
+    ]
+   ]
   }
  }
 }

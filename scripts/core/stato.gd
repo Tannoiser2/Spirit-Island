@@ -416,6 +416,7 @@ var vie_aperte: Dictionary = {}
 # Nature Incarnate: terre segnate dal Patto dei Sentieri; Bestie di Pietra in attesa
 var sentieri: Array = []
 var bestie_pietra: Array = []   # [{terra, turno, marcata}]
+var buio: Array = []           # Soffio di Tenebra: tipi dei pezzi Rapiti nell'Oscurità Senza Fine
 var sfruttamento_turno := -1
 
 

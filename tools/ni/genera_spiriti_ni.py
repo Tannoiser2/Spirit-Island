@@ -202,6 +202,44 @@ REGOLE["voce_squillante"] = "Hai un'Incarna. Se è potenziata, Isola la sua terr
 REGOLE["tumulto_delirio"] = "Quando le tue Azioni aggiungono o spostano l'Incarna in una terra con Invasori, aggiungi lì 1 Discordia. Nelle terre con l'Incarna o adiacenti, se c'è Discordia, i Dahan non partecipano alla Devastazione."
 REGOLE["vagare_insensato"] = "Quando le tue Azioni aggiungono Discordia a un Esploratore o a un Villaggio, puoi Spingerlo."
 
+# ---------------------------------------------------------------- Un Soffio di Tenebra lungo la Schiena
+unica("emerge_from_the_dread_night_wind", "Emerge from the Dread Night Wind", 1, "lenta", ["luna", "aria"], 99, "qualsiasi",
+      [sp("emergi_dal_vento")], it="Emergere dal Terribile Vento Notturno")
+unica("reach_from_the_infinite_darkness", "Reach from the Infinite Darkness", 0, "veloce", ["luna", "aria", "animale"], None, "io",
+      [op("gittata_extra", n=1)], it="Allungarsi dall'Oscurità Infinita")
+unica("swallowed_by_the_endless_dark", "Swallowed by the Endless Dark", 1, "veloce", ["luna", "aria", "acqua", "animale"], 0, "invasori",
+      [op("paura", n=2), sp("rapisci", pezzi=["esploratore"])], [{"el": {"luna": 3, "aria": 3}, "eff": [sp("rapisci", pezzi=["citta", "villaggio", "esploratore"])]}],
+      it="Inghiottiti dall'Oscurità Senza Fine")
+unica("terror_of_the_hunted", "Terror of the Hunted", 1, "lenta", ["luna", "fuoco", "animale"], 0, "invasori",
+      [op("se_presente", pezzo="bestia", eff=[op("paura", n=1), op("discordia", n=1)]), sp("discordia_per_terrore")], it="Il Terrore delle Prede")
+SPIRITI["breath_of_darkness_down_your_spine"] = {
+    "nome_en": "Breath of Darkness Down Your Spine", "nome": "Un Soffio di Tenebra lungo la Schiena", "nome_breve": "Soffio di Tenebra", "colore": "#3a3550",
+    "crescita": [[op("recupera_carte"), op("carta_potere"), op("muovi_incarna_ovunque"), op("fuggono", n=99)],
+                 [op("carta_potere"), op("presenza", g=3), op("fuggono", n=2)],
+                 [op("presenza", g=1), op("muovi_incarna_presenza"), op("fuggono", n=1), op("energia_per_giocate")]],
+    "energia": [1, 2, "luna", 3, "potenzia_incarna", "4+animale", "5+aria"], "giocate": [2, "muovi_presenza", 3, "luna", "recupera_una", "4+aria"],
+    "regole_speciali": ["terrore_terra", "regno_ombra"],
+    "carte_uniche": ["emerge_from_the_dread_night_wind", "reach_from_the_infinite_darkness", "swallowed_by_the_endless_dark", "terror_of_the_hunted"],
+    "preparazione": [{"terreno": "giungla", "scelta": "piu_bassa", "presenze": 1, "segnalino": "incarna"},
+                     {"terreno": "giungla", "presenze": 1}],
+    "innati": [
+        {"nome_en": "Leave a Trail of Deathly Silence", "nome": "Lasciare una Scia di Silenzio Mortale", "velocita": "veloce", "gittata": None,
+         "da": "presenza", "bersaglio": "io",
+         "livelli": [{"el": {"luna": 2, "animale": 1}, "eff": [sp("danno_incarna", n=1), sp("spingi_incarna")]},
+                     {"el": {"luna": 3, "aria": 1, "animale": 1}, "eff": [sp("danno_incarna", n=1), sp("spingi_incarna")]},
+                     {"el": {"luna": 4, "aria": 2, "animale": 2}, "eff": [sp("danno_incarna", n=1), sp("spingi_incarna")]},
+                     {"el": {"luna": 5, "aria": 2, "animale": 3}, "eff": [sp("incarna_nel_buio")]}]},
+        {"nome_en": "Lost in the Endless Dark", "nome": "Perduti nell'Oscurità Senza Fine", "velocita": "lenta", "gittata": None,
+         "da": "presenza", "bersaglio": "io",
+         "livelli": [{"el": {"luna": 2, "aria": 1}, "eff": [sp("paura_buio"), sp("peggiora_buio", n=1)]},
+                     {"el": {"luna": 4, "aria": 3}, "eff": [sp("paura_buio"), sp("peggiora_buio", n=99)]},
+                     {"el": {"luna": 3, "animale": 2}, "eff": [sp("bestia_mia_terra")]}]},
+    ],
+    "plancia": "res://assets/spiriti/breath_of_darkness_down_your_spine/plancia.webp",
+}
+REGOLE["terrore_terra"] = "Hai un'Incarna, che si potenzia quando scopri la sua casella. A ogni fase dei Poteri Veloci puoi Rapire 1 Esploratore/Villaggio dove si trova l'Incarna potenziata. Rapire = Spostare nell'Oscurità Senza Fine; quando i pezzi Fuggono tornano nelle terre con la tua Presenza o Incarna (se non possono, perdete). Quando i tuoi Poteri danneggerebbero o distruggerebbero direttamente l'unico Invasore di una terra, invece lo Rapiscono."
+REGOLE["regno_ombra"] = "I tuoi Poteri che bersagliano una terra possono bersagliare l'Oscurità Senza Fine come se fosse una terra, ignorando la Gittata."
+
 # ----------------------------------------------------------------
 uniche_ids = {c["id"] for c in UNICHE}
 d["poteri"] = [c for c in d.get("poteri", []) if c.get("tipo") != "unica" or c["id"] not in uniche_ids] + UNICHE

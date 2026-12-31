@@ -443,6 +443,10 @@ func _op(op: Dictionary) -> void:
 func _danno(n: int, op: Dictionary) -> void:
 	if n <= 0 or not s.ha_invasori(terra):
 		return
+	# Soffio di Tenebra: l'unico Invasore della terra viene Rapito invece di subire il Danno
+	if s._ha_regola(spirito, "terrore_terra") and s.invasori_in(terra).size() == 1:
+		m.rapisci(s.invasori_in(terra)[0]["id"])
+		return
 	if mille_morti:
 		_danno_sognato(n)
 		return
@@ -1078,6 +1082,72 @@ func _speciale(op: Dictionary) -> void:
 				terra = d
 				_danno(1, {})
 			terra = vecchia
+		# ---- Nature Incarnate: un Soffio di Tenebra lungo la Schiena
+		"rapisci":
+			var p := _primo(terra, op["pezzi"], ["citta", "villaggio", "esploratore"])
+			if not p.is_empty():
+				m.rapisci(p["id"])
+		"emergi_dal_vento":
+			for p0 in s.pezzi.values():
+				if p0["tipo"] == "incarna" and p0.get("spirito", "") == spirito:
+					m.sposta(p0["id"], terra)
+					break
+			if s.incarna_di(spirito) == "":
+				m.aggiungi("incarna", terra, terra, spirito)
+			m.aggiungi_paura(1)
+			if s.invasori_in(terra).size() == 1:
+				m.rapisci(s.invasori_in(terra)[0]["id"])
+			else:
+				var vie: Array = s.terre[terra]["adiacenti"].filter(func(a): return not s.e_oceano(a))
+				for i in mini(2, vie.size()):
+					var pz: Array = s.pezzi_in(terra, "villaggio") + s.pezzi_in(terra, "esploratore")
+					if not pz.is_empty():
+						m.sposta(pz[0]["id"], vie[i])
+			spingi(["dahan"], 2, terra, true)
+		"discordia_per_terrore":
+			for i in s.livello_terrore():
+				aggiungi_discordia(terra, Stato.INVASORI)
+		"danno_incarna":
+			var ki := s.incarna_di(spirito)
+			if ki != "":
+				var t0 := terra
+				terra = ki
+				_danno(int(op.get("n", 1)), {})
+				terra = t0
+		"incarna_nel_buio":
+			var ki := s.incarna_di(spirito)
+			if ki != "":
+				var l := s.invasori_in(ki)
+				if not l.is_empty():
+					l.sort_custom(func(a, b): return s.danno_di(a["tipo"]) > s.danno_di(b["tipo"]))
+					m.rapisci(l[0]["id"])
+				for p0 in s.pezzi.values():
+					if p0["tipo"] == "incarna" and p0.get("spirito", "") == spirito:
+						m.rimuovi(p0["id"])
+						break
+		"paura_buio":
+			var n := 0
+			for t in s.buio:
+				if t in Stato.INVASORI:
+					n += 1
+			m.aggiungi_paura(mini(4, n))
+		"peggiora_buio":
+			for i in mini(int(op.get("n", 1)), s.buio.size()):
+				var idx := -1
+				for j in s.buio.size():
+					if s.buio[j] in Stato.INVASORI and (idx < 0 or s.danno_di(s.buio[j]) > s.danno_di(s.buio[idx])):
+						idx = j
+				if idx < 0:
+					break
+				match s.buio[idx]:
+					"citta": s.buio[idx] = "villaggio"
+					"villaggio": s.buio[idx] = "esploratore"
+					_: s.buio.remove_at(idx)
+		"bestia_mia_terra":
+			var mie: Array = s.terre_con_presenza(spirito).filter(func(k): return not s.e_oceano(k))
+			if not mie.is_empty():
+				mie.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+				m.aggiungi("bestia", mie[0], mie[0])
 		# ---- Nature Incarnate: la Voce Errante
 		"spingi_incarna":
 			spingi_incarna(int(op.get("paura", 0)))

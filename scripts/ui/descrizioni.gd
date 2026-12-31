@@ -34,6 +34,7 @@ const ESITI := {
 	"fiume": "Troppi Villaggi sono fuggiti oltre il bordo est della mappa: la migrazione degli Invasori ha vinto.",
 	"porto": "Troppe terre Costiere hanno una Città: il commercio della Scozia ha vinto.",
 	"irreparabile": "Le Devastazioni più violente hanno fatto un danno irreparabile: le mandrie degli Asburgo hanno vinto.",
+	"buio": "I pezzi che fuggivano dall'Oscurità Senza Fine non avevano dove andare: gli Spiriti hanno perso.",
 	"spogliata": "Una terra è stata spogliata fino all'osso: la spedizione mineraria degli Asburgo ha vinto.",
 	"cacciatori": "Sulla scheda della Russia ci sono più Bestie che sull'isola: i cacciatori hanno vinto.",
 	"piantagioni": "Non ci sono più Villaggi da piazzare: le piantagioni della Francia hanno vinto.",

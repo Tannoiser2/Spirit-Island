@@ -117,6 +117,35 @@
   },
   "twist_perceptions": {
    "testo": "Aggiungi 1 {dis}. Puoi Spingere l'Invasore a cui hai aggiunto {dis}.\n(Se aggiungi {dis} a un {esp}/{vil}, puoi prima Spingerlo con Vagare Insensato e poi con questo Potere.)"
+  },
+  "emerge_from_the_dread_night_wind": {
+   "testo": "Aggiungi o Sposta l'Incarna nella terra bersaglio.\n1 {pau}. Se c'è esattamente 1 Invasore, Rapiscilo. Altrimenti Spingi fino a 2 {esp}/{vil} in terre diverse.\nSpingi fino a 2 {dah}."
+  },
+  "reach_from_the_infinite_darkness": {
+   "testo": "Rapisci fino a 2 {pre} (di qualsiasi Spirito, col suo permesso) da qualsiasi terra dell'isola, ignorando i limiti di terreno per spostare la {pre}.\nOgni {pre} di uno Spirito nell'Oscurità gli dà +1 Gittata con tutti i suoi Poteri (in questo turno).",
+   "cancella": [
+    [
+     378,
+     712,
+     442,
+     768
+    ]
+   ]
+  },
+  "swallowed_by_the_endless_dark": {
+   "testo": "2 {pau}. Rapisci 1 {esp}.",
+   "soglia": "Rapisci 1 Invasore."
+  },
+  "terror_of_the_hunted": {
+   "testo": "Se ci sono {bes}, 1 {pau} e aggiungi 1 {dis}.\nAggiungi 1 {dis} per ogni Livello di Terrore.\nSe la terra bersaglio è l'Oscurità, aggiungi 1 {dis}.\n({dis} fugge solo con l'Invasore che lo porta.)",
+   "cancella": [
+    [
+     378,
+     700,
+     442,
+     758
+    ]
+   ]
   }
  },
  "paura": {
