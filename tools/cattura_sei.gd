@@ -5,9 +5,9 @@ func _initialize() -> void:
 	var g = load("res://scenes/main.tscn").instantiate()
 	root.add_child(g)
 	await create_timer(0.8).timeout
-	g.sel_je.button_pressed = true
+	g._esp_attive.append("je"); g._espansioni_cambiate()
 	for i in range(1, 6):
-		g._posti[i]["tipo"].selected = 1
+		g._imposta_tipo(i, 1)
 		g._posto_cambiato(i)
 	seed(5)
 	# senza GPU: si disegna solo per lo scatto (richiede --fixed-fps)

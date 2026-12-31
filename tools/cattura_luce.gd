@@ -12,10 +12,10 @@ func _initialize() -> void:
 	g = load("res://scenes/main.tscn").instantiate()
 	root.add_child(g)
 	await create_timer(0.8).timeout
-	g.sel_je.button_pressed = true
+	g._esp_attive.append("je"); g._espansioni_cambiate()
 	g._posti[0]["sid"] = "starlight_seeks_its_form"
 	for i in range(1, g._posti.size()):
-		g._posti[i]["tipo"].selected = 4
+		g._imposta_tipo(i, 4)
 	seed(seme)
 	RenderingServer.render_loop_enabled = false
 	g._avvia_partita()

@@ -11,7 +11,7 @@ func _initialize() -> void:
 	root.add_child(g)
 	await create_timer(0.4).timeout
 	seed(11)
-	g._posti[0]["tipo"].selected = 0
+	g._imposta_tipo(0, 0)
 	g._avvia_partita()
 	await create_timer(1.5).timeout
 	await _scatta("interfaccia")

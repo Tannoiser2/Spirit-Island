@@ -7,7 +7,7 @@ func _initialize() -> void:
 	root.add_child(g)
 	await create_timer(0.3).timeout
 	seed(5)
-	g._posti[0]["tipo"].selected = 1
+	g._imposta_tipo(0, 1)
 	g._avvia_partita()
 	g.tavolo.velocita = 40.0
 	g.partita.finita.connect(func(_a, _b): finita = true)

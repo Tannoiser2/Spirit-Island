@@ -12,12 +12,12 @@ func _initialize() -> void:
 	g = load("res://scenes/main.tscn").instantiate()
 	root.add_child(g)
 	await create_timer(0.8).timeout
-	g.sel_ff.button_pressed = true
-	g.sel_scen.selected = g.NOMI_SCENARI.keys().find(scen)
-	g._posti[0]["tipo"].selected = 1
-	g._posti[1]["tipo"].selected = 1
+	g._esp_attive.append("ff"); g._espansioni_cambiate()
+	g._scen = scen; g._aggiorna_sfida()
+	g._imposta_tipo(0, 1)
+	g._imposta_tipo(1, 1)
 	for i in range(2, g._posti.size()):
-		g._posti[i]["tipo"].selected = 4
+		g._imposta_tipo(i, 4)
 	seed(5)
 	# senza GPU: si disegna solo per lo scatto (richiede --fixed-fps; togliere se arrivano particelle GPU)
 	RenderingServer.render_loop_enabled = false

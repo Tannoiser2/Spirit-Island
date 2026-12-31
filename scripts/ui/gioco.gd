@@ -252,36 +252,192 @@ func _mostra_menu() -> void:
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	menu.add_child(c)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", int(clamp(dim.y * 0.018, 8, 18)))
+	v.add_theme_constant_override("separation", int(clamp(dim.y * 0.014, 6, 14)))
 	c.add_child(v)
-	var titolo := _etichetta("Spirit Island", int(clamp(dim.y * 0.075, 40, 72)), true, Color(1, 0.86, 0.55))
+	var titolo := _etichetta("Spirit Island", int(clamp(dim.y * 0.065, 36, 66)), true, Color(1, 0.86, 0.55))
 	titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titolo.add_theme_constant_override("outline_size", 8)
 	v.add_child(titolo)
-	var sotto := _etichetta("Gli Spiriti dell'isola si risvegliano. Chi siede a ogni posto?", 21, false, Color(0.9, 0.85, 0.72))
+	# due pagine, scelte con due grandi linguette: niente menu a discesa, tutto per immagini
+	var schede := HBoxContainer.new()
+	schede.alignment = BoxContainer.ALIGNMENT_CENTER
+	schede.add_theme_constant_override("separation", 14)
+	v.add_child(schede)
+	_tab_btn.clear()
+	for i in 2:
+		var b := Button.new()
+		b.text = ["1.  Spiriti e giocatori", "2.  Espansioni e sfida"][i]
+		b.toggle_mode = true
+		b.custom_minimum_size = Vector2(clamp(dim.x * 0.3, 260, 420), 50)
+		b.add_theme_font_override("font", font_titolo)
+		b.add_theme_font_size_override("font_size", 23)
+		b.pressed.connect(_mostra_pagina_menu.bind(i))
+		schede.add_child(b)
+		_tab_btn.append(b)
+	var corpo := Control.new()
+	corpo.custom_minimum_size = Vector2(min(dim.x - 40, 1500), _altezza_corpo_menu(dim))
+	v.add_child(corpo)
+	_pagine = [_pagina_giocatori(dim), _pagina_sfida(dim)]
+	for pg in _pagine:
+		pg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		corpo.add_child(pg)
+	lbl_sfida = _etichetta("", 19, false, Color(0.95, 0.88, 0.7))
+	lbl_sfida.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_sfida.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl_sfida.custom_minimum_size = Vector2(min(dim.x - 80, 1100), 0)
+	v.add_child(lbl_sfida)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 18)
+	var inizia := _bottone("Inizia la partita", _avvia_partita, 320)
+	inizia.add_theme_font_override("font", font_titolo)
+	inizia.add_theme_font_size_override("font_size", 26)
+	h.add_child(inizia)
+	var tut := _bottone("Tutorial", _avvia_tutorial, 190)
+	tut.add_theme_font_override("font", font_titolo)
+	tut.add_theme_font_size_override("font_size", 22)
+	h.add_child(tut)
+	var reg := _bottone("Regolamento", _apri_regolamento, 220)
+	reg.add_theme_font_override("font", font_titolo)
+	reg.add_theme_font_size_override("font_size", 22)
+	h.add_child(reg)
+	v.add_child(h)
+	_espansioni_cambiate()
+	_aggiorna_sfida()
+	_mostra_pagina_menu(0)
+
+
+func _altezza_corpo_menu(dim: Vector2) -> float:
+	return clamp(dim.y - 290, 400, 780)
+
+
+func _mostra_pagina_menu(i: int) -> void:
+	_pagina_menu = i
+	for j in _pagine.size():
+		_pagine[j].visible = j == i
+		_tab_btn[j].set_pressed_no_signal(j == i)
+
+
+## Tessera cliccabile con immagine (o solo testo) e nome sotto; il bordo d'oro dice se è scelta.
+func _tessera(img: Texture2D, testo: String, sotto: String, w: float, h: float, azione: Callable) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(w, h)
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.pressed.connect(azione)
+	var v := VBoxContainer.new()
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 6
+	v.offset_right = -6
+	v.offset_top = 6
+	v.offset_bottom = -4
+	v.add_theme_constant_override("separation", 2)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(v)
+	var testo_alto := 36.0 if sotto == "" else 42.0
+	if img:
+		var tr := TextureRect.new()
+		tr.texture = img
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		tr.custom_minimum_size = Vector2(w - 12, maxf(10, h - testo_alto - 14))
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(tr)
+	var l := _etichetta(testo, 15 if img else 16, true, COL_TESTO)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(w - 12, 0)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not img:
+		l.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(l)
+	if sotto != "":
+		var l2 := _etichetta(sotto, 13, false, Color(0.85, 0.78, 0.62))
+		l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l2.custom_minimum_size = Vector2(w - 12, 0)
+		l2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(l2)
+	_segna_tessera(b, false)
+	return b
+
+
+func _segna_tessera(b: Button, scelta: bool, spenta := false) -> void:
+	var sb := _cornice(COL_ORO if scelta else Color(0.36, 0.3, 0.22), Color(0.2, 0.14, 0.07, 0.96) if scelta else Color(0.1, 0.08, 0.055, 0.92), 4 if scelta else 2)
+	sb.shadow_size = 3
+	for lato in ["left", "right", "top", "bottom"]:
+		sb.set("content_margin_" + lato, 4)
+	for stato_b in ["normal", "hover", "pressed", "focus", "disabled"]:
+		b.add_theme_stylebox_override(stato_b, sb)
+	b.modulate = Color(0.5, 0.5, 0.5) if spenta else (Color.WHITE if scelta else Color(0.86, 0.84, 0.8))
+
+
+## Pulsanti a scelta singola (al posto dei menu a discesa).
+func _scelte(etichette: Array, scelta: int, azione: Callable, w: float, h := 40.0, dim_font := 16) -> HBoxContainer:
+	var r := HBoxContainer.new()
+	r.alignment = BoxContainer.ALIGNMENT_CENTER
+	r.add_theme_constant_override("separation", 4)
+	for k in etichette.size():
+		var b := Button.new()
+		b.text = etichette[k]
+		b.toggle_mode = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.button_pressed = k == scelta
+		b.custom_minimum_size = Vector2(w, h)
+		b.add_theme_font_size_override("font_size", dim_font)
+		b.clip_text = false
+		_stile_stretto(b)
+		b.pressed.connect(azione.bind(k))
+		r.add_child(b)
+	return r
+
+
+## Pulsante con margini interni piccoli (per le scelte strette) e lo stato premuto in oro.
+func _stile_stretto(b: Button) -> void:
+	for stato_b in ["normal", "hover", "pressed", "disabled"]:
+		var sb: StyleBoxFlat = tema.get_stylebox(stato_b, "Button").duplicate()
+		sb.content_margin_left = 3
+		sb.content_margin_right = 3
+		sb.content_margin_top = 2
+		sb.content_margin_bottom = 2
+		if stato_b == "pressed":
+			sb.bg_color = Color(0.55, 0.38, 0.13, 0.98)
+			sb.border_color = Color(1.0, 0.85, 0.5)
+			sb.set_border_width_all(3)
+		b.add_theme_stylebox_override(stato_b, sb)
+	b.add_theme_color_override("font_pressed_color", Color(1, 0.97, 0.85))
+
+
+func _pagina_giocatori(dim: Vector2) -> Control:
+	var pg := CenterContainer.new()
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	pg.add_child(v)
+	var sotto := _etichetta("Gli Spiriti dell'isola si risvegliano. Tocca un ritratto per cambiare Spirito, e sotto scegli chi lo guida.", 19, false, Color(0.9, 0.85, 0.72))
 	sotto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sotto)
 	# misure dei posti calcolate sullo schermo: tutto in una pagina, senza scorrere
 	var lw: float = clamp((dim.x - 120) / 4.0 - 18, 200, 300)
-	var lh: float = min(lw * 0.95, dim.y - 600)
-	lh = max(lh, 140)
+	var lh: float = clamp(_altezza_corpo_menu(dim) - 320, 110, lw * 0.95)
+	_misure_posti = [lw, lh]
 	var riga := HBoxContainer.new()
-	riga.add_theme_constant_override("separation", 16)
+	riga.add_theme_constant_override("separation", 10)
 	riga.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(riga)
+	_riga_posti = riga
 	var ordine := ["river_surges_in_sunlight", "lightning_s_swift_strike", "vital_strength_of_the_earth", "shadows_flicker_like_flame", "thunderspeaker", "ocean_s_hungry_grasp"]
 	_posti.clear()
-	_misure_posti = [lw, lh]
 	# 6 posti: il quinto e il sesto compaiono solo con Jagged Earth (fino a 6 giocatori)
 	for i in 6:
-		var po := {"sid": ordine[i]}
+		var po := {"sid": ordine[i], "tipo_i": 0 if i == 0 else 4, "forza": 2, "aspetto": ""}
 		var carta := PanelContainer.new()
 		carta.custom_minimum_size = Vector2(lw, 0)
 		riga.add_child(carta)
 		var cv := VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 8)
+		cv.add_theme_constant_override("separation", 6)
 		carta.add_child(cv)
-		var testa := _etichetta("Posto %d" % (i + 1), 20, true, COL_ORO)
+		var testa := _etichetta("Posto %d" % (i + 1), 19, true, COL_ORO)
 		testa.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cv.add_child(testa)
 		# il ritratto è il comando: si tocca per scegliere lo Spirito
@@ -298,177 +454,230 @@ func _mostra_menu() -> void:
 		cambia.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		rit.add_child(cambia)
 		cambia.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		cambia.offset_top = -30
+		cambia.offset_top = -28
 		var lc := _etichetta("Tocca per cambiare Spirito", 15, false, Color(0.95, 0.88, 0.7))
 		lc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lc.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		cambia.add_child(lc)
 		lc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var nome_sp := _etichetta("", 19, true, COL_TESTO)
+		var nome_sp := _etichetta("", 18, true, COL_TESTO)
 		nome_sp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		nome_sp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		nome_sp.custom_minimum_size = Vector2(lw - 24, 52)
+		nome_sp.custom_minimum_size = Vector2(lw - 24, 48)
 		nome_sp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		cv.add_child(nome_sp)
+		# Aspetto: un pulsante che apre le carte degli Aspetti dello Spirito
+		var asp := Button.new()
+		asp.custom_minimum_size = Vector2(lw - 24, 40)
+		asp.add_theme_font_size_override("font_size", 16)
+		asp.clip_text = true
+		asp.pressed.connect(_apri_aspetti.bind(i))
+		cv.add_child(asp)
 		var nome := LineEdit.new()
 		nome.text = "Giocatore %d" % (i + 1)
 		nome.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		nome.custom_minimum_size = Vector2(lw - 24, 46)
-		nome.add_theme_font_size_override("font_size", 19)
+		nome.custom_minimum_size = Vector2(lw - 24, 42)
+		nome.add_theme_font_size_override("font_size", 18)
 		cv.add_child(nome)
-		var tipo := OptionButton.new()
-		for t in TIPI_POSTO:
-			tipo.add_item(t)
-		tipo.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tipo.custom_minimum_size = Vector2(lw - 24, 46)
-		tipo.add_theme_font_size_override("font_size", 19)
-		tipo.selected = 0 if i == 0 else 4
-		tipo.item_selected.connect(func(_x): _posto_cambiato(i))
+		var bw: float = (lw - 32) / 3.0
+		var tipo := _scelte(["Umano", "IA", "Nessuno"], 0, _scegli_tipo.bind(i), bw, 40, 16)
 		cv.add_child(tipo)
-		po.merge({"carta": carta, "ritratto": rit, "nome_sp": nome_sp, "nome": nome, "tipo": tipo, "cambia": cambia, "invito": lc})
+		var forza := _scelte(["Facile", "Esperta", "Maestra"], 1, _scegli_forza.bind(i), bw, 34, 14)
+		cv.add_child(forza)
+		po.merge({"carta": carta, "ritratto": rit, "nome_sp": nome_sp, "nome": nome, "tipo": tipo, "forza_riga": forza, "cambia": cambia, "invito": lc, "asp": asp})
 		carta.visible = i < 4
 		_posti.append(po)
-	for i in _posti.size():
-		_aggiorna_posto(i)
-	# Espansioni
+	var nota := _etichetta("Da 1 a 4 Spiriti (6 con Jagged Earth), una plancia ciascuno. Con Jagged Earth e Nature Incarnate ogni Spirito può avere un Aspetto.", 16, false, Color(0.85, 0.8, 0.68))
+	nota.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nota.custom_minimum_size = Vector2(min(dim.x - 80, 1000), 0)
+	v.add_child(nota)
+	return pg
+
+
+func _scegli_tipo(k: int, i: int) -> void:
+	var po: Dictionary = _posti[i]
+	po["tipo_i"] = [0, int(po["forza"]), 4][k]
+	_posto_cambiato(i)
+
+
+func _scegli_forza(k: int, i: int) -> void:
+	var po: Dictionary = _posti[i]
+	po["forza"] = k + 1
+	if int(po["tipo_i"]) in [1, 2, 3]:
+		po["tipo_i"] = k + 1
+	_aggiorna_posto(i)
+
+
+## Imposta il tipo del posto (0 Umano, 1-3 IA, 4 Nessuno), come faceva il vecchio menu.
+func _imposta_tipo(i: int, t: int) -> void:
+	_posti[i]["tipo_i"] = t
+	if t in [1, 2, 3]:
+		_posti[i]["forza"] = t
+	_aggiorna_posto(i)
+
+
+const ESP_MENU := [["bc", "Branch & Claw", "keeper_of_the_forbidden_wilds", "Bestie, Malattia, Discordia, Eventi"],
+	["ff", "Feather & Flame", "heart_of_the_wildfire", "4 Spiriti, Scozia"],
+	["je", "Jagged Earth", "volcano_looming_high", "10 Spiriti, 6 giocatori, Aspetti"],
+	["hz", "Horizons", "sun_bright_whirlwind", "5 Spiriti semplici"],
+	["ni", "Nature Incarnate", "ember_eyed_behemoth", "8 Spiriti, Incarna, Aspetti"]]
+
+
+func _pagina_sfida(dim: Vector2) -> Control:
+	var pg := CenterContainer.new()
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 9)
+	pg.add_child(v)
+	var larg: float = min(dim.x - 60, 1500)
+	var alt := _altezza_corpo_menu(dim)
+	# Espansioni: una tessera illustrata per ciascuna, si accende toccandola
+	v.add_child(_titoletto("Espansioni (tocca per aggiungerle)"))
 	var re := HBoxContainer.new()
 	re.alignment = BoxContainer.ALIGNMENT_CENTER
 	re.add_theme_constant_override("separation", 10)
 	v.add_child(re)
-	re.add_child(_etichetta("Espansioni", 19, true, COL_ORO))
-	sel_bc = CheckButton.new()
-	sel_bc.text = "Branch & Claw"
-	sel_bc.tooltip_text = "Bestie, Malattia, Discordia, Terre Selvagge, Eventi, Francia, 2 Spiriti, carte nuove"
-	sel_bc.add_theme_font_size_override("font_size", 17)
-	sel_bc.add_theme_color_override("font_color", COL_TESTO)
-	sel_bc.toggled.connect(func(_on): _espansioni_cambiate())
-	re.add_child(sel_bc)
-	sel_ff = CheckButton.new()
-	sel_ff.text = "Feather & Flame"
-	sel_ff.tooltip_text = "Cuore dell'Incendio, Serpente che Dorme Sotto l'Isola, Pioggia che Inzuppa il Mondo, Cercatore di Sentieri Nascosti, la Scozia e 5 carte Paura nuove"
-	sel_ff.add_theme_font_size_override("font_size", 17)
-	sel_ff.add_theme_color_override("font_color", COL_TESTO)
-	sel_ff.toggled.connect(func(_on): _espansioni_cambiate())
-	re.add_child(sel_ff)
-	sel_je = CheckButton.new()
-	sel_je.text = "Jagged Earth"
-	sel_je.tooltip_text = "Terre Aride e Isolamento, 33 Poteri Minori, 23 Maggiori, carte Paura e Flagello nuove"
-	sel_je.add_theme_font_size_override("font_size", 17)
-	sel_je.add_theme_color_override("font_color", COL_TESTO)
-	sel_je.toggled.connect(func(_on): _espansioni_cambiate())
-	re.add_child(sel_je)
-	sel_hz = CheckButton.new()
-	sel_hz.text = "Horizons"
-	sel_hz.tooltip_text = "Horizons of Spirit Island: 5 Spiriti di complessità bassa con le loro carte uniche"
-	sel_hz.add_theme_font_size_override("font_size", 17)
-	sel_hz.add_theme_color_override("font_color", COL_TESTO)
-	sel_hz.toggled.connect(func(_on): _espansioni_cambiate())
-	re.add_child(sel_hz)
-	sel_ni = CheckButton.new()
-	sel_ni.text = "Nature Incarnate"
-	sel_ni.tooltip_text = "Nature Incarnate: Vitalità, 12 Poteri Maggiori, carte Paura, Flagello ed Eventi nuovi, l'Asburgo minerario"
-	sel_ni.add_theme_font_size_override("font_size", 17)
-	sel_ni.add_theme_color_override("font_color", COL_TESTO)
-	sel_ni.toggled.connect(func(_on): _espansioni_cambiate())
-	re.add_child(sel_ni)
-	sel_eventi = CheckButton.new()
-	sel_eventi.text = "Eventi"
-	sel_eventi.button_pressed = true
-	sel_eventi.tooltip_text = "Senza Eventi si possono Comandare le Bestie una volta dalla fase II e una dalla fase III"
-	sel_eventi.add_theme_font_size_override("font_size", 17)
-	sel_eventi.add_theme_color_override("font_color", COL_TESTO)
-	sel_eventi.visible = false
-	re.add_child(sel_eventi)
-	# Avversario, livello e Scenario
-	var rs := HBoxContainer.new()
-	rs.alignment = BoxContainer.ALIGNMENT_CENTER
-	rs.add_theme_constant_override("separation", 10)
-	v.add_child(rs)
-	rs.add_child(_etichetta("Avversario", 19, true, COL_ORO))
-	sel_avv = OptionButton.new()
+	var we: float = clamp((larg - 6 * 10) / 6.0, 120, 230)
+	var he: float = clamp(alt * 0.25, 96, 190)
+	_tiles_esp.clear()
+	for e in ESP_MENU:
+		var b := _tessera(_ritratto(e[2]), e[1], e[3], we, he, _commuta_espansione.bind(e[0]))
+		re.add_child(b)
+		_tiles_esp[e[0]] = b
+	_tile_eventi = _tessera(null, "Eventi", "con B&C, JE o NI", we * 0.8, he, func():
+		_eventi_on = not _eventi_on
+		_espansioni_cambiate())
+	re.add_child(_tile_eventi)
+	# Avversario: le bandiere
+	v.add_child(_titoletto("Avversario"))
+	var ra := HBoxContainer.new()
+	ra.alignment = BoxContainer.ALIGNMENT_CENTER
+	ra.add_theme_constant_override("separation", 6)
+	v.add_child(ra)
+	var wa: float = clamp((larg - 9 * 6) / 9.0, 86, 160)
+	var ha: float = clamp(alt * 0.21, 86, 150)
+	_tiles_avv.clear()
 	for k in NOMI_AVVERSARI:
-		sel_avv.add_item(NOMI_AVVERSARI[k])
-	sel_avv.custom_minimum_size = Vector2(230, 46)
-	sel_avv.item_selected.connect(func(_x): _aggiorna_sfida())
-	rs.add_child(sel_avv)
-	sel_liv = OptionButton.new()
-	sel_liv.custom_minimum_size = Vector2(170, 46)
-	sel_liv.item_selected.connect(func(_x): _aggiorna_sfida())
-	rs.add_child(sel_liv)
-	rs.add_child(_etichetta("Scenario", 19, true, COL_ORO))
-	sel_scen = OptionButton.new()
+		var img: Texture2D = load("res://assets/ui/menu/avv_%s.jpg" % k) if k != "" else null
+		var b2 := _tessera(img, NOMI_AVVERSARI[k], "", wa, ha, func():
+			_avv = k
+			_aggiorna_sfida())
+		ra.add_child(b2)
+		_tiles_avv[k] = b2
+	# livello: sette pulsanti, con la difficoltà
+	var rl := HBoxContainer.new()
+	rl.alignment = BoxContainer.ALIGNMENT_CENTER
+	rl.add_theme_constant_override("separation", 6)
+	v.add_child(rl)
+	rl.add_child(_etichetta("Livello (difficoltà)", 17, true, COL_ORO))
+	_btn_liv.clear()
+	for i in 7:
+		var b3 := Button.new()
+		b3.toggle_mode = true
+		b3.focus_mode = Control.FOCUS_NONE
+		b3.custom_minimum_size = Vector2(clamp(larg / 12.0, 70, 110), 40)
+		b3.add_theme_font_size_override("font_size", 17)
+		b3.pressed.connect(func():
+			_liv = i
+			_aggiorna_sfida())
+		rl.add_child(b3)
+		_btn_liv.append(b3)
+	# Scenario: tessere di pergamena con nome e difficoltà
+	v.add_child(_titoletto("Scenario"))
+	var gs := GridContainer.new()
+	var n_sc := NOMI_SCENARI.size()
+	gs.columns = ceili(n_sc / 2.0)
+	gs.add_theme_constant_override("h_separation", 6)
+	gs.add_theme_constant_override("v_separation", 6)
+	var gc := CenterContainer.new()
+	gc.add_child(gs)
+	v.add_child(gc)
+	var ws: float = clamp((larg - gs.columns * 6) / float(gs.columns), 96, 200)
+	var hs: float = clamp(alt * 0.14, 62, 84)
+	_tiles_scen.clear()
 	for k in NOMI_SCENARI:
-		sel_scen.add_item(NOMI_SCENARI[k])
-	sel_scen.custom_minimum_size = Vector2(260, 46)
-	sel_scen.item_selected.connect(func(_x): _aggiorna_sfida())
-	rs.add_child(sel_scen)
-	b_scheda = _bottone("Schede", func(): _apri_schede_menu(), 120)
-	rs.add_child(b_scheda)
-	lbl_sfida = _etichetta("", 18, false, Color(0.92, 0.86, 0.7))
-	lbl_sfida.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_sfida.custom_minimum_size = Vector2(min(dim.x - 80, 900), 0)
-	v.add_child(lbl_sfida)
-	_aggiorna_sfida()
-	var nota := _etichetta("Da 1 a 4 Spiriti (6 con Jagged Earth), una plancia ciascuno. Ogni Spirito può sedere a un solo posto.", 17, false, Color(0.85, 0.8, 0.68))
-	nota.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	nota.custom_minimum_size = Vector2(min(dim.x - 80, 900), 0)
-	v.add_child(nota)
-	var h := HBoxContainer.new()
-	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.add_theme_constant_override("separation", 18)
-	var inizia := _bottone("Inizia la partita", _avvia_partita, 320)
-	inizia.add_theme_font_override("font", font_titolo)
-	inizia.add_theme_font_size_override("font_size", 26)
-	h.add_child(inizia)
-	var tut := _bottone("Tutorial", _avvia_tutorial, 200)
-	tut.add_theme_font_override("font", font_titolo)
-	tut.add_theme_font_size_override("font_size", 22)
-	h.add_child(tut)
-	var reg := _bottone("Regolamento", _apri_regolamento, 230)
-	reg.add_theme_font_override("font", font_titolo)
-	reg.add_theme_font_size_override("font_size", 22)
-	h.add_child(reg)
-	v.add_child(h)
+		var sotto := "" if k == "" else "Difficoltà %d" % int(DIFF_SCEN[k])
+		var b4 := _tessera(null, NOMI_SCENARI[k], sotto, ws, hs, func():
+			_scen = k
+			_aggiorna_sfida())
+		gs.add_child(b4)
+		_tiles_scen[k] = b4
+	var rb := HBoxContainer.new()
+	rb.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(rb)
+	b_scheda = _bottone("Leggi le schede di Avversario e Scenario", func(): _apri_schede_menu(), 380)
+	rb.add_child(b_scheda)
+	return pg
 
 
-var sel_bc: CheckButton
-var sel_ff: CheckButton
-var sel_je: CheckButton
-var sel_hz: CheckButton
-var sel_ni: CheckButton
-var sel_eventi: CheckButton
-var sel_avv: OptionButton
-var sel_liv: OptionButton
-var sel_scen: OptionButton
+func _titoletto(t: String) -> Label:
+	var l := _etichetta(t, 19, true, COL_ORO)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+
+func _commuta_espansione(esp: String) -> void:
+	if esp in _esp_attive:
+		_esp_attive.erase(esp)
+	else:
+		_esp_attive.append(esp)
+	_espansioni_cambiate()
+
+
+var _pagina_menu := 0
+var _riga_posti: HBoxContainer
+var _pagine: Array = []
+var _tab_btn: Array = []
+var _esp_attive: Array = []
+var _eventi_on := true
+var _avv := ""
+var _liv := 0
+var _scen := ""
+var _tiles_esp := {}
+var _tiles_avv := {}
+var _tiles_scen := {}
+var _tile_eventi: Button
+var _btn_liv: Array = []
 var b_scheda: Button
 var lbl_sfida: Label
 
 
 func _avv_scelto() -> String:
-	return NOMI_AVVERSARI.keys()[sel_avv.selected] if sel_avv else ""
+	return _avv
 
 
 func _scen_scelto() -> String:
-	return NOMI_SCENARI.keys()[sel_scen.selected] if sel_scen else ""
+	return _scen
 
 
-## Livelli dell'Avversario scelto e difficoltà complessiva.
+## Livelli dell'Avversario scelto, difficoltà complessiva e riepilogo della partita.
 func _aggiorna_sfida() -> void:
-	var av := _avv_scelto()
-	var liv := maxi(0, sel_liv.selected)
-	sel_liv.clear()
-	if av == "":
-		sel_liv.add_item("-")
-		sel_liv.disabled = true
-	else:
-		sel_liv.disabled = false
-		for i in 7:
-			sel_liv.add_item("Livello %d" % i)
-		sel_liv.selected = mini(liv, 6)
-	var diff: int = (DIFF_AVV[av][sel_liv.selected] if av != "" else 0) + int(DIFF_SCEN[_scen_scelto()])
-	b_scheda.disabled = av == "" and _scen_scelto() == ""
-	lbl_sfida.text = "Difficoltà complessiva %d" % diff if (av != "" or _scen_scelto() != "") else "Partita normale, senza Avversario né Scenario"
+	var av := _avv
+	for k in _tiles_avv:
+		_segna_tessera(_tiles_avv[k], k == av)
+	for k in _tiles_scen:
+		_segna_tessera(_tiles_scen[k], k == _scen)
+	for i in _btn_liv.size():
+		var b: Button = _btn_liv[i]
+		b.disabled = av == ""
+		b.text = ("%d" % i) if av == "" else ("%d  (%d)" % [i, int(DIFF_AVV[av][i])])
+		b.set_pressed_no_signal(av != "" and i == _liv)
+	var diff: int = (DIFF_AVV[av][_liv] if av != "" else 0) + int(DIFF_SCEN[_scen])
+	if b_scheda:
+		b_scheda.disabled = av == "" and _scen == ""
+	if lbl_sfida == null:
+		return
+	var parti: Array = []
+	parti.append("Avversario: " + ("nessuno" if av == "" else "%s, livello %d" % [NOMI_AVVERSARI[av], _liv]))
+	parti.append("Scenario: " + ("nessuno" if _scen == "" else NOMI_SCENARI[_scen]))
+	if av != "" or _scen != "":
+		parti.append("Difficoltà %d" % diff)
+	var nomi_esp: Array = []
+	for e in ESP_MENU:
+		if e[0] in _esp_attive:
+			nomi_esp.append(e[1])
+	parti.append("Espansioni: " + (", ".join(nomi_esp) if not nomi_esp.is_empty() else "nessuna"))
+	lbl_sfida.text = "   ·   ".join(parti)
 
 
 func _apri_schede_menu() -> void:
@@ -489,16 +698,9 @@ func _apri_schede_menu() -> void:
 
 func _espansioni_scelte() -> Array:
 	var r: Array = []
-	if sel_bc and sel_bc.button_pressed:
-		r.append("bc")
-	if sel_ff and sel_ff.button_pressed:
-		r.append("ff")
-	if sel_je and sel_je.button_pressed:
-		r.append("je")
-	if sel_hz and sel_hz.button_pressed:
-		r.append("hz")
-	if sel_ni and sel_ni.button_pressed:
-		r.append("ni")
+	for e in ESP_MENU:
+		if e[0] in _esp_attive:
+			r.append(e[0])
 	return r
 
 
@@ -517,48 +719,72 @@ var _misure_posti: Array = [240.0, 200.0]
 func _ridimensiona_posti() -> void:
 	if _posti.size() < 6:
 		return
-	var sei: bool = sel_je != null and sel_je.button_pressed
+	var sei: bool = "je" in _esp_attive
 	var dim := get_viewport().get_visible_rect().size
 	var lw: float = _misure_posti[0]
 	var lh: float = _misure_posti[1]
 	if sei:
-		lw = clamp((dim.x - 60) / 6.0 - 16, 140, 300)
-		lh = max(120.0, min(lw * 0.95, dim.y - 600))
+		lw = clamp((dim.x - 50) / 6.0 - 10, 130, 300)
+		lh = min(lh, max(110.0, lw * 0.9))
+	var stretto := lw < 200
 	for i in _posti.size():
 		var po: Dictionary = _posti[i]
 		var vis := sei or i < 4
 		po["carta"].visible = vis
-		if not vis and po["tipo"].selected != 4:
-			po["tipo"].selected = 4
+		if not vis:
+			po["tipo_i"] = 4
 		po["carta"].custom_minimum_size = Vector2(lw, 0)
-		po["ritratto"].custom_minimum_size = Vector2(lw - 24, lh)
-		po["nome_sp"].custom_minimum_size = Vector2(lw - 24, 52)
-		po["nome_sp"].add_theme_font_size_override("font_size", 19 if lw >= 200 else 15)
-		po["nome"].custom_minimum_size = Vector2(lw - 24, 46)
-		po["tipo"].custom_minimum_size = Vector2(lw - 24, 46)
-		po["invito"].text = "Tocca per cambiare Spirito" if lw >= 200 else "Tocca per cambiare"
-		po["invito"].add_theme_font_size_override("font_size", 15 if lw >= 200 else 13)
+		po["ritratto"].custom_minimum_size = Vector2(lw - 16, lh)
+		po["nome_sp"].custom_minimum_size = Vector2(lw - 16, 48)
+		po["nome_sp"].add_theme_font_size_override("font_size", 14 if stretto else 18)
+		po["nome"].custom_minimum_size = Vector2(lw - 16, 42)
+		po["nome"].add_theme_font_size_override("font_size", 14 if stretto else 18)
+		po["asp"].custom_minimum_size = Vector2(lw - 16, 40)
+		po["asp"].add_theme_font_size_override("font_size", 13 if stretto else 16)
+		var bw: float = (lw - 24) / 3.0
+		var et_t: Array = ["Umano", "IA", "Vuoto"] if stretto else ["Umano", "IA", "Nessuno"]
+		var et_f: Array = ["Base", "Media", "Forte"] if stretto else ["Facile", "Esperta", "Maestra"]
+		var bts: Array = po["tipo"].get_children()
+		for k in bts.size():
+			bts[k].text = et_t[k]
+			bts[k].custom_minimum_size = Vector2(bw, 40)
+			bts[k].add_theme_font_size_override("font_size", 12 if stretto else 16)
+		var bfs: Array = po["forza_riga"].get_children()
+		for k in bfs.size():
+			bfs[k].text = et_f[k]
+			bfs[k].custom_minimum_size = Vector2(bw, 34)
+			bfs[k].add_theme_font_size_override("font_size", 12 if stretto else 14)
+		po["invito"].text = "Tocca per cambiare" if stretto else "Tocca per cambiare Spirito"
+		po["invito"].add_theme_font_size_override("font_size", 15 if lw >= 200 else 12)
 		# la carta torna stretta: senza questo il contenitore resterebbe largo come prima
 		po["carta"].size = Vector2.ZERO
 
 
 func _espansioni_cambiate() -> void:
+	for k in _tiles_esp:
+		_segna_tessera(_tiles_esp[k], k in _esp_attive)
+	var eventi_ok: bool = "bc" in _esp_attive or "je" in _esp_attive or "ni" in _esp_attive
+	if _tile_eventi:
+		_segna_tessera(_tile_eventi, _eventi_on and eventi_ok, not eventi_ok)
+		_tile_eventi.disabled = not eventi_ok
 	# un posto con uno Spirito di un'espansione tolta torna a uno del base libero
 	var ok := _spiriti_disponibili()
 	_ridimensiona_posti()
-	if sel_eventi:
-		sel_eventi.visible = sel_bc.button_pressed or sel_je.button_pressed or sel_ni.button_pressed
 	for i in _posti.size():
 		if not _posti[i]["sid"] in ok:
 			for sid in ok:
 				if _chi_ha(sid, i) < 0 and not _posti.any(func(po): return po["sid"] == sid):
 					_posti[i]["sid"] = sid
+					_posti[i]["aspetto"] = ""
 					break
+		if _posti[i]["aspetto"] != "" and not _posti[i]["aspetto"] in Dati.aspetti_di(_posti[i]["sid"], _esp_attive):
+			_posti[i]["aspetto"] = ""
 		_aggiorna_posto(i)
+	_aggiorna_sfida()
 
 
 func _attivo(i: int) -> bool:
-	return _posti[i]["tipo"].selected != 4
+	return int(_posti[i]["tipo_i"]) != 4
 
 
 ## Chi siede al posto i è cambiato: se ora è attivo e il suo Spirito è già preso, gliene tocca uno libero.
@@ -587,7 +813,10 @@ func _scambia_spirito(i: int, sid: String) -> void:
 	for j in _posti.size():
 		if j != i and _posti[j]["sid"] == sid:
 			_posti[j]["sid"] = _posti[i]["sid"]
+			_posti[j]["aspetto"] = ""
 			_aggiorna_posto(j)
+	if _posti[i]["sid"] != sid:
+		_posti[i]["aspetto"] = ""
 	_posti[i]["sid"] = sid
 	_aggiorna_posto(i)
 
@@ -605,7 +834,106 @@ func _aggiorna_posto(i: int) -> void:
 	po["nome_sp"].add_theme_color_override("font_color", COL_TESTO if attivo else Color(0.6, 0.56, 0.48))
 	po["nome"].editable = attivo
 	po["nome"].modulate = Color.WHITE if attivo else Color(1, 1, 1, 0.45)
-	po["carta"].add_theme_stylebox_override("panel", _cornice(col.lerp(COL_ORO, 0.25) if attivo else Color(0.3, 0.27, 0.22), Color(0.11, 0.09, 0.06, 0.94), 4 if attivo else 2))
+	var t := int(po["tipo_i"])
+	var kt := 0 if t == 0 else (2 if t == 4 else 1)
+	var bt: Array = po["tipo"].get_children()
+	for k in bt.size():
+		bt[k].set_pressed_no_signal(k == kt)
+	po["forza_riga"].visible = t in [1, 2, 3]
+	var bf: Array = po["forza_riga"].get_children()
+	for k in bf.size():
+		bf[k].set_pressed_no_signal(k + 1 == int(po["forza"]))
+	var asp_disp := Dati.aspetti_di(po["sid"], _esp_attive)
+	po["asp"].visible = attivo and not asp_disp.is_empty()
+	po["asp"].text = "Aspetto: " + (Dati.aspetti[po["aspetto"]]["nome"] if po["aspetto"] != "" else "base") + "  (%d)" % asp_disp.size()
+	var cor := _cornice(col.lerp(COL_ORO, 0.25) if attivo else Color(0.3, 0.27, 0.22), Color(0.11, 0.09, 0.06, 0.94), 4 if attivo else 2)
+	for lato in ["left", "right", "top", "bottom"]:
+		cor.set("content_margin_" + lato, 7)
+	po["carta"].add_theme_stylebox_override("panel", cor)
+
+
+var _finestra_aspetti: Control
+
+
+## Carte degli Aspetti dello Spirito del posto i: a sinistra i nomi, a destra la carta grande da toccare.
+func _apri_aspetti(i: int) -> void:
+	if _finestra_aspetti:
+		_finestra_aspetti.queue_free()
+	var po: Dictionary = _posti[i]
+	var sid: String = po["sid"]
+	var dim := get_viewport().get_visible_rect().size
+	_finestra_aspetti = Control.new()
+	_finestra_aspetti.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.add_child(_finestra_aspetti)
+	var velo := ColorRect.new()
+	velo.color = Color(0, 0, 0, 0.75)
+	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	velo.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed:
+			_finestra_aspetti.queue_free())
+	_finestra_aspetti.add_child(velo)
+	var c := CenterContainer.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_finestra_aspetti.add_child(c)
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", _cornice(COL_ORO, Color(0.1, 0.08, 0.055, 0.97), 3))
+	c.add_child(p)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 18)
+	p.add_child(h)
+	var sx := VBoxContainer.new()
+	sx.add_theme_constant_override("separation", 8)
+	h.add_child(sx)
+	var t := _etichetta("Aspetti di\n" + Dati.spiriti[sid]["nome"], 22, true, Color(1, 0.86, 0.55))
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size = Vector2(260, 0)
+	sx.add_child(t)
+	var hc: float = clamp(dim.y - 140, 300, 900)
+	var anteprima := TextureButton.new()
+	anteprima.ignore_texture_size = true
+	anteprima.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT
+	anteprima.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var spiega := _etichetta("", 16, false, Color(0.88, 0.82, 0.68))
+	spiega.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	spiega.custom_minimum_size = Vector2(260, 0)
+	var scelta_ora := [String(po["aspetto"])]
+	var voci: Array = [""] + Dati.aspetti_di(sid, _esp_attive)
+	var bottoni: Array = []
+	var mostra := func(aid: String):
+		scelta_ora[0] = aid
+		if aid == "":
+			anteprima.texture_normal = load(Dati.spiriti[sid]["plancia"])
+			anteprima.custom_minimum_size = Vector2(min(dim.x - 380, hc * 1.5), min(hc, (dim.x - 380) / 1.5))
+			spiega.text = "Lo Spirito come sulla sua plancia, senza cambiamenti."
+		else:
+			var a: Dictionary = Dati.aspetti[aid]
+			anteprima.texture_normal = load("res://assets/aspetti_it/%s.jpg" % aid)
+			anteprima.custom_minimum_size = Vector2(hc * 742.0 / 1039.0, hc)
+			var comp: String = {"+": "Complessità più alta", "-": "Complessità più bassa", "=": "Complessità invariata"}[a["complessita"]]
+			spiega.text = comp + (". " + a["nota"] if a.get("nota", "") != "" else ".")
+		for b in bottoni:
+			_segna_tessera(b, b.get_meta("aid") == aid)
+	for aid in voci:
+		var nome_v: String = "Base (nessun Aspetto)" if aid == "" else Dati.aspetti[aid]["nome"]
+		var b := _tessera(null, nome_v, "", 260, 46, func(): mostra.call(aid))
+		b.set_meta("aid", aid)
+		sx.add_child(b)
+		bottoni.append(b)
+	sx.add_child(spiega)
+	var conferma := func():
+		po["aspetto"] = scelta_ora[0]
+		_aggiorna_posto(i)
+		_finestra_aspetti.queue_free()
+	var usa := _bottone("Usa questo", conferma, 260)
+	usa.add_theme_font_override("font", font_titolo)
+	usa.add_theme_font_size_override("font_size", 22)
+	sx.add_child(usa)
+	sx.add_child(_bottone("Annulla", func(): _finestra_aspetti.queue_free(), 260))
+	# la carta stessa è il comando: toccandola si sceglie
+	anteprima.pressed.connect(conferma)
+	h.add_child(anteprima)
+	mostra.call(String(po["aspetto"]))
 
 
 ## Galleria degli Spiriti per il posto i: quelli già scelti da altri posti non si possono prendere.
@@ -707,9 +1035,10 @@ func _avvia_tutorial() -> void:
 	tutorial = true
 	tut_passi = JSON.parse_string(FileAccess.get_file_as_string("res://dati/tutorial.json"))["passi"]
 	ia_tut = Ia.new(3)
-	_posti[0]["tipo"].selected = 0
+	_imposta_tipo(0, 0)
 	_scambia_spirito(0, "river_surges_in_sunlight")
-	_posti[1]["tipo"].selected = 4
+	_posti[0]["aspetto"] = ""
+	_imposta_tipo(1, 4)
 	_avvia_partita()
 	tavolo.gancio = _tut_fase
 
@@ -976,9 +1305,10 @@ func _avvia_partita() -> void:
 	var spiriti: Array = []
 	var tipi: Array = []
 	var nomi: Array = []
+	var aspetti := {}
 	for po in _posti:
-		var t: int = po["tipo"].selected
-		if t == 4 or po["tipo"].disabled:
+		var t: int = int(po["tipo_i"])
+		if t == 4 or not po["carta"].visible:
 			continue
 		var sid: String = po["sid"]
 		if sid in spiriti:
@@ -986,6 +1316,8 @@ func _avvia_partita() -> void:
 		spiriti.append(sid)
 		tipi.append(t)
 		nomi.append(po["nome"].text)
+		if po["aspetto"] != "":
+			aspetti[sid] = po["aspetto"]
 	if spiriti.is_empty():
 		return
 	var ondata := {}
@@ -1017,7 +1349,7 @@ func _avvia_partita() -> void:
 	tavolo.prepara(Dati.isole, lettere)
 	var opzioni := {}
 	if not tutorial:
-		opzioni = {"avversario": _avv_scelto(), "livello": maxi(0, sel_liv.selected), "scenario": _scen_scelto(), "espansioni": _espansioni_scelte(), "eventi": sel_eventi == null or sel_eventi.button_pressed}
+		opzioni = {"avversario": _avv_scelto(), "livello": _liv, "scenario": _scen_scelto(), "espansioni": _espansioni_scelte(), "eventi": _eventi_on, "aspetti": aspetti}
 		if not ondata.is_empty():
 			opzioni["ondata"] = ondata
 			opzioni["espansioni"] = ondata.get("espansioni", opzioni["espansioni"])
@@ -1217,6 +1549,8 @@ func _aggiorna_spirito() -> void:
 	var dati: Dictionary = Dati.spiriti[sid]
 	var sp: Dictionary = st.spiriti[sid]
 	lbl_spirito.text = "%s  -  %s" % [sp.get("nome_giocatore", ""), dati["nome"]]
+	if dati.has("aspetto"):
+		lbl_spirito.text += "  (Aspetto: %s, tocca la plancia)" % Dati.aspetti[dati["aspetto"]]["nome"]
 	plancia.texture = load(dati["plancia"])
 	for c in dischi.get_children():
 		c.queue_free()
@@ -1331,19 +1665,37 @@ func _apri_plancia() -> void:
 		plancia_grande.queue_free()
 		plancia_grande = null
 		return
-	plancia_grande = TextureRect.new()
-	plancia_grande.texture = plancia.texture
-	plancia_grande.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	plancia_grande.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# plancia grande; con un Aspetto, accanto le sue carte (in italiano)
+	plancia_grande = HBoxContainer.new()
+	plancia_grande.add_theme_constant_override("separation", 12)
 	plancia_grande.set_anchors_preset(Control.PRESET_FULL_RECT)
 	plancia_grande.offset_left = 20
 	plancia_grande.offset_top = 20
 	plancia_grande.offset_right = -450
 	plancia_grande.offset_bottom = -20
+	plancia_grande.mouse_filter = Control.MOUSE_FILTER_STOP
 	plancia_grande.gui_input.connect(func(ev):
 		if ev is InputEventMouseButton and ev.pressed:
 			_apri_plancia())
 	radice.add_child(plancia_grande)
+	var tr := TextureRect.new()
+	tr.texture = plancia.texture
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plancia_grande.add_child(tr)
+	var aid: String = String(Dati.spiriti[spirito_vista].get("aspetto", ""))
+	if aid != "":
+		var dv := get_viewport().get_visible_rect().size
+		var cw: float = minf((dv.y - 40) * 742.0 / 1039.0, (dv.x - 482) * 0.4)
+		var ca := TextureRect.new()
+		ca.texture = load("res://assets/aspetti_it/%s.jpg" % aid)
+		ca.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ca.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ca.custom_minimum_size = Vector2(cw, cw * 1039.0 / 742.0)
+		ca.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		plancia_grande.add_child(ca)
 
 
 func _slot_plancia(sid: String) -> Dictionary:

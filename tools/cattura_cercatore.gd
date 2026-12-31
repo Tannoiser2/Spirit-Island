@@ -11,10 +11,10 @@ func _initialize() -> void:
 	g = load("res://scenes/main.tscn").instantiate()
 	root.add_child(g)
 	await create_timer(0.8).timeout
-	g.sel_ff.button_pressed = true
+	g._esp_attive.append("ff"); g._espansioni_cambiate()
 	g._posti[0]["sid"] = "finder_of_paths_unseen"
 	for i in range(1, g._posti.size()):
-		g._posti[i]["tipo"].selected = 4
+		g._imposta_tipo(i, 4)
 	seed(7)
 	# senza GPU: si disegna solo per lo scatto (richiede --fixed-fps; togliere se arrivano particelle GPU)
 	RenderingServer.render_loop_enabled = false

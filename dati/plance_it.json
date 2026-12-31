@@ -1532,6 +1532,14 @@
      "REGOLE SPECIALI",
      "titolo"
     ]
+   ],
+   "cancella_scuro": [
+    [
+     1100,
+     765,
+     1235,
+     815
+    ]
    ]
   },
   "thunderspeaker": {

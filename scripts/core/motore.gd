@@ -18,6 +18,7 @@ var pagante := ""
 var _immunita_pagata := {}
 var elementi_contesto: Array = []       # elementi del Potere in corso (reliquie 1)
 var _contesto_extra := {}
+var paura_generata := 0                 # Paura totale generata nella partita (Presagio)
 
 
 func copia_per_simulazione() -> Motore:
@@ -121,6 +122,8 @@ func applica(e: Evento) -> void:
 			# la Discordia è l'unico segnalino che sta su un pezzo: si aggiunge e si toglie con questi effetti
 			if d.get("nome", "") == "isola_flagellata":
 				stato.isola_flagellata = true
+			if d.get("nome", "") == "terra_sommersa":
+				Aspetti.applica_sommersa(stato, d["terra"])
 			if d.get("nome", "") in ["discordia", "discordia_usata"] and stato.pezzi.has(d.get("id", -1)):
 				var p: Dictionary = stato.pezzi[d["id"]]
 				p["discordia"] = maxi(0, int(p.get("discordia", 0)) + (1 if d["nome"] == "discordia" else -1))
@@ -280,6 +283,11 @@ func sposta(id: int, verso: String) -> void:
 	# Solidità Ostinata: i Dahan della terra non si spostano
 	if tipo == "dahan" and "dahan_fermi" in stato.salta.get(da, []):
 		return
+	# Tana: nella terra della Tana nessuno si muove
+	if da != verso and tipo in ["esploratore", "villaggio", "citta", "dahan", "bestia", "presenza"]:
+		for sid_t in stato.ordine_spiriti:
+			if stato._ha_regola(sid_t, "tana") and stato.incarna_di(sid_t) == da:
+				return
 	# terra Isolata: niente entra e niente esce (tranne la Presenza)
 	if da != verso and tipo != "presenza" and (stato.isolata(da) or stato.isolata(verso)):
 		return
@@ -321,6 +329,17 @@ func sposta(id: int, verso: String) -> void:
 					if p["spirito"] == sid:
 						applica(Evento.new(Evento.Tipo.SPOSTA, {"id": p["id"], "da": da, "verso": verso, "tipo": "presenza"}))
 						break
+	# Guerriero: l'Incarna accompagna i Dahan e fa 1 Danno dove arriva (una volta per Azione)
+	if tipo == "dahan" and da != verso:
+		for sid_g in stato.ordine_spiriti:
+			if stato._ha_regola(sid_g, "guerriero") and stato.incarna_di(sid_g) == da and pagante == sid_g and not _contesto_extra.has("guerriero"):
+				_contesto_extra["guerriero"] = true
+				for pz in stato.pezzi_in(da, "incarna"):
+					if pz["spirito"] == sid_g:
+						applica(Evento.new(Evento.Tipo.SPOSTA, {"id": pz["id"], "da": da, "verso": verso, "tipo": "incarna"}))
+				if stato.ha_invasori(verso):
+					effetto("contrattacco_dahan", verso)
+					danneggia_invasori(verso, 1, "guerriero")
 	# Voce del Tuono: la Presenza può accompagnare i Dahan
 	if tipo == "dahan":
 		for sid in stato.ordine_spiriti:
@@ -409,6 +428,9 @@ func distruggi(id: int, causa: String = "") -> void:
 		return
 	if tipo in ["dahan", "bestia"] and stato.protetta_da_incarna(terra):
 		return
+	# Aspetti: Trasformare Invece di Consumare, Ombre Spaventose Sfuggono alla Distruzione
+	if Aspetti.trasforma(self, id) or Aspetti.ombre_sfuggono(self, id):
+		return
 	# Cercatore: si segna che una sua azione ha distrutto Dahan o Invasori
 	if (tipo in Stato.INVASORI or tipo == "dahan") and pagante != "" and stato.spiriti.has(pagante) and stato._ha_regola(pagante, "responsabilita_verso_i_morti"):
 		stato.spiriti[pagante]["morti_azione"] = true
@@ -466,6 +488,9 @@ func distruggi(id: int, causa: String = "") -> void:
 			aggiungi("villaggio" if tipo == "citta" else "esploratore", dove, terra)
 	elif tipo == "presenza":
 		stato.spiriti[p["spirito"]]["presenza_distrutta"] += 1
+		# Follia, Uno Sguardo nel Vuoto delle Ombre: 1 Paura per Presenza distrutta tra gli Invasori
+		if stato._ha_regola(p["spirito"], "follia") and stato.ha_invasori(terra) and stato.fase != "preparazione":
+			aggiungi_paura(1)
 		# Vendetta, Pestilenza Persistente: la Presenza distrutta non da uno Spirito lascia una Malattia
 		if stato._ha_regola(p["spirito"], "pestilenza_persistente") and stato.fase != "preparazione" and not (pagante != "" and stato.spiriti.has(pagante)):
 			aggiungi("malattia", terra, terra)
@@ -482,6 +507,7 @@ func effetto(nome: String, terra: String, elementi: Array = []) -> void:
 
 
 func aggiungi_paura(n: int) -> void:
+	paura_generata += maxi(0, n)
 	if n <= 0:
 		return
 	var totale := stato.paura + n
@@ -541,6 +567,20 @@ func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: 
 		_contesto_extra["fuoco_bonus"] = true
 		quantita += 1
 	quantita += stato.conta(terra, "terre_aride")
+	if pagante != "" and stato.spiriti.has(pagante):
+		var spa: Dictionary = stato.spiriti[pagante]
+		# Possanza: +1 Danno con ogni Potere che infligge Danni in questo turno
+		if int(spa.get("danno_extra_turno", 0)) > 0 and not _contesto_extra.has("possanza"):
+			_contesto_extra["possanza"] = true
+			quantita += int(spa["danno_extra_turno"])
+		# Intensità: un segnalino Fuoco preparato dà +1 Danno (una volta per Azione)
+		if stato._ha_regola(pagante, "intensifica") and causa == "potere" and int(spa.get("preparati", {}).get("fuoco", 0)) > 0 and not _contesto_extra.has("int_fuoco"):
+			_contesto_extra["int_fuoco"] = true
+			spa["preparati"]["fuoco"] = int(spa["preparati"]["fuoco"]) - 1
+			quantita += 1
+		# Ostilità Dilagante: i suoi Selvaggi contano come Terre Aride
+		if stato._ha_regola(pagante, "ostilita"):
+			quantita += stato.conta(terra, "selvaggio")
 	# Vendetta per la Corruzione della Terra: per le sue azioni il Flagello conta come Terre Aride
 	if pagante != "" and stato.spiriti.has(pagante) and stato._ha_regola(pagante, "vendetta_per_la_corruzione"):
 		quantita += stato.conta(terra, "flagello")
@@ -873,6 +913,11 @@ func devasta_terra(terra: String) -> void:
 	for sid in stato.ordine_spiriti:
 		if stato._ha_regola(sid, "incanta_esploratori"):
 			incantati += 2 * stato.presenza_di(sid, terra)
+	# Tana: 6 Esploratori nella terra della Tana non devastano
+	for sid in stato.ordine_spiriti:
+		if stato._ha_regola(sid, "tana") and stato.incarna_di(sid) == terra:
+			incantati += 6
+	var meno_d: int = stato.salta.get(terra, []).count("meno_danno")
 	var inerti := int(stato.salta.get(terra + "#inerti", 0))
 	# Furia Terrificante: alcuni Invasori (i più forti) non partecipano alla Devastazione
 	var fuori_d := int(stato.salta.get(terra + "#fuori", 0))
@@ -895,7 +940,7 @@ func devasta_terra(terra: String) -> void:
 		if stato.discordia_di(p) > 0:
 			applica(Evento.new(Evento.Tipo.EFFETTO, {"nome": "discordia_usata", "terra": terra, "id": p["id"]}))
 			continue
-		var d_p := stato.danno_di(p["tipo"])
+		var d_p := maxi(0, stato.danno_di(p["tipo"]) - meno_d)
 		# Distratti dai Problemi Locali (Paura): -1 Danno per ogni Danno subito
 		if stato.mod_turno.get("meno_per_danno_subito", false):
 			d_p = maxi(0, d_p - int(p.get("danno", 0)))
@@ -960,6 +1005,9 @@ func devasta_terra(terra: String) -> void:
 	for sid in stato.ordine_spiriti:
 		if stato._ha_regola(sid, "vitalita_della_terra") and stato.e_luogo_sacro(sid, terra):
 			difesa += 3
+		# Viaggio: le terre del Fiume con 4+ Dahan hanno Difesa 1
+		if stato._ha_regola(sid, "popolo_del_fiume") and stato.presenza_di(sid, terra) > 0 and stato.conta(terra, "dahan") >= 4:
+			difesa += 1
 	# Eventi di Jagged Earth: difese dei Dahan
 	if stato.conta(terra, "dahan") > 0:
 		difesa += int(stato.mod_turno.get("difesa_se_dahan", 0))
@@ -993,11 +1041,18 @@ func devasta_terra(terra: String) -> void:
 		for sid in stato.ordine_spiriti:
 			if stato._ha_regola(sid, "tumulto_delirio") and stato.incarna_di(sid) != "" and terra in stato.entro([stato.incarna_di(sid)], 1):
 				fuori = stato.conta(terra, "dahan")
+	for sid in stato.ordine_spiriti:
+		if stato._ha_regola(sid, "tana") and stato.incarna_di(sid) == terra:
+			fuori = mini(stato.conta(terra, "dahan"), fuori + 3)
 	var dahan_prima := stato.conta(terra, "dahan") - fuori
 	if danno > 0:
 		applica(Evento.new(Evento.Tipo.DANNO, {"terra": terra, "quantita": danno, "causa": "devastazione"}))
 		# Tutto si Indebolisce (carta Flagello): la terra prende Flagello già con 1 Danno
 		var soglia_fl := 1 if stato.turno_indebolimento >= 0 and stato.turno >= stato.turno_indebolimento else 2
+		# Resilienza: nei Luoghi Sacri della Terra servono 8 Danni in più per il Flagello
+		for sid in stato.ordine_spiriti:
+			if stato._ha_regola(sid, "resilienza") and stato.e_luogo_sacro(sid, terra):
+				soglia_fl += 8
 		# Eventi di Jagged Earth: Suolo Impoverito, Generosità della Terra Esaurita
 		if stato.mod_turno.get("flagello_1_edifici", false) and stato.conta_tipi(terra, ["villaggio", "citta"]) > 0:
 			soglia_fl = 1
@@ -1056,7 +1111,7 @@ func devasta_terra(terra: String) -> void:
 	if superstiti > 0 and stato.ha_invasori(terra):
 		effetto("contrattacco_dahan", terra)
 		# Pioggia e Fango: il contrattacco dei Dahan fa meno Danno
-		var contro := maxi(0, superstiti * 2 - int(stato.mod_turno.get("meno_contrattacco_" + terra, 0)))
+		var contro := maxi(0, superstiti * maxi(0, 2 - meno_d) - int(stato.mod_turno.get("meno_contrattacco_" + terra, 0)))
 		if contro > 0:
 			danneggia_invasori(terra, contro, "dahan")
 

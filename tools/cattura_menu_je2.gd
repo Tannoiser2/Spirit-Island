@@ -3,9 +3,9 @@ func _initialize() -> void:
 	var g = load("res://scenes/main.tscn").instantiate()
 	root.add_child(g)
 	await create_timer(1.0).timeout
-	g.sel_je.button_pressed = true
-	g.sel_avv.select(g.NOMI_AVVERSARI.keys().find("asburgo"))
-	g.sel_scen.select(g.NOMI_SCENARI.keys().find("terreni"))
+	g._esp_attive.append("je"); g._espansioni_cambiate()
+	g._avv = "asburgo"; g._aggiorna_sfida()
+	g._scen = "terreni"; g._aggiorna_sfida()
 	g._aggiorna_sfida()
 	await create_timer(0.3).timeout
 	await RenderingServer.frame_post_draw

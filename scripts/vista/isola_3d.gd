@@ -527,6 +527,32 @@ func inonda(chiave: String, origine: Vector2, durata := 2.4) -> Tween:
 	return tw
 
 
+## Abissi: la terra sprofonda e il mare la copre per sempre (l'acqua sale e resta).
+func sommergi(chiave: String, durata := 2.6) -> Tween:
+	var t: Dictionary = terre[chiave]
+	var mi := MeshInstance3D.new()
+	mi.mesh = _mesh_superficie(t["poligono"], t["altezza"] + 0.09)
+	var sm := ShaderMaterial.new()
+	sm.shader = SHADER_ACQUA
+	sm.set_shader_parameter("inondazione", true)
+	sm.set_shader_parameter("torbida", 0.15)
+	var origine := punto_costa(chiave)
+	sm.set_shader_parameter("origine", origine)
+	var r := 0.0
+	for p in t["poligono"]:
+		r = maxf(r, origine.distance_to(p))
+	sm.set_shader_parameter("raggio_max", r)
+	sm.set_shader_parameter("progresso", 0.0)
+	mi.material_override = sm
+	mi.add_to_group("acque_inondazione")
+	add_child(mi)
+	mi.position.y = -0.08
+	var tw := create_tween()
+	tw.tween_property(mi, "position:y", 0.0, maxf(0.01, durata) * 0.6).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_method(func(v): sm.set_shader_parameter("progresso", v), 0.0, 1.0, maxf(0.01, durata)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	return tw
+
+
 func togli_acque() -> void:
 	for n in get_tree().get_nodes_in_group("acque_inondazione"):
 		n.queue_free()

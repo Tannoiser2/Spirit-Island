@@ -327,6 +327,8 @@ static func _procedurale(tipo: String, spirito: String = "") -> Node3D:
 		"terre_aride": _terre_aride(n)
 		"vitalita": _vitalita(n)
 		"scossa": _scossa(n)
+		"abisso": _abisso(n)
+		"ricrescita": _ricrescita(n)
 		"incarna": _incarna(n, COLORI_SPIRITO.get(spirito, Color(0.8, 0.9, 1.0)))
 		"protezione": _protezione(n)
 		"fiamma": _fiamma(n)
@@ -647,6 +649,29 @@ static func _vitalita(n: Node3D) -> void:
 		_parte(n, f, foglia, Vector3(cos(a) * 0.045, 0.14 + 0.025 * i, sin(a) * 0.045), Vector3(0.0, -a, 0.9), Vector3(1.0, 0.25, 0.55))
 	var cima := SphereMesh.new(); cima.radius = 0.025; cima.height = 0.05
 	_parte(n, cima, foglia, Vector3(0, 0.2, 0))
+
+
+# Abisso (aspetto Abissi): un gorgo d'acqua scura che scava la terra.
+static func _abisso(n: Node3D) -> void:
+	var fondo := _mat("abisso_f", Color(0.04, 0.12, 0.22), 0.25, 0.1)
+	var onda := _mat("abisso_o", Color(0.22, 0.48, 0.66), 0.2, 0.05, Color(0.03, 0.1, 0.16))
+	var disco := CylinderMesh.new(); disco.top_radius = 0.14; disco.bottom_radius = 0.15; disco.height = 0.02
+	_parte(n, disco, fondo, Vector3(0, 0.01, 0))
+	for i in 3:
+		var t := TorusMesh.new(); t.inner_radius = 0.035 + 0.035 * i; t.outer_radius = 0.05 + 0.035 * i
+		_parte(n, t, onda, Vector3(0, 0.024 + 0.006 * (2 - i), 0), Vector3.ZERO, Vector3(1.0, 0.35, 1.0))
+
+
+# Ricrescita (aspetto Ricrescita): un ceppo da cui spuntano germogli.
+static func _ricrescita(n: Node3D) -> void:
+	var legno := _mat("ceppo_r", Color(0.4, 0.26, 0.14), 0.9)
+	var foglia := _mat("foglia_r", Color(0.35, 0.68, 0.22), 0.7, 0.0, Color(0.04, 0.12, 0.02))
+	var c := CylinderMesh.new(); c.top_radius = 0.07; c.bottom_radius = 0.09; c.height = 0.07
+	_parte(n, c, legno, Vector3(0, 0.035, 0))
+	for i in 4:
+		var a := float(i) * TAU / 4.0 + 0.3
+		var f := SphereMesh.new(); f.radius = 0.035; f.height = 0.07
+		_parte(n, f, foglia, Vector3(cos(a) * 0.04, 0.1, sin(a) * 0.04), Vector3(0.0, -a, 0.7), Vector3(1.0, 0.3, 0.6))
 
 
 # Discordia: un pugno rosso sollevato su un'asta, sopra l'Invasore che ne ha.

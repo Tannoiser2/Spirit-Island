@@ -159,6 +159,8 @@ func _applica_subito(e: Evento) -> void:
 		Evento.Tipo.EFFETTO:
 			if d.get("nome", "") in ["discordia", "discordia_usata"] and d.has("id"):
 				_segna_discordia(int(d["id"]), 1 if d["nome"] == "discordia" else -1)
+			if d.get("nome", "") == "terra_sommersa" and isola.terre.has(d.get("terra", "")):
+				isola.sommergi(d["terra"], 0.0)
 		Evento.Tipo.SPOSTA:
 			if nodi.has(d["id"]):
 				var da: String = terra_di[d["id"]]
@@ -464,6 +466,10 @@ func _anima_effetto(d: Dictionary) -> void:
 			var tw_i := isola.lampeggia(terra, Color(0.55, 0.55, 0.6) * 0.5, _t(0.45))
 			if not continuo:
 				await tw_i.finished
+		"terra_sommersa":
+			var tw_s := isola.sommergi(terra, _t(2.6))
+			if not continuo:
+				await tw_s.finished
 		"cascata_flagello":
 			var tw := isola.lampeggia(terra, Color(0.5, 0.0, 0.4), _t(0.5))
 			if not continuo:

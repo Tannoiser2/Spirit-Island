@@ -46,6 +46,8 @@ var scenario := ""
 
 func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dictionary = {}) -> void:
 	Dati.carica()
+	# Aspetti degli Spiriti: copie modificate dei dati per questa partita
+	Dati.applica_aspetti(opzioni.get("aspetti", {}))
 	if seme >= 0:
 		seed(seme)
 	lettere = isole
@@ -108,6 +110,8 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 			st.spiriti[sid]["grafo_rivelati"] = Dati.spiriti[sid]["grafo"]["inizio"].duplicate()
 		st.spiriti[sid]["presenza_distrutta"] = int(Dati.spiriti[sid].get("presenze_distrutte_iniziali", 0))
 		st.spiriti[sid]["preparati"] = Dati.spiriti[sid].get("preparati_iniziali", {}).duplicate()
+		if Dati.spiriti[sid].has("elementi_permanenti"):
+			st.spiriti[sid]["elementi_fissi"] = Dati.spiriti[sid]["elementi_permanenti"].duplicate()
 		if Dati.spiriti[sid].get("regole_speciali", []).has("terrore_terra"):
 			st.buio.append("esploratore")
 		if Dati.spiriti[sid].has("tracce_crescita"):
@@ -187,6 +191,8 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 					m.aggiungi("flagello", dove)
 				if regola.has("segnalino"):
 					m.aggiungi(regola["segnalino"], dove, "", sid if regola["segnalino"] == "incarna" else "")
+				for j in int(regola.get("dahan", 0)):
+					m.aggiungi("dahan", dove)
 	# Svezia 4: si scarta la prima carta Invasore e si aggiunge un Villaggio per plancia
 	if st.avv("svezia", 4) and not st.mazzo_invasori.is_empty():
 		var scartata: String = st.mazzo_invasori.pop_front()
@@ -593,6 +599,7 @@ func turno() -> void:
 			if not pz14.is_empty():
 				m.nuovo_contesto(sid)
 				m.rapisci(pz14[0]["id"])
+	Aspetti.inizio_fase_poteri(self, "veloce")
 	await _fase_poteri("veloce")
 	st.mod_turno["fine_veloci"] = true
 	var finita := _controlla_fine()
@@ -609,6 +616,7 @@ func turno() -> void:
 		if st._ha_regola(sid, "behemoth_sorge"):
 			_muovi_incarna_verso_invasori(sid, 1, true)
 		m.fase("lenti")
+	Aspetti.inizio_fase_poteri(self, "lenta")
 	await _fase_poteri("lenta")
 	if _controlla_fine():
 		return
@@ -962,6 +970,12 @@ func _crescita(sid: String) -> void:
 				var scelta: Array = await decisori[sid].scegli_presenza(self, sid, origini, terre)
 				var ef := Effetti.new(m, sid)
 				ef.aggiungi_presenza_da_traccia(sid, scelta[1], scelta[0])
+				# Follia: con la Presenza della Crescita può arrivare 1 Discordia
+				if st._ha_regola(sid, "follia") and st.ha_invasori(scelta[1]):
+					var ef_f := Effetti.new(m, sid)
+					ef_f.terra = scelta[1]
+					m.nuovo_contesto(sid)
+					ef_f.esegui([{"op": "discordia", "n": 1}])
 			"raduna_presenza_oceani":
 				for k in st.terre.keys():
 					if st.e_oceano(k):
@@ -984,6 +998,7 @@ func _crescita(sid: String) -> void:
 									m.sposta(p["id"], costa[0])
 								break
 	await _richiamo_predatori(sid)
+	Aspetti.dopo_crescita(self, sid)
 	# Una Varietà di Spiriti, la forza nella varietà: 1 Energia o Recupera 1 carta non Maggiore
 	if sp.get("diversita", false):
 		sp.erase("diversita")
@@ -1259,7 +1274,8 @@ func guadagna_carta(sid: String, tipo: String) -> void:
 		scarti.shuffle()
 		mazzo.append_array(scarti)
 		scarti.clear()
-	var pescate: Array = mazzo.slice(0, 2 if libero else 4)
+	var mentore := st._ha_regola(sid, "mentore") and not gioca
+	var pescate: Array = mazzo.slice(0, 2 if (libero or mentore) else 4)
 	for c in pescate:
 		mazzo.erase(c)
 	if pescate.is_empty():
@@ -1274,6 +1290,13 @@ func guadagna_carta(sid: String, tipo: String) -> void:
 		return
 	st.spiriti[sid]["mano"].append(scelta)
 	m.messaggio("carta_guadagnata", {"spirito": sid, "carta": scelta})
+	# Mentore, Insegnamenti del Passato: si guadagnano entrambe le carte pescate
+	if mentore:
+		for c in pescate:
+			if c != scelta and c in scarti:
+				scarti.erase(c)
+				st.spiriti[sid]["mano"].append(c)
+				m.messaggio("carta_guadagnata", {"spirito": sid, "carta": c})
 	# Giorni Spezzati, Giorni Mai Esistiti: una carta non scelta va nel mazzetto
 	if st._ha_regola(sid, "giorni_mai_esistiti") and pescate.size() > 1:
 		var altre: Array = pescate.filter(func(c): return c != scelta)
@@ -1287,6 +1310,9 @@ func guadagna_carta(sid: String, tipo: String) -> void:
 	if tipo == "maggiore" and not libero and not (scenario == "dimenticati" and Reliquie.attiva(st, 5, "spiriti")):
 		var dim: String = await decisori[sid].scegli_carta_da_dimenticare(self, sid)
 		dimentica(sid, dim)
+	# Nutrimento, Fiorire con la Forza della Natura: dopo un Maggiore, un Minore
+	if tipo == "maggiore" and st._ha_regola(sid, "nutrimento"):
+		await guadagna_carta(sid, "minore")
 
 
 func dimentica(sid: String, c: String) -> void:
@@ -1307,9 +1333,15 @@ func gioca_carte(sid: String, carte: Array) -> void:
 	var st := s()
 	var sp: Dictionary = st.spiriti[sid]
 	var max_g := st.giocate_per_turno(sid)
+	var max_normali := st.giocate_normali(sid)
 	var usate := 0
+	var normali := 0
 	for c in carte:
 		if usate >= max_g or not c in sp["mano"]:
+			continue
+		# Violenza: le Giocate in più solo per carte con Danno o Distruzione
+		var violenta := _carta_violenta(c)
+		if not violenta and normali >= max_normali:
 			continue
 		var costo := st.costo_carta(c)
 		if costo > int(sp["energia"]):
@@ -1321,7 +1353,48 @@ func gioca_carte(sid: String, carte: Array) -> void:
 		sp["mano"].erase(c)
 		sp["giocate"].append(c)
 		usate += 1
+		if not violenta:
+			normali += 1
 		m.messaggio("carta_giocata", {"spirito": sid, "carta": c})
+		# Immensità: ogni Potere Maggiore dà 2 Elementi diversi a scelta
+		if st._ha_regola(sid, "immenso") and Dati.poteri[c].get("tipo", "") == "maggiore":
+			_elementi_scelti(sid, 2)
+	# Immensità: una Giocata avanzata (dispari o non usata) dà 1 Elemento a scelta
+	if st._ha_regola(sid, "immenso"):
+		var grezze := _giocate_grezze(sid)
+		if grezze - usate * 2 >= 1:
+			_elementi_scelti(sid, 1)
+
+
+func _giocate_grezze(sid: String) -> int:
+	# Giocate prima del dimezzamento dell'Immensità
+	var st := s()
+	var regole: Array = Dati.spiriti[sid]["regole_speciali"]
+	regole.erase("immenso")
+	var g := st.giocate_per_turno(sid)
+	regole.append("immenso")
+	return g
+
+
+## Elementi «a scelta»: quelli che mancano di più alle soglie (diversi tra loro).
+func _elementi_scelti(sid: String, n: int) -> void:
+	var st := s()
+	var sp: Dictionary = st.spiriti[sid]
+	var presi: Array = []
+	for _i in n:
+		var e := st.elemento_da_preparare(sid)
+		if e in presi:
+			for x in Stato.ELEMENTI:
+				if not x in presi:
+					e = x
+					break
+		presi.append(e)
+		sp["elementi_extra"][e] = int(sp["elementi_extra"].get(e, 0)) + 1
+
+
+func _carta_violenta(c: String) -> bool:
+	var testo := JSON.stringify(Dati.poteri[c].get("effetti", [])) + JSON.stringify(Dati.poteri[c].get("soglie", []))
+	return "\"danno" in testo or "\"distruggi" in testo
 
 
 # ---------------------------------------------------------------- Poteri
@@ -1443,6 +1516,8 @@ func usa_potere(sid: String, voce: Dictionary) -> void:
 	var b: String = await decisori[sid].scegli_bersaglio(self, sid, voce, bersagli)
 	if b in _bersagli_ombre:
 		m.energia(sid, -1)
+	if b in _bersagli_portata:
+		sp["portata_usata"] = true
 	var opzioni_scelta := _conta_scelte(pot)
 	var scelte: Array = []
 	for n in opzioni_scelta:
@@ -1474,6 +1549,24 @@ func usa_potere(sid: String, voce: Dictionary) -> void:
 			m.messaggio("carta_ripetuta", {"spirito": sid, "carta": voce["id"]})
 			ef2.esegui_carta(pot)
 			volte += 1
+	# Scintille: una volta per turno, dopo un Potere su una terra, 1 Danno a ogni Invasore
+	if sp.get("scintilla", false) and pot.get("gittata") != null and st.terre.has(b) and st.ha_invasori(b):
+		sp.erase("scintilla")
+		var efs := crea_effetti(sid, {"gittata": 0}, b)
+		m.nuovo_contesto(sid, ["fuoco", "aria"])
+		m.effetto("fulmine", b, ["fuoco", "aria"])
+		efs.esegui([{"op": "danno_ciascuno", "pezzi": Stato.INVASORI, "n": 1}])
+	# Fulcro: si Ripete una carta nella terra dell'Incarna del Serpente, pagandola
+	if voce["tipo"] == "carta" and pot.get("gittata") != null and not voce.get("assistenza", false):
+		for ser in st.ordine_spiriti:
+			var ki_f := st.incarna_di(ser)
+			if st.spiriti[ser].get("fulcro_ripeti", false) and ki_f != "" and ki_f != b and st.ha_invasori(ki_f) and int(sp["energia"]) >= st.costo_carta(voce["id"]) and _filtro_bersaglio(ki_f, pot.get("bersaglio", "qualsiasi")):
+				st.spiriti[ser].erase("fulcro_ripeti")
+				m.energia(sid, -st.costo_carta(voce["id"]))
+				var ef_r := crea_effetti(sid, pot, ki_f)
+				m.messaggio("carta_ripetuta", {"spirito": sid, "carta": voce["id"]})
+				ef_r.esegui_carta(pot)
+				break
 	for x in ef.non_automatizzati:
 		m.messaggio("effetto_non_automatizzato", {"potere": voce["id"], "parte": x})
 	_responsabilita(sid)
@@ -1555,6 +1648,7 @@ static func _conta_scelte(pot: Dictionary) -> Array:
 
 
 var _bersagli_ombre: Array = []
+var _bersagli_portata: Array = []
 
 
 func bersagli_validi(sid: String, pot: Dictionary) -> Array:
@@ -1564,7 +1658,7 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 	# Nature Incarnate: bersaglio «la tua Incarna»
 	if b is String and b.begins_with("incarna"):
 		var ki := st.incarna_di(sid)
-		if ki == "" or (b == "incarna_invasori" and not st.ha_invasori(ki)):
+		if ki == "" or (b == "incarna_invasori" and not st.ha_invasori(ki)) or (b == "incarna_dahan" and st.conta(ki, "dahan") == 0):
 			return []
 		if pot.get("gittata") != null and not ki in st.entro(st.terre_con_presenza(sid), int(pot["gittata"])):
 			return []
@@ -1593,6 +1687,15 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 		var da_o: String = pot.get("da", "presenza")
 		if da_o == "presenza" or (da_o == "luogo_sacro" and sp.get("incarna_potenziata", false)):
 			origini.append(ki_o)
+	# Ricrescita: i segnalini contano come Presenza per la Gittata
+	if st._ha_regola(sid, "ricrescita") and pot.get("da", "presenza") == "presenza":
+		for pz in st.pezzi.values():
+			if pz["tipo"] == "ricrescita" and not pz["terra"] in origini:
+				origini.append(pz["terra"])
+	# Ricrescita Incredibile: con la soglia giusta il bersaglio diventa qualsiasi terreno
+	var bs_soglia: Dictionary = pot.get("bersaglio_soglia", {})
+	if not bs_soglia.is_empty() and st.soddisfa(sid, bs_soglia["el"]):
+		b = bs_soglia["bersaglio"]
 	# Potere Intrecciato: si usano anche le Presenze dello Spirito alleato
 	for alleato in sp.get("presenza_alleata", []):
 		if pot.get("da", "presenza") == "presenza":
@@ -1629,6 +1732,16 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 		for k in st.entro(alte, g + 1):
 			if not k in cand:
 				cand.append(k)
+	# Accerchiamento, Caccia in Branco: +1 Gittata verso le terre con Bestie
+	if st._ha_regola(sid, "caccia_branco"):
+		for k in st.entro(origini, g + 1):
+			if not k in cand and st.conta(k, "bestia") > 0:
+				cand.append(k)
+	# Presagio: la terra del Terrore Presago si bersaglia ignorando la Gittata
+	var presagio: String = String(sp.get("terra_senza_gittata", ""))
+	if presagio != "" and not presagio in cand and not pot.has("livelli"):
+		cand.append(presagio)
+	_bersagli_portata = []
 	var r: Array = []
 	var oceano_ok := st._ha_regola(sid, "oceano_in_gioco")
 	for k in cand:
@@ -1638,6 +1751,12 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 			continue
 		if _filtro_bersaglio(k, b):
 			r.append(k)
+	# Portata: una volta per turno si ignora la Gittata
+	if st._ha_regola(sid, "portata") and not sp.get("portata_usata", false):
+		for k in st.terre_di_gioco():
+			if not k in r and not k in st.terre_proibite and _filtro_bersaglio(k, b):
+				r.append(k)
+				_bersagli_portata.append(k)
 	if st._ha_regola(sid, "ombre_dei_dahan") and int(sp["energia"]) >= 1:
 		for k in st.terre_di_gioco():
 			if not k in r and st.conta(k, "dahan") > 0 and _filtro_bersaglio(k, b):
@@ -1671,6 +1790,7 @@ func _filtro_bersaglio(k: String, b) -> bool:
 		"discordia": return st.conta_discordia(k) > 0
 		"scossa": return st.conta(k, "scossa") > 0
 		"costiera_citta": return t["costiera"] and st.conta(k, "citta") > 0
+		"abisso": return st.conta(k, "abisso") > 0
 	return true
 
 
@@ -2809,6 +2929,7 @@ func _paura_effetti(sid: String, k: String, eff: Array) -> void:
 
 func _tempo_passa() -> void:
 	var st := s()
+	Aspetti.tempo_passa(m)
 	for sid in st.ordine_spiriti:
 		var sp: Dictionary = st.spiriti[sid]
 		var recuperi := int(sp["recuperi_extra"])
@@ -2973,11 +3094,19 @@ func _vittoria_insurrezione() -> void:
 
 
 ## LOG completo della partita (per addestrare la IA).
+func _aspetti_partita() -> Dictionary:
+	var r := {}
+	for sid in s().ordine_spiriti:
+		if Dati.spiriti[sid].has("aspetto"):
+			r[sid] = Dati.spiriti[sid]["aspetto"]
+	return r
+
+
 func esporta_log() -> String:
 	var st := s()
 	return JSON.stringify({
 		"gioco": "Spirit Island (base)", "versione": 1,
-		"spiriti": st.ordine_spiriti, "isole": lettere,
+		"spiriti": st.ordine_spiriti, "aspetti": _aspetti_partita(), "isole": lettere,
 		"avversario": avversario, "livello_avversario": livello_avv, "scenario": scenario,
 		"esito": {"vittoria": st.vittoria, "sconfitta": st.sconfitta, "turni": st.turno},
 		"eventi": m.registro,

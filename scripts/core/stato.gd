@@ -6,7 +6,7 @@ const SALUTE := {"esploratore": 1, "villaggio": 2, "citta": 3, "dahan": 2}
 const DANNO_INFLITTO := {"esploratore": 1, "villaggio": 2, "citta": 3}
 const INVASORI := ["esploratore", "villaggio", "citta"]
 ## Segnalini di Branch & Claw (pezzi senza salute: Bestie, Malattia, Terre Selvagge, Terre Aride).
-const SEGNALINI := ["bestia", "malattia", "selvaggio", "terre_aride", "vitalita", "scossa"]
+const SEGNALINI := ["bestia", "malattia", "selvaggio", "terre_aride", "vitalita", "scossa", "abisso", "ricrescita"]
 const ELEMENTI := ["sole", "luna", "fuoco", "aria", "acqua", "terra", "pianta", "animale"]
 
 ## chiave "A3" -> {chiave, isola, n, terreno, costiera, adiacenti:Array}
@@ -214,6 +214,9 @@ func e_luogo_sacro(spirito: String, terra: String) -> bool:
 		return true
 	# Il Fiume: la Presenza nelle Paludi conta come Luogo Sacro
 	if n >= 1 and terre[terra]["terreno"] == "palude" and _ha_regola(spirito, "dominio_del_fiume"):
+		return true
+	# Viaggio: le terre con 4 o più Dahan contano come Luoghi Sacri
+	if n >= 1 and _ha_regola(spirito, "popolo_del_fiume") and conta(terra, "dahan") >= 4:
 		return true
 	return false
 
@@ -527,6 +530,9 @@ func energia_per_turno(id: String) -> int:
 		elif traccia[i] is String and "+" in traccia[i] and traccia[i].split("+")[0].is_valid_int():
 			# casella «2, Aria»: Energia e un elemento
 			m = maxi(m, int(traccia[i].split("+")[0]))
+	# Immensità: la traccia superiore dà il doppio dell'Energia
+	if _ha_regola(id, "immenso"):
+		m *= 2
 	return m
 
 
@@ -589,7 +595,27 @@ func giocate_per_turno(id: String) -> int:
 	var gde: Array = Dati.spiriti[id].get("giocate_da_energia", [])
 	if not gde.is_empty() and int(s["rivelate_energia"]) >= int(gde[0]):
 		m = maxi(m, int(gde[1]))
-	return m + bonus + int(s.get("giocate_extra", 0))
+	var tot := m + bonus + int(s.get("giocate_extra", 0))
+	# Violenza: le Giocate della traccia valgono il doppio (le extra solo per carte di Danno/Distruzione)
+	if _ha_regola(id, "violenza"):
+		tot += m
+	# Immensità: ogni carta costa 2 Giocate
+	if _ha_regola(id, "immenso"):
+		tot = tot / 2
+	return tot
+
+
+## Violenza: Giocate utilizzabili da carte senza Danno né Distruzione.
+func giocate_normali(id: String) -> int:
+	if not _ha_regola(id, "violenza"):
+		return giocate_per_turno(id)
+	var tot := giocate_per_turno(id)
+	var traccia: Array = Dati.spiriti[id]["giocate"]
+	var m := 0
+	for i in range(0, mini(int(spiriti[id]["rivelate_giocate"]) + 1, traccia.size())):
+		if traccia[i] is float or traccia[i] is int:
+			m = maxi(m, int(traccia[i]))
+	return tot - m
 
 
 func recupera_una_rivelata(id: String) -> bool:
@@ -713,6 +739,22 @@ func soddisfa(id: String, soglia: Dictionary) -> bool:
 		for el in extra:
 			e[el] = int(e.get(el, 0)) + int(extra[el])
 	var jolly: int = e["qualsiasi"]
+	# Fuoco Oscuro: ogni Luna conta come Fuoco e viceversa
+	if _ha_regola(id, "fuoco_oscuro") and (soglia.has("luna") or soglia.has("fuoco")):
+		var tot_lf: int = int(e.get("luna", 0)) + int(e.get("fuoco", 0))
+		var serve_lf: int = int(soglia.get("luna", 0)) + int(soglia.get("fuoco", 0))
+		jolly += mini(0, tot_lf - serve_lf)
+		if jolly < 0:
+			return false
+		for el in soglia.keys():
+			if el in ["luna", "fuoco"]:
+				continue
+			var manca2: int = int(soglia[el]) - int(e.get(el, 0))
+			if manca2 > 0:
+				jolly -= manca2
+				if jolly < 0:
+					return false
+		return true
 	for el in soglia.keys():
 		var manca: int = int(soglia[el]) - int(e.get(el, 0))
 		if manca > 0:

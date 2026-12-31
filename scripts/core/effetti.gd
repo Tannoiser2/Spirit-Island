@@ -114,7 +114,11 @@ func _esegui_carta(carta: Dictionary) -> void:
 func esegui_innato(innato: Dictionary) -> void:
 	s.terra_elementi = terra
 	_usa_preparati(innato["livelli"].map(func(x): return x["el"]))
+	var paura0 := m.paura_generata
 	_esegui_innato(innato)
+	# Presagio: 1 Esploratore/Villaggio Spinto ogni 2 Paura generate da questo Potere
+	if "presagio_spinte" in _flag and terra != "":
+		spingi(["esploratore", "villaggio"], (m.paura_generata - paura0) / 2, terra, true)
 	# Il Colosso: con l'Incarna potenziata il Potere si può ripetere una volta per turno
 	if innato.get("ripeti_se_potenziata", false) and s.spiriti[spirito].get("incarna_potenziata", false) and terra != "" and s.ha_invasori(terra):
 		_esegui_innato(innato)
@@ -227,13 +231,13 @@ func _op(op: Dictionary) -> void:
 			m.aggiungi_paura(_n(op))
 			_apparizioni(terra, _n(op))
 		"difesa":
-			m.difendi(terra, _n(op))
+			m.difendi(terra, _n(op) + _intensifica("terra", 2))
 			# Occhi negli Alberi, I Dahan si Fidano: dopo una Difesa raduna 1 Dahan (una volta per Potere)
 			if s._ha_regola(spirito, "i_dahan_si_fidano") and not "dahan_fiducia" in _flag:
 				_flag.append("dahan_fiducia")
 				raduna(["dahan"], 1, terra, true)
-		"spingi": spingi(op["pezzi"], _n(op), terra, bool(op.get("fino", false)))
-		"raduna": raduna(op["pezzi"], _n(op), terra, bool(op.get("fino", false)))
+		"spingi": spingi(op["pezzi"], _n(op) + _intensifica("acqua", 1), terra, bool(op.get("fino", false)))
+		"raduna": raduna(op["pezzi"], _n(op) + _intensifica("acqua", 1), terra, bool(op.get("fino", false)))
 		"distruggi": _distruggi(op)
 		"rimuovi":
 			for i in _n(op):
@@ -510,6 +514,9 @@ func _distruggi_pezzo(p: Dictionary) -> void:
 func _sogna_morte(p: Dictionary) -> void:
 	m.effetto("incubo", p["terra"], ["luna"])
 	var pa: int = {"esploratore": 0, "villaggio": 2, "citta": 5}.get(p["tipo"], 0)
+	# Violenza: +1 Paura per Esploratore/Villaggio (1/3/5)
+	if s._ha_regola(spirito, "violenza") and p["tipo"] != "citta":
+		pa += 1
 	m.aggiungi_paura(pa)
 	_apparizioni(p["terra"], pa)
 	var dest := _destinazione_spinta(p, p["terra"])
@@ -1031,7 +1038,24 @@ func _elementi_extra(sid: String, n: int) -> void:
 		sp["elementi_extra"][el] = int(sp["elementi_extra"].get(el, 0)) + 1
 
 
+## Intensità: spende un segnalino Elemento preparato per potenziare l'Azione (una volta per tipo).
+func _intensifica(el: String, quanto: int) -> int:
+	if not s.spiriti.has(spirito) or not s._ha_regola(spirito, "intensifica") or ("int_" + el) in _flag:
+		return 0
+	var prep: Dictionary = s.spiriti[spirito].get("preparati", {})
+	if int(prep.get(el, 0)) <= 0:
+		return 0
+	# si spende solo dove serve: Difesa con Invasori, Spinte e Raduni di pezzi presenti
+	if el == "terra" and not s.ha_invasori(terra):
+		return 0
+	_flag.append("int_" + el)
+	prep[el] = int(prep[el]) - 1
+	return quanto
+
+
 func _speciale(op: Dictionary) -> void:
+	if String(op["id"]).begins_with("asp_") and Aspetti.speciale(self, op):
+		return
 	match op["id"]:
 		# ---- Horizons
 		"forza_furiosa":

@@ -5,7 +5,7 @@ func _initialize() -> void:
 	var g = load("res://scenes/main.tscn").instantiate()
 	root.add_child(g)
 	await create_timer(0.5).timeout
-	g._posti[0]["tipo"].selected = 2
+	g._imposta_tipo(0, 2)
 	g._avvia_partita()
 	await create_timer(0.5).timeout
 	g.partita.decisori.clear()

@@ -1,0 +1,2895 @@
+{
+ "nota": "Generato da tools/aspetti/genera_aspetti.py",
+ "aspetti": {
+  "sunshine": {
+   "id": "sunshine",
+   "nome_en": "Sunshine",
+   "nome": "Raggi di Sole",
+   "spirito": "river_surges_in_sunlight",
+   "esp": "je",
+   "complessita": "+",
+   "immagini": [
+    "sunshine"
+   ],
+   "mod": {
+    "carte_rimuovi": [
+     "boon_of_vigor"
+    ],
+    "energia_iniziale": 1,
+    "innati_aggiungi": [
+     {
+      "nome": "La Promessa della Luce del Sole",
+      "nome_en": "Boon of Sunshine's Promise",
+      "velocita": "veloce",
+      "gittata": null,
+      "bersaglio": "altro_spirito",
+      "livelli": [
+       {
+        "el": {
+         "sole": 2
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_sole_energia"
+         }
+        ]
+       },
+       {
+        "el": {
+         "sole": 3,
+         "acqua": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_sole_energia_io"
+         }
+        ]
+       },
+       {
+        "el": {
+         "sole": 4,
+         "acqua": 2
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_sole_flagello"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "carta": {
+    "titolo": "RAGGI DI SOLE",
+    "sostituisce": "",
+    "prep": "Preparazione: rimetti nella scatola Dono del Vigore. Guadagna 1 Energia.",
+    "blocchi": [
+     {
+      "tipo": "innato",
+      "titolo": "La Promessa della Luce del Sole",
+      "velocita": "veloce",
+      "gittata": "-",
+      "bersaglio": "ALTRO SPIRITO",
+      "livelli": [
+       [
+        {
+         "sole": 2
+        },
+        "Lo Spirito bersaglio guadagna Energia pari a 1 meno del numero più alto scoperto sulla tua traccia dell'Energia."
+       ],
+       [
+        {
+         "sole": 3,
+         "acqua": 1
+        },
+        "Anche tu guadagni quella stessa Energia."
+       ],
+       [
+        {
+         "sole": 4,
+         "acqua": 2
+        },
+        "Lo Spirito bersaglio può rimuovere 1 {fla} da una delle sue terre."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "travel": {
+   "id": "travel",
+   "nome_en": "Travel",
+   "nome": "Viaggio",
+   "spirito": "river_surges_in_sunlight",
+   "esp": "je",
+   "complessita": "+",
+   "immagini": [
+    "travel"
+   ],
+   "mod": {
+    "regole_meno": [
+     "dominio_del_fiume"
+    ],
+    "regole_piu": [
+     "viaggio_fiume",
+     "popolo_del_fiume"
+    ]
+   },
+   "carta": {
+    "titolo": "VIAGGIO",
+    "sostituisce": "Sostituisce la Regola Speciale: Dominio del Fiume",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Viaggiare sul Dorso del Fiume",
+      "testo": "Dopo la Crescita, scegli fino a 2 {dah} nelle tue terre. Sposta ciascuno in una qualsiasi terra collegata senza interruzioni dalla tua {pre}."
+     },
+     {
+      "tipo": "regola",
+      "titolo": "Il Popolo Cura il Fiume, il Fiume Cura il Popolo",
+      "testo": "Le tue terre con 4 o più {dah} contano come Luoghi Sacri e hanno Difesa 1."
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "haven": {
+   "id": "haven",
+   "nome_en": "Haven",
+   "nome": "Rifugio",
+   "spirito": "river_surges_in_sunlight",
+   "esp": "ni",
+   "complessita": "+",
+   "immagini": [
+    "haven"
+   ],
+   "mod": {
+    "innati_sostituisci": {
+     "0": {
+      "nome": "Richiamo a un Rifugio Assolato",
+      "nome_en": "Call to a Sunlit Haven",
+      "velocita": "veloce",
+      "gittata": 0,
+      "bersaglio": "qualsiasi",
+      "livelli": [
+       {
+        "el": {
+         "sole": 1,
+         "acqua": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_rifugio",
+          "liv": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "sole": 1,
+         "acqua": 2,
+         "terra": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_rifugio",
+          "liv": 2
+         }
+        ]
+       },
+       {
+        "el": {
+         "sole": 1,
+         "fuoco": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_rifugio",
+          "liv": 3
+         }
+        ]
+       },
+       {
+        "el": {
+         "sole": 1,
+         "acqua": 1,
+         "pianta": 2
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_rifugio",
+          "liv": 4
+         }
+        ]
+       }
+      ],
+      "da": "presenza"
+     }
+    }
+   },
+   "carta": {
+    "titolo": "RIFUGIO",
+    "sostituisce": "Sostituisce il Potere Innato: Inondazione Devastante",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "",
+      "testo": "E è il numero più alto scoperto sulla tua traccia dell'Energia."
+     },
+     {
+      "tipo": "innato",
+      "titolo": "Richiamo a un Rifugio Assolato",
+      "velocita": "veloce",
+      "gittata": "0 da {pre}",
+      "bersaglio": "QUALSIASI",
+      "livelli": [
+       [
+        {
+         "sole": 1,
+         "acqua": 1
+        },
+        "Difesa E."
+       ],
+       [
+        {
+         "sole": 1,
+         "acqua": 2,
+         "terra": 1
+        },
+        "In una terra adiacente con la tua {pre}, Difesa E."
+       ],
+       [
+        {
+         "sole": 1,
+         "fuoco": 1
+        },
+        "Nella terra bersaglio o in una adiacente con la tua {pre}, Raduna fino a E {dah}."
+       ],
+       [
+        {
+         "sole": 1,
+         "acqua": 1,
+         "pianta": 2
+        },
+        "Rimuovi Invasori per un totale di Salute fino a E."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "pandemonium": {
+   "id": "pandemonium",
+   "nome_en": "Pandemonium",
+   "nome": "Pandemonio",
+   "spirito": "lightning_s_swift_strike",
+   "esp": "je",
+   "complessita": "+",
+   "immagini": [
+    "pandemonium"
+   ],
+   "mod": {
+    "innati_sostituisci": {
+     "0": {
+      "nome": "Cieli Squarciati Incitano al Pandemonio",
+      "nome_en": "Lightning-Torn Skies Incite Pandemonium",
+      "velocita": "lenta",
+      "gittata": 1,
+      "bersaglio": "invasori",
+      "livelli": [
+       {
+        "el": {
+         "fuoco": 3,
+         "aria": 2
+        },
+        "eff": [
+         {
+          "op": "paura",
+          "n": 2
+         },
+         {
+          "op": "discordia",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "fuoco": 4,
+         "aria": 3
+        },
+        "eff": [
+         {
+          "op": "paura",
+          "n": 2
+         },
+         {
+          "op": "discordia",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "fuoco": 5,
+         "aria": 4,
+         "luna": 1
+        },
+        "eff": [
+         {
+          "op": "paura",
+          "n": 3
+         },
+         {
+          "op": "discordia",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "fuoco": 5,
+         "aria": 5,
+         "luna": 2
+        },
+        "eff": [
+         {
+          "op": "paura",
+          "n": 4
+         },
+         {
+          "op": "discordia",
+          "n": 1
+         }
+        ]
+       }
+      ],
+      "da": "presenza",
+      "effetto_visivo": "fulmine"
+     }
+    }
+   },
+   "carta": {
+    "titolo": "PANDEMONIO",
+    "sostituisce": "Sostituisce il Potere Innato: Distruzione Tonante",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "innato",
+      "titolo": "Cieli Squarciati Incitano al Pandemonio",
+      "velocita": "lenta",
+      "gittata": "1 da {pre}",
+      "bersaglio": "INVASORI",
+      "livelli": [
+       [
+        {
+         "fuoco": 3,
+         "aria": 2
+        },
+        "2 {pau}. Aggiungi 1 {dis}."
+       ],
+       [
+        {
+         "fuoco": 4,
+         "aria": 3
+        },
+        "2 {pau}. Aggiungi 1 {dis}."
+       ],
+       [
+        {
+         "fuoco": 5,
+         "aria": 4,
+         "luna": 1
+        },
+        "3 {pau}. Aggiungi 1 {dis}."
+       ],
+       [
+        {
+         "fuoco": 5,
+         "aria": 5,
+         "luna": 2
+        },
+        "4 {pau}. Aggiungi 1 {dis}."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "wind": {
+   "id": "wind",
+   "nome_en": "Wind",
+   "nome": "Vento",
+   "spirito": "lightning_s_swift_strike",
+   "esp": "je",
+   "complessita": "+",
+   "immagini": [
+    "wind"
+   ],
+   "mod": {
+    "regole_meno": [
+     "fulmine_rapido"
+    ],
+    "innati_aggiungi": [
+     {
+      "nome": "Esaltazione del Vento di Tempesta",
+      "nome_en": "Exaltation of the Storm-Wind",
+      "velocita": "veloce",
+      "gittata": null,
+      "bersaglio": "spirito",
+      "livelli": [
+       {
+        "el": {
+         "aria": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_vento",
+          "liv": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "aria": 3
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_vento",
+          "liv": 2
+         }
+        ]
+       },
+       {
+        "el": {
+         "aria": 4,
+         "acqua": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_vento",
+          "liv": 3
+         }
+        ]
+       },
+       {
+        "el": {
+         "aria": 5,
+         "acqua": 2
+        },
+        "eff": [
+         {
+          "op": "ripeti"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "carta": {
+    "titolo": "VENTO",
+    "sostituisce": "Sostituisce la Regola Speciale: La Rapidità del Fulmine",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "innato",
+      "titolo": "Esaltazione del Vento di Tempesta",
+      "velocita": "veloce",
+      "gittata": "-",
+      "bersaglio": "ALTRO SPIRITO",
+      "livelli": [
+       [
+        {
+         "aria": 1
+        },
+        "In questo turno tu e lo Spirito bersaglio potete rendere Veloce uno dei vostri Poteri Lenti non Maggiori."
+       ],
+       [
+        {
+         "aria": 3
+        },
+        "Tu e lo Spirito bersaglio avete +1 Gittata con tutti i Poteri in questo turno."
+       ],
+       [
+        {
+         "aria": 4,
+         "acqua": 1
+        },
+        "Tu e lo Spirito bersaglio potete Spingere fino a 2 {esp} da una delle vostre terre."
+       ],
+       [
+        {
+         "aria": 5,
+         "acqua": 2
+        },
+        "Ripeti questo Potere."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": "In solitario il Vento può bersagliare te stesso."
+  },
+  "immense": {
+   "id": "immense",
+   "nome_en": "Immense",
+   "nome": "Immensità",
+   "spirito": "lightning_s_swift_strike",
+   "esp": "je",
+   "complessita": "+",
+   "immagini": [
+    "immense"
+   ],
+   "mod": {
+    "regole_meno": [
+     "fulmine_rapido"
+    ],
+    "regole_piu": [
+     "immenso"
+    ]
+   },
+   "carta": {
+    "titolo": "IMMENSITÀ",
+    "sostituisce": "Sostituisce la Regola Speciale: La Rapidità del Fulmine",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Uno Spirito Immenso, Torreggiante e Lento",
+      "testo": "La tua traccia superiore della {pre} ti dà il doppio dell'Energia durante la fase degli Spiriti (i modificatori si contano dopo).\nGiocare una carta Potere costa 2 Giocate invece di 1. Se a fine fase avanza una Giocata, guadagni 1 Elemento a tua scelta.\nPer ogni Potere Maggiore che giochi, guadagni 2 Elementi diversi a tua scelta."
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "sparking": {
+   "id": "sparking",
+   "nome_en": "Sparking",
+   "nome": "Scintille",
+   "spirito": "lightning_s_swift_strike",
+   "esp": "ni",
+   "complessita": "+",
+   "immagini": [
+    "sparking"
+   ],
+   "mod": {
+    "carte_sostituisci": {
+     "raging_storm": "smite_the_land_with_fulmination"
+    },
+    "innati_sostituisci": {
+     "0": {
+      "nome": "Dono del Cielo Scintillante",
+      "nome_en": "Gift of the Sparking Sky",
+      "velocita": "veloce",
+      "gittata": null,
+      "bersaglio": "spirito",
+      "livelli": [
+       {
+        "el": {
+         "sole": 2,
+         "fuoco": 5,
+         "aria": 3
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_scintilla_danno"
+         }
+        ]
+       },
+       {
+        "el": {
+         "fuoco": 2,
+         "aria": 2
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_guadagna",
+          "tipo": "minore"
+         }
+        ]
+       },
+       {
+        "el": {
+         "sole": 1,
+         "fuoco": 3,
+         "aria": 2
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_gioca_subito"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "carta": {
+    "titolo": "SCINTILLE",
+    "sostituisce": "Sostituisce il Potere Innato: Distruzione Tonante",
+    "prep": "Preparazione: sostituisci Tempesta Furiosa con Colpire la Terra con la Folgore.",
+    "blocchi": [
+     {
+      "tipo": "innato",
+      "titolo": "Dono del Cielo Scintillante",
+      "velocita": "veloce",
+      "gittata": "-",
+      "bersaglio": "QUALSIASI SPIRITO",
+      "livelli": [
+       [
+        {
+         "sole": 2,
+         "fuoco": 5,
+         "aria": 3
+        },
+        "Una volta in questo turno, dopo che lo Spirito bersaglio usa un Potere che bersaglia una terra, può fare 1 Danno a ogni Invasore in quella terra."
+       ],
+       [
+        {
+         "fuoco": 2,
+         "aria": 2
+        },
+        "Lo Spirito bersaglio guadagna un Potere Minore."
+       ],
+       [
+        {
+         "sole": 1,
+         "fuoco": 3,
+         "aria": 2
+        },
+        "Lo Spirito bersaglio può giocare una carta Potere pagandone il costo."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "mentor": {
+   "id": "mentor",
+   "nome_en": "Mentor",
+   "nome": "Mentore",
+   "spirito": "shifting_memory_of_ages",
+   "esp": "ni",
+   "complessita": "+",
+   "immagini": [
+    "mentor"
+   ],
+   "mod": {
+    "regole_meno": [
+     "lunghe_ere"
+    ],
+    "regole_piu": [
+     "mentore"
+    ],
+    "innati_sostituisci": {
+     "1": {
+      "nome": "Condividere Guida ed Esperienza",
+      "nome_en": "Share Mentorship and Expertise",
+      "velocita": "veloce",
+      "gittata": null,
+      "bersaglio": "altro_spirito",
+      "livelli": [
+       {
+        "el": {
+         "aria": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_mentore",
+          "liv": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "aria": 3,
+         "terra": 2
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_gioca_subito"
+         }
+        ]
+       },
+       {
+        "el": {
+         "sole": 1,
+         "aria": 4,
+         "terra": 3
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_gioca_subito"
+         }
+        ]
+       },
+       {
+        "el": {
+         "aria": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_mentore",
+          "liv": 4
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "carta": {
+    "titolo": "MENTORE",
+    "sostituisce": "Sostituisce la Regola Speciale: Lunghe Ere di Sapere e Oblio\ne il Potere Innato: Osservare il Mondo che Sempre Cambia",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Insegnamenti del Passato",
+      "testo": "Quando guadagni carte Potere, peschi 2 carte in meno (minimo 2) e ne guadagni 1 in più (di solito: peschi 2 e le guadagni entrambe). Coi Poteri Maggiori dimentichi una sola carta."
+     },
+     {
+      "tipo": "innato",
+      "titolo": "Condividere Guida ed Esperienza",
+      "velocita": "veloce",
+      "gittata": "-",
+      "bersaglio": "ALTRO SPIRITO",
+      "livelli": [
+       [
+        {
+         "aria": 1
+        },
+        "Metti una carta Potere della tua mano o dei tuoi scarti nella mano dello Spirito bersaglio."
+       ],
+       [
+        {
+         "aria": 3,
+         "terra": 2
+        },
+        "Lo Spirito bersaglio può giocare subito quella carta pagandone il costo."
+       ],
+       [
+        {
+         "sole": 1,
+         "aria": 4,
+         "terra": 3
+        },
+        "Lo Spirito bersaglio può Ripetere quella carta una volta in questo turno pagandone il costo."
+       ],
+       [
+        {
+         "aria": 1
+        },
+        "Prepara 1 segnalino Elemento uguale a un Elemento di quella carta e 1 a tua scelta."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": "Il terzo livello si gioca come un'altra carta subito, pagandone il costo."
+  },
+  "intensify": {
+   "id": "intensify",
+   "nome_en": "Intensify",
+   "nome": "Intensità",
+   "spirito": "shifting_memory_of_ages",
+   "esp": "ni",
+   "complessita": "+",
+   "immagini": [
+    "intensify"
+   ],
+   "mod": {
+    "regole_meno": [
+     "intuizioni_del_mondo"
+    ],
+    "regole_piu": [
+     "intensifica"
+    ],
+    "preparati_iniziali": {
+     "luna": 2,
+     "aria": 1,
+     "terra": 1,
+     "fuoco": 1
+    }
+   },
+   "carta": {
+    "titolo": "INTENSITÀ",
+    "sostituisce": "Sostituisce la Regola Speciale: Intuizioni sulla Natura del Mondo",
+    "prep": "Bonus: prepara 1 {luna} e 1 Elemento a scelta.",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Intensificare con la Comprensione",
+      "testo": "Puoi spendere segnalini Elemento per potenziare le tue Azioni (al massimo 1 per tipo per Azione):\n{sole} +1 {ari} o +1 {sel}   {luna} Rimuovi/Sostituisci +1 pezzo   {acqua} Sposta +1 pezzo\n{terra} Difesa +2   {fuoco} +1 Danno   {pianta} Aggiungi +2   {aria} Usa un Minore come Veloce   {animale} +1 {bes} o +1 {mal}\nTranne {aria}, ogni potenziamento vale per 1 sola terra."
+     }
+    ]
+   },
+   "nota": "Nel gioco i segnalini si spendono da soli: {fuoco} per il Danno, {terra} per la Difesa, {acqua} per Spingere o Radunare, {aria} per un Minore Lento."
+  },
+  "dark_fire": {
+   "id": "dark_fire",
+   "nome_en": "Dark Fire",
+   "nome": "Fuoco Oscuro",
+   "spirito": "shadows_flicker_like_flame",
+   "esp": "ni",
+   "complessita": "+",
+   "immagini": [
+    "dark_fire"
+   ],
+   "mod": {
+    "regole_meno": [
+     "ombre_dei_dahan"
+    ],
+    "regole_piu": [
+     "fuoco_oscuro"
+    ],
+    "carte_aggiungi": [
+     "unquenchable_flames"
+    ],
+    "elementi_permanenti": {
+     "fuoco": 1
+    }
+   },
+   "carta": {
+    "titolo": "FUOCO OSCURO",
+    "sostituisce": "Sostituisce la Regola Speciale: Le Ombre dei Dahan",
+    "prep": "Preparazione: guadagna Fiamme Inestinguibili (Potere Minore). Bonus: 1 {fuoco} (o {luna}) sempre.",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Buio e Fuoco Sono Una Cosa Sola",
+      "testo": "Puoi contare ogni {luna} come {fuoco} e viceversa (lo scegli a ogni Azione). Puoi scartare o Dimenticare Poteri che danno {luna} per pagare {fuoco}, e viceversa."
+     },
+     {
+      "tipo": "regola",
+      "titolo": "Ombre Spaventose Sfuggono alla Distruzione",
+      "testo": "La prima volta che un'Azione distruggerebbe la tua {pre}, puoi invece Spingere 1 di quelle {pre}."
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "foreboding": {
+   "id": "foreboding",
+   "nome_en": "Foreboding",
+   "nome": "Presagio",
+   "spirito": "shadows_flicker_like_flame",
+   "esp": "je",
+   "complessita": "+",
+   "immagini": [
+    "foreboding"
+   ],
+   "mod": {
+    "regole_meno": [
+     "ombre_dei_dahan"
+    ],
+    "innati_aggiungi": [
+     {
+      "nome": "Allungare le Spire del Terrore Presago",
+      "nome_en": "Stretch Out Coils of Foreboding Dread",
+      "velocita": "veloce",
+      "gittata": 2,
+      "bersaglio": "qualsiasi",
+      "livelli": [
+       {
+        "el": {
+         "aria": 2
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_presagio",
+          "liv": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "luna": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_presagio",
+          "liv": 2
+         }
+        ]
+       },
+       {
+        "el": {
+         "fuoco": 2
+        },
+        "eff": [
+         {
+          "op": "paura",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "luna": 2,
+         "aria": 4
+        },
+        "eff": [
+         {
+          "op": "paura",
+          "n": 2
+         }
+        ]
+       }
+      ],
+      "da": "presenza"
+     }
+    ]
+   },
+   "carta": {
+    "titolo": "PRESAGIO",
+    "sostituisce": "Sostituisce la Regola Speciale: Le Ombre dei Dahan",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "innato",
+      "titolo": "Allungare le Spire del Terrore Presago",
+      "velocita": "veloce",
+      "gittata": "2 da {pre}",
+      "bersaglio": "QUALSIASI",
+      "livelli": [
+       [
+        {
+         "aria": 2
+        },
+        "Gli altri tuoi Poteri possono ignorare la Gittata quando bersagliano questa terra."
+       ],
+       [
+        {
+         "luna": 1
+        },
+        "Dopo che un'Azione genera {pau} qui (anche distruggendo {vil}/{cit}): Spingi fino a 1 {esp}/{vil} ogni 2 {pau}."
+       ],
+       [
+        {
+         "fuoco": 2
+        },
+        "1 {pau}."
+       ],
+       [
+        {
+         "luna": 2,
+         "aria": 4
+        },
+        "2 {pau}."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "madness": {
+   "id": "madness",
+   "nome_en": "Madness",
+   "nome": "Follia",
+   "spirito": "shadows_flicker_like_flame",
+   "esp": "je",
+   "complessita": "+",
+   "immagini": [
+    "madness"
+   ],
+   "mod": {
+    "regole_meno": [
+     "ombre_dei_dahan"
+    ],
+    "regole_piu": [
+     "follia"
+    ]
+   },
+   "carta": {
+    "titolo": "FOLLIA",
+    "sostituisce": "Sostituisce la Regola Speciale: Le Ombre dei Dahan",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Le Ombre Gettano una Sottile Follia",
+      "testo": "Quando aggiungi {pre} durante la Crescita, puoi aggiungere anche 1 {dis} in quella terra."
+     },
+     {
+      "tipo": "regola",
+      "titolo": "Uno Sguardo nel Vuoto delle Ombre",
+      "testo": "Quando la tua {pre} viene distrutta, se ci sono Invasori: 1 {pau} per ogni {pre} distrutta lì."
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "amorphous": {
+   "id": "amorphous",
+   "nome_en": "Amorphous",
+   "nome": "Amorfo",
+   "spirito": "shadows_flicker_like_flame",
+   "esp": "je",
+   "complessita": "+",
+   "immagini": [
+    "amorphous"
+   ],
+   "mod": {
+    "regole_meno": [
+     "ombre_dei_dahan"
+    ],
+    "regole_piu": [
+     "amorfo"
+    ]
+   },
+   "carta": {
+    "titolo": "AMORFO",
+    "sostituisce": "Sostituisce la Regola Speciale: Le Ombre dei Dahan",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Le Ombre Partecipano dello Spazio Amorfo",
+      "testo": "Durante ogni fase dei Poteri Veloci e dei Poteri Lenti puoi spostare 1 tua {pre} in una terra adiacente, o in una terra con {dah} ovunque sull'isola."
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "reach": {
+   "id": "reach",
+   "nome_en": "Reach",
+   "nome": "Portata",
+   "spirito": "shadows_flicker_like_flame",
+   "esp": "je",
+   "complessita": "-",
+   "immagini": [
+    "reach"
+   ],
+   "mod": {
+    "regole_meno": [
+     "ombre_dei_dahan"
+    ],
+    "regole_piu": [
+     "portata"
+    ]
+   },
+   "carta": {
+    "titolo": "PORTATA",
+    "sostituisce": "Sostituisce la Regola Speciale: Le Ombre dei Dahan",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Raggiungere Attraverso la Distanza Effimera",
+      "testo": "Una volta per turno puoi ignorare la Gittata: durante la Crescita o per un Potere, qualunque cosa abbia una freccia di Gittata o la parola «Gittata». Vale per una sola tua Azione."
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "nourishing": {
+   "id": "nourishing",
+   "nome_en": "Nourishing",
+   "nome": "Nutrimento",
+   "spirito": "vital_strength_of_the_earth",
+   "esp": "ni",
+   "complessita": "+",
+   "immagini": [
+    "nourishing"
+   ],
+   "mod": {
+    "regole_meno": [
+     "vitalita_della_terra"
+    ],
+    "regole_piu": [
+     "nutrimento"
+    ],
+    "carte_sostituisci": {
+     "a_year_of_perfect_stillness": "voracious_growth"
+    },
+    "innati_aggiungi": [
+     {
+      "nome": "Infondere Vitalità Nutriente",
+      "nome_en": "Imbue with Nourishing Vitality",
+      "velocita": "veloce",
+      "gittata": 1,
+      "bersaglio": "senza_flagello",
+      "livelli": [
+       {
+        "el": {
+         "acqua": 1,
+         "pianta": 1
+        },
+        "eff": [
+         {
+          "op": "raduna",
+          "pezzi": [
+           "dahan"
+          ],
+          "n": 1,
+          "fino": true
+         }
+        ]
+       },
+       {
+        "el": {
+         "acqua": 1,
+         "pianta": 2
+        },
+        "eff": [
+         {
+          "op": "aggiungi",
+          "pezzo": "vitalita",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "acqua": 1,
+         "terra": 1,
+         "pianta": 2
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_dahan_salute"
+         },
+         {
+          "op": "se_almeno",
+          "pezzi": [
+           "dahan"
+          ],
+          "n": 2,
+          "eff": [
+           {
+            "op": "aggiungi",
+            "pezzo": "dahan",
+            "n": 1
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "da": "presenza"
+     }
+    ]
+   },
+   "carta": {
+    "titolo": "NUTRIMENTO",
+    "sostituisce": "Sostituisce la Regola Speciale: La Vitalità della Terra",
+    "prep": "Preparazione: sostituisci Un Anno di Perfetta Quiete con Crescita Vorace (Potere Minore).",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Fiorire con la Forza della Natura",
+      "testo": "Dopo aver guadagnato un Potere Maggiore, guadagna un Potere Minore."
+     },
+     {
+      "tipo": "innato",
+      "titolo": "Infondere Vitalità Nutriente",
+      "velocita": "veloce",
+      "gittata": "1 da {pre}",
+      "bersaglio": "SENZA {fla}",
+      "livelli": [
+       [
+        {
+         "acqua": 1,
+         "pianta": 1
+        },
+        "Raduna fino a 1 {dah}."
+       ],
+       [
+        {
+         "acqua": 1,
+         "pianta": 2
+        },
+        "Aggiungi 1 Vitalità."
+       ],
+       [
+        {
+         "acqua": 1,
+         "terra": 1,
+         "pianta": 2
+        },
+        "Ogni {dah} ha +2 Salute finché è nella terra bersaglio. Se la terra ha almeno 2 {dah}, aggiungi 1 {dah}."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "might": {
+   "id": "might",
+   "nome_en": "Might",
+   "nome": "Possanza",
+   "spirito": "vital_strength_of_the_earth",
+   "esp": "je",
+   "complessita": "+",
+   "immagini": [
+    "might"
+   ],
+   "mod": {
+    "regole_meno": [
+     "vitalita_della_terra"
+    ],
+    "innati_aggiungi": [
+     {
+      "nome": "La Terra si Muove con Vigore e Potenza",
+      "nome_en": "Earth Moves with Vigor and Might",
+      "velocita": "veloce",
+      "gittata": null,
+      "bersaglio": "io",
+      "livelli": [
+       {
+        "el": {
+         "pianta": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_potenza_giocata"
+         }
+        ]
+       },
+       {
+        "el": {
+         "sole": 1,
+         "terra": 2
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_danno_turno"
+         }
+        ]
+       },
+       {
+        "el": {
+         "pianta": 2,
+         "terra": 3
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_danno_turno"
+         }
+        ]
+       },
+       {
+        "el": {
+         "sole": 1,
+         "pianta": 3
+        },
+        "eff": [
+         {
+          "op": "carta_potere",
+          "tipo": "minore"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "carta": {
+    "titolo": "POSSANZA",
+    "sostituisce": "Sostituisce la Regola Speciale: La Vitalità della Terra",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "innato",
+      "titolo": "La Terra si Muove con Vigore e Potenza",
+      "velocita": "veloce",
+      "gittata": "-",
+      "bersaglio": "TE STESSO",
+      "livelli": [
+       [
+        {
+         "pianta": 1
+        },
+        "Puoi giocare un'altra carta Potere pagando 1 Energia più il suo costo (i suoi Elementi valgono per le soglie successive di questo Potere)."
+       ],
+       [
+        {
+         "sole": 1,
+         "terra": 2
+        },
+        "Fai +1 Danno con ogni Potere che infligge Danni in questo turno."
+       ],
+       [
+        {
+         "pianta": 2,
+         "terra": 3
+        },
+        "Fai +1 Danno con ogni Potere che infligge Danni in questo turno."
+       ],
+       [
+        {
+         "sole": 1,
+         "pianta": 3
+        },
+        "Guadagna una carta Potere."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "resilience": {
+   "id": "resilience",
+   "nome_en": "Resilience",
+   "nome": "Resilienza",
+   "spirito": "vital_strength_of_the_earth",
+   "esp": "je",
+   "complessita": "=",
+   "immagini": [
+    "resilience"
+   ],
+   "mod": {
+    "regole_meno": [
+     "vitalita_della_terra"
+    ],
+    "regole_piu": [
+     "resilienza"
+    ]
+   },
+   "carta": {
+    "titolo": "RESILIENZA",
+    "sostituisce": "Sostituisce la Regola Speciale: La Vitalità della Terra",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Ancorare la Resilienza della Terra",
+      "testo": "Nelle terre col tuo Luogo Sacro servono 8 Danni in più per aggiungere {fla} alla terra. (Di solito, 10 Danni aggiungono {fla}. Non protegge affatto i {dah}: i Danni a loro restano gli stessi.)"
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "warrior": {
+   "id": "warrior",
+   "nome_en": "Warrior",
+   "nome": "Guerriero",
+   "spirito": "thunderspeaker",
+   "esp": "ni",
+   "complessita": "+",
+   "immagini": [
+    "warrior"
+   ],
+   "mod": {
+    "regole_piu": [
+     "guerriero"
+    ],
+    "carte_sostituisci": {
+     "manifestation_of_power_and_glory": "call_to_bloodshed"
+    },
+    "prep_modifica": {
+     "1": {
+      "presenze": 0,
+      "segnalino": "incarna",
+      "dahan": 1
+     }
+    },
+    "innati_sostituisci": {
+     "1": {
+      "nome": "Guidare i Guerrieri in Battaglia",
+      "nome_en": "Lead the Warriors to Battle",
+      "velocita": "lenta",
+      "gittata": 99,
+      "bersaglio": "incarna_dahan",
+      "livelli": [
+       {
+        "el": {
+         "sole": 1,
+         "fuoco": 2
+        },
+        "eff": [
+         {
+          "op": "se_almeno",
+          "pezzi": [
+           "villaggio",
+           "citta"
+          ],
+          "n": 1,
+          "eff": [
+           {
+            "op": "paura",
+            "n": 1
+           }
+          ]
+         },
+         {
+          "op": "danno",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "sole": 3,
+         "fuoco": 3
+        },
+        "eff": [
+         {
+          "op": "danno",
+          "n": 1,
+          "per": "dahan"
+         }
+        ]
+       }
+      ],
+      "da": "presenza"
+     }
+    }
+   },
+   "carta": {
+    "titolo": "GUERRIERO",
+    "sostituisce": "Sostituisce il Potere Innato: Guida l'Assalto Furioso",
+    "prep": "Preparazione: sostituisci 1 tua {pre} con la tua Incarna e 1 {dah}. Sostituisci Manifestazione di Potere e Gloria con Chiamata al Sangue (Potere Minore).",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "La Banda di Razziatori dello Spirito Guerriero",
+      "testo": "Quando le tue Azioni spostano {dah} e questi portano con sé l'Incarna, puoi fare 1 Danno dove arriva l'Incarna (al massimo 1 Danno per Azione)."
+     },
+     {
+      "tipo": "innato",
+      "titolo": "Guidare i Guerrieri in Battaglia",
+      "velocita": "lenta",
+      "gittata": "-",
+      "bersaglio": "INCARNA + {dah}",
+      "livelli": [
+       [
+        {
+         "sole": 1,
+         "fuoco": 2
+        },
+        "1 {pau} se ci sono {vil}/{cit}. 1 Danno."
+       ],
+       [
+        {
+         "sole": 3,
+         "fuoco": 3
+        },
+        "1 Danno per {dah}."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "tactician": {
+   "id": "tactician",
+   "nome_en": "Tactician",
+   "nome": "Stratega",
+   "spirito": "thunderspeaker",
+   "esp": "ni",
+   "complessita": "=",
+   "immagini": [
+    "tactician"
+   ],
+   "mod": {
+    "crescita_sostituisci": {
+     "2": [
+      {
+       "op": "carta_potere"
+      },
+      {
+       "op": "presenza",
+       "g": 0
+      },
+      {
+       "op": "energia",
+       "n": 1
+      },
+      {
+       "op": "elementi_uno",
+       "el": [
+        "sole",
+        "fuoco"
+       ]
+      }
+     ]
+    }
+   },
+   "carta": {
+    "titolo": "STRATEGA",
+    "sostituisce": "Sostituisce l'opzione di Crescita più a destra",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Stratega Adattabile",
+      "testo": "La tua terza opzione di Crescita diventa: guadagna una carta Potere, aggiungi una {pre} a Gittata 0, guadagna 1 Energia, guadagna {sole} oppure {fuoco}."
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "deeps": {
+   "id": "deeps",
+   "nome_en": "Deeps",
+   "nome": "Abissi",
+   "spirito": "ocean_s_hungry_grasp",
+   "esp": "ni",
+   "complessita": "+",
+   "immagini": [
+    "deeps_1",
+    "deeps"
+   ],
+   "mod": {
+    "innati_sostituisci": {
+     "0": {
+      "nome": "Reclamate dagli Abissi",
+      "nome_en": "Reclaimed by the Deeps",
+      "velocita": "lenta",
+      "gittata": 1,
+      "bersaglio": "abisso",
+      "livelli": [
+       {
+        "el": {
+         "acqua": 2
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_abissi_danno"
+         }
+        ]
+       },
+       {
+        "el": {
+         "acqua": 4,
+         "terra": 2
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_abissi_inghiotti"
+         }
+        ]
+       },
+       {
+        "el": {
+         "luna": 2,
+         "acqua": 3
+        },
+        "eff": [
+         {
+          "op": "ripeti"
+         }
+        ]
+       }
+      ],
+      "da": "presenza",
+      "effetto_visivo": "inondazione"
+     },
+     "1": {
+      "nome": "L'Acqua Divora le Radici della Terra",
+      "nome_en": "Water Eats Away the Deep Roots of Earth",
+      "velocita": "lenta",
+      "gittata": 1,
+      "bersaglio": "costiera",
+      "livelli": [
+       {
+        "el": {
+         "acqua": 2
+        },
+        "eff": [
+         {
+          "op": "aggiungi",
+          "pezzo": "abisso",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "acqua": 3
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_abisso_altrove"
+         }
+        ]
+       },
+       {
+        "el": {
+         "luna": 3,
+         "acqua": 4,
+         "terra": 3
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_abisso_altrove"
+         }
+        ]
+       }
+      ],
+      "da": "presenza",
+      "effetto_visivo": "inondazione"
+     }
+    }
+   },
+   "carta": {
+    "titolo": "ABISSI",
+    "sostituisce": "Sostituisce i Poteri Innati: Riduci le Navi in Schegge e L'Oceano Infrange la Riva",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "innato",
+      "titolo": "L'Acqua Divora le Radici della Terra",
+      "velocita": "lenta",
+      "gittata": "1 da {pre}",
+      "bersaglio": "COSTIERA",
+      "livelli": [
+       [
+        {
+         "acqua": 2
+        },
+        "Aggiungi 1 Abisso."
+       ],
+       [
+        {
+         "acqua": 3
+        },
+        "Aggiungi 1 Abisso in un'altra terra Costiera (su qualsiasi plancia)."
+       ],
+       [
+        {
+         "luna": 3,
+         "acqua": 4,
+         "terra": 3
+        },
+        "Aggiungi 1 Abisso in una terza terra Costiera (su qualsiasi plancia)."
+       ]
+      ]
+     },
+     {
+      "tipo": "innato",
+      "titolo": "Reclamate dagli Abissi",
+      "velocita": "lenta",
+      "gittata": "1 da {pre}",
+      "bersaglio": "CON ABISSI",
+      "livelli": [
+       [
+        {
+         "acqua": 2
+        },
+        "1 Danno per Abisso, solo a {vil}/{cit}."
+       ],
+       [
+        {
+         "acqua": 4,
+         "terra": 2
+        },
+        "Se ci sono almeno 3 Abissi e nessun {vil}/{cit}: Annega tutti gli {esp}/{dah}, Spingi tutti gli Abissi tranne 2. La terra diventa per sempre parte dell'Oceano della sua plancia."
+       ],
+       [
+        {
+         "luna": 2,
+         "acqua": 3
+        },
+        "Ripeti questo Potere nella terra bersaglio o in una terra con la tua {pre}."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "violence": {
+   "id": "violence",
+   "nome_en": "Violence",
+   "nome": "Violenza",
+   "spirito": "bringer_of_dreams_and_nightmares",
+   "esp": "ni",
+   "complessita": "+",
+   "immagini": [
+    "violence"
+   ],
+   "mod": {
+    "innati_rimuovi": [
+     0
+    ],
+    "regole_piu": [
+     "violenza"
+    ],
+    "energia_iniziale": 1,
+    "carte_sostituisci": {
+     "dreams_of_the_dahan": "bats_scout_for_raids_by_darkness"
+    }
+   },
+   "carta": {
+    "titolo": "VIOLENZA",
+    "sostituisce": "Sostituisce il Potere Innato: Gli Spiriti Possono Ancora Sognare",
+    "prep": "Preparazione: guadagna 1 Energia. Sostituisci Sogni dei Dahan con Pipistrelli in Ricognizione per Razzie nel Buio (Potere Minore).",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Incubi di Violenza e Morte",
+      "testo": "Le Giocate della tua traccia inferiore della {pre} valgono il doppio durante la fase degli Spiriti. Le Giocate in più servono solo per carte con istruzioni di Danno o Distruzione.\nQuando Sognare Mille Morti genera {pau}, genera +1 {pau} per ogni {esp}/{vil} coinvolto (quindi 1/3/5 {pau} per {esp}/{vil}/{cit})."
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "enticing": {
+   "id": "enticing",
+   "nome_en": "Enticing",
+   "nome": "Seduzione",
+   "spirito": "bringer_of_dreams_and_nightmares",
+   "esp": "ni",
+   "complessita": "=",
+   "immagini": [
+    "enticing"
+   ],
+   "mod": {
+    "innati_sostituisci": {
+     "1": {
+      "nome": "Sogni Seducenti e Cullanti",
+      "nome_en": "Enticing and Lulling Dreams",
+      "velocita": "veloce",
+      "gittata": 1,
+      "bersaglio": "qualsiasi",
+      "livelli": [
+       {
+        "el": {
+         "luna": 2,
+         "aria": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_meno_danno"
+         }
+        ]
+       },
+       {
+        "el": {
+         "luna": 2,
+         "animale": 2
+        },
+        "eff": [
+         {
+          "op": "raduna",
+          "pezzi": [
+           "esploratore",
+           "villaggio"
+          ],
+          "n": 1,
+          "fino": true
+         }
+        ]
+       },
+       {
+        "el": {
+         "luna": 3,
+         "aria": 2,
+         "animale": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_meno_danno"
+         }
+        ]
+       },
+       {
+        "el": {
+         "luna": 4,
+         "aria": 3,
+         "animale": 2
+        },
+        "eff": [
+         {
+          "op": "raduna",
+          "pezzi": [
+           "esploratore",
+           "villaggio"
+          ],
+          "n": 4,
+          "fino": true
+         }
+        ]
+       }
+      ],
+      "da": "presenza"
+     }
+    }
+   },
+   "carta": {
+    "titolo": "SEDUZIONE",
+    "sostituisce": "Sostituisce il Potere Innato: Terrori Notturni",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "innato",
+      "titolo": "Sogni Seducenti e Cullanti",
+      "velocita": "veloce",
+      "gittata": "1 da {pre}",
+      "bersaglio": "QUALSIASI",
+      "livelli": [
+       [
+        {
+         "luna": 2,
+         "aria": 1
+        },
+        "Ogni Invasore/{dah} fa -1 Danno finché è nella terra bersaglio."
+       ],
+       [
+        {
+         "luna": 2,
+         "animale": 2
+        },
+        "Raduna fino a 1 {esp}/{vil}."
+       ],
+       [
+        {
+         "luna": 3,
+         "aria": 2,
+         "animale": 1
+        },
+        "Ogni Invasore/{dah} fa -1 Danno finché è nella terra bersaglio."
+       ],
+       [
+        {
+         "luna": 4,
+         "aria": 3,
+         "animale": 2
+        },
+        "Raduna fino a 4 {esp}/{vil}."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "tangles": {
+   "id": "tangles",
+   "nome_en": "Tangles",
+   "nome": "Grovigli",
+   "spirito": "a_spread_of_rampant_green",
+   "esp": "ni",
+   "complessita": "+",
+   "immagini": [
+    "tangles"
+   ],
+   "mod": {
+    "carte_sostituisci": {
+     "gift_of_proliferation": "belligerent_and_aggressive_crops"
+    },
+    "innati_sostituisci": {
+     "0": {
+      "nome": "Grovigli Impenetrabili di Verde",
+      "nome_en": "Impenetrable Tangles of Greenery",
+      "velocita": "veloce",
+      "gittata": 0,
+      "bersaglio": "qualsiasi",
+      "livelli": [
+       {
+        "el": {
+         "sole": 1,
+         "pianta": 2
+        },
+        "eff": [
+         {
+          "op": "aggiungi",
+          "pezzo": "selvaggio",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "sole": 2,
+         "pianta": 3
+        },
+        "eff": [
+         {
+          "op": "spingi",
+          "pezzi": [
+           "esploratore"
+          ],
+          "n": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "sole": 2,
+         "pianta": 4
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "isola"
+         }
+        ]
+       },
+       {
+        "el": {
+         "sole": 3,
+         "pianta": 5
+        },
+        "eff": [
+         {
+          "op": "declassa",
+          "pezzi": [
+           "citta"
+          ],
+          "n": 1
+         },
+         {
+          "op": "aggiungi",
+          "pezzo": "selvaggio",
+          "n": 1
+         }
+        ]
+       }
+      ],
+      "da": "presenza"
+     }
+    }
+   },
+   "carta": {
+    "titolo": "GROVIGLI",
+    "sostituisce": "Sostituisce il Potere Innato: I Rampicanti Spaccano la Malta",
+    "prep": "Preparazione: sostituisci Dono della Proliferazione con Raccolti Bellicosi e Aggressivi.",
+    "blocchi": [
+     {
+      "tipo": "innato",
+      "titolo": "Grovigli Impenetrabili di Verde",
+      "velocita": "veloce",
+      "gittata": "0 da {pre}",
+      "bersaglio": "QUALSIASI",
+      "livelli": [
+       [
+        {
+         "sole": 1,
+         "pianta": 2
+        },
+        "Aggiungi 1 {sel}."
+       ],
+       [
+        {
+         "sole": 2,
+         "pianta": 3
+        },
+        "Spingi 1 {esp}."
+       ],
+       [
+        {
+         "sole": 2,
+         "pianta": 4
+        },
+        "Isola la terra bersaglio."
+       ],
+       [
+        {
+         "sole": 3,
+         "pianta": 5
+        },
+        "Declassa 1 {cit}. Aggiungi 1 {sel}."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "regrowth": {
+   "id": "regrowth",
+   "nome_en": "Regrowth",
+   "nome": "Ricrescita",
+   "spirito": "a_spread_of_rampant_green",
+   "esp": "ni",
+   "complessita": "+",
+   "immagini": [
+    "regrowth"
+   ],
+   "mod": {
+    "regole_meno": [
+     "rigenerazione"
+    ],
+    "regole_piu": [
+     "ricrescita"
+    ],
+    "innati_sostituisci": {
+     "1": {
+      "nome": "Ricrescita Incredibile",
+      "nome_en": "Unbelievable Regrowth",
+      "velocita": "lenta",
+      "gittata": 1,
+      "bersaglio": [
+       "giungla",
+       "palude"
+      ],
+      "livelli": [
+       {
+        "el": {
+         "acqua": 2,
+         "pianta": 3
+        },
+        "eff": []
+       },
+       {
+        "el": {
+         "acqua": 1,
+         "pianta": 3
+        },
+        "eff": [
+         {
+          "op": "aggiungi",
+          "pezzo": "ricrescita",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "acqua": 2,
+         "pianta": 4
+        },
+        "eff": [
+         {
+          "op": "aggiungi",
+          "pezzo": "ricrescita",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "acqua": 3,
+         "pianta": 5
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_ricrescita_adiacente"
+         }
+        ]
+       }
+      ],
+      "da": "presenza",
+      "bersaglio_soglia": {
+       "el": {
+        "acqua": 2,
+        "pianta": 3
+       },
+       "bersaglio": "qualsiasi"
+      }
+     }
+    }
+   },
+   "carta": {
+    "titolo": "RICRESCITA",
+    "sostituisce": "Sostituisce la Regola Speciale: Rigenerazione Costante\ne il Potere Innato: Il Verde che Tutto Avvolge",
+    "prep": "Preparazione: prendi 13 segnalini Ricrescita.",
+    "blocchi": [
+     {
+      "tipo": "innato",
+      "titolo": "Ricrescita Incredibile",
+      "velocita": "lenta",
+      "gittata": "1 da {pre}",
+      "bersaglio": "GIUNGLA O PALUDE",
+      "livelli": [
+       [
+        {
+         "acqua": 2,
+         "pianta": 3
+        },
+        "Questo Potere può bersagliare qualsiasi terreno."
+       ],
+       [
+        {
+         "acqua": 1,
+         "pianta": 3
+        },
+        "Aggiungi 1 Ricrescita."
+       ],
+       [
+        {
+         "acqua": 2,
+         "pianta": 4
+        },
+        "Aggiungi 1 Ricrescita."
+       ],
+       [
+        {
+         "acqua": 3,
+         "pianta": 5
+        },
+        "Aggiungi 1 Ricrescita in una terra adiacente."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": "I segnalini Ricrescita contano come tua Presenza per la Gittata; a ogni Tempo che Passa, ognuno diventa una tua Presenza distrutta, se ne hai."
+  },
+  "spreading_hostility": {
+   "id": "spreading_hostility",
+   "nome_en": "Spreading Hostility",
+   "nome": "Ostilità Dilagante",
+   "spirito": "keeper_of_the_forbidden_wilds",
+   "esp": "ni",
+   "complessita": "+",
+   "immagini": [
+    "spreading_hostility"
+   ],
+   "mod": {
+    "regole_piu": [
+     "ostilita"
+    ],
+    "energia_iniziale": 1,
+    "energia": [
+     1,
+     "sole",
+     2,
+     3,
+     "pianta",
+     4,
+     4,
+     5
+    ],
+    "crescita_sostituisci": {
+     "3": [
+      {
+       "op": "elementi_uno",
+       "el": [
+        "fuoco"
+       ]
+      },
+      {
+       "op": "muovi_presenza",
+       "g": 1
+      },
+      {
+       "op": "muovi_presenza",
+       "g": 1
+      },
+      {
+       "op": "danno_crescita",
+       "g": 0,
+       "n": 1
+      }
+     ]
+    }
+   },
+   "carta": {
+    "titolo": "OSTILITÀ DILAGANTE",
+    "sostituisce": "Sostituisce l'opzione di Crescita più a destra; abbassa l'Energia per turno",
+    "prep": "Preparazione: guadagna 1 Energia.",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Terre Ostili all'Umanità",
+      "testo": "I tuoi {sel} possono contare anche come {ari} (lo scegli a ogni Azione)."
+     },
+     {
+      "tipo": "regola",
+      "titolo": "I Semi dell'Insegnamento Germogliano",
+      "testo": "I numeri di Energia sulla tua traccia superiore della {pre} sono dimezzati (per eccesso)."
+     },
+     {
+      "tipo": "regola",
+      "titolo": "Inimicizia Implacabile e Dilagante",
+      "testo": "La tua quarta opzione di Crescita diventa: guadagna {fuoco}, sposta una {pre} di 1, sposta una {pre} di 1, 1 Danno a Gittata 0. (Questa opzione non costa Energia.)"
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "unconstrained": {
+   "id": "unconstrained",
+   "nome_en": "Unconstrained",
+   "nome": "Senza Freni",
+   "spirito": "sharp_fangs_behind_the_leaves",
+   "esp": "ni",
+   "complessita": "-",
+   "immagini": [
+    "unconstrained"
+   ],
+   "mod": {
+    "regole_meno": [
+     "richiamo_dei_predatori"
+    ],
+    "regole_piu": [
+     "predatori_liberi"
+    ],
+    "prep_modifica": {
+     "0": {
+      "segnalino": ""
+     }
+    },
+    "innati_sostituisci": {
+     "0": {
+      "nome_en": "Ranging Hunt",
+      "nome": "Caccia Errante",
+      "velocita": "veloce",
+      "gittata": 1,
+      "da": "presenza",
+      "bersaglio": "qualsiasi",
+      "livelli": [
+       {
+        "el": {
+         "animale": 2
+        },
+        "eff": [
+         {
+          "op": "raduna",
+          "pezzi": [
+           "bestia"
+          ],
+          "n": 1,
+          "fino": true
+         }
+        ]
+       },
+       {
+        "el": {
+         "pianta": 2,
+         "animale": 3
+        },
+        "eff": [
+         {
+          "op": "danno",
+          "per": "bestia",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "animale": 2
+        },
+        "eff": [
+         {
+          "op": "spingi",
+          "pezzi": [
+           "bestia"
+          ],
+          "n": 2,
+          "fino": true
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "carta": {
+    "titolo": "SENZA FRENI",
+    "sostituisce": "Sostituisce la Regola Speciale: Richiamare i Predatori",
+    "prep": "Preparazione: non aggiungere una {bes} durante la preparazione dello Spirito.",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Liberi dalle Terre Devastate",
+      "testo": "Caccia nel Territorio (il tuo Potere Innato di sinistra) può bersagliare terre con {fla}."
+     },
+     {
+      "tipo": "regola",
+      "titolo": "I Predatori si Destano",
+      "testo": "A ogni fase degli Spiriti, prepara 1 segnalino {animale} (tienilo accanto alla plancia) oppure aggiungi quanti segnalini {animale} preparati vuoi, come {bes}, in una delle tue terre."
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "encircle": {
+   "id": "encircle",
+   "nome_en": "Encircle",
+   "nome": "Accerchiamento",
+   "spirito": "sharp_fangs_behind_the_leaves",
+   "esp": "ni",
+   "complessita": "=",
+   "immagini": [
+    "encircle"
+   ],
+   "mod": {
+    "regole_meno": [
+     "alleato_delle_bestie"
+    ],
+    "regole_piu": [
+     "caccia_branco"
+    ],
+    "innati_sostituisci": {
+     "0": {
+      "nome": "Accerchiare la Preda Ignara",
+      "nome_en": "Encircle the Unsuspecting Prey",
+      "velocita": "lenta",
+      "gittata": 1,
+      "bersaglio": "qualsiasi",
+      "livelli": [
+       {
+        "el": {
+         "pianta": 1,
+         "animale": 2
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_accerchia",
+          "liv": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "luna": 1,
+         "animale": 3
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_accerchia",
+          "liv": 2
+         }
+        ]
+       },
+       {
+        "el": {
+         "luna": 1,
+         "pianta": 2,
+         "animale": 4
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_accerchia",
+          "liv": 3
+         }
+        ]
+       }
+      ],
+      "da": "presenza"
+     }
+    }
+   },
+   "carta": {
+    "titolo": "ACCERCHIAMENTO",
+    "sostituisce": "Sostituisce la Regola Speciale: Alleato delle Bestie\ne il Potere Innato: Caccia Errante",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Caccia in Branco",
+      "testo": "I tuoi Poteri hanno +1 Gittata per bersagliare terre con {bes}."
+     },
+     {
+      "tipo": "innato",
+      "titolo": "Accerchiare la Preda Ignara",
+      "velocita": "lenta",
+      "gittata": "1 da {pre}",
+      "bersaglio": "QUALSIASI",
+      "livelli": [
+       [
+        {
+         "pianta": 1,
+         "animale": 2
+        },
+        "Puoi Radunare 1 {bes} nella terra bersaglio o in una adiacente. Se lo fai, 1 Danno in quella terra."
+       ],
+       [
+        {
+         "luna": 1,
+         "animale": 3
+        },
+        "Se ci sono almeno 2 {bes} entro Gittata 1 dalla terra bersaglio, 1 Danno."
+       ],
+       [
+        {
+         "luna": 1,
+         "pianta": 2,
+         "animale": 4
+        },
+        "Per ogni terra adiacente con {bes}, 1 Danno."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "transforming": {
+   "id": "transforming",
+   "nome_en": "Transforming",
+   "nome": "Trasformazione",
+   "spirito": "heart_of_the_wildfire",
+   "esp": "ni",
+   "complessita": "+",
+   "immagini": [
+    "transforming"
+   ],
+   "mod": {
+    "regole_piu": [
+     "trasformare"
+    ],
+    "innati_sostituisci": {
+     "1": {
+      "nome": "Esaltazione della Fiamma Trasformante",
+      "nome_en": "Exaltation of the Transforming Flame",
+      "velocita": "lenta",
+      "gittata": null,
+      "bersaglio": "altro_spirito",
+      "livelli": [
+       {
+        "el": {
+         "fuoco": 4,
+         "pianta": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_trasforma",
+          "liv": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "fuoco": 3,
+         "terra": 1,
+         "pianta": 2
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_trasforma",
+          "liv": 2
+         }
+        ]
+       },
+       {
+        "el": {
+         "sole": 1,
+         "fuoco": 3,
+         "animale": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_trasforma",
+          "liv": 3
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "carta": {
+    "titolo": "TRASFORMAZIONE",
+    "sostituisce": "Sostituisce il Potere Innato: La Terra Bruciata Rinasce",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Trasformare Invece di Consumare",
+      "testo": "Quando le tue Azioni distruggerebbero una {cit} (anche coi Danni), invece: 2 {pau}, sostituisci quella {cit} con 1 {vil} e 1 {esp} e Spingili entrambi.\nQuando distruggerebbero un {vil}, invece: 1 {pau}, sostituiscilo con 2 {esp} e Spingili entrambi."
+     },
+     {
+      "tipo": "innato",
+      "titolo": "Esaltazione della Fiamma Trasformante",
+      "velocita": "lenta",
+      "gittata": "-",
+      "bersaglio": "ALTRO SPIRITO",
+      "livelli": [
+       [
+        {
+         "fuoco": 4,
+         "pianta": 1
+        },
+        "Lo Spirito bersaglio può Dimenticare una carta Potere per guadagnare una carta Potere e 1 Elemento qualsiasi. Tu puoi fare lo stesso."
+       ],
+       [
+        {
+         "fuoco": 3,
+         "terra": 1,
+         "pianta": 2
+        },
+        "Lo Spirito bersaglio può pagare 1 Energia per Sostituire 1 {fla} con 1 {sel} in una sua terra. Tu puoi fare lo stesso."
+       ],
+       [
+        {
+         "sole": 1,
+         "fuoco": 3,
+         "animale": 1
+        },
+        "Lo Spirito bersaglio può Sostituire 1 {esp} con 1 {bes} in una sua terra. Tu puoi fare lo stesso."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": ""
+  },
+  "locus": {
+   "id": "locus",
+   "nome_en": "Locus",
+   "nome": "Fulcro",
+   "spirito": "serpent_slumbering_beneath_the_island",
+   "esp": "ni",
+   "complessita": "+",
+   "immagini": [
+    "locus_1",
+    "locus"
+   ],
+   "mod": {
+    "regole_piu": [
+     "fulcro"
+    ],
+    "carte_sostituisci": {
+     "elemental_aegis": "pull_beneath_the_hungry_earth"
+    },
+    "prep_aggiungi": [
+     {
+      "numero": 5,
+      "presenze": 0,
+      "segnalino": "incarna"
+     }
+    ],
+    "innati_sostituisci": {
+     "0": {
+      "nome": "La Forza dell'Isola che si Desta",
+      "nome_en": "Strength of the Waking Island",
+      "velocita": "veloce",
+      "gittata": null,
+      "bersaglio": "io",
+      "livelli": [
+       {
+        "el": {
+         "acqua": 2,
+         "terra": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_fulcro",
+          "liv": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "luna": 2,
+         "terra": 2,
+         "pianta": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_fulcro",
+          "liv": 2
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "carta": {
+    "titolo": "FULCRO",
+    "sostituisce": "Sostituisce il Potere Innato: Il Serpente si Desta nel Potere",
+    "prep": "Preparazione: sostituisci Egida Elementale con Trascinare nella Terra Affamata (Potere Minore). Metti la tua Incarna nella terra 5 della tua plancia iniziale.",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Il Fulcro dello Sguardo del Serpente",
+      "testo": "L'Incarna conta come tua Presenza per bersagliare, ma non per il limite del Sonno Profondo. Dopo aver scoperto lo spazio {terra} della traccia della {pre}, Potenzia l'Incarna."
+     },
+     {
+      "tipo": "innato",
+      "titolo": "La Forza dell'Isola che si Desta",
+      "velocita": "veloce",
+      "gittata": "-",
+      "bersaglio": "TE STESSO",
+      "livelli": [
+       [
+        {
+         "acqua": 2,
+         "terra": 1
+        },
+        "Dopo che uno Spirito usa una carta Potere che bersaglia una terra, può Ripeterla nella terra dell'Incarna pagandone il costo (al massimo 1 carta per turno)."
+       ],
+       [
+        {
+         "luna": 2,
+         "terra": 2,
+         "pianta": 1
+        },
+        "Aggiungi 1 Vitalità nella terra dell'Incarna."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": "Le Presenze assorbite degli altri Spiriti non si usano: il Ripeti vale per le tue carte."
+  },
+  "lair": {
+   "id": "lair",
+   "nome_en": "Lair",
+   "nome": "Tana",
+   "spirito": "lure_of_the_deep_wilderness",
+   "esp": "ni",
+   "complessita": "+",
+   "immagini": [
+    "lair"
+   ],
+   "mod": {
+    "regole_meno": [
+     "incanta_esploratori"
+    ],
+    "regole_piu": [
+     "tana"
+    ],
+    "prep_aggiungi": [
+     {
+      "numero": 7,
+      "presenze": 0,
+      "segnalino": "incarna"
+     }
+    ],
+    "innati_sostituisci": {
+     "0": {
+      "nome": "La Società si Dissolve nel Cuore che Chiama",
+      "nome_en": "Society Dissolves at the Beckoning Heart",
+      "velocita": "veloce",
+      "gittata": 99,
+      "bersaglio": "incarna",
+      "livelli": [
+       {
+        "el": {
+         "luna": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_tana",
+          "liv": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "luna": 3,
+         "aria": 1
+        },
+        "eff": [
+         {
+          "op": "raduna",
+          "pezzi": [
+           "esploratore",
+           "villaggio"
+          ],
+          "n": 1
+         },
+         {
+          "op": "raduna",
+          "pezzi": [
+           "dahan"
+          ],
+          "n": 1
+         }
+        ]
+       },
+       {
+        "el": {
+         "luna": 4,
+         "aria": 1
+        },
+        "eff": [
+         {
+          "op": "speciale",
+          "id": "asp_tana",
+          "liv": 3
+         }
+        ]
+       }
+      ],
+      "da": "presenza"
+     }
+    }
+   },
+   "carta": {
+    "titolo": "TANA",
+    "sostituisce": "Sostituisce il Potere Innato: Abbandonare la Società per Inseguire Sogni\ne la Regola Speciale: Incantare gli Esploratori Stranieri",
+    "prep": "Preparazione: metti la tua Incarna in una terra interna della tua plancia iniziale.",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Un'Unica Tana Seducente",
+      "testo": "Invasori, {dah}, {bes} e {pre} (di qualsiasi Spirito) nella terra della Tana non possono muoversi.\n6 {esp} e 3 {dah} nella Tana non partecipano alla Devastazione (non fanno e non subiscono Danni)."
+     },
+     {
+      "tipo": "innato",
+      "titolo": "La Società si Dissolve nel Cuore che Chiama",
+      "velocita": "veloce",
+      "gittata": "-",
+      "bersaglio": "TANA",
+      "livelli": [
+       [
+        {
+         "luna": 1
+        },
+        "Ogni 3 {esp}/{dah}, Declassa un diverso {vil}/{cit}."
+       ],
+       [
+        {
+         "luna": 3,
+         "aria": 1
+        },
+        "Raduna 1 {esp}/{vil} e 1 {dah}."
+       ],
+       [
+        {
+         "luna": 4,
+         "aria": 1
+        },
+        "Una volta ogni 6 {esp}/{dah} presenti: Raduna un Invasore entro Gittata 2 di una terra verso la Tana."
+       ]
+      ]
+     }
+    ]
+   },
+   "nota": "La Tana resta dove la metti; le 3 Presenze tolte dalla scatola non si usano."
+  },
+  "stranded": {
+   "id": "stranded",
+   "nome_en": "Stranded",
+   "nome": "Smarriti",
+   "spirito": "shroud_of_silent_mist",
+   "esp": "ni",
+   "complessita": "-",
+   "immagini": [
+    "stranded"
+   ],
+   "mod": {
+    "regole_meno": [
+     "nebbie_mobili"
+    ],
+    "regole_piu": [
+     "nebbie_alla_deriva"
+    ]
+   },
+   "carta": {
+    "titolo": "SMARRITI",
+    "sostituisce": "Sostituisce la Regola Speciale: Le Nebbie si Spostano e Fluiscono",
+    "prep": "",
+    "blocchi": [
+     {
+      "tipo": "regola",
+      "titolo": "Nebbie alla Deriva",
+      "testo": "Fino a due volte nella fase dei Poteri Veloci e fino a due volte in quella dei Poteri Lenti, Spingi 1 tua {pre}."
+     },
+     {
+      "tipo": "regola",
+      "titolo": "Smarriti nella Nebbia Mutevole",
+      "testo": "Una volta in ogni fase dei Poteri Veloci, Isola una delle tue terre."
+     }
+    ]
+   },
+   "nota": ""
+  }
+ },
+ "poteri": [
+  {
+   "id": "smite_the_land_with_fulmination",
+   "nome_en": "Smite the Land with Fulmination",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "aria"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "danno",
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "terre_aride",
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "effetto_visivo": "fulmine",
+   "immagine": "res://assets/carte/aspetti/smite_the_land_with_fulmination.jpg"
+  },
+  {
+   "id": "belligerent_and_aggressive_crops",
+   "nome_en": "Belligerent and Aggressive Crops",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "pianta"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "edifici",
+   "effetti": [
+    {
+     "op": "aggiungi",
+     "pezzo": "selvaggio",
+     "n": 1
+    },
+    {
+     "op": "danno",
+     "n": 1,
+     "pezzi": [
+      "villaggio",
+      "citta"
+     ]
+    },
+    {
+     "op": "speciale",
+     "id": "asp_raccolti"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/aspetti/belligerent_and_aggressive_crops.jpg"
+  }
+ ],
+ "italiano": {
+  "smite_the_land_with_fulmination": {
+   "titolo": "Colpire la Terra con la Folgore"
+  },
+  "belligerent_and_aggressive_crops": {
+   "titolo": "Raccolti Bellicosi e Aggressivi"
+  }
+ },
+ "testi_carte": {
+  "smite_the_land_with_fulmination": {
+   "testo": "1 Danno.\nAggiungi 1 {ari}."
+  },
+  "belligerent_and_aggressive_crops": {
+   "testo": "Aggiungi 1 {sel}.\n1 Danno, solo a {vil}/{cit}.\nSe ci sono {sel} adiacenti: 1 {pau}. 1 Danno, solo a {vil}/{cit}."
+  }
+ }
+}

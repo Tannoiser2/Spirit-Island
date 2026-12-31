@@ -5,7 +5,7 @@ func _initialize() -> void:
 	var g = load("res://scenes/main.tscn").instantiate()
 	root.add_child(g)
 	await create_timer(0.8).timeout
-	g.sel_je.button_pressed = true
+	g._esp_attive.append("je"); g._espansioni_cambiate()
 	RenderingServer.render_loop_enabled = false
 	g._avvia_partita()
 	var t := 0.0

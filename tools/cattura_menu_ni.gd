@@ -4,9 +4,8 @@ func _initialize() -> void:
 	var g = load("res://scenes/main.tscn").instantiate()
 	root.add_child(g)
 	await create_timer(1.0).timeout
-	for b in [g.sel_bc, g.sel_ff, g.sel_je, g.sel_hz, g.sel_ni]:
-		b.button_pressed = true
-	g.sel_avv.select(g.NOMI_AVVERSARI.keys().find("miniere"))
+	g._esp_attive = ["bc", "ff", "je", "hz", "ni"]; g._espansioni_cambiate()
+	g._avv = "miniere"; g._aggiorna_sfida()
 	g._aggiorna_sfida()
 	await create_timer(0.3).timeout
 	await RenderingServer.frame_post_draw
