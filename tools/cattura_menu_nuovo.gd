@@ -12,6 +12,7 @@ func _initialize() -> void:
 		g._avv = "svezia"
 		g._liv = 3
 		g._scen = "blitz"
+		g._tematica = true
 		g._espansioni_cambiate()
 		g._imposta_tipo(1, 2)
 		g._imposta_tipo(2, 3)

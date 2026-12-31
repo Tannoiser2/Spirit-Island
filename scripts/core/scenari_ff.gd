@@ -206,7 +206,7 @@ static func furto_fine_turno(st: Stato) -> void:
 ## si uniscono.
 static func calcola_spigoli(st: Stato, lettere: Array) -> void:
 	var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/spigoli_base.json"))["spigoli"]
-	var xfs := Disposizione.trasformazioni(lettere.size())
+	var xfs := Disposizione.trasformazioni(lettere.size(), lettere)
 	var lista: Array = []
 	for i in lettere.size():
 		var l: String = lettere[i]

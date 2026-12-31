@@ -85,6 +85,10 @@ static func carica() -> void:
 			c["immagine"] = img_i
 	mazzo_invasori = m["mazzo_invasori"]
 	isole = _json("res://dati/isole_base.json")["isole"]
+	# plance tematiche (retro delle plance): posizione fissa sul tavolo
+	var tem: Dictionary = _json("res://dati/isole_tematiche.json")["isole"]
+	for l in tem:
+		isole[l] = tem[l]
 	# Aspetti degli Spiriti e loro carte uniche
 	var asp: Dictionary = _json("res://dati/aspetti.json")
 	aspetti = asp["aspetti"]

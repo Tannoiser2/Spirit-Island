@@ -16,7 +16,7 @@ func costruisci(dati_isole: Dictionary, lettere: Array) -> void:
 	for c in get_children():
 		c.queue_free()
 	terre.clear()
-	var xfs := Disposizione.trasformazioni(lettere.size())
+	var xfs := Disposizione.trasformazioni(lettere.size(), lettere)
 	# centro dell'isola intera (tutte le plance)
 	var bb := Rect2()
 	var primo := true
@@ -105,7 +105,12 @@ func _costruisci_plancia(lettera: String, isola: Dictionary, xf: Transform2D) ->
 		var poli := PackedVector2Array()
 		var uv := PackedVector2Array()
 		for p in t["poligono"]:
-			uv.append(Vector2(p[0], p[1] / prop))
+			if isola.has("margine"):
+				# plance tematiche: l'immagine copre anche un margine intorno (le terre sconfinano)
+				var mg: float = isola["margine"]
+				uv.append(Vector2((p[0] + mg) / (1.0 + 2.0 * mg), (p[1] + mg) / (prop + 2.0 * mg)))
+			else:
+				uv.append(Vector2(p[0], p[1] / prop))
 			poli.append(_mondo(xf * Vector2(p[0], p[1])))
 		var h: float = Terreno.QUOTA_PIAZZOLA.get(t["terreno"], 0.0)
 		var cuore: Vector2 = _mondo(xf * Vector2(t["cuore"][0], t["cuore"][1]))

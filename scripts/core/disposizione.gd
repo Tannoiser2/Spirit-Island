@@ -15,9 +15,23 @@ const TOLLERANZA := 0.009
 ## «Il Grande Fiume»: plance una sotto l'altra, con l'Oceano (il fiume) tutto a ovest.
 const PASSO_FIUME := 0.586
 static var modo := ""
+## Mappa tematica: plance per numero di giocatori, nell'ordine del regolamento
+## (1: Nordest; 2: Ovest ed Est; 3: più Nordest; 4: più Nordovest; con Jagged Earth Sudest e Sudovest).
+const TEMATICHE := {1: ["Q"], 2: ["O", "X"], 3: ["O", "X", "Q"], 4: ["O", "X", "P", "Q"], 5: ["O", "X", "P", "Q", "V"], 6: ["O", "X", "P", "Q", "V", "U"]}
 
 
-static func trasformazioni(n: int) -> Array:
+static func tematica(lettere: Array) -> bool:
+	return not lettere.is_empty() and Dati.isole.has(lettere[0]) and bool(Dati.isole[lettere[0]].get("tematica", false))
+
+
+static func trasformazioni(n: int, lettere: Array = []) -> Array:
+	if tematica(lettere):
+		# plance tematiche: ognuna al suo posto fisso, senza rotazioni
+		var t: Array = []
+		for l in lettere:
+			var p: Array = Dati.isole[l]["posizione"]
+			t.append(Transform2D(Vector2(1, 0), Vector2(0, 1), Vector2(p[0], p[1])))
+		return t
 	var r: Array = [Transform2D.IDENTITY]
 	if modo == "fiume":
 		for i in range(1, n):
@@ -50,7 +64,7 @@ static func poligono(dati_isole: Dictionary, lettera: String, n: int, xf: Transf
 
 ## Aggiunge allo stato le adiacenze tra terre di plance diverse.
 static func collega(st: Stato, dati_isole: Dictionary, lettere: Array) -> void:
-	var xfs := trasformazioni(lettere.size())
+	var xfs := trasformazioni(lettere.size(), lettere)
 	# posizione di ogni terra sul tavolo e terre sul bordo est della loro plancia
 	for i in lettere.size():
 		for t in dati_isole[lettere[i]]["terre"]:
@@ -64,6 +78,17 @@ static func collega(st: Stato, dati_isole: Dictionary, lettere: Array) -> void:
 				max_x = maxf(max_x, float(v[0]))
 			st.terre[k]["est"] = t["terreno"] != "oceano" and max_x > 0.95
 	if lettere.size() < 2:
+		return
+	if tematica(lettere):
+		# confini tra plance tematiche già noti dai dati (le terre sconfinano sulle plance vicine)
+		for l in lettere:
+			for t in dati_isole[l]["terre"]:
+				var k := "%s%d" % [l, int(t["n"])]
+				for e in t.get("esterne", []):
+					if st.terre.has(e) and not e in st.terre[k]["adiacenti"]:
+						st.terre[k]["adiacenti"].append(e)
+						if not k in st.terre[e]["adiacenti"]:
+							st.terre[e]["adiacenti"].append(k)
 		return
 	var poli := {}
 	for i in lettere.size():

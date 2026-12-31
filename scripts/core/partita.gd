@@ -155,8 +155,11 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 	for lettera in isole:
 		for t in Dati.isole[lettera]["terre"]:
 			var chiave := "%s%d" % [lettera, int(t["n"])]
-			for pezzo in t["preparazione"]:
+			for pezzo0 in t["preparazione"]:
+				var pezzo: String = pezzo0
 				if not ondata.is_empty():
+					if pezzo == "villaggio_discordia":
+						pezzo = "villaggio"
 					# Seconda Ondata: niente Flagello, Dahan e segnalini stampati; gli Invasori più verso la costa
 					if pezzo in Stato.INVASORI:
 						var n := int(t["n"])
@@ -166,9 +169,24 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 						m.aggiungi(pezzo, "%s%d" % [lettera, n])
 					continue
 				if pezzo.begins_with("bc_"):
-					# icone di Branch & Claw stampate sulle plance: Bestie e Malattia
-					if "bc" in st.espansioni and pezzo in ["bc_bestie", "bc_spirale"]:
-						m.aggiungi({"bc_bestie": "bestia", "bc_spirale": "malattia"}[pezzo], chiave)
+					# icone di Branch & Claw stampate sulle plance: Bestie, Malattia, Terre Selvagge
+					if "bc" in st.espansioni or "je" in st.espansioni or "ni" in st.espansioni:
+						m.aggiungi({"bc_bestie": "bestia", "bc_spirale": "malattia", "bc_selvaggio": "selvaggio"}[pezzo], chiave)
+					continue
+				# plance tematiche: Terre Aride (Jagged Earth) e Vitalità (Nature Incarnate) del tappetino
+				if pezzo == "je_aride":
+					if "je" in st.espansioni:
+						m.aggiungi("terre_aride", chiave)
+					continue
+				if pezzo == "ni_vitalita":
+					if "ni" in st.espansioni:
+						m.aggiungi("vitalita", chiave)
+					continue
+				if pezzo == "villaggio_discordia":
+					# plance tematiche: Villaggio con l'icona della Discordia sopra (solo con Branch & Claw)
+					var idv := m.aggiungi("villaggio", chiave)
+					if "bc" in st.espansioni:
+						m.applica(Evento.new(Evento.Tipo.EFFETTO, {"nome": "discordia", "terra": chiave, "id": idv}))
 					continue
 				if pezzo == "flagello":
 					m.aggiungi("flagello", chiave)
@@ -501,6 +519,18 @@ func _terra_preparazione(lettera: String, regola: Dictionary) -> String:
 				candidati = vicine
 		_:
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
+	if candidati.is_empty() and Disposizione.tematica(lettere) and not regola.has("numero") and regola.get("terreno", "") != "oceano":
+		# mappa tematica: la plancia può non avere quel terreno (o quella condizione); si usa la terra
+		# con il numero più alto dello stesso terreno, altrimenti la più alta della plancia
+		var terreno_r: String = regola.get("terreno", "")
+		for passo in 2:
+			for k in st.terre.keys():
+				var t2: Dictionary = st.terre[k]
+				if t2["isola"] == lettera and t2["terreno"] != "oceano" and (passo == 1 or t2["terreno"] == terreno_r) and st.conta(k, "presenza") == 0:
+					candidati.append(k)
+			if not candidati.is_empty():
+				break
+		candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
 	return candidati[0] if not candidati.is_empty() else ""
 
 

@@ -537,7 +537,7 @@ func _pagina_sfida(dim: Vector2) -> Control:
 	re.alignment = BoxContainer.ALIGNMENT_CENTER
 	re.add_theme_constant_override("separation", 10)
 	v.add_child(re)
-	var we: float = clamp((larg - 6 * 10) / 6.0, 120, 230)
+	var we: float = clamp((larg - 7 * 10) / 7.0, 112, 220)
 	var he: float = clamp(alt * 0.25, 96, 190)
 	_tiles_esp.clear()
 	for e in ESP_MENU:
@@ -548,6 +548,12 @@ func _pagina_sfida(dim: Vector2) -> Control:
 		_eventi_on = not _eventi_on
 		_espansioni_cambiate())
 	re.add_child(_tile_eventi)
+	_tile_tematica = _tessera(load("res://assets/ui/menu/tematica.jpg"), "Isola tematica", "difficoltà +3 (+1 con B&C)", we, he, func():
+		_tematica = not _tematica
+		if _tematica and _scen in SCENARI_NO_TEMATICA:
+			_scen = ""
+		_espansioni_cambiate())
+	re.add_child(_tile_tematica)
 	# Avversario: le bandiere
 	v.add_child(_titoletto("Avversario"))
 	var ra := HBoxContainer.new()
@@ -630,6 +636,10 @@ var _pagine: Array = []
 var _tab_btn: Array = []
 var _esp_attive: Array = []
 var _eventi_on := true
+var _tematica := false
+var _tile_tematica: Button
+## Scenari che cambiano la disposizione delle plance: non si giocano sulla mappa tematica.
+const SCENARI_NO_TEMATICA := ["fiume", "invocazione"]
 var _avv := ""
 var _liv := 0
 var _scen := ""
@@ -640,6 +650,11 @@ var _tile_eventi: Button
 var _btn_liv: Array = []
 var b_scheda: Button
 var lbl_sfida: Label
+
+
+## Mappa tematica: difficoltà +3, ma +1 con Branch & Claw (regolamento di Branch & Claw).
+func _diff_tematica() -> int:
+	return 1 if "bc" in _esp_attive else 3
 
 
 func _avv_scelto() -> String:
@@ -656,13 +671,17 @@ func _aggiorna_sfida() -> void:
 	for k in _tiles_avv:
 		_segna_tessera(_tiles_avv[k], k == av)
 	for k in _tiles_scen:
-		_segna_tessera(_tiles_scen[k], k == _scen)
+		var no_tem: bool = _tematica and k in SCENARI_NO_TEMATICA
+		_segna_tessera(_tiles_scen[k], k == _scen, no_tem)
+		_tiles_scen[k].disabled = no_tem
+	if _tile_tematica:
+		_segna_tessera(_tile_tematica, _tematica)
 	for i in _btn_liv.size():
 		var b: Button = _btn_liv[i]
 		b.disabled = av == ""
 		b.text = ("%d" % i) if av == "" else ("%d  (%d)" % [i, int(DIFF_AVV[av][i])])
 		b.set_pressed_no_signal(av != "" and i == _liv)
-	var diff: int = (DIFF_AVV[av][_liv] if av != "" else 0) + int(DIFF_SCEN[_scen])
+	var diff: int = (DIFF_AVV[av][_liv] if av != "" else 0) + int(DIFF_SCEN[_scen]) + (_diff_tematica() if _tematica else 0)
 	if b_scheda:
 		b_scheda.disabled = av == "" and _scen == ""
 	if lbl_sfida == null:
@@ -670,7 +689,9 @@ func _aggiorna_sfida() -> void:
 	var parti: Array = []
 	parti.append("Avversario: " + ("nessuno" if av == "" else "%s, livello %d" % [NOMI_AVVERSARI[av], _liv]))
 	parti.append("Scenario: " + ("nessuno" if _scen == "" else NOMI_SCENARI[_scen]))
-	if av != "" or _scen != "":
+	if _tematica:
+		parti.append("Isola tematica")
+	if av != "" or _scen != "" or _tematica:
 		parti.append("Difficoltà %d" % diff)
 	var nomi_esp: Array = []
 	for e in ESP_MENU:
@@ -1336,6 +1357,8 @@ func _avvia_partita() -> void:
 		lettere += ["E", "F"]
 	lettere.shuffle()
 	lettere = lettere.slice(0, spiriti.size())
+	if _tematica and not tutorial:
+		lettere = Disposizione.TEMATICHE[spiriti.size()].duplicate()
 	if not ondata.is_empty():
 		lettere = ondata["lettere"].duplicate()
 	if tutorial:
