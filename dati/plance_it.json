@@ -6177,6 +6177,324 @@
      "titolo"
     ]
    ]
+  },
+  "many_minds_move_as_one": {
+   "innati": [
+    {
+     "box": [
+      690,
+      648,
+      860,
+      674
+     ],
+     "testo": "Raduna fino a 1 {bes}."
+    },
+    {
+     "box": [
+      748,
+      694,
+      940,
+      744
+     ],
+     "testo": "Invece, Raduna fino a 1 {bes} per ogni Aria che hai."
+    },
+    {
+     "box": [
+      748,
+      764,
+      900,
+      790
+     ],
+     "testo": "Spingi fino a 3 {bes}."
+    },
+    {
+     "box": [
+      964,
+      632,
+      1374,
+      658
+     ],
+     "testo": "I {bes} qui sotto contano le {bes} nella terra bersaglio."
+    },
+    {
+     "box": [
+      1166,
+      670,
+      1340,
+      696
+     ],
+     "testo": "2 {pau} e Difesa 2."
+    },
+    {
+     "box": [
+      1166,
+      716,
+      1320,
+      764
+     ],
+     "testo": "Invece, 3 {pau} e Difesa 4."
+    },
+    {
+     "box": [
+      1166,
+      772,
+      1320,
+      820
+     ],
+     "testo": "Invece, 4 {pau} e Difesa 7."
+    },
+    {
+     "box": [
+      1224,
+      828,
+      1380,
+      876
+     ],
+     "testo": "Invece, 6 {pau} e Difesa 10."
+    },
+    {
+     "box": [
+      932,
+      696,
+      964,
+      724
+     ],
+     "testo": " "
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     670,
+     546,
+     904
+    ],
+    "dim": 18,
+    "testo": [
+     "*VELOCI COME IL PENSIERO*",
+     "Quando Raduni o Spingi {bes}, possono arrivare da (o andare in) terre fino a 2 di distanza.",
+     "*UN'UNIONE DI SCIAMI E STORMI*",
+     "I tuoi Luoghi Sacri possono contare anche come {bes}. (Non hai mai più di 1 Luogo Sacro in una terra, per quante {pre} tu abbia.)"
+    ]
+   },
+   "etichette": [
+    [
+     560,
+     17,
+     745,
+     45,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     566,
+     132,
+     668,
+     151,
+     "Recupera carte",
+     "etichetta"
+    ],
+    [
+     682,
+     132,
+     766,
+     166,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     790,
+     132,
+     900,
+     151,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     908,
+     132,
+     1018,
+     151,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1040,
+     132,
+     1152,
+     166,
+     "Presenza e una Bestia",
+     "etichetta"
+    ],
+    [
+     1164,
+     132,
+     1252,
+     151,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     1252,
+     132,
+     1380,
+     166,
+     "Raduna fino a 1 Bestia in una terra",
+     "etichetta"
+    ],
+    [
+     560,
+     186,
+     656,
+     214,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     572,
+     326,
+     664,
+     345,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     814,
+     326,
+     840,
+     345,
+     "Aria",
+     "etichetta"
+    ],
+    [
+     1008,
+     326,
+     1066,
+     345,
+     "Animale",
+     "etichetta"
+    ],
+    [
+     580,
+     478,
+     656,
+     497,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     760,
+     478,
+     894,
+     511,
+     "Paga 2 Energia: carta Potere",
+     "etichetta"
+    ],
+    [
+     560,
+     522,
+     712,
+     550,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     560,
+     553,
+     800,
+     571,
+     "ARRIVA L'ORDA BRULICANTE",
+     "innato"
+    ],
+    [
+     970,
+     553,
+     1294,
+     571,
+     "ASSALIRE E CONFONDERE GLI INVASORI",
+     "innato"
+    ],
+    [
+     594,
+     571,
+     646,
+     587,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     710,
+     571,
+     762,
+     587,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     818,
+     571,
+     912,
+     587,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1004,
+     571,
+     1056,
+     587,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1118,
+     571,
+     1172,
+     587,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1226,
+     571,
+     1326,
+     587,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     844,
+     597,
+     882,
+     621,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     1236,
+     597,
+     1316,
+     621,
+     "INVASORI",
+     "cella"
+    ],
+    [
+     25,
+     572,
+     405,
+     610,
+     "MOLTE MENTI SI MUOVONO COME UNA",
+     "nome"
+    ],
+    [
+     25,
+     634,
+     168,
+     664,
+     "REGOLE SPECIALI",
+     "titolo"
+    ]
+   ]
   }
  }
 }

@@ -781,6 +781,14 @@ func aggiungi_discordia(k: String, tipi: Array) -> void:
 			return
 
 
+## Bestie in una terra; per Molte Menti un suo Luogo Sacro conta come Bestia (al massimo 1).
+func _bestie(k: String) -> int:
+	var n := s.conta(k, "bestia")
+	if s._ha_regola(spirito, "unione_di_sciami") and s.e_luogo_sacro(spirito, k) and n == 0:
+		n = 1
+	return n
+
+
 ## Vediamo Cosa Succede: ogni «oppure» diventa «e», ogni «fino a» si usa al massimo.
 func _tutte_le_opzioni(lista: Array) -> Array:
 	var r: Array = []
@@ -834,6 +842,43 @@ func _elementi_extra(sid: String, n: int) -> void:
 
 func _speciale(op: Dictionary) -> void:
 	match op["id"]:
+		# ---- Jagged Earth: Molte Menti si Muovono come Una
+		"marea_orrenda":
+			var tolti := 0
+			for p in s.pezzi_in(terra, "bestia").slice(0, s.conta(terra, "bestia") / 2):
+				m.rimuovi(p["id"])
+				tolti += 1
+			m.aggiungi_paura(2 * tolti)
+			if tolti > 0:
+				_salta(terra, "devasta")
+			if tolti > 1:
+				_salta(terra, "costruisci")
+			if tolti > 2:
+				_salta(terra, "esplora")
+		"difesa_presenze_dest":
+			var dest := _destinatario()
+			for k in s.terre_con_presenza(dest):
+				m.difendi(k, s.presenza_di(dest, k))
+		"guida_ali":
+			var p := _primo(terra, ["bestia"])
+			if not p.is_empty():
+				var mete: Array = s.entro([terra], 2).filter(func(k): return k != terra and not s.e_oceano(k) and s.ha_invasori(k))
+				mete.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+				if not mete.is_empty():
+					var dah: Array = s.pezzi_in(terra, "dahan").slice(0, 2)
+					m.applica(Evento.new(Evento.Tipo.SPOSTA, {"id": p["id"], "da": terra, "verso": mete[0], "tipo": "bestia"}))
+					for d2 in dah:
+						m.applica(Evento.new(Evento.Tipo.SPOSTA, {"id": d2["id"], "da": terra, "verso": mete[0], "tipo": "dahan"}))
+		"inseguimento":
+			spingi(["villaggio", "esploratore"], maxi(0, _bestie(terra) - 1), terra)
+		"assalire_confondere":
+			var b := _bestie(terra)
+			var lv := [[{"aria": 4, "terra": 1, "animale": 5}, 5, 6, 10], [{"aria": 3, "animale": 4}, 4, 4, 7], [{"aria": 2, "animale": 3}, 3, 3, 4], [{"aria": 1, "animale": 2}, 2, 2, 2]]
+			for l in lv:
+				if b >= int(l[1]) and s.soddisfa(spirito, l[0]):
+					m.aggiungi_paura(int(l[2]))
+					m.difendi(terra, int(l[3]))
+					break
 		# ---- Jagged Earth: Vendetta come una Peste Ardente
 		"epidemia":
 			var per := 0

@@ -230,6 +230,42 @@ REGOLE["terrore_della_peste"] = "Quando la Malattia impedirebbe una Costruzione 
 REGOLE["pestilenza_persistente"] = "Dopo che la tua Presenza viene Distrutta da qualcosa che non è un'azione di uno Spirito, aggiungi 1 Malattia dove era ogni Presenza Distrutta."
 REGOLE["vendetta_per_la_corruzione"] = "Per le tue azioni il Flagello sull'isola conta anche come Terre Aride."
 
+# ---------------------------------------------------------------- Molte Menti si Muovono come Una
+unica("a_dreadful_tide_of_scurrying_flesh", "A Dreadful Tide of Scurrying Flesh", 0, "veloce", ["luna", "aria", "acqua", "animale"], 1, "bestie",
+      [sp("marea_orrenda")], da="luogo_sacro", it="Una Marea Orrenda di Carne Brulicante")
+unica("boon_of_swarming_bedevilment", "Boon of Swarming Bedevilment", 0, "veloce", ["fuoco", "aria", "acqua", "animale"], None, "altro_spirito",
+      [sp("difesa_presenze_dest")], it="Dono del Tormento Sciamante")
+unica("ever_multiplying_swarm", "Ever-Multiplying Swarm", 1, "lenta", ["fuoco", "aria", "terra", "animale"], 0, "qualsiasi",
+      [op("aggiungi", pezzo="bestia", n=2)], it="Sciame che si Moltiplica Senza Fine")
+unica("guide_the_way_on_feathered_wings", "Guide the Way on Feathered Wings", 0, "veloce", ["sole", "aria", "animale"], 1, "qualsiasi",
+      [sp("guida_ali")], it="Guidare il Cammino su Ali Piumate")
+unica("pursue_with_scratches_pecks_and_stings", "Pursue with Scratches, Pecks, and Stings", 0, "veloce", ["sole", "fuoco", "aria", "animale"], 2, "bestie",
+      [op("paura", n=1), sp("inseguimento")], it="Inseguire con Graffi, Beccate e Punture")
+SPIRITI["many_minds_move_as_one"] = {
+    "nome_en": "Many Minds Move as One", "nome": "Molte Menti si Muovono come Una", "nome_breve": "Molte Menti", "colore": "#5b5b6b",
+    "crescita": [[op("recupera_carte"), op("carta_potere")], [op("presenza", g=1), op("presenza", g=0)],
+                 [op("presenza_con_bestia", g=3), op("energia", n=1), op("raduna_bestia_crescita", g=2)]],
+    "energia": [0, 1, "aria", 2, "animale", 3, 4], "giocate": [1, 2, "carta_pagando", 3, 3, 4, 5],
+    "regole_speciali": ["veloci_come_il_pensiero", "unione_di_sciami"],
+    "carte_uniche": ["a_dreadful_tide_of_scurrying_flesh", "boon_of_swarming_bedevilment", "ever_multiplying_swarm", "guide_the_way_on_feathered_wings",
+                     "pursue_with_scratches_pecks_and_stings"],
+    "preparazione": [{"scelta": "con_bestie", "segnalino": "bestia"}],
+    "innati": [
+        {"nome_en": "The Teeming Host Arrives", "nome": "Arriva l'Orda Brulicante", "velocita": "veloce", "gittata": 2, "da": "presenza", "bersaglio": "qualsiasi",
+         "livelli": [{"el": {"aria": 2, "animale": 1}, "eff": [op("raduna", pezzi=["bestia"], n=1, fino=True)]},
+                     {"el": {"aria": 3, "acqua": 1, "animale": 2}, "invece": True, "eff": [op("raduna", pezzi=["bestia"], n=1, per_elemento="aria", fino=True)]},
+                     {"el": {"fuoco": 1, "aria": 4, "animale": 2}, "eff": [op("spingi", pezzi=["bestia"], n=3, fino=True)]}]},
+        {"nome_en": "Beset and Confound the Invaders", "nome": "Assalire e Confondere gli Invasori", "velocita": "veloce", "gittata": 2, "da": "presenza", "bersaglio": "invasori",
+         "livelli": [{"el": {"aria": 1, "animale": 2}, "eff": [sp("assalire_confondere")]},
+                     {"el": {"aria": 2, "animale": 3}, "eff": []},
+                     {"el": {"aria": 3, "animale": 4}, "eff": []},
+                     {"el": {"aria": 4, "terra": 1, "animale": 5}, "eff": []}]},
+    ],
+    "plancia": "res://assets/spiriti/many_minds_move_as_one/plancia.webp",
+}
+REGOLE["veloci_come_il_pensiero"] = "Quando Raduni o Spingi Bestie, possono arrivare da (o andare in) terre fino a 2 di distanza. (Qui vale per la Crescita e per l'Orda Brulicante.)"
+REGOLE["unione_di_sciami"] = "I tuoi Luoghi Sacri possono contare anche come Bestie (mai più di 1 per terra)."
+
 # ---------------------------------------------------------------- scrittura
 ids = {u["id"] for u in UNICHE}
 d["poteri"] = [x for x in d["poteri"] if x["id"] not in ids] + UNICHE

@@ -384,6 +384,9 @@ func _terra_preparazione(lettera: String, regola: Dictionary) -> String:
 				candidati = candidati.slice(1)
 		"piu_bassa":
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] < st.terre[b]["n"])
+		"con_bestie":
+			candidati = candidati.filter(func(k): return st.conta(k, "bestia") > 0)
+			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
 		"con_flagello":
 			candidati = candidati.filter(func(k): return st.conta(k, "flagello") > 0)
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
@@ -551,6 +554,10 @@ func _crescita(sid: String) -> void:
 				await _muovi_presenza(sid, 1)
 			elif str(traccia[i]) == "spingi_dahan":
 				_spingi_dahan_traccia(sid)
+			elif str(traccia[i]) == "carta_pagando" and int(sp["energia"]) >= 4:
+				# Molte Menti: paga 2 Energia per guadagnare una carta Potere
+				m.energia(sid, -2)
+				await guadagna_carta(sid, "minore")
 	if st.recupera_una_rivelata(sid) and not sp["scarti"].is_empty():
 		var c: String = await decisori[sid].scegli_carta_da_recuperare(self, sid)
 		_recupera(sid, c)
@@ -589,6 +596,23 @@ func _crescita(sid: String) -> void:
 					if c in sp["mano"]:
 						sp["mano"].erase(c)
 						sp["scarti"].append(c)
+			"presenza_con_bestia":
+				var terre3 := terre_per_presenza(sid, a)
+				var origini3 := Effetti.origini_presenza(st, sid)
+				if not terre3.is_empty() and not origini3.is_empty():
+					var scelta3: Array = await decisori[sid].scegli_presenza(self, sid, origini3, terre3)
+					Effetti.new(m, sid).aggiungi_presenza_da_traccia(sid, scelta3[1], scelta3[0])
+					m.aggiungi("bestia", scelta3[1], scelta3[1])
+			"raduna_bestia_crescita":
+				# raduna 1 Bestia da fino a 2 terre di distanza nella terra (sua) con più Invasori
+				var mie3: Array = st.terre_con_presenza(sid).filter(func(k): return not st.e_oceano(k))
+				mie3.sort_custom(func(x, y): return st.invasori_in(x).size() > st.invasori_in(y).size())
+				if not mie3.is_empty():
+					for k in st.entro([mie3[0]], 2):
+						if k != mie3[0] and st.conta(k, "bestia") > 0:
+							m.nuovo_contesto(sid)
+							m.sposta(st.pezzi_in(k, "bestia")[0]["id"], mie3[0])
+							break
 			"presenza_o_malattia":
 				# Vendetta: aggiunge una Presenza oppure una Malattia entro la Gittata
 				var terre2 := terre_per_presenza(sid, a)

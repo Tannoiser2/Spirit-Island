@@ -1163,6 +1163,190 @@
     }
    ],
    "plancia": "res://assets/spiriti/vengeance_as_a_burning_plague/plancia.webp"
+  },
+  "many_minds_move_as_one": {
+   "nome_en": "Many Minds Move as One",
+   "nome": "Molte Menti si Muovono come Una",
+   "nome_breve": "Molte Menti",
+   "colore": "#5b5b6b",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "carta_potere"
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 1
+     },
+     {
+      "op": "presenza",
+      "g": 0
+     }
+    ],
+    [
+     {
+      "op": "presenza_con_bestia",
+      "g": 3
+     },
+     {
+      "op": "energia",
+      "n": 1
+     },
+     {
+      "op": "raduna_bestia_crescita",
+      "g": 2
+     }
+    ]
+   ],
+   "energia": [
+    0,
+    1,
+    "aria",
+    2,
+    "animale",
+    3,
+    4
+   ],
+   "giocate": [
+    1,
+    2,
+    "carta_pagando",
+    3,
+    3,
+    4,
+    5
+   ],
+   "regole_speciali": [
+    "veloci_come_il_pensiero",
+    "unione_di_sciami"
+   ],
+   "carte_uniche": [
+    "a_dreadful_tide_of_scurrying_flesh",
+    "boon_of_swarming_bedevilment",
+    "ever_multiplying_swarm",
+    "guide_the_way_on_feathered_wings",
+    "pursue_with_scratches_pecks_and_stings"
+   ],
+   "preparazione": [
+    {
+     "scelta": "con_bestie",
+     "segnalino": "bestia"
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "The Teeming Host Arrives",
+     "nome": "Arriva l'Orda Brulicante",
+     "velocita": "veloce",
+     "gittata": 2,
+     "da": "presenza",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "aria": 2,
+        "animale": 1
+       },
+       "eff": [
+        {
+         "op": "raduna",
+         "pezzi": [
+          "bestia"
+         ],
+         "n": 1,
+         "fino": true
+        }
+       ]
+      },
+      {
+       "el": {
+        "aria": 3,
+        "acqua": 1,
+        "animale": 2
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "raduna",
+         "pezzi": [
+          "bestia"
+         ],
+         "n": 1,
+         "per_elemento": "aria",
+         "fino": true
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 1,
+        "aria": 4,
+        "animale": 2
+       },
+       "eff": [
+        {
+         "op": "spingi",
+         "pezzi": [
+          "bestia"
+         ],
+         "n": 3,
+         "fino": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Beset and Confound the Invaders",
+     "nome": "Assalire e Confondere gli Invasori",
+     "velocita": "veloce",
+     "gittata": 2,
+     "da": "presenza",
+     "bersaglio": "invasori",
+     "livelli": [
+      {
+       "el": {
+        "aria": 1,
+        "animale": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "assalire_confondere"
+        }
+       ]
+      },
+      {
+       "el": {
+        "aria": 2,
+        "animale": 3
+       },
+       "eff": []
+      },
+      {
+       "el": {
+        "aria": 3,
+        "animale": 4
+       },
+       "eff": []
+      },
+      {
+       "el": {
+        "aria": 4,
+        "terra": 1,
+        "animale": 5
+       },
+       "eff": []
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/many_minds_move_as_one/plancia.webp"
   }
  },
  "regole_speciali": {
@@ -1180,7 +1364,9 @@
   "morte_lenta_silenziosa": "Invasori e Dahan nelle tue terre non guariscono i Danni. Quando il tempo passa: 1 Paura (max 5) per ogni tua terra con Invasori danneggiati, e 1 Energia ogni 3 di queste terre.",
   "terrore_della_peste": "Quando la Malattia impedirebbe una Costruzione su una plancia con la tua Presenza, puoi lasciare che la Costruzione avvenga (senza togliere la Malattia) e fare 1 Paura. (Qui: la Malattia ferma sempre la Costruzione.)",
   "pestilenza_persistente": "Dopo che la tua Presenza viene Distrutta da qualcosa che non è un'azione di uno Spirito, aggiungi 1 Malattia dove era ogni Presenza Distrutta.",
-  "vendetta_per_la_corruzione": "Per le tue azioni il Flagello sull'isola conta anche come Terre Aride."
+  "vendetta_per_la_corruzione": "Per le tue azioni il Flagello sull'isola conta anche come Terre Aride.",
+  "veloci_come_il_pensiero": "Quando Raduni o Spingi Bestie, possono arrivare da (o andare in) terre fino a 2 di distanza. (Qui vale per la Crescita e per l'Orda Brulicante.)",
+  "unione_di_sciami": "I tuoi Luoghi Sacri possono contare anche come Bestie (mai più di 1 per terra)."
  },
  "poteri": [
   {
@@ -4406,6 +4592,130 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/je/strike_low_with_sudden_fevers.jpg"
+  },
+  {
+   "id": "a_dreadful_tide_of_scurrying_flesh",
+   "nome_en": "A Dreadful Tide of Scurrying Flesh",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "aria",
+    "acqua",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "bestie",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "marea_orrenda"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/a_dreadful_tide_of_scurrying_flesh.jpg"
+  },
+  {
+   "id": "boon_of_swarming_bedevilment",
+   "nome_en": "Boon of Swarming Bedevilment",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "acqua",
+    "animale"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "altro_spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "difesa_presenze_dest"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/boon_of_swarming_bedevilment.jpg"
+  },
+  {
+   "id": "ever_multiplying_swarm",
+   "nome_en": "Ever-Multiplying Swarm",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "terra",
+    "animale"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "aggiungi",
+     "pezzo": "bestia",
+     "n": 2
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/ever_multiplying_swarm.jpg"
+  },
+  {
+   "id": "guide_the_way_on_feathered_wings",
+   "nome_en": "Guide the Way on Feathered Wings",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "aria",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "guida_ali"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/guide_the_way_on_feathered_wings.jpg"
+  },
+  {
+   "id": "pursue_with_scratches_pecks_and_stings",
+   "nome_en": "Pursue with Scratches, Pecks, and Stings",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "aria",
+    "animale"
+   ],
+   "gittata": 2,
+   "da": "presenza",
+   "bersaglio": "bestie",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "inseguimento"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/pursue_with_scratches_pecks_and_stings.jpg"
   }
  ],
  "paura": [
@@ -4964,6 +5274,21 @@
   },
   "strike_low_with_sudden_fevers": {
    "titolo": "Abbattere con Febbri Improvvise"
+  },
+  "a_dreadful_tide_of_scurrying_flesh": {
+   "titolo": "Una Marea Orrenda di Carne Brulicante"
+  },
+  "boon_of_swarming_bedevilment": {
+   "titolo": "Dono del Tormento Sciamante"
+  },
+  "ever_multiplying_swarm": {
+   "titolo": "Sciame che si Moltiplica Senza Fine"
+  },
+  "guide_the_way_on_feathered_wings": {
+   "titolo": "Guidare il Cammino su Ali Piumate"
+  },
+  "pursue_with_scratches_pecks_and_stings": {
+   "titolo": "Inseguire con Graffi, Beccate e Punture"
   }
  }
 }
