@@ -383,6 +383,9 @@ func _terra_preparazione(lettera: String, regola: Dictionary) -> String:
 				candidati = candidati.slice(1)
 		"piu_bassa":
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] < st.terre[b]["n"])
+		"piu_alta_con_dahan":
+			candidati = candidati.filter(func(k): return st.conta(k, "dahan") > 0)
+			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
 		"piu_bassa_senza_dahan":
 			candidati = candidati.filter(func(k): return st.conta(k, "dahan") == 0)
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] < st.terre[b]["n"])
@@ -542,6 +545,8 @@ func _crescita(sid: String) -> void:
 		for i in range(0, mini(int(sp["rivelate_" + tr]) + 1, traccia.size())):
 			if str(traccia[i]) == "muovi_presenza":
 				await _muovi_presenza(sid, 1)
+			elif str(traccia[i]) == "spingi_dahan":
+				_spingi_dahan_traccia(sid)
 	if st.recupera_una_rivelata(sid) and not sp["scarti"].is_empty():
 		var c: String = await decisori[sid].scegli_carta_da_recuperare(self, sid)
 		_recupera(sid, c)
@@ -580,6 +585,8 @@ func _crescita(sid: String) -> void:
 					if c in sp["mano"]:
 						sp["mano"].erase(c)
 						sp["scarti"].append(c)
+			"energia_pari_giocate":
+				m.energia(sid, st.giocate_per_turno(sid))
 			"elementi_uno":
 				# un elemento a scelta tra quelli indicati: quello che si ha già di più (aiuta le soglie)
 				var el_ora := st.elementi(sid)
@@ -652,6 +659,21 @@ func _richiamo_predatori(sid: String) -> void:
 			m.applica(Evento.new(Evento.Tipo.RIMUOVI, {"id": p["id"], "tipo": "presenza", "terra": dove}))
 			m.aggiungi("bestia", dove)
 			break
+
+
+## Briccone, casella della traccia: Spingi 1 Dahan da una sua terra (verso dove ci sono Invasori da combattere).
+func _spingi_dahan_traccia(sid: String) -> void:
+	var st := s()
+	var cand: Array = st.terre_con_presenza(sid).filter(func(k): return st.conta(k, "dahan") > 1 or (st.conta(k, "dahan") > 0 and not st.ha_invasori(k)))
+	if cand.is_empty():
+		return
+	var da: String = cand[0]
+	var vie: Array = st.terre[da]["adiacenti"].filter(func(a): return not st.e_oceano(a))
+	if vie.is_empty():
+		return
+	vie.sort_custom(func(a, b): return st.invasori_in(a).size() - st.conta(a, "dahan") > st.invasori_in(b).size() - st.conta(b, "dahan"))
+	m.nuovo_contesto(sid)
+	m.sposta(st.pezzi_in(da, "dahan")[0]["id"], vie[0])
 
 
 ## Cercatore, nodo della traccia: Spingi 1 Villaggio/Città da una tua terra (verso la terra con meno Dahan).

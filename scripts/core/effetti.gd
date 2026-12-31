@@ -192,6 +192,9 @@ func _op(op: Dictionary) -> void:
 						m.sposta(p["id"], adj[0])
 					continue
 				m.rimuovi(p["id"])
+				# Briccone, Pulire i Pasticci è una Seccatura: togliere Flagello costa una Presenza
+				if p["tipo"] == "flagello" and s._ha_regola(spirito, "pulire_i_pasticci") and not "senza_pulizia" in _flag and s.presenze_sull_isola(spirito) > 1:
+					m.distruggi_una_presenza(spirito)
 		"aggiungi":
 			for i in _n(op):
 				if op["pezzo"] == "flagello":
@@ -765,7 +768,35 @@ func aggiungi_discordia(k: String, tipi: Array) -> void:
 			l.sort_custom(func(a, b): return s.discordia_di(a) < s.discordia_di(b))
 			var p: Dictionary = l[0]
 			m.applica(Evento.new(Evento.Tipo.EFFETTO, {"nome": "discordia", "terra": k, "id": p["id"], "elementi": ["fuoco"]}))
+			# Briccone, Talento per la Discordia: pagando 1 Energia, 1 Discordia in più entro 1
+			if spirito != "" and s.spiriti.has(spirito) and s._ha_regola(spirito, "talento_per_la_discordia") \
+					and not "talento" in _flag and int(s.spiriti[spirito]["energia"]) >= 2:
+				var vicine: Array = s.terre[k]["adiacenti"].filter(func(a): return s.ha_invasori(a))
+				vicine.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+				if not vicine.is_empty():
+					m.energia(spirito, -1)
+					_flag.append("talento")
+					aggiungi_discordia(vicine[0], Stato.INVASORI)
+					_flag.erase("talento")
 			return
+
+
+## Vediamo Cosa Succede: ogni «oppure» diventa «e», ogni «fino a» si usa al massimo.
+func _tutte_le_opzioni(lista: Array) -> Array:
+	var r: Array = []
+	for op in lista:
+		if op.get("op", "") == "scelta":
+			for o in op["opzioni"]:
+				r.append_array(_tutte_le_opzioni(o))
+		else:
+			var c: Dictionary = op.duplicate()
+			c.erase("fino")
+			if c.has("eff"):
+				c["eff"] = _tutte_le_opzioni(c["eff"])
+			if c.has("altrimenti"):
+				c["altrimenti"] = _tutte_le_opzioni(c["altrimenti"])
+			r.append(c)
+	return r
 
 
 func _destinatario() -> String:
@@ -803,6 +834,86 @@ func _elementi_extra(sid: String, n: int) -> void:
 
 func _speciale(op: Dictionary) -> void:
 	match op["id"]:
+		# ---- Jagged Earth: Briccone Ghignante che Semina Guai
+		"aizza_folla":
+			var p := {}
+			for x in s.invasori_in(terra):
+				if s.discordia_di(x) > 0:
+					p = x
+					break
+			if not p.is_empty():
+				var prima := s.invasori_in(terra).size()
+				var forza := s.danno_di(p["tipo"])
+				for x in s.invasori_in(terra):
+					if forza <= 0 or x["id"] == p["id"]:
+						continue
+					var colpo := mini(forza, s.salute_residua(x))
+					_danno_pezzo(x, colpo)
+					forza -= colpo
+				m.aggiungi_paura(prima - s.invasori_in(terra).size())
+		"incendio_entusiasta":
+			if s.mazzo_minori.is_empty():
+				s.mazzo_minori.append_array(s.scarti_minori)
+				s.scarti_minori.clear()
+				s.mazzo_minori.shuffle()
+			if not s.mazzo_minori.is_empty():
+				var c: String = s.mazzo_minori.pop_front()
+				s.scarti_minori.append(c)
+				m.messaggio("carta_scartata", {"carta": c})
+				if "fuoco" in Dati.poteri[c]["elementi"]:
+					m.aggiungi_paura(1)
+					_danno(2, {})
+					m.aggiungi_flagello(terra)
+		"tigri_inattese":
+			var con: Array = s.terre[terra]["adiacenti"].filter(func(a): return s.conta(a, "bestia") > 0)
+			if not con.is_empty():
+				m.sposta(s.pezzi_in(con[0], "bestia")[0]["id"], terra)
+				spingi(["esploratore"], 1, terra)
+			else:
+				m.aggiungi("bestia", terra, terra)
+		"vediamo", "vediamo_tieni":
+			if op["id"] == "vediamo_tieni":
+				# Dimentica la carta più debole per tenere in mano il Potere appena usato e guadagnare 1 Energia
+				var usata: String = s.spiriti[spirito].get("vediamo_ultima", "")
+				var sp2: Dictionary = s.spiriti[spirito]
+				var pool: Array = sp2["scarti"] + sp2["mano"]
+				if usata != "" and not pool.is_empty():
+					pool.sort_custom(func(a, b): return int(Dati.poteri[a]["costo"]) < int(Dati.poteri[b]["costo"]))
+					var via: String = pool[0]
+					sp2["scarti"].erase(via)
+					sp2["mano"].erase(via)
+					sp2["dimenticate"].append(via)
+					s.scarti_minori.erase(usata)
+					sp2["mano"].append(usata)
+					m.energia(spirito, 1)
+				return
+			# scarta Poteri Minori finché uno bersaglia una terra; i suoi effetti valgono qui, «fino a» al massimo e «oppure» come «e»
+			var trovata := ""
+			for i in 20:
+				if s.mazzo_minori.is_empty():
+					s.mazzo_minori.append_array(s.scarti_minori)
+					s.scarti_minori.clear()
+					s.mazzo_minori.shuffle()
+				if s.mazzo_minori.is_empty():
+					break
+				var c: String = s.mazzo_minori.pop_front()
+				s.scarti_minori.append(c)
+				if Dati.poteri[c].get("gittata") != null:
+					trovata = c
+					break
+			if trovata != "":
+				s.spiriti[spirito]["vediamo_ultima"] = trovata
+				m.messaggio("vediamo", {"carta": trovata})
+				_flag.append("senza_pulizia")
+				esegui(_tutte_le_opzioni(Dati.poteri[trovata]["effetti"]))
+				_flag.erase("senza_pulizia")
+		"botte":
+			if s.soddisfa(spirito, {"sole": 3}) or s.soddisfa(spirito, {"fuoco": 3}):
+				var inv := _primo(terra, ["citta", "villaggio", "esploratore"])
+				if not inv.is_empty() and s.conta(terra, "dahan") > 0:
+					var forza := s.danno_di(inv["tipo"])
+					m.danneggia_dahan(terra, forza, "botte")
+					_danno_pezzo(inv, 2)
 		# ---- Jagged Earth: Richiamo delle Terre Selvagge Profonde
 		"selvaggio_dest":
 			var dest := _destinatario()

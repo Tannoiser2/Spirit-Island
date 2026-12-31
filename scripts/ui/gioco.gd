@@ -205,11 +205,11 @@ const COMPLESSITA := {
 }
 const COMPLESSITA_ESP := {"keeper_of_the_forbidden_wilds": "media", "sharp_fangs_behind_the_leaves": "media",
 	"heart_of_the_wildfire": "alta", "serpent_slumbering_beneath_the_island": "alta", "downpour_drenches_the_world": "alta",
-	"finder_of_paths_unseen": "molto alta", "volcano_looming_high": "media", "stone_s_unyielding_defiance": "media", "lure_of_the_deep_wilderness": "media"}
+	"finder_of_paths_unseen": "molto alta", "volcano_looming_high": "media", "stone_s_unyielding_defiance": "media", "lure_of_the_deep_wilderness": "media", "grinning_trickster_stirs_up_trouble": "media"}
 ## Spiriti delle espansioni, per espansione.
 const SPIRITI_ESP := {"bc": ["keeper_of_the_forbidden_wilds", "sharp_fangs_behind_the_leaves"],
 	"ff": ["heart_of_the_wildfire", "serpent_slumbering_beneath_the_island", "downpour_drenches_the_world", "finder_of_paths_unseen"],
-	"je": ["volcano_looming_high", "stone_s_unyielding_defiance", "lure_of_the_deep_wilderness"]}
+	"je": ["volcano_looming_high", "stone_s_unyielding_defiance", "lure_of_the_deep_wilderness", "grinning_trickster_stirs_up_trouble"]}
 
 
 func _ritratto(sid: String) -> Texture2D:
@@ -1483,6 +1483,7 @@ func _su_evento(e: Evento) -> void:
 			var lato := "dagli Spiriti" if d["lato"] == "spiriti" else "dagli Invasori"
 			testo = "Trovata %s in %s" % [Reliquie.NOMI[int(d["numero"])].to_lower(), _nome_bersaglio(d["terra"])]
 			_mostra_evento("Reliquia trovata %s: %s" % [lato, Reliquie.NOMI[int(d["numero"])]], Reliquie.EFFETTI[int(d["numero"])][d["lato"]])
+		"vediamo": testo = "Vediamo Cosa Succede: esce %s" % Dati.poteri[d["carta"]]["nome"]
 		"migrazione": testo = "Il Grande Fiume: i Villaggi migrano verso l'interno"
 		"ladro_fugge": testo = "Un Ladro fugge per mare da %s%s" % [_nome_bersaglio(d["terra"]), (": il mazzo Invasori accelera di %d" % int(d["valore"])) if int(d["valore"]) > 0 else ""]
 		"elemento_spigolo": testo = "Segnalino %s tra %s" % [String(d["elemento"]).capitalize(), d["terre"]]

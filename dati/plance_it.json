@@ -5197,6 +5197,372 @@
      "titolo"
     ]
    ]
+  },
+  "grinning_trickster_stirs_up_trouble": {
+   "innati": [
+    {
+     "box": [
+      748,
+      602,
+      965,
+      648
+     ],
+     "testo": "Scarta Poteri Minori dal mazzo finché ne trovi uno"
+    },
+    {
+     "box": [
+      561,
+      648,
+      965,
+      740
+     ],
+     "testo": "che bersaglia una terra. Usane subito gli effetti sulla terra bersaglio, ignorando Gittata e bersaglio normali. Le istruzioni «fino a» si usano al massimo. Ogni «oppure» vale come «e»."
+    },
+    {
+     "box": [
+      561,
+      748,
+      965,
+      817
+     ],
+     "testo": "(Non conta come una tua carta né come carta in gioco. I suoi effetti si considerano fatti da questo Potere, come se il testo fosse copiato qui.)"
+    },
+    {
+     "box": [
+      748,
+      828,
+      965,
+      876
+     ],
+     "testo": "Puoi Dimenticare una carta Potere per prendere in mano"
+    },
+    {
+     "box": [
+      561,
+      876,
+      965,
+      900
+     ],
+     "testo": "la carta appena usata e 1 Energia."
+    },
+    {
+     "box": [
+      1050,
+      610,
+      1260,
+      640
+     ],
+     "testo": "Questo Potere può essere Lento."
+    },
+    {
+     "box": [
+      1054,
+      666,
+      1180,
+      694
+     ],
+     "testo": "Aggiungi 1 {dis}."
+    },
+    {
+     "box": [
+      1144,
+      712,
+      1342,
+      762
+     ],
+     "testo": "1 Invasore e 1 {dah} si infliggono Danni a vicenda."
+    },
+    {
+     "box": [
+      1054,
+      778,
+      1332,
+      826
+     ],
+     "testo": "Se la terra bersaglio ha {bes}, 2 Danni. Altrimenti puoi Radunare 1 {bes}."
+    },
+    {
+     "box": [
+      1220,
+      141,
+      1366,
+      168
+     ],
+     "testo": " "
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     744,
+     542,
+     904
+    ],
+    "testo": [
+     "*UN VERO TALENTO PER LA DISCORDIA*",
+     "Dopo che un tuo Potere aggiunge {dis} in una terra, puoi pagare 1 Energia per aggiungere 1 {dis} entro Gittata 1 da quella terra.",
+     "*PULIRE I PASTICCI È UNA SECCATURA*",
+     "Dopo che un tuo Potere Rimuove {fla}, Distruggi 1 tua {pre}. Non vale per Vediamo Cosa Succede."
+    ]
+   },
+   "etichette": [
+    [
+     560,
+     14,
+     750,
+     47,
+     "CRESCITA (SCEGLINE DUE)",
+     "titolo"
+    ],
+    [
+     654,
+     446,
+     806,
+     482,
+     " ",
+     "etichetta"
+    ],
+    [
+     1216,
+     132,
+     1368,
+     168,
+     " ",
+     "etichetta"
+    ],
+    [
+     576,
+     446,
+     662,
+     465,
+     " ",
+     "etichetta"
+    ],
+    [
+     542,
+     90,
+     580,
+     106,
+     "Costo",
+     "etichetta"
+    ],
+    [
+     566,
+     132,
+     668,
+     151,
+     "Recupera carte",
+     "etichetta"
+    ],
+    [
+     694,
+     132,
+     822,
+     151,
+     "Sposta una Presenza",
+     "etichetta"
+    ],
+    [
+     868,
+     132,
+     986,
+     151,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1060,
+     132,
+     1152,
+     166,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1226,
+     132,
+     1358,
+     167,
+     "Energia pari alle carte giocabili",
+     "etichetta"
+    ],
+    [
+     560,
+     176,
+     656,
+     204,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     572,
+     316,
+     664,
+     334,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     696,
+     316,
+     742,
+     334,
+     "Luna",
+     "etichetta"
+    ],
+    [
+     904,
+     316,
+     962,
+     334,
+     "Jolly",
+     "etichetta"
+    ],
+    [
+     1018,
+     316,
+     1060,
+     334,
+     "Fuoco",
+     "etichetta"
+    ],
+    [
+     572,
+     446,
+     652,
+     479,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     684,
+     446,
+     808,
+     479,
+     "Spingi 1 Dahan da una tua terra",
+     "etichetta"
+    ],
+    [
+     1122,
+     446,
+     1162,
+     463,
+     "Aria",
+     "etichetta"
+    ],
+    [
+     560,
+     490,
+     712,
+     518,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     560,
+     520,
+     780,
+     538,
+     "VEDIAMO COSA SUCCEDE",
+     "innato"
+    ],
+    [
+     986,
+     520,
+     1280,
+     538,
+     "PERCHÉ NON FATE A BOTTE?",
+     "innato"
+    ],
+    [
+     594,
+     539,
+     646,
+     555,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     710,
+     539,
+     762,
+     555,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     818,
+     539,
+     912,
+     555,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1020,
+     539,
+     1072,
+     555,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1134,
+     539,
+     1188,
+     555,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1242,
+     539,
+     1342,
+     555,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     822,
+     565,
+     906,
+     589,
+     "INVASORI",
+     "cella"
+    ],
+    [
+     1252,
+     565,
+     1332,
+     589,
+     "INVASORI",
+     "cella"
+    ],
+    [
+     25,
+     646,
+     535,
+     684,
+     "BRICCONE GHIGNANTE CHE SEMINA GUAI",
+     "nome"
+    ],
+    [
+     25,
+     706,
+     168,
+     738,
+     "REGOLE SPECIALI",
+     "titolo"
+    ],
+    [
+     1046,
+     728,
+     1080,
+     754,
+     "O",
+     "cella"
+    ]
+   ]
   }
  }
 }

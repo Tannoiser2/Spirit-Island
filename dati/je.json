@@ -609,6 +609,183 @@
     }
    ],
    "plancia": "res://assets/spiriti/lure_of_the_deep_wilderness/plancia.webp"
+  },
+  "grinning_trickster_stirs_up_trouble": {
+   "nome_en": "Grinning Trickster Stirs Up Trouble",
+   "nome": "Briccone Ghignante che Semina Guai",
+   "nome_breve": "Briccone",
+   "colore": "#b08a4a",
+   "crescita_scelte": 2,
+   "crescita": [
+    [
+     {
+      "op": "costo",
+      "n": 1
+     },
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "muovi_presenza",
+      "g": 1
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 2
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     }
+    ],
+    [
+     {
+      "op": "energia_pari_giocate"
+     }
+    ]
+   ],
+   "energia": [
+    1,
+    "luna",
+    2,
+    "qualsiasi",
+    "fuoco",
+    3
+   ],
+   "giocate": [
+    2,
+    "spingi_dahan",
+    3,
+    3,
+    4,
+    "aria",
+    5
+   ],
+   "regole_speciali": [
+    "talento_per_la_discordia",
+    "pulire_i_pasticci"
+   ],
+   "carte_uniche": [
+    "impersonate_authority",
+    "incite_the_mob",
+    "overenthusiastic_arson",
+    "unexpected_tigers"
+   ],
+   "preparazione": [
+    {
+     "scelta": "piu_alta_con_dahan"
+    },
+    {
+     "numero": 4
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Let's See What Happens",
+     "nome": "Vediamo Cosa Succede",
+     "velocita": "veloce",
+     "gittata": 1,
+     "da": "presenza",
+     "bersaglio": "invasori",
+     "livelli": [
+      {
+       "el": {
+        "luna": 1,
+        "fuoco": 1,
+        "aria": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "vediamo"
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 2,
+        "fuoco": 1,
+        "aria": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "vediamo_tieni"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Why Don't You and Them Fight",
+     "nome": "Perché Non Fate a Botte?",
+     "velocita": "veloce",
+     "gittata": 0,
+     "da": "presenza",
+     "bersaglio": "invasori",
+     "livelli": [
+      {
+       "el": {
+        "luna": 3
+       },
+       "eff": []
+      },
+      {
+       "el": {
+        "aria": 3
+       },
+       "eff": [
+        {
+         "op": "discordia",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 3
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "botte"
+        }
+       ]
+      },
+      {
+       "el": {
+        "animale": 3
+       },
+       "eff": [
+        {
+         "op": "se_presente",
+         "pezzo": "bestia",
+         "eff": [
+          {
+           "op": "danno",
+           "n": 2
+          }
+         ],
+         "altrimenti": [
+          {
+           "op": "raduna",
+           "pezzi": [
+            "bestia"
+           ],
+           "n": 1,
+           "fino": true
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/grinning_trickster_stirs_up_trouble/plancia.webp"
   }
  },
  "regole_speciali": {
@@ -618,7 +795,9 @@
   "resistenza_roccia": "Quando viene aggiunto Flagello in una delle tue terre, a meno che il Flagello superi poi la tua Presenza, non si propaga e non Distrugge Presenze (tue o di altri).",
   "strati_profondi": "La prima volta che scopri ciascuna casella «+1 carta giocabile» della tua traccia, guadagni un Potere Minore.",
   "casa_cuore_isola": "La tua Presenza può essere aggiunta o spostata solo nelle terre Interne.",
-  "incanta_esploratori": "Per ogni tua Presenza in una terra, fino a 2 Esploratori non partecipano alla Devastazione."
+  "incanta_esploratori": "Per ogni tua Presenza in una terra, fino a 2 Esploratori non partecipano alla Devastazione.",
+  "talento_per_la_discordia": "Dopo che un tuo Potere aggiunge Discordia in una terra, puoi pagare 1 Energia per aggiungere 1 Discordia entro Gittata 1 da quella terra.",
+  "pulire_i_pasticci": "Dopo che un tuo Potere Rimuove Flagello, Distruggi 1 tua Presenza. Non vale per Vediamo Cosa Succede."
  },
  "poteri": [
   {
@@ -3478,6 +3657,115 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/je/swallowed_by_the_wilderness.jpg"
+  },
+  {
+   "id": "impersonate_authority",
+   "nome_en": "Impersonate Authority",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "aria",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "discordia",
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/impersonate_authority.jpg"
+  },
+  {
+   "id": "incite_the_mob",
+   "nome_en": "Incite the Mob",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "aria",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "invasori",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "aizza_folla"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/incite_the_mob.jpg"
+  },
+  {
+   "id": "overenthusiastic_arson",
+   "nome_en": "Overenthusiastic Arson",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "distruggi",
+     "pezzi": [
+      "villaggio"
+     ],
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "incendio_entusiasta"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/overenthusiastic_arson.jpg"
+  },
+  {
+   "id": "unexpected_tigers",
+   "nome_en": "Unexpected Tigers",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "se_invasori",
+     "eff": [
+      {
+       "op": "paura",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "op": "speciale",
+     "id": "tigri_inattese"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/unexpected_tigers.jpg"
   }
  ],
  "paura": [
@@ -4000,6 +4288,18 @@
   },
   "swallowed_by_the_wilderness": {
    "titolo": "Inghiottiti dalle Terre Selvagge"
+  },
+  "impersonate_authority": {
+   "titolo": "Spacciarsi per un'Autorità"
+  },
+  "incite_the_mob": {
+   "titolo": "Aizzare la Folla"
+  },
+  "overenthusiastic_arson": {
+   "titolo": "Incendio Troppo Entusiasta"
+  },
+  "unexpected_tigers": {
+   "titolo": "Tigri Inattese"
   }
  }
 }

@@ -128,6 +128,38 @@ SPIRITI["lure_of_the_deep_wilderness"] = {
 REGOLE["casa_cuore_isola"] = "La tua Presenza può essere aggiunta o spostata solo nelle terre Interne."
 REGOLE["incanta_esploratori"] = "Per ogni tua Presenza in una terra, fino a 2 Esploratori non partecipano alla Devastazione."
 
+# ---------------------------------------------------------------- Briccone Ghignante che Semina Guai
+unica("impersonate_authority", "Impersonate Authority", 0, "lenta", ["sole", "aria", "animale"], 1, "qualsiasi",
+      [op("discordia", n=1)], it="Spacciarsi per un'Autorità")
+unica("incite_the_mob", "Incite the Mob", 1, "lenta", ["luna", "fuoco", "aria", "animale"], 1, "invasori",
+      [sp("aizza_folla")], it="Aizzare la Folla")
+unica("overenthusiastic_arson", "Overenthusiastic Arson", 1, "veloce", ["fuoco", "aria", "animale"], 1, "qualsiasi",
+      [op("distruggi", pezzi=["villaggio"], n=1), sp("incendio_entusiasta")], it="Incendio Troppo Entusiasta")
+unica("unexpected_tigers", "Unexpected Tigers", 0, "lenta", ["luna", "fuoco", "animale"], 1, "qualsiasi",
+      [op("se_invasori", eff=[op("paura", n=1)]), sp("tigri_inattese")], it="Tigri Inattese")
+SPIRITI["grinning_trickster_stirs_up_trouble"] = {
+    "nome_en": "Grinning Trickster Stirs Up Trouble", "nome": "Briccone Ghignante che Semina Guai", "nome_breve": "Briccone", "colore": "#b08a4a",
+    "crescita_scelte": 2,
+    "crescita": [[op("costo", n=1), op("recupera_carte"), op("muovi_presenza", g=1)], [op("presenza", g=2)], [op("carta_potere")], [op("energia_pari_giocate")]],
+    "energia": [1, "luna", 2, "qualsiasi", "fuoco", 3], "giocate": [2, "spingi_dahan", 3, 3, 4, "aria", 5],
+    "regole_speciali": ["talento_per_la_discordia", "pulire_i_pasticci"],
+    "carte_uniche": ["impersonate_authority", "incite_the_mob", "overenthusiastic_arson", "unexpected_tigers"],
+    "preparazione": [{"scelta": "piu_alta_con_dahan"}, {"numero": 4}],
+    "innati": [
+        {"nome_en": "Let's See What Happens", "nome": "Vediamo Cosa Succede", "velocita": "veloce", "gittata": 1, "da": "presenza", "bersaglio": "invasori",
+         "livelli": [{"el": {"luna": 1, "fuoco": 1, "aria": 2}, "eff": [sp("vediamo")]},
+                     {"el": {"luna": 2, "fuoco": 1, "aria": 2}, "eff": [sp("vediamo_tieni")]}]},
+        {"nome_en": "Why Don't You and Them Fight", "nome": "Perché Non Fate a Botte?", "velocita": "veloce", "gittata": 0, "da": "presenza", "bersaglio": "invasori",
+         "livelli": [{"el": {"luna": 3}, "eff": []},
+                     {"el": {"aria": 3}, "eff": [op("discordia", n=1)]},
+                     {"el": {"fuoco": 3}, "eff": [sp("botte")]},
+                     {"el": {"animale": 3}, "eff": [op("se_presente", pezzo="bestia", eff=[op("danno", n=2)], altrimenti=[op("raduna", pezzi=["bestia"], n=1, fino=True)])]}]},
+    ],
+    "plancia": "res://assets/spiriti/grinning_trickster_stirs_up_trouble/plancia.webp",
+}
+REGOLE["talento_per_la_discordia"] = "Dopo che un tuo Potere aggiunge Discordia in una terra, puoi pagare 1 Energia per aggiungere 1 Discordia entro Gittata 1 da quella terra."
+REGOLE["pulire_i_pasticci"] = "Dopo che un tuo Potere Rimuove Flagello, Distruggi 1 tua Presenza. Non vale per Vediamo Cosa Succede."
+
 # ---------------------------------------------------------------- scrittura
 ids = {u["id"] for u in UNICHE}
 d["poteri"] = [x for x in d["poteri"] if x["id"] not in ids] + UNICHE

@@ -229,6 +229,18 @@
   },
   "swallowed_by_the_wilderness": {
    "testo": "2 {pau}.\n1 Danno per ogni {bes}/{mal}/{sel}/{ari}.\n(Al massimo 5 segnalini.)"
+  },
+  "impersonate_authority": {
+   "testo": "Aggiungi 1 {dis}."
+  },
+  "incite_the_mob": {
+   "testo": "1 Invasore con {dis} infligge Danni agli altri Invasori (non a ciascun Invasore).\n1 {pau} per ogni Invasore Distrutto da questo Potere."
+  },
+  "overenthusiastic_arson": {
+   "testo": "Distruggi 1 {vil}.\nScarta la prima carta del mazzo dei Poteri Minori. Se ha Fuoco: 1 {pau}, 2 Danni e aggiungi 1 {fla}."
+  },
+  "unexpected_tigers": {
+   "testo": "1 {pau} se ci sono Invasori.\nSe puoi Radunare 1 {bes}, fallo, poi Spingi 1 {esp}.\nAltrimenti aggiungi 1 {bes}."
   }
  },
  "paura": {
