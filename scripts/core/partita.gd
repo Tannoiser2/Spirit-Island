@@ -85,7 +85,10 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 			st.flagello_carta = 2 * isole.size()
 			st.flagello_dopo_giro = maxi(0, int(ondata.get("flagello_avanzato", 0)))
 		st.assistenza = ondata.get("assistenza", []).duplicate()
-	if "bc" in st.espansioni or "je" in st.espansioni:
+	# Senza Eventi (opzione di Jagged Earth): al loro posto si possono Comandare le Bestie in fase II e in fase III
+	if ("bc" in st.espansioni or "je" in st.espansioni) and not opzioni.get("eventi", true):
+		st.comando_bestie = [2, 3]
+	elif "bc" in st.espansioni or "je" in st.espansioni:
 		st.mazzo_eventi = (Eventi.mazzo() if "bc" in st.espansioni else []) + (EventiJE.mazzo() if "je" in st.espansioni else [])
 		st.mazzo_eventi.shuffle()
 		if st.avv("francia", 2):
@@ -1420,6 +1423,7 @@ func _fase_invasori() -> void:
 		return
 	# Branch & Claw: fase degli Eventi (dal secondo turno)
 	EventiJE.inizio_fase(self)
+	await _comandare_bestie()
 	if ("bc" in st.espansioni or "je" in st.espansioni) and st.turno > 1 and not st.mazzo_eventi.is_empty():
 		var ev: String = st.mazzo_eventi.pop_front()
 		await Eventi.risolvi(self, ev)
@@ -2045,6 +2049,43 @@ func _escalation_dopo(esplorate: Array) -> void:
 		for k in esplorate:
 			if st.conta(k, "dahan") > 0 and st.invasori_in(k).size() >= st.conta(k, "dahan"):
 				m.sostituisci(st.pezzi_in(k, "dahan")[0]["id"], "villaggio")
+
+
+## Senza Eventi: una volta dalla fase II e una dalla fase III si possono Comandare le Bestie
+## (versione semplificata: ogni Bestia fa 1 Danno agli Invasori della sua terra).
+func _comandare_bestie() -> void:
+	var st := s()
+	if st.comando_bestie.is_empty():
+		return
+	var fase_ora := Eventi.fase_invasori(st)
+	var disponibili: Array = st.comando_bestie.filter(func(f): return f <= fase_ora)
+	if disponibili.is_empty():
+		return
+	var utili := 0
+	for k in st.terre_di_gioco():
+		if st.ha_invasori(k):
+			utili += st.conta(k, "bestia")
+	if utili == 0:
+		return
+	var usa := false
+	var umano := Eventi._umano(self)
+	if umano != "":
+		var i: int = await decisori[umano].scegli_tra_testi(self, umano, "Comandare le Bestie (fase %s)" % ("III" if disponibili[0] == 3 else "II"),
+			["Comandare le Bestie adesso: ogni Bestia fa 1 Danno agli Invasori della sua terra (%d Bestie con Invasori)" % utili, "Non ora"])
+		usa = i == 0
+	else:
+		# l'IA aspetta che le Bestie possano colpire almeno 2 volte per giocatore, o l'ultima occasione
+		usa = utili >= 2 * st.ordine_spiriti.size() or st.mazzo_invasori.size() <= 2
+	if not usa:
+		return
+	st.comando_bestie.erase(disponibili[0])
+	m.nuovo_contesto("")
+	m.messaggio("evento", {"carta": "", "titolo": "Comandare le Bestie", "corpo": "Ogni Bestia fa 1 Danno agli Invasori della sua terra."})
+	for k in st.terre_di_gioco():
+		var b := st.conta(k, "bestia")
+		if b > 0 and st.ha_invasori(k):
+			m.effetto("assalto_bestie", k, ["animale"])
+			m.danneggia_invasori(k, b, "bestie")
 
 
 ## Eventi di Jagged Earth che agiscono dopo la Devastazione.

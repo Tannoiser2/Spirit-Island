@@ -350,6 +350,14 @@ func _mostra_menu() -> void:
 	sel_je.add_theme_color_override("font_color", COL_TESTO)
 	sel_je.toggled.connect(func(_on): _espansioni_cambiate())
 	re.add_child(sel_je)
+	sel_eventi = CheckButton.new()
+	sel_eventi.text = "Eventi"
+	sel_eventi.button_pressed = true
+	sel_eventi.tooltip_text = "Senza Eventi si possono Comandare le Bestie una volta dalla fase II e una dalla fase III"
+	sel_eventi.add_theme_font_size_override("font_size", 17)
+	sel_eventi.add_theme_color_override("font_color", COL_TESTO)
+	sel_eventi.visible = false
+	re.add_child(sel_eventi)
 	# Avversario, livello e Scenario
 	var rs := HBoxContainer.new()
 	rs.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -406,6 +414,7 @@ func _mostra_menu() -> void:
 var sel_bc: CheckButton
 var sel_ff: CheckButton
 var sel_je: CheckButton
+var sel_eventi: CheckButton
 var sel_avv: OptionButton
 var sel_liv: OptionButton
 var sel_scen: OptionButton
@@ -510,6 +519,8 @@ func _espansioni_cambiate() -> void:
 	# un posto con uno Spirito di un'espansione tolta torna a uno del base libero
 	var ok := _spiriti_disponibili()
 	_ridimensiona_posti()
+	if sel_eventi:
+		sel_eventi.visible = sel_bc.button_pressed or sel_je.button_pressed
 	for i in _posti.size():
 		if not _posti[i]["sid"] in ok:
 			for sid in ok:
@@ -965,7 +976,7 @@ func _avvia_partita() -> void:
 	tavolo.prepara(Dati.isole, lettere)
 	var opzioni := {}
 	if not tutorial:
-		opzioni = {"avversario": _avv_scelto(), "livello": maxi(0, sel_liv.selected), "scenario": _scen_scelto(), "espansioni": _espansioni_scelte()}
+		opzioni = {"avversario": _avv_scelto(), "livello": maxi(0, sel_liv.selected), "scenario": _scen_scelto(), "espansioni": _espansioni_scelte(), "eventi": sel_eventi == null or sel_eventi.button_pressed}
 		if not ondata.is_empty():
 			opzioni["ondata"] = ondata
 			opzioni["espansioni"] = ondata.get("espansioni", opzioni["espansioni"])

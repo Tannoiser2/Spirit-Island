@@ -27,6 +27,7 @@ var isola_flagellata: bool = false      # carta Flagello girata sul lato «Isola
 var carta_flagello: String = ""         # id della carta Flagello (vuoto = spazio della plancia Invasori)
 var flagello_francia := 0               # Francia 5: Flagello tolto in attesa sulla scheda
 var mazzo_eventi: Array = []           # Branch & Claw: carte Evento ancora da pescare
+var comando_bestie: Array = []         # senza Eventi: fasi (2, 3) in cui si possono ancora Comandare le Bestie
 var reliquie: Dictionary = {}          # Poteri Dimenticati: terra -> numero nascosto (0 = niente)
 var reliquie_trovate: Dictionary = {}  # numero (testo) -> "spiriti" / "invasori"
 var terre_proibite: Array = []         # reliquia 8 degli Invasori: terre che i Poteri non bersagliano
