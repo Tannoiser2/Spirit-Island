@@ -14,6 +14,8 @@ static var DEBUG_CRESCITA := false
 ## Crescita: peso dell'economia futura (Energia e giocate per turno) e costo di Recuperare poche carte.
 static var PESO_ECONOMIA := 1.0
 static var COSTO_RECUPERO := 0.0
+## Turni di apertura in cui la Crescita privilegia le opzioni con più Presenza (0 = spenta).
+static var APERTURA := 0
 
 
 func _init(f: int = 2) -> void:
@@ -384,6 +386,20 @@ static func migliore_terra_per(p: Partita, sid: String, cand: Array, eff: Array)
 
 func scegli_crescita(p: Partita, sid: String, opzioni: Array) -> int:
 	_prepara_piani(p.s(), sid)
+	# apertura: nei primi turni si cresce sull'isola (più Presenza = più Energia, giocate e Gittata),
+	# a meno che non resti in mano quasi nulla da giocare
+	var st0 := p.s()
+	if APERTURA > 0 and st0.turno <= APERTURA and st0.spiriti[sid]["mano"].size() >= 2:
+		var max_p := 0
+		for o in opzioni:
+			max_p = maxi(max_p, o.filter(func(a): return a["op"] == "presenza").size())
+		if max_p > 0:
+			var ammesse: Array = []
+			for i in opzioni.size():
+				if opzioni[i].filter(func(a): return a["op"] == "presenza").size() == max_p:
+					ammesse.append(i)
+			if ammesse.size() == 1:
+				return ammesse[0]
 	if forza >= 2:
 		return _crescita_simulata(p, sid, opzioni)
 	return _crescita_euristica(p, sid, opzioni)
@@ -1027,6 +1043,7 @@ static func imposta_pesi(d: Dictionary) -> void:
 			"ORIZZONTE": ORIZZONTE = int(d[k])
 			"PESO_ECONOMIA": PESO_ECONOMIA = float(d[k])
 			"COSTO_RECUPERO": COSTO_RECUPERO = float(d[k])
+			"APERTURA": APERTURA = int(d[k])
 			"PESO_ORIZZONTE": PESO_ORIZZONTE = float(d[k])
 			"RISPOSTA": RISPOSTA = float(d[k])
 			"ROLLOUT": ROLLOUT = int(d[k])
