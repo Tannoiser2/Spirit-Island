@@ -10287,6 +10287,387 @@
      "cella"
     ]
    ]
+  },
+  "wandering_voice_keens_delirium": {
+   "innati": [
+    {
+     "box": [
+      556,
+      643,
+      978,
+      688
+     ],
+     "testo": "(Ogni volta che sposti l'Incarna in una terra con Invasori, Diffondere Tumulto e Delirio aggiunge 1 {dis}.)",
+     "dim": 16
+    },
+    {
+     "box": [
+      618,
+      695,
+      830,
+      722
+     ],
+     "testo": "Puoi Spingere l'Incarna.",
+     "dim": 18
+    },
+    {
+     "box": [
+      618,
+      743,
+      830,
+      770
+     ],
+     "testo": "Puoi Spingere l'Incarna.",
+     "dim": 18
+    },
+    {
+     "box": [
+      618,
+      791,
+      830,
+      818
+     ],
+     "testo": "Puoi Spingere l'Incarna.",
+     "dim": 18
+    },
+    {
+     "box": [
+      786,
+      846,
+      936,
+      872
+     ],
+     "testo": "Potenzia l'Incarna.",
+     "dim": 18
+    },
+    {
+     "box": [
+      1102,
+      656,
+      1380,
+      684
+     ],
+     "testo": "1 {pau} per ogni Luna che hai.",
+     "dim": 18
+    },
+    {
+     "box": [
+      1102,
+      702,
+      1380,
+      754
+     ],
+     "testo": "1 Danno per ogni Sole che hai, solo agli Invasori con {dis}.",
+     "dim": 17
+    },
+    {
+     "box": [
+      1155,
+      762,
+      1380,
+      834
+     ],
+     "testo": "Per ogni coppia Sole e Luna che hai, Distruggi 1 Invasore con {dis}.",
+     "dim": 17
+    }
+   ],
+   "regole": {
+    "box": [
+     24,
+     594,
+     522,
+     898
+    ],
+    "dim": 16,
+    "testo": [
+     "*UNA VOCE SQUILLANTE PRENDE FORMA*",
+     "Hai un'Incarna. Se è potenziata, Isola la sua terra.",
+     "*DIFFONDERE TUMULTO E DELIRIO*",
+     "Quando le tue Azioni aggiungono o spostano l'Incarna in una terra con Invasori, aggiungi 1 {dis} nella terra di arrivo.",
+     "Nelle terre con l'Incarna o adiacenti: se c'è {dis}, i {dah} non partecipano alla Devastazione. (Non subiscono Danni né contrattaccano. L'Isolamento non ha effetto sull'adiacenza dell'Incarna e dei {dah}.)",
+     "*VAGARE INSENSATO*",
+     "Quando le tue Azioni aggiungono {dis} a un {esp}/{vil}, puoi Spingerlo."
+    ]
+   },
+   "etichette": [
+    [
+     24,
+     558,
+     165,
+     585,
+     "REGOLE SPECIALI",
+     "titolo"
+    ],
+    [
+     523,
+     140,
+     626,
+     159,
+     "Recupera le carte",
+     "etichetta"
+    ],
+    [
+     555,
+     13,
+     742,
+     47,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     555,
+     180,
+     652,
+     208,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     555,
+     515,
+     709,
+     543,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     555,
+     553,
+     791,
+     578,
+     "VIAGGIO IMPERSCRUTABILE",
+     "innato"
+    ],
+    [
+     563,
+     331,
+     654,
+     353,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     558,
+     474,
+     652,
+     498,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     590,
+     578,
+     636,
+     595,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     708,
+     578,
+     758,
+     596,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     759,
+     141,
+     849,
+     162,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     833,
+     578,
+     888,
+     595,
+     "BERSAGLIO",
+     "fascia"
+    ],
+    [
+     982,
+     553,
+     1200,
+     575,
+     "CANTO CHE FRANTUMA LA MENTE",
+     "innato"
+    ],
+    [
+     993,
+     474,
+     1112,
+     499,
+     "Recuperane una",
+     "etichetta"
+    ],
+    [
+     1017,
+     578,
+     1063,
+     595,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1035,
+     332,
+     1062,
+     350,
+     "Aria",
+     "etichetta"
+    ],
+    [
+     1048,
+     134,
+     1151,
+     166,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1135,
+     578,
+     1185,
+     596,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1240,
+     578,
+     1333,
+     596,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     22,
+     486,
+     502,
+     527,
+     "LA VOCE ERRANTE CHE LAMENTA IL DELIRIO",
+     "nome"
+    ],
+    [
+     620,
+     122,
+     766,
+     173,
+     "Aggiungi/Sposta\nl'Incarna in una\ntua terra",
+     "etichetta"
+    ],
+    [
+     878,
+     134,
+     944,
+     167,
+     "Aggiungi\nPresenza",
+     "etichetta"
+    ],
+    [
+     958,
+     134,
+     1034,
+     167,
+     "Aggiungi\nPresenza",
+     "etichetta"
+    ],
+    [
+     1140,
+     134,
+     1218,
+     167,
+     "Aggiungi\nPresenza",
+     "etichetta"
+    ],
+    [
+     1228,
+     134,
+     1308,
+     167,
+     "Guadagna\nEnergia",
+     "etichetta"
+    ],
+    [
+     1316,
+     134,
+     1380,
+     167,
+     "Guadagna\nAria",
+     "etichetta"
+    ],
+    [
+     776,
+     329,
+     884,
+     351,
+     "Sole O Luna",
+     "etichetta"
+    ],
+    [
+     1228,
+     329,
+     1314,
+     367,
+     "Spingi la\ntua Incarna",
+     "etichetta"
+    ],
+    [
+     795,
+     599,
+     927,
+     631,
+     "TE STESSO",
+     "cella"
+    ]
+   ],
+   "pulisci": [
+    [
+     728,
+     642,
+     764,
+     668
+    ],
+    [
+     728,
+     693,
+     772,
+     724
+    ],
+    [
+     728,
+     741,
+     772,
+     772
+    ],
+    [
+     728,
+     789,
+     772,
+     820
+    ],
+    [
+     864,
+     843,
+     904,
+     873
+    ],
+    [
+     1218,
+     703,
+     1264,
+     729
+    ],
+    [
+     1230,
+     759,
+     1298,
+     791
+    ]
+   ],
+   "nome_max": 470
   }
  }
 }

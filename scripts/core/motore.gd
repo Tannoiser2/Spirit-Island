@@ -174,7 +174,18 @@ func aggiungi(tipo: String, terra: String, da: String = "", spirito: String = ""
 	_sentiero(id, terra)
 	if tipo in ["vitalita", "incarna"]:
 		_controlla_potenziamento()
+	if tipo == "incarna" and stato.fase != "preparazione":
+		_tumulto(spirito, terra)
 	return id
+
+
+## Voce Errante, Diffondere Tumulto e Delirio: l'Incarna che arriva fra gli Invasori porta 1 Discordia.
+func _tumulto(sid: String, terra: String) -> void:
+	if sid == "" or not stato._ha_regola(sid, "tumulto_delirio") or not stato.ha_invasori(terra):
+		return
+	var l := stato.invasori_in(terra)
+	l.sort_custom(func(a, b): return stato.discordia_di(a) < stato.discordia_di(b) or (stato.discordia_di(a) == stato.discordia_di(b) and stato.danno_di(a["tipo"]) > stato.danno_di(b["tipo"])))
+	applica(Evento.new(Evento.Tipo.EFFETTO, {"nome": "discordia", "terra": terra, "id": l[0]["id"], "elementi": ["aria"]}))
 
 
 ## Radici Torreggianti: l'Incarna si potenzia la prima volta che è in una terra con 3 o più Vitalità.
@@ -245,6 +256,8 @@ func sposta(id: int, verso: String) -> void:
 		_presenza_ardente(String(stato.pezzi[id].get("spirito", "")), verso)
 	if da != verso:
 		_sentiero(id, verso)
+	if tipo == "incarna" and da != verso and stato.pezzi.has(id):
+		_tumulto(String(stato.pezzi[id].get("spirito", "")), verso)
 	# Veglia del Focolare, Guardiano Fedele: quando l'ultimo Dahan lascia una sua terra minacciata, la Presenza lo segue
 	if tipo == "dahan" and da != verso and stato.conta(da, "dahan") == 0 and not stato.e_oceano(verso):
 		for sid in stato.ordine_spiriti:
@@ -819,6 +832,9 @@ func devasta_terra(terra: String) -> void:
 		invasori = invasori.duplicate()
 		invasori.sort_custom(func(a, b): return stato.danno_di(a["tipo"]) > stato.danno_di(b["tipo"]))
 		invasori = invasori.slice(fuori_d)
+	# Esalare Confusione e Delirio: gli Invasori con Discordia non partecipano (e non la consumano)
+	if int(stato.salta.get(terra + "#discordia_fuori", 0)) > 0:
+		invasori = invasori.filter(func(x): return stato.discordia_di(x) == 0)
 	for p in invasori:
 		# Un Velo Inquietante: fino a 3 Invasori danneggiati non devastano
 		if inerti > 0 and int(p.get("danno", 0)) > 0:
@@ -925,6 +941,10 @@ func devasta_terra(terra: String) -> void:
 	var dahan_simultanei: bool = "dahan_simultanei" in stato.salta.get(terra, [])
 	# Palude Ribollente: 1 Dahan non partecipa alla Devastazione (non subisce Danni e non contrattacca)
 	var fuori: int = mini(stato.conta(terra, "dahan"), stato.salta.get(terra, []).count("dahan_fuori"))
+	if stato.conta_discordia(terra) > 0:
+		for sid in stato.ordine_spiriti:
+			if stato._ha_regola(sid, "tumulto_delirio") and stato.incarna_di(sid) != "" and terra in stato.entro([stato.incarna_di(sid)], 1):
+				fuori = stato.conta(terra, "dahan")
 	var dahan_prima := stato.conta(terra, "dahan") - fuori
 	if danno > 0:
 		applica(Evento.new(Evento.Tipo.DANNO, {"terra": terra, "quantita": danno, "causa": "devastazione"}))

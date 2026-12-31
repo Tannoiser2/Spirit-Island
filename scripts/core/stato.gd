@@ -531,7 +531,13 @@ func e_palude(k: String) -> bool:
 
 
 func isolata(terra: String) -> bool:
-	return "isolata" in salta.get(terra, [])
+	if "isolata" in salta.get(terra, []):
+		return true
+	# Voce Errante, Voce Squillante: l'Incarna potenziata Isola la sua terra
+	for sid in ordine_spiriti:
+		if _ha_regola(sid, "voce_squillante") and spiriti[sid].get("incarna_potenziata", false) and incarna_di(sid) == terra:
+			return true
+	return false
 
 
 ## Flagello che si può ancora mettere prima di perdere (comprese le riserve del lato Flagellato).

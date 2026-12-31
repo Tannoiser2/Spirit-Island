@@ -1056,6 +1056,104 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/ni/wither_bodies_scar_stones.jpg"
+  },
+  {
+   "id": "exhale_confusion_and_delirium",
+   "nome_en": "Exhale Confusion and Delirium",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "aria"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "discordia",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 2
+    },
+    {
+     "op": "speciale",
+     "id": "discordia_fuori_devastazione"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/exhale_confusion_and_delirium.jpg"
+  },
+  {
+   "id": "frightful_keening",
+   "nome_en": "Frightful Keening",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "aria"
+   ],
+   "gittata": 99,
+   "da": "presenza",
+   "bersaglio": "incarna",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "spingi_incarna",
+     "paura": 2
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/frightful_keening.jpg"
+  },
+  {
+   "id": "turmoil_s_touch",
+   "nome_en": "Turmoil's Touch",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "luna",
+    "aria",
+    "pianta"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "altro_spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "tocco_tumulto"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/turmoil_s_touch.jpg"
+  },
+  {
+   "id": "twist_perceptions",
+   "nome_en": "Twist Perceptions",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "aria",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "invasori",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "torci_percezioni"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/twist_perceptions.jpg"
   }
  ],
  "paura": [
@@ -1446,6 +1544,18 @@
   },
   "wither_bodies_scar_stones": {
    "titolo": "Avvizzire i Corpi, Sfregiare le Pietre"
+  },
+  "exhale_confusion_and_delirium": {
+   "titolo": "Esalare Confusione e Delirio"
+  },
+  "frightful_keening": {
+   "titolo": "Lamento Spaventoso"
+  },
+  "turmoil_s_touch": {
+   "titolo": "Il Tocco del Tumulto"
+  },
+  "twist_perceptions": {
+   "titolo": "Distorcere le Percezioni"
   }
  },
  "spiriti": {
@@ -2268,6 +2378,202 @@
     }
    ],
    "plancia": "res://assets/spiriti/relentless_gaze_of_the_sun/plancia.webp"
+  },
+  "wandering_voice_keens_delirium": {
+   "nome_en": "Wandering Voice Keens Delirium",
+   "nome": "La Voce Errante che Lamenta il Delirio",
+   "nome_breve": "Voce Errante",
+   "colore": "#8a5ab8",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "muovi_incarna_presenza"
+     },
+     {
+      "op": "energia",
+      "n": 1
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 3
+     },
+     {
+      "op": "presenza",
+      "g": 1
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 2
+     },
+     {
+      "op": "energia",
+      "n": 1
+     },
+     {
+      "op": "elementi",
+      "el": {
+       "aria": 1
+      }
+     }
+    ]
+   ],
+   "energia": [
+    0,
+    1,
+    "qualsiasi",
+    2,
+    "aria",
+    4,
+    "spingi_incarna"
+   ],
+   "giocate": [
+    1,
+    2,
+    2,
+    3,
+    "recupera_una",
+    4
+   ],
+   "regole_speciali": [
+    "voce_squillante",
+    "tumulto_delirio",
+    "vagare_insensato"
+   ],
+   "carte_uniche": [
+    "exhale_confusion_and_delirium",
+    "frightful_keening",
+    "turmoil_s_touch",
+    "twist_perceptions"
+   ],
+   "preparazione": [
+    {
+     "numero": 6,
+     "presenze": 1,
+     "segnalino": "incarna"
+    },
+    {
+     "numero": 7,
+     "presenze": 1
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Inscrutable Journeying",
+     "nome": "Viaggio Imperscrutabile",
+     "velocita": "veloce",
+     "gittata": null,
+     "da": "presenza",
+     "bersaglio": "io",
+     "livelli": [
+      {
+       "el": {
+        "aria": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "spingi_incarna"
+        }
+       ]
+      },
+      {
+       "el": {
+        "aria": 3
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "spingi_incarna"
+        }
+       ]
+      },
+      {
+       "el": {
+        "aria": 5
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "spingi_incarna"
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 2,
+        "fuoco": 1,
+        "aria": 4,
+        "pianta": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "potenzia_incarna"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Mind-Shattering Song",
+     "nome": "Canto che Frantuma la Mente",
+     "velocita": "lenta",
+     "gittata": 1,
+     "da": "presenza",
+     "bersaglio": "discordia",
+     "livelli": [
+      {
+       "el": {
+        "luna": 1,
+        "aria": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "paura_per_elemento",
+         "el": "luna"
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 1,
+        "aria": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "danno_discordia_per_sole"
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 1,
+        "luna": 1,
+        "aria": 4
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "distruggi_discordia_coppie"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/wandering_voice_keens_delirium/plancia.webp"
   }
  },
  "regole_speciali": {
@@ -2278,6 +2584,9 @@
   "albero_cuore": "Hai un'Incarna. I tuoi Poteri hanno +1 Gittata se l'Incarna è nella terra di origine. Invasori, Dahan e Bestie non subiscono Danni né vengono distrutti dove si trova. La prima volta che è in una terra con 3 o più Vitalità si potenzia: lì si salta ogni Costruzione.",
   "behemoth_sorge": "Hai un'Incarna. Una volta per turno, nella fase degli Spiriti o in quella dei Poteri Veloci o Lenti, puoi Spingere l'Incarna oppure aggiungerla o spostarla in un tuo Luogo Sacro.",
   "passi_implacabili": "Nei turni in cui non usi Poteri Innati puoi usare Il Colosso si Alza una volta in più.",
-  "punizione_implacabile": "Dopo aver usato una carta Potere, se nella terra di origine avevi almeno 3 Presenze, puoi Ripeterla sulla stessa terra bersaglio quante volte vuoi, pagando ogni volta il suo costo più 1 Energia per ogni uso precedente in questo turno."
+  "punizione_implacabile": "Dopo aver usato una carta Potere, se nella terra di origine avevi almeno 3 Presenze, puoi Ripeterla sulla stessa terra bersaglio quante volte vuoi, pagando ogni volta il suo costo più 1 Energia per ogni uso precedente in questo turno.",
+  "voce_squillante": "Hai un'Incarna. Se è potenziata, Isola la sua terra.",
+  "tumulto_delirio": "Quando le tue Azioni aggiungono o spostano l'Incarna in una terra con Invasori, aggiungi lì 1 Discordia. Nelle terre con l'Incarna o adiacenti, se c'è Discordia, i Dahan non partecipano alla Devastazione.",
+  "vagare_insensato": "Quando le tue Azioni aggiungono Discordia a un Esploratore o a un Villaggio, puoi Spingerlo."
  }
 }

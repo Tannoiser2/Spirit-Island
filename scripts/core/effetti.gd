@@ -949,6 +949,25 @@ func _tutte_le_opzioni(lista: Array) -> Array:
 	return r
 
 
+## Spinge l'Incarna verso la terra adiacente con più Invasori (paura: Paura se ci arriva fra gli Invasori).
+func spingi_incarna(paura: int) -> void:
+	var ki := s.incarna_di(spirito)
+	if ki == "":
+		return
+	var vie: Array = s.terre[ki]["adiacenti"].filter(func(a): return not s.e_oceano(a))
+	if vie.is_empty():
+		return
+	vie.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+	if s.invasori_in(vie[0]).size() < s.invasori_in(ki).size() and paura == 0:
+		return
+	if paura > 0 and s.ha_invasori(vie[0]):
+		m.aggiungi_paura(paura)
+	for p in s.pezzi.values():
+		if p["tipo"] == "incarna" and p.get("spirito", "") == spirito:
+			m.sposta(p["id"], vie[0])
+			return
+
+
 ## Nature Incarnate, Patto: paga Presenze (dall'isola, o dalle tracce con la soglia) e Energia a ogni turno.
 func _paga_patto(presenze: int, energia_turno: int) -> void:
 	var dest := spirito
@@ -1059,6 +1078,72 @@ func _speciale(op: Dictionary) -> void:
 				terra = d
 				_danno(1, {})
 			terra = vecchia
+		# ---- Nature Incarnate: la Voce Errante
+		"spingi_incarna":
+			spingi_incarna(int(op.get("paura", 0)))
+		"potenzia_incarna":
+			s.spiriti[spirito]["incarna_potenziata"] = true
+			if s.incarna_di(spirito) != "":
+				m.effetto("potenziamento", s.incarna_di(spirito), ["aria"])
+		"discordia_fuori_devastazione":
+			s.salta[terra + "#discordia_fuori"] = 1
+		"tocco_tumulto":
+			for chi in [_destinatario(), spirito]:
+				var sc: Dictionary = s.spiriti[chi]
+				if int(sc["energia"]) >= 2:
+					m.energia(chi, -1)
+				elif sc["mano"].size() > 3:
+					var peggiore: String = sc["mano"][0]
+					for c in sc["mano"]:
+						if int(Dati.poteri[c]["costo"]) < int(Dati.poteri[peggiore]["costo"]):
+							peggiore = c
+					sc["mano"].erase(peggiore)
+					sc["scarti"].append(peggiore)
+				else:
+					continue
+				if s.mazzo_minori.is_empty():
+					s.mazzo_minori.append_array(s.scarti_minori)
+					s.scarti_minori.clear()
+				if not s.mazzo_minori.is_empty():
+					var nuova: String = s.mazzo_minori.pop_front()
+					sc["scarti"].append(nuova)
+					m.messaggio("carta_guadagnata", {"spirito": chi, "carta": nuova})
+		"torci_percezioni":
+			var l := s.invasori_in(terra)
+			if l.is_empty():
+				return
+			l.sort_custom(func(a, b): return s.danno_di(a["tipo"]) > s.danno_di(b["tipo"]))
+			var bersaglio: Dictionary = l[0]
+			for x in l:
+				if x["tipo"] == "villaggio":
+					bersaglio = x
+					break
+			m.applica(Evento.new(Evento.Tipo.EFFETTO, {"nome": "discordia", "terra": terra, "id": bersaglio["id"], "elementi": ["aria"]}))
+			if bersaglio["tipo"] in ["esploratore", "villaggio"]:
+				var vie: Array = s.terre[terra]["adiacenti"].filter(func(a): return not s.e_oceano(a))
+				if not vie.is_empty():
+					vie.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+					m.sposta(bersaglio["id"], vie[0])
+		"paura_per_elemento":
+			m.aggiungi_paura(int(s.elementi(spirito).get(op["el"], 0)))
+		"danno_discordia_per_sole":
+			var resta := int(s.elementi(spirito).get("sole", 0))
+			for p in s.invasori_in(terra):
+				if resta <= 0:
+					break
+				if s.discordia_di(p) > 0:
+					var colpi := mini(resta, s.salute_residua(p))
+					resta -= colpi
+					_danno_pezzo(p, colpi)
+		"distruggi_discordia_coppie":
+			var el := s.elementi(spirito)
+			var n := mini(int(el.get("sole", 0)), int(el.get("luna", 0)))
+			for p in s.invasori_in(terra):
+				if n <= 0:
+					break
+				if s.discordia_di(p) > 0:
+					_distruggi_pezzo(p)
+					n -= 1
 		# ---- Nature Incarnate: lo Sguardo Implacabile del Sole
 		"salta_devasta":
 			_salta(terra, "devasta")

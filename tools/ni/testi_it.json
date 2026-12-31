@@ -105,6 +105,18 @@
   },
   "wither_bodies_scar_stones": {
    "testo": "1 Danno.\noppure\nAggiungi 1 {ari}."
+  },
+  "exhale_confusion_and_delirium": {
+   "testo": "2 {pau}.\nGli Invasori con {dis} non partecipano alla Devastazione.\n(Si controlla quando Devastano: non fanno Danno e non subiscono il contrattacco.)"
+  },
+  "frightful_keening": {
+   "testo": "Spingi l'Incarna.\nSe questo la Spinge in una terra con Invasori, lì 2 {pau} (prima di aggiungere {dis})."
+  },
+  "turmoil_s_touch": {
+   "testo": "Lo Spirito bersaglio può pagare 1 Energia o scartare una carta Potere (dalla mano) per prendere un Potere Minore nei suoi scarti.\nTu puoi fare lo stesso."
+  },
+  "twist_perceptions": {
+   "testo": "Aggiungi 1 {dis}. Puoi Spingere l'Invasore a cui hai aggiunto {dis}.\n(Se aggiungi {dis} a un {esp}/{vil}, puoi prima Spingerlo con Vagare Insensato e poi con questo Potere.)"
   }
  },
  "paura": {

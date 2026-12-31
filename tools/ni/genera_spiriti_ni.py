@@ -165,6 +165,43 @@ SPIRITI["relentless_gaze_of_the_sun"] = {
 }
 REGOLE["punizione_implacabile"] = "Dopo aver usato una carta Potere, se nella terra di origine avevi almeno 3 Presenze, puoi Ripeterla sulla stessa terra bersaglio quante volte vuoi, pagando ogni volta il suo costo più 1 Energia per ogni uso precedente in questo turno."
 
+# ---------------------------------------------------------------- La Voce Errante che Lamenta il Delirio
+unica("exhale_confusion_and_delirium", "Exhale Confusion and Delirium", 0, "veloce", ["sole", "luna", "aria"], 1, "discordia",
+      [op("paura", n=2), sp("discordia_fuori_devastazione")], it="Esalare Confusione e Delirio")
+unica("frightful_keening", "Frightful Keening", 1, "lenta", ["sole", "fuoco", "aria"], 99, "incarna",
+      [sp("spingi_incarna", paura=2)], it="Lamento Spaventoso")
+unica("turmoil_s_touch", "Turmoil's Touch", 0, "lenta", ["sole", "luna", "aria", "pianta"], None, "altro_spirito",
+      [sp("tocco_tumulto")], it="Il Tocco del Tumulto")
+unica("twist_perceptions", "Twist Perceptions", 1, "lenta", ["luna", "aria", "animale"], 1, "invasori",
+      [sp("torci_percezioni")], it="Distorcere le Percezioni")
+SPIRITI["wandering_voice_keens_delirium"] = {
+    "nome_en": "Wandering Voice Keens Delirium", "nome": "La Voce Errante che Lamenta il Delirio", "nome_breve": "Voce Errante", "colore": "#8a5ab8",
+    "crescita": [[op("recupera_carte"), op("muovi_incarna_presenza"), op("energia", n=1)],
+                 [op("presenza", g=3), op("presenza", g=1)],
+                 [op("carta_potere"), op("presenza", g=2), op("energia", n=1), op("elementi", el={"aria": 1})]],
+    "energia": [0, 1, "qualsiasi", 2, "aria", 4, "spingi_incarna"], "giocate": [1, 2, 2, 3, "recupera_una", 4],
+    "regole_speciali": ["voce_squillante", "tumulto_delirio", "vagare_insensato"],
+    "carte_uniche": ["exhale_confusion_and_delirium", "frightful_keening", "turmoil_s_touch", "twist_perceptions"],
+    "preparazione": [{"numero": 6, "presenze": 1, "segnalino": "incarna"}, {"numero": 7, "presenze": 1}],
+    "innati": [
+        {"nome_en": "Inscrutable Journeying", "nome": "Viaggio Imperscrutabile", "velocita": "veloce", "gittata": None,
+         "da": "presenza", "bersaglio": "io",
+         "livelli": [{"el": {"aria": 1}, "eff": [sp("spingi_incarna")]},
+                     {"el": {"aria": 3}, "eff": [sp("spingi_incarna")]},
+                     {"el": {"aria": 5}, "eff": [sp("spingi_incarna")]},
+                     {"el": {"luna": 2, "fuoco": 1, "aria": 4, "pianta": 1}, "eff": [sp("potenzia_incarna")]}]},
+        {"nome_en": "Mind-Shattering Song", "nome": "Canto che Frantuma la Mente", "velocita": "lenta", "gittata": 1,
+         "da": "presenza", "bersaglio": "discordia",
+         "livelli": [{"el": {"luna": 1, "aria": 2}, "eff": [sp("paura_per_elemento", el="luna")]},
+                     {"el": {"sole": 1, "aria": 2}, "eff": [sp("danno_discordia_per_sole")]},
+                     {"el": {"sole": 1, "luna": 1, "aria": 4}, "eff": [sp("distruggi_discordia_coppie")]}]},
+    ],
+    "plancia": "res://assets/spiriti/wandering_voice_keens_delirium/plancia.webp",
+}
+REGOLE["voce_squillante"] = "Hai un'Incarna. Se è potenziata, Isola la sua terra."
+REGOLE["tumulto_delirio"] = "Quando le tue Azioni aggiungono o spostano l'Incarna in una terra con Invasori, aggiungi lì 1 Discordia. Nelle terre con l'Incarna o adiacenti, se c'è Discordia, i Dahan non partecipano alla Devastazione."
+REGOLE["vagare_insensato"] = "Quando le tue Azioni aggiungono Discordia a un Esploratore o a un Villaggio, puoi Spingerlo."
+
 # ----------------------------------------------------------------
 uniche_ids = {c["id"] for c in UNICHE}
 d["poteri"] = [c for c in d.get("poteri", []) if c.get("tipo") != "unica" or c["id"] not in uniche_ids] + UNICHE

@@ -670,6 +670,10 @@ func _crescita(sid: String) -> void:
 								prep[e] = int(prep[e]) - 1
 								break
 					sp["giocate_extra"] = int(sp["giocate_extra"]) + 1
+			elif str(traccia[i]) == "spingi_incarna":
+				var ef12 := Effetti.new(m, sid)
+				m.nuovo_contesto(sid)
+				ef12.spingi_incarna(0)
 			elif str(traccia[i]) == "spingi_dahan":
 				_spingi_dahan_traccia(sid)
 			elif str(traccia[i]) == "carta_pagando" and int(sp["energia"]) >= 4:
@@ -749,6 +753,13 @@ func _crescita(sid: String) -> void:
 							if pz10["spirito"] == sid and mossi10 < 3 and st.presenza_di(sid, da10) > 0:
 								m.sposta(pz10["id"], dest10[0])
 								mossi10 += 1
+			"muovi_incarna_presenza":
+				# Voce Errante: aggiunge o sposta l'Incarna in una sua terra (quella con più Invasori)
+				var mie11: Array = st.terre_con_presenza(sid).filter(func(x): return not st.e_oceano(x))
+				mie11.sort_custom(func(x, y): return st.invasori_in(x).size() > st.invasori_in(y).size())
+				if not mie11.is_empty() and (st.incarna_di(sid) == "" or st.invasori_in(mie11[0]).size() > st.invasori_in(st.incarna_di(sid)).size()):
+					m.nuovo_contesto(sid)
+					_sposta_incarna(sid, mie11[0])
 			"scarta_carta_fuoco":
 				var fuoco9: Array = sp["mano"].filter(func(c): return "fuoco" in Dati.poteri[c]["elementi"])
 				if not fuoco9.is_empty():
@@ -1580,6 +1591,7 @@ func _filtro_bersaglio(k: String, b) -> bool:
 		"malattia": return st.conta(k, "malattia") > 0
 		"giungla_o_senza_flagello": return t["terreno"] == "giungla" or st.conta(k, "flagello") == 0
 		"dahan_2": return st.conta(k, "dahan") >= 2
+		"discordia": return st.conta_discordia(k) > 0
 		"costiera_citta": return t["costiera"] and st.conta(k, "citta") > 0
 	return true
 
