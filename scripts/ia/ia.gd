@@ -537,6 +537,9 @@ func _crescita_euristica(p: Partita, sid: String, opzioni: Array) -> int:
 				"recupera_una": v += 1.0 if not sp["scarti"].is_empty() else 0.0
 				"energia": v += int(a["n"]) * (1.1 if int(sp["energia"]) < 3 else 0.6)
 				"giocata_extra": v += 1.2 if sp["mano"].size() > st.giocate_per_turno(sid) else 0.2
+				"recupera_meta": v += ceili(sp["scarti"].size() / 2.0) * 1.3 - (1.5 if sp["mano"].size() >= 2 else 0.0)
+				"danno_crescita": v += 2.0 if st.terre_con_presenza(sid).any(func(k): return st.ha_invasori(k)) else 0.0
+				"lente_come_veloci": v += 0.4
 				"raduna_presenza_oceani", "spingi_presenza_oceani": v += 0.5
 		if forza == 1:
 			v += randf() * 3.0

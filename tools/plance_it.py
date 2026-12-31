@@ -294,6 +294,10 @@ def rendi(sid, cfg, spirito):
         x0, y0, x1, y1 = r["box"]
         m[y0:y1, x0:x1] |= C.maschera_scura(bgr[y0:y1, x0:x1], 125, 125)
     bgr = C.cancella(bgr, m, 4)
+    # zone chiare da ripulire a mano (icone che la maschera scura non prende)
+    for (px0, py0, px1, py1) in cfg.get("pulisci", []):
+        bordo = np.concatenate([bgr[py0 - 3:py0, px0:px1].reshape(-1, 3), bgr[py1:py1 + 3, px0:px1].reshape(-1, 3)])
+        bgr[py0:py1, px0:px1] = np.median(bordo, axis=0).astype(np.uint8)
     img = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)).convert("RGBA")
 
     marrone = (52, 34, 22)
@@ -306,7 +310,7 @@ def rendi(sid, cfg, spirito):
             dim = 40
             while dim > 16:
                 f = C.font(C.TITOLO_FONT, dim, 400)
-                if f.getlength(testo) <= 520:
+                if f.getlength(testo) <= cfg.get("nome_max", 520):
                     break
                 dim -= 1
             d = ImageDraw.Draw(img)
@@ -318,7 +322,11 @@ def rendi(sid, cfg, spirito):
             f = C.font(TESTO_BI, max(12, y1 - y0 - 4))
             ImageDraw.Draw(img).text((cx - f.getlength(testo) / 2, y0 + 1), testo, font=f, fill=marrone)
         elif stile == "innato":
-            f = C.font(TESTO_BI, max(12, y1 - y0 - 3))
+            dimi = max(12, y1 - y0 - 3)
+            f = C.font(TESTO_BI, dimi)
+            while dimi > 11 and f.getlength(testo) > (x1 - x0) - 4:
+                dimi -= 1
+                f = C.font(TESTO_BI, dimi)
             ImageDraw.Draw(img).text((x0 + 3, y0 + 1), testo, font=f, fill=marrone)
         elif stile == "fascia":
             scrivi_adattato(img, testo, C.TITOLO_FONT, cx, y0 + 2, max(w, 70), 13, (252, 248, 236), 1, peso=600)

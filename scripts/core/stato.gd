@@ -592,6 +592,8 @@ func elementi_tracce(id: String) -> Dictionary:
 			if el != "":
 				e[el] = int(e.get(el, 0)) + 1
 		return e
+	for el in s.get("elementi_fissi", {}):
+		e[el] = int(e.get(el, 0)) + int(s["elementi_fissi"][el])
 	var tracce := [[Dati.spiriti[id]["energia"], s["rivelate_energia"]], [Dati.spiriti[id]["giocate"], s["rivelate_giocate"]]]
 	for t in tracce:
 		for i in range(0, mini(int(t[1]) + 1, t[0].size())):

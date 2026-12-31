@@ -305,6 +305,27 @@
   },
   "study_the_invaders_fears": {
    "testo": "2 {pau}.\nGira a faccia in su la prima carta del mazzo Paura."
+  },
+  "boon_of_reimagining": {
+   "testo": "Lo Spirito bersaglio può Dimenticare una carta Potere dalla mano o dagli scarti per pescare 6 carte Potere Minore e guadagnarne 2.\nSe bersagli un altro Spirito, guadagna 1 Energia."
+  },
+  "gather_the_scattered_light_of_stars": {
+   "testo": "A fine turno, dopo aver scartato: Recupera fino a 2 carte nella tua mano.\nPuoi poi Dimenticare una carta Potere Unica per Recuperare fino a 3 carte in più."
+  },
+  "peace_of_the_nighttime_sky": {
+   "testo": "Se il Livello di Terrore è I, gli Invasori non Devastano nella terra bersaglio in questo turno.\nPuoi Ripetere questo Potere. Se lo fai, Dimentica questa carta Potere e guadagna 1 Luna.",
+   "cancella": [
+    [
+     478,
+     752,
+     540,
+     812
+    ]
+   ]
+  },
+  "shape_the_self_anew": {
+   "testo": "Guadagna un Potere Minore.\nPuoi Dimenticare questa carta Potere per guadagnare 3 Energia.",
+   "soglia": "Puoi guadagnare un Potere Maggiore invece di un Potere Minore."
   }
  },
  "paura": {

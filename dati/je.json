@@ -1698,6 +1698,376 @@
     }
    ],
    "plancia": "res://assets/spiriti/shifting_memory_of_ages/plancia.webp"
+  },
+  "starlight_seeks_its_form": {
+   "nome_en": "Starlight Seeks Its Form",
+   "nome": "La Luce delle Stelle Cerca la sua Forma",
+   "nome_breve": "Luce delle Stelle",
+   "colore": "#8a6fd6",
+   "crescita": [
+    [
+     {
+      "op": "recupera_una"
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 0
+     }
+    ],
+    [
+     {
+      "op": "energia",
+      "n": 1
+     }
+    ],
+    [
+     {
+      "op": "muovi_presenza",
+      "g": 3
+     }
+    ]
+   ],
+   "crescita_scelte": 3,
+   "tracce_crescita": [
+    {
+     "caselle": [
+      ""
+     ],
+     "opzioni": [
+      [
+       {
+        "op": "recupera_meta"
+       }
+      ],
+      [
+       {
+        "op": "carta_potere"
+       },
+       {
+        "op": "muovi_presenza",
+        "g": 1
+       }
+      ]
+     ]
+    },
+    {
+     "caselle": [
+      ""
+     ],
+     "opzioni": [
+      [
+       {
+        "op": "energia",
+        "n": 3
+       }
+      ],
+      [
+       {
+        "op": "giocata_extra"
+       },
+       {
+        "op": "muovi_presenza",
+        "g": 2
+       }
+      ]
+     ]
+    },
+    {
+     "caselle": [
+      "+1",
+      "elemento+1"
+     ],
+     "opzioni": [
+      [
+       {
+        "op": "recupera_carte"
+       }
+      ],
+      [
+       {
+        "op": "carta_potere"
+       },
+       {
+        "op": "energia",
+        "n": 1
+       }
+      ]
+     ]
+    },
+    {
+     "caselle": [
+      "+1",
+      "+1"
+     ],
+     "opzioni": [
+      [
+       {
+        "op": "danno_crescita",
+        "n": 2
+       }
+      ],
+      [
+       {
+        "op": "giocata_extra"
+       },
+       {
+        "op": "lente_come_veloci"
+       }
+      ]
+     ]
+    }
+   ],
+   "energia": [
+    1,
+    2,
+    "elemento",
+    4
+   ],
+   "giocate": [
+    2,
+    "elemento",
+    "elemento",
+    3
+   ],
+   "regole_speciali": [
+    "crescita_genera_crescita",
+    "natura_che_si_addensa"
+   ],
+   "carte_uniche": [
+    "boon_of_reimagining",
+    "gather_the_scattered_light_of_stars",
+    "peace_of_the_nighttime_sky",
+    "shape_the_self_anew"
+   ],
+   "preparazione": [
+    {
+     "scelta": "piu_alta_con_dahan",
+     "presenze": 1
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Air Moves, Earth Endures",
+     "nome": "L'Aria Muove, la Terra Resiste",
+     "velocita": "veloce",
+     "gittata": 1,
+     "da": "presenza",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "aria": 3
+       },
+       "eff": [
+        {
+         "op": "scelta",
+         "opzioni": [
+          [
+           {
+            "op": "spingi",
+            "pezzi": [
+             "esploratore"
+            ],
+            "n": 2,
+            "fino": true
+           }
+          ],
+          [
+           {
+            "op": "spingi",
+            "pezzi": [
+             "villaggio"
+            ],
+            "n": 1,
+            "fino": true
+           }
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "el": {
+        "terra": 3
+       },
+       "eff": [
+        {
+         "op": "difesa",
+         "n": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Fire Burns, Water Soothes",
+     "nome": "Il Fuoco Brucia, l'Acqua Lenisce",
+     "velocita": "lenta",
+     "gittata": 1,
+     "da": "luogo_sacro",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "fuoco": 3
+       },
+       "eff": [
+        {
+         "op": "paura",
+         "n": 1
+        },
+        {
+         "op": "danno",
+         "n": 2
+        }
+       ]
+      },
+      {
+       "el": {
+        "acqua": 3
+       },
+       "eff": [
+        {
+         "op": "rimuovi",
+         "pezzi": [
+          "flagello"
+         ],
+         "n": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Wood Seeks Growth, Humans Seek Freedom",
+     "nome": "Il Legno Cerca la Crescita, gli Uomini la Libertà",
+     "velocita": "lenta",
+     "gittata": 2,
+     "da": "presenza",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "pianta": 3
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "carta_spirito_presente"
+        }
+       ]
+      },
+      {
+       "el": {
+        "animale": 3
+       },
+       "eff": [
+        {
+         "op": "scelta",
+         "opzioni": [
+          [
+           {
+            "op": "per_pezzo",
+            "pezzo": "dahan",
+            "eff": [
+             {
+              "op": "danno",
+              "n": 1
+             }
+            ]
+           }
+          ],
+          [
+           {
+            "op": "spingi",
+            "pezzi": [
+             "dahan"
+            ],
+            "n": 3,
+            "fino": true
+           }
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Sidereal Guidance",
+     "nome": "Guida Siderale",
+     "velocita": "lenta",
+     "gittata": 1,
+     "da": "presenza",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "luna": 2
+       },
+       "eff": [
+        {
+         "op": "raduna",
+         "pezzi": [
+          "esploratore",
+          "dahan"
+         ],
+         "n": 1,
+         "fino": true
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 3
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "raduna",
+         "pezzi": [
+          "esploratore"
+         ],
+         "n": 3,
+         "fino": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Stars Blaze in the Daytime Sky",
+     "nome": "Le Stelle Ardono nel Cielo di Giorno",
+     "velocita": "lenta",
+     "gittata": null,
+     "da": "presenza",
+     "bersaglio": "io",
+     "livelli": [
+      {
+       "el": {
+        "sole": 4
+       },
+       "eff": [
+        {
+         "op": "paura",
+         "n": 3
+        },
+        {
+         "op": "energia",
+         "n": 1
+        },
+        {
+         "op": "speciale",
+         "id": "recupera_una_carta"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/starlight_seeks_its_form/plancia.webp"
   }
  },
  "regole_speciali": {
@@ -1721,7 +2091,9 @@
   "frammenti_di_tempo": "Ogni Presenza su questa abilità vale 1 Tempo; molti tuoi Poteri costano Tempo, da spendere quando li risolvi. Quando guadagni 1 Tempo prendi una Presenza dalla tua traccia (scoprendo la casella); quando spendi 1 Tempo la rimetti su una traccia, o la Distruggi se non ci sono caselle libere.",
   "giorni_mai_esistiti": "La tua terza opzione di Crescita ti fa guadagnare una carta Potere a scelta da un mazzetto speciale creato nella preparazione. Quando guadagni una carta Potere in altro modo, puoi aggiungere al mazzetto una carta non scelta.",
   "lunghe_ere": "Quando dovresti Dimenticare una carta Potere dalla mano, puoi invece scartarla (al massimo una volta per azione).",
-  "intuizioni_del_mondo": "Alcune tue azioni ti fanno Preparare segnalini Elemento, tenuti qui finché non li usi; scegli liberamente gli Elementi. Ogni segnalino speso ti dà 1 di quell'Elemento per una sola azione."
+  "intuizioni_del_mondo": "Alcune tue azioni ti fanno Preparare segnalini Elemento, tenuti qui finché non li usi; scegli liberamente gli Elementi. Ogni segnalino speso ti dà 1 di quell'Elemento per una sola azione.",
+  "crescita_genera_crescita": "Hai 6 tracce Presenza. 4 sono accanto a righe di scelte di Crescita, che all'inizio non sono disponibili: quando svuoti una di queste tracce scegli una delle sue due opzioni, che diventa subito disponibile (l'altra resta indisponibile per tutta la partita). Quando aggiungi una Presenza da una casella con +1, guadagni 1 Energia.",
+  "natura_che_si_addensa": "Quando scopri una casella Elemento, mettici un segnalino Elemento a tua scelta: quell'Elemento è permanente e sempre disponibile, come se fosse stampato sulla traccia."
  },
  "poteri": [
   {
@@ -5339,6 +5711,103 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/je/study_the_invaders_fears.jpg"
+  },
+  {
+   "id": "boon_of_reimagining",
+   "nome_en": "Boon of Reimagining",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "luna"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "reimmaginare"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/boon_of_reimagining.jpg"
+  },
+  {
+   "id": "gather_the_scattered_light_of_stars",
+   "nome_en": "Gather the Scattered Light of Stars",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "luna"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "io",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "luce_stelle"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/gather_the_scattered_light_of_stars.jpg"
+  },
+  {
+   "id": "peace_of_the_nighttime_sky",
+   "nome_en": "Peace of the Nighttime Sky",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "luna"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "pace_notte"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/peace_of_the_nighttime_sky.jpg"
+  },
+  {
+   "id": "shape_the_self_anew",
+   "nome_en": "Shape the Self Anew",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "luna"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "io",
+   "effetti": [
+    {
+     "op": "carta_potere",
+     "tipo": "minore"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "luna": 4
+     },
+     "invece": true,
+     "eff": [
+      {
+       "op": "carta_potere",
+       "tipo": "maggiore"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/shape_the_self_anew.jpg"
   }
  ],
  "paura": [
@@ -5936,6 +6405,18 @@
   },
   "study_the_invaders_fears": {
    "titolo": "Studiare le Paure degli Invasori"
+  },
+  "boon_of_reimagining": {
+   "titolo": "Dono di Reimmaginazione"
+  },
+  "gather_the_scattered_light_of_stars": {
+   "titolo": "Raccogliere la Luce Sparsa delle Stelle"
+  },
+  "peace_of_the_nighttime_sky": {
+   "titolo": "Pace del Cielo Notturno"
+  },
+  "shape_the_self_anew": {
+   "titolo": "Plasmare di Nuovo Se Stesso"
   }
  }
 }

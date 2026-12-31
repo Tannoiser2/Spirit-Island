@@ -328,6 +328,12 @@ def rendi(carta, it, uscita):
     m = np.zeros(bgr.shape[:2], bool)
     m[y0e:y1e, 142:608] = reg.min(axis=2) > 170
     bgr = cancella(bgr, m, 3)
+    # zone da ripulire a mano (icone chiare che la maschera del testo non prende)
+    for (cx0, cy0, cx1, cy1) in it.get("cancella", []):
+        bordo = np.concatenate([bgr[cy0 - 4:cy0, cx0:cx1].reshape(-1, 3), bgr[cy1:cy1 + 4, cx0:cx1].reshape(-1, 3)])
+        bordo = bordo[bordo.min(axis=1) > 190]
+        if len(bordo):
+            bgr[cy0:cy1, cx0:cx1] = np.median(bordo, axis=0).astype(np.uint8)
     # 3. testo del bersaglio
     bers = carta.get("bersaglio")
     bt = BERSAGLIO_TESTO.get(bers) if isinstance(bers, str) else None
@@ -380,7 +386,7 @@ def rendi(carta, it, uscita):
         ytit += il
     # etichette
     fe = font(TITOLO_FONT, 17, 600)
-    etich_b = "BERSAGLIO" if bers in ("spirito", "altro_spirito") else "TERRA BERSAGLIO"
+    etich_b = "BERSAGLIO" if bers in ("spirito", "altro_spirito", "io") else "TERRA BERSAGLIO"
     for t, cx in (("VELOCITÀ", 205), ("GITTATA", 364), (etich_b, 528)):
         testo_centrato(img, t, fe, cx, 445, (255, 250, 238), (40, 26, 16), 1)
     if bt:

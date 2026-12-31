@@ -101,6 +101,12 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 			st.spiriti[sid]["grafo_rivelati"] = Dati.spiriti[sid]["grafo"]["inizio"].duplicate()
 		st.spiriti[sid]["presenza_distrutta"] = int(Dati.spiriti[sid].get("presenze_distrutte_iniziali", 0))
 		st.spiriti[sid]["preparati"] = Dati.spiriti[sid].get("preparati_iniziali", {}).duplicate()
+		if Dati.spiriti[sid].has("tracce_crescita"):
+			st.spiriti[sid]["rivelate_c"] = []
+			for i in Dati.spiriti[sid]["tracce_crescita"].size():
+				st.spiriti[sid]["rivelate_c"].append(0)
+			st.spiriti[sid]["da_sbloccare"] = []
+			st.spiriti[sid]["sbloccate"] = []
 	# mazzi
 	st.mazzo_minori = Dati.carte_di_tipo("minore", st.espansioni)
 	st.mazzo_minori.shuffle()
@@ -531,7 +537,15 @@ func _crescita(sid: String) -> void:
 	var azioni: Array = dati.get("crescita_sempre", []).duplicate()
 	# alcune opzioni costano Energia (si possono scegliere solo se la si ha); alcuni Spiriti ne scelgono due
 	var disponibili: Array = []
-	for o in dati["crescita"]:
+	# Luce delle Stelle: le tracce di Crescita svuotate sbloccano una delle loro due opzioni
+	if sp.has("da_sbloccare"):
+		for idx in sp["da_sbloccare"]:
+			var opz: Array = dati["tracce_crescita"][idx]["opzioni"]
+			var iz: int = await decisori[sid].scegli_crescita(self, sid, opz)
+			sp["sbloccate"].append(opz[clampi(iz, 0, opz.size() - 1)])
+			m.messaggio("crescita_sbloccata", {"spirito": sid})
+		sp["da_sbloccare"].clear()
+	for o in dati["crescita"] + sp.get("sbloccate", []):
 		var costo := 0
 		for a in o:
 			if a["op"] == "costo":
@@ -613,6 +627,25 @@ func _crescita(sid: String) -> void:
 				m.energia(sid, -int(a["n"]))
 			"giocata_extra":
 				sp["giocate_extra"] = int(sp["giocate_extra"]) + 1
+			"lente_come_veloci":
+				sp["lente_come_veloci"] = int(sp["lente_come_veloci"]) + 1
+			"recupera_meta":
+				# recupera metà delle carte scartate (per eccesso), le più costose
+				sp["ha_recuperato"] = true
+				var sc: Array = sp["scarti"].duplicate()
+				sc.sort_custom(func(x, y): return int(Dati.poteri[x]["costo"]) > int(Dati.poteri[y]["costo"]))
+				for i in ceili(sc.size() / 2.0):
+					sp["scarti"].erase(sc[i])
+					sp["mano"].append(sc[i])
+			"danno_crescita":
+				# 2 Danni in una terra con la propria Presenza (quella con più Invasori)
+				var mie6: Array = st.terre_con_presenza(sid).filter(func(x): return st.ha_invasori(x))
+				mie6.sort_custom(func(x, y): return st.invasori_in(x).size() > st.invasori_in(y).size())
+				if not mie6.is_empty():
+					var ef6 := Effetti.new(m, sid)
+					ef6.terra = mie6[0]
+					m.nuovo_contesto(sid)
+					ef6.esegui([{"op": "danno", "n": int(a.get("n", 2))}])
 			"muovi_presenza":
 				await _muovi_presenza(sid, int(a.get("g", 1)))
 			"ignora_gittata":

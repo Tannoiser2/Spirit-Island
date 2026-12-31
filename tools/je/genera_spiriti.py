@@ -332,6 +332,51 @@ SPIRITI["shifting_memory_of_ages"] = {
 REGOLE["lunghe_ere"] = "Quando dovresti Dimenticare una carta Potere dalla mano, puoi invece scartarla (al massimo una volta per azione)."
 REGOLE["intuizioni_del_mondo"] = "Alcune tue azioni ti fanno Preparare segnalini Elemento, tenuti qui finché non li usi; scegli liberamente gli Elementi. Ogni segnalino speso ti dà 1 di quell'Elemento per una sola azione."
 
+# ---------------------------------------------------------------- La Luce delle Stelle Cerca la sua Forma
+unica("boon_of_reimagining", "Boon of Reimagining", 1, "lenta", ["luna"], None, "spirito",
+      [sp("reimmaginare")], it="Dono di Reimmaginazione")
+unica("gather_the_scattered_light_of_stars", "Gather the Scattered Light of Stars", 0, "lenta", ["luna"], None, "io",
+      [sp("luce_stelle")], it="Raccogliere la Luce Sparsa delle Stelle")
+unica("peace_of_the_nighttime_sky", "Peace of the Nighttime Sky", 1, "veloce", ["luna"], 1, "qualsiasi",
+      [sp("pace_notte")], da="luogo_sacro", it="Pace del Cielo Notturno")
+unica("shape_the_self_anew", "Shape the Self Anew", 0, "lenta", ["luna"], None, "io",
+      [op("carta_potere", tipo="minore")], [{"el": {"luna": 4}, "invece": True, "eff": [op("carta_potere", tipo="maggiore")]}],
+      it="Plasmare di Nuovo Se Stesso")
+SPIRITI["starlight_seeks_its_form"] = {
+    "nome_en": "Starlight Seeks Its Form", "nome": "La Luce delle Stelle Cerca la sua Forma", "nome_breve": "Luce delle Stelle", "colore": "#8a6fd6",
+    "crescita": [[op("recupera_una")], [op("presenza", g=0)], [op("energia", n=1)], [op("muovi_presenza", g=3)]],
+    "crescita_scelte": 3,
+    "tracce_crescita": [
+        {"caselle": [""], "opzioni": [[op("recupera_meta")], [op("carta_potere"), op("muovi_presenza", g=1)]]},
+        {"caselle": [""], "opzioni": [[op("energia", n=3)], [op("giocata_extra"), op("muovi_presenza", g=2)]]},
+        {"caselle": ["+1", "elemento+1"], "opzioni": [[op("recupera_carte")], [op("carta_potere"), op("energia", n=1)]]},
+        {"caselle": ["+1", "+1"], "opzioni": [[op("danno_crescita", n=2)], [op("giocata_extra"), op("lente_come_veloci")]]},
+    ],
+    "energia": [1, 2, "elemento", 4], "giocate": [2, "elemento", "elemento", 3],
+    "regole_speciali": ["crescita_genera_crescita", "natura_che_si_addensa"],
+    "carte_uniche": ["boon_of_reimagining", "gather_the_scattered_light_of_stars", "peace_of_the_nighttime_sky", "shape_the_self_anew"],
+    "preparazione": [{"scelta": "piu_alta_con_dahan", "presenze": 1}],
+    "innati": [
+        {"nome_en": "Air Moves, Earth Endures", "nome": "L'Aria Muove, la Terra Resiste", "velocita": "veloce", "gittata": 1, "da": "presenza", "bersaglio": "qualsiasi",
+         "livelli": [{"el": {"aria": 3}, "eff": [scelta([op("spingi", pezzi=["esploratore"], n=2, fino=True)], [op("spingi", pezzi=["villaggio"], n=1, fino=True)])]},
+                     {"el": {"terra": 3}, "eff": [op("difesa", n=5)]}]},
+        {"nome_en": "Fire Burns, Water Soothes", "nome": "Il Fuoco Brucia, l'Acqua Lenisce", "velocita": "lenta", "gittata": 1, "da": "luogo_sacro", "bersaglio": "qualsiasi",
+         "livelli": [{"el": {"fuoco": 3}, "eff": [op("paura", n=1), op("danno", n=2)]},
+                     {"el": {"acqua": 3}, "eff": [op("rimuovi", pezzi=["flagello"], n=1)]}]},
+        {"nome_en": "Wood Seeks Growth, Humans Seek Freedom", "nome": "Il Legno Cerca la Crescita, gli Uomini la Libertà", "velocita": "lenta", "gittata": 2, "da": "presenza", "bersaglio": "qualsiasi",
+         "livelli": [{"el": {"pianta": 3}, "eff": [sp("carta_spirito_presente")]},
+                     {"el": {"animale": 3}, "eff": [scelta([op("per_pezzo", pezzo="dahan", eff=[op("danno", n=1)])], [op("spingi", pezzi=["dahan"], n=3, fino=True)])]}]},
+        {"nome_en": "Sidereal Guidance", "nome": "Guida Siderale", "velocita": "lenta", "gittata": 1, "da": "presenza", "bersaglio": "qualsiasi",
+         "livelli": [{"el": {"luna": 2}, "eff": [op("raduna", pezzi=["esploratore", "dahan"], n=1, fino=True)]},
+                     {"el": {"luna": 3}, "invece": True, "eff": [op("raduna", pezzi=["esploratore"], n=3, fino=True)]}]},
+        {"nome_en": "Stars Blaze in the Daytime Sky", "nome": "Le Stelle Ardono nel Cielo di Giorno", "velocita": "lenta", "gittata": None, "da": "presenza", "bersaglio": "io",
+         "livelli": [{"el": {"sole": 4}, "eff": [op("paura", n=3), op("energia", n=1), sp("recupera_una_carta")]}]},
+    ],
+    "plancia": "res://assets/spiriti/starlight_seeks_its_form/plancia.webp",
+}
+REGOLE["crescita_genera_crescita"] = "Hai 6 tracce Presenza. 4 sono accanto a righe di scelte di Crescita, che all'inizio non sono disponibili: quando svuoti una di queste tracce scegli una delle sue due opzioni, che diventa subito disponibile (l'altra resta indisponibile per tutta la partita). Quando aggiungi una Presenza da una casella con +1, guadagni 1 Energia."
+REGOLE["natura_che_si_addensa"] = "Quando scopri una casella Elemento, mettici un segnalino Elemento a tua scelta: quell'Elemento è permanente e sempre disponibile, come se fosse stampato sulla traccia."
+
 # ---------------------------------------------------------------- scrittura
 ids = {u["id"] for u in UNICHE}
 d["poteri"] = [x for x in d["poteri"] if x["id"] not in ids] + UNICHE

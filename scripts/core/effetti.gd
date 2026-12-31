@@ -693,6 +693,29 @@ func aggiungi_presenza_da_traccia(sid: String, k: String, origine: String = "") 
 			sp["preparati"][e] = int(sp["preparati"].get(e, 0)) + 1
 	if origine == "":
 		origine = Effetti.origine_consigliata(s, sid)
+	# Luce delle Stelle: le 4 tracce di Crescita (c0..c3)
+	if origine.begins_with("c") and origine.length() == 2:
+		var idx := int(origine.substr(1))
+		var tc: Dictionary = Dati.spiriti[sid]["tracce_crescita"][idx]
+		var riv: Array = sp["rivelate_c"]
+		if int(riv[idx]) >= tc["caselle"].size():
+			return
+		var casella: String = tc["caselle"][int(riv[idx])]
+		riv[idx] = int(riv[idx]) + 1
+		m.aggiungi("presenza", k, "", sid)
+		if "+1" in casella.split("+") or casella.ends_with("+1"):
+			m.energia(sid, 1)
+		if casella.begins_with("elemento"):
+			_elemento_fisso(sid)
+		if int(riv[idx]) >= tc["caselle"].size():
+			sp["da_sbloccare"].append(idx)
+		return
+	# Luce delle Stelle: caselle Elemento sulle tracce Energia e carte giocabili
+	if s._ha_regola(sid, "natura_che_si_addensa") and origine in ["energia", "giocate"]:
+		var tr4: Array = Dati.spiriti[sid][origine]
+		var pr4 := int(sp["rivelate_" + origine]) + 1
+		if pr4 < tr4.size() and str(tr4[pr4]) == "elemento":
+			_elemento_fisso(sid)
 	# Cercatore: traccia a rete
 	if not s.grafo_di(sid).is_empty() and origine != "distrutta":
 		if origine in ["energia", "giocate"]:
@@ -716,6 +739,15 @@ func aggiungi_presenza_da_traccia(sid: String, k: String, origine: String = "") 
 	m.aggiungi("presenza", k, "", sid)
 
 
+## Luce delle Stelle: segnalino Elemento permanente (quello che serve di più alle sue soglie).
+func _elemento_fisso(sid: String) -> void:
+	var sp: Dictionary = s.spiriti[sid]
+	if not sp.has("elementi_fissi"):
+		sp["elementi_fissi"] = {}
+	var e := s.elemento_da_preparare(sid)
+	sp["elementi_fissi"][e] = int(sp["elementi_fissi"].get(e, 0)) + 1
+
+
 static func origini_presenza(st: Stato, sid: String) -> Array:
 	var r: Array = []
 	var sp: Dictionary = st.spiriti[sid]
@@ -737,6 +769,11 @@ static func origini_presenza(st: Stato, sid: String) -> Array:
 		if v != null and int(sp["rivelate_" + String(v[0])]) < int(v[1]):
 			continue
 		r.append(tr)
+	if sp.has("rivelate_c"):
+		var tcs: Array = Dati.spiriti[sid]["tracce_crescita"]
+		for i in tcs.size():
+			if int(sp["rivelate_c"][i]) < tcs[i]["caselle"].size():
+				r.append("c%d" % i)
 	if int(sp["presenza_distrutta"]) > 0:
 		r.append("distrutta")
 	return r
@@ -771,6 +808,26 @@ static func origine_consigliata(st: Stato, sid: String) -> String:
 	if not st.grafo_di(sid).is_empty():
 		var n := nodo_verso(st, sid)
 		return n if n != "" else o[0]
+	if st.spiriti[sid].has("rivelate_c"):
+		# Luce delle Stelle: prima le caselle +1 e le tracce di Crescita corte, alternando con Energia e carte giocabili
+		var sp5: Dictionary = st.spiriti[sid]
+		var migliore := ""
+		var bv := -INF
+		for x in o:
+			if x == "distrutta":
+				continue
+			var v := 0.0
+			if x.begins_with("c"):
+				var idx := int(x.substr(1))
+				var tc: Dictionary = Dati.spiriti[sid]["tracce_crescita"][idx]
+				var cas: String = tc["caselle"][int(sp5["rivelate_c"][idx])]
+				v = 1.0 + (0.8 if cas.ends_with("+1") else 0.0) + (1.0 if int(sp5["rivelate_c"][idx]) + 1 == tc["caselle"].size() else 0.0) - idx * 0.1
+			else:
+				v = 1.6 - int(sp5["rivelate_" + x]) * 0.5
+			if v > bv:
+				bv = v
+				migliore = x
+		return migliore if migliore != "" else o[0]
 	if o.has("energia") and o.has("giocate"):
 		var sp: Dictionary = st.spiriti[sid]
 		return "energia" if int(sp["rivelate_energia"]) <= int(sp["rivelate_giocate"]) else "giocate"
@@ -886,6 +943,46 @@ func _elementi_extra(sid: String, n: int) -> void:
 
 func _speciale(op: Dictionary) -> void:
 	match op["id"]:
+		# ---- Jagged Earth: La Luce delle Stelle Cerca la sua Forma
+		"reimmaginare":
+			# lo Spirito bersaglio Dimentica la carta meno costosa (scarti o mano) per guadagnare 2 Poteri Minori
+			var dest := _destinatario()
+			var sd: Dictionary = s.spiriti[dest]
+			var pool: Array = sd["scarti"] if not sd["scarti"].is_empty() else sd["mano"]
+			if pool.size() > 0 and sd["mano"].size() + sd["scarti"].size() > 4:
+				var peggiore: String = pool[0]
+				for c in pool:
+					if int(Dati.poteri[c]["costo"]) < int(Dati.poteri[peggiore]["costo"]):
+						peggiore = c
+				pool.erase(peggiore)
+				sd["dimenticate"].append(peggiore)
+				sd["carte_da_guadagnare"].append("minore")
+				sd["carte_da_guadagnare"].append("minore")
+			if dest != spirito:
+				m.energia(dest, 1)
+		"luce_stelle":
+			s.spiriti[spirito]["recuperi_extra"] += 2
+		"pace_notte":
+			if s.livello_terrore() == 1:
+				_salta(terra, "devasta")
+		"recupera_una_carta":
+			var sd2: Dictionary = s.spiriti[spirito]
+			if not sd2["scarti"].is_empty():
+				var migliore: String = sd2["scarti"][0]
+				for c in sd2["scarti"]:
+					if int(Dati.poteri[c]["costo"]) > int(Dati.poteri[migliore]["costo"]):
+						migliore = c
+				sd2["scarti"].erase(migliore)
+				sd2["mano"].append(migliore)
+		"carta_spirito_presente":
+			# uno Spirito con Presenza nella terra bersaglio guadagna una carta Potere
+			var chi := spirito
+			for x in s.ordine_spiriti:
+				if x != spirito and s.presenza_di(x, terra) > 0:
+					chi = x
+					break
+			if s.presenza_di(chi, terra) > 0 or chi == spirito:
+				s.spiriti[chi]["carte_da_guadagnare"].append("minore")
 		# ---- Jagged Earth: Memoria Mutevole delle Ere
 		"prepara_elemento":
 			var sp2: Dictionary = s.spiriti[spirito]

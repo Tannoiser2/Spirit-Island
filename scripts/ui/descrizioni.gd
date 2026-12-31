@@ -97,6 +97,9 @@ static func crescita(azioni: Array) -> String:
 			"energia": parti.append("+%d Energia" % int(a["n"]))
 			"costo": parti.append("Costa %d Energia" % int(a["n"]))
 			"giocata_extra": parti.append("+1 carta giocabile")
+			"recupera_meta": parti.append("Recupera metà delle carte")
+			"danno_crescita": parti.append("%d Danni a gittata 0" % int(a.get("n", 2)))
+			"lente_come_veloci": parti.append("Un tuo Potere è Veloce")
 			"raduna_presenza_oceani": parti.append("Raduna 1 Presenza in ogni Oceano")
 			"spingi_presenza_oceani": parti.append("Spingi 1 Presenza da ogni Oceano")
 			"presenza":

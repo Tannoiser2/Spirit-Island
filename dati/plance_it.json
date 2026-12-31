@@ -7140,6 +7140,540 @@
      "titolo"
     ]
    ]
+  },
+  "starlight_seeks_its_form": {
+   "innati": [
+    {
+     "box": [
+      1058,
+      138,
+      1382,
+      168
+     ],
+     "testo": "Spingi fino a 2 {esp} o 1 {vil}."
+    },
+    {
+     "box": [
+      1058,
+      186,
+      1382,
+      214
+     ],
+     "testo": "Difesa 5."
+    },
+    {
+     "box": [
+      1058,
+      312,
+      1382,
+      342
+     ],
+     "testo": "1 {pau}. 2 Danni."
+    },
+    {
+     "box": [
+      1058,
+      360,
+      1382,
+      390
+     ],
+     "testo": "Rimuovi 1 {fla}."
+    },
+    {
+     "box": [
+      1058,
+      472,
+      1382,
+      524
+     ],
+     "testo": "Scegli uno Spirito con {pre} nella terra bersaglio: guadagna una carta Potere."
+    },
+    {
+     "box": [
+      1058,
+      530,
+      1382,
+      560
+     ],
+     "testo": "1 Danno per ogni {dah} OPPURE Spingi fino a 3 {dah}."
+    },
+    {
+     "box": [
+      1058,
+      656,
+      1382,
+      686
+     ],
+     "testo": "Raduna fino a 1 {esp}/{dah}."
+    },
+    {
+     "box": [
+      1058,
+      701,
+      1382,
+      732
+     ],
+     "testo": "Invece, Raduna fino a 3 {esp}."
+    },
+    {
+     "box": [
+      1058,
+      828,
+      1382,
+      906
+     ],
+     "testo": "3 {pau}. Guadagna 1 Energia. Recupera fino a 1 carta Potere dal gioco o dai tuoi scarti."
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     618,
+     530,
+     912
+    ],
+    "dim": 17,
+    "testo": [
+     "*LA CRESCITA GENERA CRESCITA*",
+     "Hai 6 tracce {pre}. (Come sempre, puoi aggiungere {pre} da qualsiasi traccia.) 4 di esse sono accanto a righe di scelte di Crescita, all'inizio non disponibili: quando svuoti una di queste tracce, scegli una delle sue due opzioni, che diventa subito disponibile. L'altra resta indisponibile per tutta la partita.",
+     "Quando aggiungi {pre} da una casella con +1, guadagni 1 Energia.",
+     "*NATURA CHE SI ADDENSA LENTAMENTE*",
+     "Quando scopri una casella Elemento, mettici un segnalino Elemento a tua scelta: quell'Elemento è permanente e sempre disponibile (come se fosse stampato sulla traccia)."
+    ]
+   },
+   "etichette": [
+    [
+     434,
+     17,
+     700,
+     45,
+     "CRESCITA (SCEGLINE TRE)",
+     "titolo"
+    ],
+    [
+     450,
+     134,
+     545,
+     151,
+     "Recupera una",
+     "etichetta"
+    ],
+    [
+     574,
+     134,
+     684,
+     151,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     714,
+     134,
+     806,
+     151,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     836,
+     134,
+     956,
+     151,
+     "Sposta Presenza",
+     "etichetta"
+    ],
+    [
+     584,
+     244,
+     680,
+     278,
+     "Recupera metà (per eccesso)",
+     "etichetta"
+    ],
+    [
+     728,
+     246,
+     816,
+     278,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     834,
+     246,
+     950,
+     264,
+     "Sposta Presenza",
+     "etichetta"
+    ],
+    [
+     584,
+     361,
+     676,
+     378,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     724,
+     359,
+     822,
+     392,
+     "+1 carta giocabile nel turno",
+     "etichetta"
+    ],
+    [
+     834,
+     363,
+     950,
+     381,
+     "Sposta Presenza",
+     "etichetta"
+    ],
+    [
+     556,
+     499,
+     636,
+     517,
+     "Elemento",
+     "etichetta"
+    ],
+    [
+     654,
+     476,
+     758,
+     494,
+     "Recupera carte",
+     "etichetta"
+    ],
+    [
+     776,
+     476,
+     864,
+     506,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     866,
+     476,
+     956,
+     494,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     664,
+     590,
+     752,
+     624,
+     "2 Danni a gittata 0",
+     "etichetta"
+    ],
+    [
+     774,
+     590,
+     870,
+     624,
+     "+1 carta giocabile nel turno",
+     "etichetta"
+    ],
+    [
+     872,
+     592,
+     970,
+     624,
+     "Un tuo Potere è Veloce",
+     "etichetta"
+    ],
+    [
+     538,
+     640,
+     650,
+     666,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     546,
+     774,
+     646,
+     792,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     766,
+     774,
+     844,
+     792,
+     "Elemento",
+     "etichetta"
+    ],
+    [
+     550,
+     899,
+     640,
+     917,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     660,
+     899,
+     734,
+     917,
+     "Elemento",
+     "etichetta"
+    ],
+    [
+     770,
+     899,
+     846,
+     917,
+     "Elemento",
+     "etichetta"
+    ],
+    [
+     992,
+     18,
+     1160,
+     46,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     994,
+     48,
+     1380,
+     70,
+     "L'ARIA MUOVE, LA TERRA RESISTE",
+     "innato"
+    ],
+    [
+     1024,
+     65,
+     1080,
+     81,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1136,
+     65,
+     1196,
+     81,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1236,
+     65,
+     1350,
+     81,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1236,
+     94,
+     1350,
+     120,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     994,
+     222,
+     1380,
+     244,
+     "IL FUOCO BRUCIA, L'ACQUA LENISCE",
+     "innato"
+    ],
+    [
+     1024,
+     239,
+     1080,
+     255,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1136,
+     239,
+     1196,
+     255,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1236,
+     239,
+     1350,
+     255,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1236,
+     268,
+     1350,
+     294,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     994,
+     396,
+     1380,
+     418,
+     "IL LEGNO CERCA LA CRESCITA, GLI UOMINI LA LIBERTÀ",
+     "innato"
+    ],
+    [
+     1024,
+     413,
+     1080,
+     429,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1136,
+     413,
+     1196,
+     429,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1236,
+     413,
+     1350,
+     429,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1236,
+     442,
+     1350,
+     468,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     994,
+     570,
+     1380,
+     592,
+     "GUIDA SIDERALE",
+     "innato"
+    ],
+    [
+     1024,
+     587,
+     1080,
+     603,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1136,
+     587,
+     1196,
+     603,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1236,
+     587,
+     1350,
+     603,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1236,
+     616,
+     1350,
+     642,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     994,
+     743,
+     1380,
+     765,
+     "LE STELLE ARDONO NEL CIELO DI GIORNO",
+     "innato"
+    ],
+    [
+     1024,
+     760,
+     1080,
+     776,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1136,
+     760,
+     1196,
+     776,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1236,
+     760,
+     1350,
+     776,
+     "BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1236,
+     789,
+     1350,
+     815,
+     "TE STESSO",
+     "cella"
+    ],
+    [
+     25,
+     520,
+     430,
+     568,
+     "LA LUCE DELLE STELLE CERCA LA SUA FORMA",
+     "nome"
+    ],
+    [
+     25,
+     580,
+     168,
+     610,
+     "REGOLE SPECIALI",
+     "titolo"
+    ]
+   ],
+   "nome_max": 400,
+   "pulisci": [
+    [
+     340,
+     780,
+     374,
+     812
+    ],
+    [
+     176,
+     840,
+     208,
+     872
+    ]
+   ]
   }
  }
 }

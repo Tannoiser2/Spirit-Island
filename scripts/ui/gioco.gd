@@ -205,11 +205,11 @@ const COMPLESSITA := {
 }
 const COMPLESSITA_ESP := {"keeper_of_the_forbidden_wilds": "media", "sharp_fangs_behind_the_leaves": "media",
 	"heart_of_the_wildfire": "alta", "serpent_slumbering_beneath_the_island": "alta", "downpour_drenches_the_world": "alta",
-	"finder_of_paths_unseen": "molto alta", "volcano_looming_high": "media", "stone_s_unyielding_defiance": "media", "lure_of_the_deep_wilderness": "media", "grinning_trickster_stirs_up_trouble": "media", "shroud_of_silent_mist": "alta", "vengeance_as_a_burning_plague": "alta", "many_minds_move_as_one": "alta", "fractured_days_split_the_sky": "molto alta", "shifting_memory_of_ages": "alta"}
+	"finder_of_paths_unseen": "molto alta", "volcano_looming_high": "media", "stone_s_unyielding_defiance": "media", "lure_of_the_deep_wilderness": "media", "grinning_trickster_stirs_up_trouble": "media", "shroud_of_silent_mist": "alta", "vengeance_as_a_burning_plague": "alta", "many_minds_move_as_one": "alta", "fractured_days_split_the_sky": "molto alta", "shifting_memory_of_ages": "alta", "starlight_seeks_its_form": "molto alta"}
 ## Spiriti delle espansioni, per espansione.
 const SPIRITI_ESP := {"bc": ["keeper_of_the_forbidden_wilds", "sharp_fangs_behind_the_leaves"],
 	"ff": ["heart_of_the_wildfire", "serpent_slumbering_beneath_the_island", "downpour_drenches_the_world", "finder_of_paths_unseen"],
-	"je": ["volcano_looming_high", "stone_s_unyielding_defiance", "lure_of_the_deep_wilderness", "grinning_trickster_stirs_up_trouble", "shroud_of_silent_mist", "vengeance_as_a_burning_plague", "many_minds_move_as_one", "fractured_days_split_the_sky", "shifting_memory_of_ages"]}
+	"je": ["volcano_looming_high", "stone_s_unyielding_defiance", "lure_of_the_deep_wilderness", "grinning_trickster_stirs_up_trouble", "shroud_of_silent_mist", "vengeance_as_a_burning_plague", "many_minds_move_as_one", "fractured_days_split_the_sky", "shifting_memory_of_ages", "starlight_seeks_its_form"]}
 
 
 func _ritratto(sid: String) -> Texture2D:
@@ -1142,6 +1142,15 @@ func _aggiorna_spirito() -> void:
 			var lista: Array = slot[traccia]
 			for i in range(rivelate + 1, lista.size()):
 				voci.append([traccia, lista[i], modo == "presenza" and i == rivelate + 1 and traccia in origini_valide])
+		# Luce delle Stelle: tracce di Crescita c0..c3
+		for ci in sp.get("rivelate_c", []).size():
+			var nome_c := "c%d" % ci
+			if not slot.has(nome_c):
+				continue
+			var riv_c := int(sp["rivelate_c"][ci])
+			var lista_c: Array = slot[nome_c]
+			for i in range(riv_c, lista_c.size()):
+				voci.append([nome_c, lista_c[i], modo == "presenza" and i == riv_c and nome_c in origini_valide])
 	for v in voci:
 		var origine: String = v[0]
 		var b := TextureButton.new()
@@ -1494,6 +1503,7 @@ func _su_evento(e: Evento) -> void:
 			testo = "Trovata %s in %s" % [Reliquie.NOMI[int(d["numero"])].to_lower(), _nome_bersaglio(d["terra"])]
 			_mostra_evento("Reliquia trovata %s: %s" % [lato, Reliquie.NOMI[int(d["numero"])]], Reliquie.EFFETTI[int(d["numero"])][d["lato"]])
 		"vediamo": testo = "Vediamo Cosa Succede: esce %s" % Dati.poteri[d["carta"]]["nome"]
+		"crescita_sbloccata": testo = "%s sblocca una nuova scelta di Crescita" % Dati.spiriti[d["spirito"]]["nome_breve"]
 		"migrazione": testo = "Il Grande Fiume: i Villaggi migrano verso l'interno"
 		"ladro_fugge": testo = "Un Ladro fugge per mare da %s%s" % [_nome_bersaglio(d["terra"]), (": il mazzo Invasori accelera di %d" % int(d["valore"])) if int(d["valore"]) > 0 else ""]
 		"elemento_spigolo": testo = "Segnalino %s tra %s" % [String(d["elemento"]).capitalize(), d["terre"]]
