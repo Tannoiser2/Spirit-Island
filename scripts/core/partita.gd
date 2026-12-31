@@ -2378,6 +2378,7 @@ func _tempo_passa() -> void:
 		sp["presenza_alleata"] = []
 		sp["protezioni_turno"] = 0
 		sp["furia"] = 0
+		sp["furia_una"] = 0
 		sp["piogge"] = 0
 		sp["ignora_gittata"] = false
 	# Coltre di Nebbia, Morte Lenta e Silenziosa: Paura ed Energia per le terre con Invasori danneggiati

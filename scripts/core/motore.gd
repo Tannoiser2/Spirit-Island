@@ -408,6 +408,15 @@ func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: 
 	if pagante != "" and stato.spiriti.has(pagante) and int(stato.spiriti[pagante].get("furia", 0)) > 0 and not _contesto_extra.has("furia"):
 		_contesto_extra["furia"] = true
 		quantita += 1
+	# Denti Divoratori, Aggressività Territoriale: +1 Danno con ogni Potere che infligge Danni
+	if pagante != "" and stato.spiriti.has(pagante) and stato._ha_regola(pagante, "aggressivita_territoriale") and not _contesto_extra.has("aggressione"):
+		_contesto_extra["aggressione"] = true
+		quantita += 1
+	# Dono della Forza Furiosa: una volta in questo turno +3 Danni con un Potere
+	if pagante != "" and stato.spiriti.has(pagante) and int(stato.spiriti[pagante].get("furia_una", 0)) > 0 and not _contesto_extra.has("furia_una"):
+		_contesto_extra["furia_una"] = true
+		quantita += int(stato.spiriti[pagante]["furia_una"])
+		stato.spiriti[pagante]["furia_una"] = 0
 	# reliquia 1 degli Spiriti: i Poteri col Fuoco fanno 1 Danno in più (una volta per Potere)
 	if stato.scenario == "dimenticati" and pagante != "" and "fuoco" in elementi_contesto and Reliquie.attiva(stato, 1, "spiriti") and not _contesto_extra.has("fuoco_bonus"):
 		_contesto_extra["fuoco_bonus"] = true
@@ -628,6 +637,11 @@ func costruisci_terra(terra: String) -> void:
 		effetto("malattia_ferma", terra, ["animale"])
 		rimuovi(stato.pezzi_in(terra, "malattia")[0]["id"])
 		return
+	# Fango della Palude, Nessuna Fondamenta Solida: nei suoi Luoghi Sacri si costruisce solo un Esploratore
+	for sid in stato.ordine_spiriti:
+		if stato._ha_regola(sid, "nessuna_fondamenta_solida") and stato.e_luogo_sacro(sid, terra):
+			aggiungi("esploratore", terra)
+			return
 	# Terreni Diversi: le Paludi fertili costruiscono due volte, le Giungle con una Città nuova prendono Flagello
 	if stato.scenario == "terreni" and not _contesto_extra.has("palude_" + terra):
 		if stato.terre[terra]["terreno"] == "palude":

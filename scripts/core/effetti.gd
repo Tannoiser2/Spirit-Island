@@ -12,6 +12,7 @@ var elementi_carta: Array = []
 var scelte: Array = []       # indici delle opzioni già decise, consumati in ordine
 var distrutti: Dictionary = {}   # tipo -> numero distrutti da questo Potere
 var spinti_dahan: Array = []
+var spinti_invasori: Array = []
 var gittata_extra := 0
 var soglie_libere := false      # Seconda Ondata: le carte degli Spiriti di prima hanno le soglie fino a 10 elementi
 var mille_morti := false
@@ -212,7 +213,12 @@ func _op(op: Dictionary) -> void:
 		"paura":
 			m.aggiungi_paura(_n(op))
 			_apparizioni(terra, _n(op))
-		"difesa": m.difendi(terra, _n(op))
+		"difesa":
+			m.difendi(terra, _n(op))
+			# Occhi negli Alberi, I Dahan si Fidano: dopo una Difesa raduna 1 Dahan (una volta per Potere)
+			if s._ha_regola(spirito, "i_dahan_si_fidano") and not "dahan_fiducia" in _flag:
+				_flag.append("dahan_fiducia")
+				raduna(["dahan"], 1, terra, true)
 		"spingi": spingi(op["pezzi"], _n(op), terra, bool(op.get("fino", false)))
 		"raduna": raduna(op["pezzi"], _n(op), terra, bool(op.get("fino", false)))
 		"distruggi": _distruggi(op)
@@ -569,6 +575,8 @@ func spingi(tipi: Array, n: int, da: String, fino := false) -> void:
 			m.sposta(p["id"], dest)
 			if t == "dahan":
 				spinti_dahan.append(dest)
+			elif t in Stato.INVASORI:
+				spinti_invasori.append(dest)
 			k += 1
 
 
@@ -693,6 +701,12 @@ func aggiungi_presenza_da_traccia(sid: String, k: String, origine: String = "") 
 			sp["preparati"][e] = int(sp["preparati"].get(e, 0)) + 1
 	if origine == "":
 		origine = Effetti.origine_consigliata(s, sid)
+	# Turbine Solare, Vento alle Spalle: dopo la Presenza della Crescita Spinge 1 Esploratore (o Dahan) da lì
+	if s._ha_regola(sid, "vento_alle_spalle") and s.fase == "crescita" and s.conta(k, "esploratore") > 0:
+		var vecchio := spirito
+		spirito = sid
+		spingi(["esploratore"], 1, k, true)
+		spirito = vecchio
 	# Una Varietà di Spiriti: si segna se la Presenza arriva dove ci sono altri Spiriti
 	if s.scenario == "diversita" and s.fase == "crescita" and s.ordine_spiriti.any(func(x): return x != sid and s.presenza_di(x, k) > 0):
 		sp["diversita"] = true
@@ -740,6 +754,18 @@ func aggiungi_presenza_da_traccia(sid: String, k: String, origine: String = "") 
 		_:
 			return
 	m.aggiungi("presenza", k, "", sid)
+
+
+## Raduna 1 Presenza propria da una terra adiacente (quella con più Presenze).
+func _raduna_mia_presenza() -> void:
+	var fonti: Array = s.terre[terra]["adiacenti"].filter(func(a): return s.presenza_di(spirito, a) > 0)
+	if fonti.is_empty():
+		return
+	fonti.sort_custom(func(a, b): return s.presenza_di(spirito, a) > s.presenza_di(spirito, b))
+	for p in s.pezzi_in(fonti[0], "presenza"):
+		if p["spirito"] == spirito:
+			m.sposta(p["id"], terra)
+			return
 
 
 ## Luce delle Stelle: segnalino Elemento permanente (quello che serve di più alle sue soglie).
@@ -946,6 +972,71 @@ func _elementi_extra(sid: String, n: int) -> void:
 
 func _speciale(op: Dictionary) -> void:
 	match op["id"]:
+		# ---- Horizons
+		"forza_furiosa":
+			s.spiriti[_destinatario()]["furia_una"] = 3
+		"raduna_mia_presenza_se_assente":
+			if s.presenza_di(spirito, terra) == 0:
+				_raduna_mia_presenza()
+		"raduna_mia_presenza":
+			_raduna_mia_presenza()
+		"guardia_vigile":
+			# in una terra dello Spirito bersaglio Difesa 4 (8 pagando 1 Energia): quella più minacciata
+			var dest := _destinatario()
+			var mie: Array = s.terre_con_presenza(dest).filter(func(k): return s.ha_invasori(k))
+			if mie.is_empty():
+				mie = s.terre_con_presenza(dest)
+			if not mie.is_empty():
+				mie.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+				var forte: bool = int(s.spiriti[dest]["energia"]) >= 1 and s.invasori_in(mie[0]).size() >= 3
+				if forte:
+					m.energia(dest, -1)
+				var vecchia := terra
+				terra = mie[0]
+				esegui([{"op": "difesa", "n": 8 if forte else 4}])
+				terra = vecchia
+		"crescita_intrecciata":
+			var dest := _destinatario()
+			if int(s.spiriti[dest]["energia"]) >= 1:
+				m.energia(dest, -1)
+				s.spiriti[dest]["carte_da_guadagnare"].append("minore")
+			if int(s.spiriti[spirito]["energia"]) >= 2 and s.spiriti[spirito]["mano"].size() <= 4:
+				m.energia(spirito, -2)
+				s.spiriti[spirito]["carte_da_guadagnare"].append("minore")
+		"sposta_presenza_dal_luogo_sacro":
+			# sposta 1 Presenza da un Luogo Sacro adiacente (l'origine) alla terra bersaglio
+			if true:
+				for a in s.terre[terra]["adiacenti"]:
+					if s.e_luogo_sacro(spirito, a):
+						for p in s.pezzi_in(a, "presenza"):
+							if p["spirito"] == spirito:
+								m.sposta(p["id"], terra)
+								break
+						break
+		"pastori":
+			# per ogni Dahan presente Spingi fino a 1 Esploratore/Villaggio (prima i Villaggi)
+			spingi(["villaggio", "esploratore"], s.conta(terra, "dahan"), terra, true)
+		"calore_rovente":
+			var dest := _destinatario()
+			var con_inv: Array = s.terre_con_presenza(dest).filter(func(k): return s.ha_invasori(k))
+			if not con_inv.is_empty() and int(s.spiriti[dest]["energia"]) >= 1 and int(s.spiriti[dest]["energia"]) >= 3:
+				m.energia(dest, -1)
+				var vecchia := terra
+				terra = con_inv[0]
+				_danno(1, {})
+				terra = vecchia
+			else:
+				m.energia(dest, 2)
+		"salta_devasta_o_costruisci":
+			_salta(terra, "devasta" if s.ha_invasori(terra) and s.invasori_in(terra).size() >= 2 else "costruisci")
+		"passi_di_vento":
+			s.spiriti[_destinatario()]["lente_come_veloci"] = int(s.spiriti[_destinatario()]["lente_come_veloci"]) + 1
+		"danno_dove_spinti":
+			var vecchia := terra
+			for d in spinti_invasori:
+				terra = d
+				_danno(1, {})
+			terra = vecchia
 		# ---- Jagged Earth: La Luce delle Stelle Cerca la sua Forma
 		"reimmaginare":
 			# lo Spirito bersaglio Dimentica la carta meno costosa (scarti o mano) per guadagnare 2 Poteri Minori

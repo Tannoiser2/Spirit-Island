@@ -543,6 +543,22 @@ def main():
         it["titolo"] = je["italiano"][c["id"]]["titolo"]
         rendi_paura(c, it, os.path.join(RADICE, "assets", "carte_it", "je", c["id"] + ".jpg"))
         print("ok", c["id"])
+    main_hz(scelte)
+
+def main_hz(scelte):
+    # Horizons: solo carte uniche, testi in tools/hz
+    hz = json.load(open(os.path.join(RADICE, "dati", "hz.json")))
+    testi_hz = json.load(open(os.path.join(RADICE, "tools", "hz", "testi_it.json")))
+    bande_hz = json.load(open(os.path.join(RADICE, "tools", "hz", "bande_hz.json")))
+    for c in hz["poteri"]:
+        if scelte and c["id"] not in scelte:
+            continue
+        it = dict(testi_hz["carte"][c["id"]])
+        it["titolo"] = hz["italiano"][c["id"]]["titolo"]
+        it["_banda"] = bande_hz.get(c["id"])
+        rendi(c, it, os.path.join(RADICE, "assets", "carte_it", "hz", c["id"] + ".jpg"))
+        print("ok", c["id"])
+
 
 if __name__ == "__main__":
     main()

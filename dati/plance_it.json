@@ -7674,6 +7674,1297 @@
      872
     ]
    ]
+  },
+  "devouring_teeth_lurk_underfoot": {
+   "innati": [
+    {
+     "box": [
+      678,
+      630,
+      1290,
+      660
+     ],
+     "testo": "Se nella terra bersaglio non hai {pre}, Raduna 1 tua {pre}. (Obbligatorio.)"
+    },
+    {
+     "box": [
+      740,
+      682,
+      1240,
+      712
+     ],
+     "testo": "1 Danno. (+1 per la tua regola speciale «Aggressività Territoriale»)"
+    },
+    {
+     "box": [
+      762,
+      734,
+      1100,
+      764
+     ],
+     "testo": "2 Danni."
+    },
+    {
+     "box": [
+      760,
+      786,
+      1100,
+      816
+     ],
+     "testo": "2 {pau}. 4 Danni."
+    },
+    {
+     "box": [
+      562,
+      834,
+      1330,
+      864
+     ],
+     "testo": "(I Poteri Innati eseguono in ordine tutte le soglie raggiunte, nella stessa terra bersaglio.)"
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     742,
+     540,
+     890
+    ],
+    "dim": 18,
+    "testo": [
+     "*AGGRESSIVITÀ TERRITORIALE*",
+     "I tuoi Poteri che infliggono Danni fanno +1 Danno.",
+     "(Si aggiunge +1 Danno in tutto per il Potere, anche se danneggia più Invasori o «ogni Invasore». Vale anche per le carte Potere Minore e Maggiore, non solo per le Uniche e l'Innato.)"
+    ]
+   },
+   "etichette": [
+    [
+     560,
+     18,
+     760,
+     46,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     560,
+     186,
+     670,
+     214,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     566,
+     132,
+     672,
+     150,
+     "Recupera\ncarte",
+     "etichetta"
+    ],
+    [
+     700,
+     132,
+     792,
+     168,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     856,
+     132,
+     950,
+     168,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     978,
+     132,
+     1070,
+     168,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1144,
+     132,
+     1236,
+     168,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1264,
+     132,
+     1362,
+     150,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     566,
+     326,
+     662,
+     344,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     667,
+     326,
+     767,
+     344,
+     "Fuoco",
+     "etichetta"
+    ],
+    [
+     985,
+     326,
+     1085,
+     344,
+     "Animale",
+     "etichetta"
+    ],
+    [
+     566,
+     465,
+     662,
+     483,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     773,
+     465,
+     873,
+     483,
+     "Animale",
+     "etichetta"
+    ],
+    [
+     879,
+     465,
+     979,
+     483,
+     "Fuoco",
+     "etichetta"
+    ],
+    [
+     1091,
+     465,
+     1191,
+     483,
+     "Terra",
+     "etichetta"
+    ],
+    [
+     560,
+     505,
+     740,
+     533,
+     "POTERE INNATO",
+     "titolo"
+    ],
+    [
+     560,
+     533,
+     985,
+     550,
+     "LA MORTE ARRIVA DA SOTTO LA SUPERFICIE",
+     "innato"
+    ],
+    [
+     596,
+     556,
+     646,
+     570,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     708,
+     556,
+     762,
+     570,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     806,
+     556,
+     926,
+     570,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     803,
+     578,
+     928,
+     606,
+     "INVASORI",
+     "cella"
+    ],
+    [
+     25,
+     645,
+     520,
+     690,
+     "DENTI DIVORATORI IN AGGUATO",
+     "nome"
+    ],
+    [
+     25,
+     706,
+     190,
+     736,
+     "REGOLA SPECIALE",
+     "titolo"
+    ],
+    [
+     564,
+     132,
+     582,
+     152,
+     " ",
+     "etichetta"
+    ]
+   ]
+  },
+  "eyes_watch_from_the_trees": {
+   "innati": [
+    {
+     "box": [
+      680,
+      630,
+      1300,
+      660
+     ],
+     "testo": "1 {pau} e Difesa 2."
+    },
+    {
+     "box": [
+      690,
+      682,
+      1300,
+      712
+     ],
+     "testo": "Invece, 1 {pau} e Difesa 4."
+    },
+    {
+     "box": [
+      752,
+      734,
+      1300,
+      764
+     ],
+     "testo": "Invece, 3 {pau} e Difesa 6."
+    },
+    {
+     "box": [
+      752,
+      786,
+      1300,
+      816
+     ],
+     "testo": "Invece, 5 {pau} e Difesa 12."
+    },
+    {
+     "box": [
+      562,
+      834,
+      1330,
+      864
+     ],
+     "testo": "(È un solo Potere: la tua regola speciale «I Dahan si Fidano» Raduna un solo {dah}.)"
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     742,
+     540,
+     890
+    ],
+    "dim": 18,
+    "testo": [
+     "*I DAHAN SI FIDANO DEI GUARDIANI*",
+     "Dopo che un tuo Potere aggiunge Difesa a una sola terra, Raduna fino a 1 {dah} in quella terra.",
+     "(«Potere» vale sia per il tuo Potere Innato sia per le tue carte Potere. Si può usare con qualsiasi numero di Poteri di Difesa in ogni turno.)"
+    ]
+   },
+   "etichette": [
+    [
+     560,
+     18,
+     760,
+     46,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     560,
+     186,
+     670,
+     214,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     580,
+     132,
+     664,
+     168,
+     "Recupera\ncarte",
+     "etichetta"
+    ],
+    [
+     680,
+     132,
+     754,
+     168,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     764,
+     132,
+     852,
+     168,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     872,
+     132,
+     964,
+     168,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     972,
+     132,
+     1064,
+     168,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1080,
+     132,
+     1172,
+     168,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1178,
+     132,
+     1268,
+     168,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1270,
+     132,
+     1362,
+     168,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     566,
+     326,
+     662,
+     344,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     879,
+     326,
+     979,
+     344,
+     "Pianta",
+     "etichetta"
+    ],
+    [
+     1091,
+     326,
+     1191,
+     344,
+     "Luna",
+     "etichetta"
+    ],
+    [
+     566,
+     465,
+     662,
+     483,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     773,
+     465,
+     873,
+     483,
+     "Aria",
+     "etichetta"
+    ],
+    [
+     985,
+     465,
+     1085,
+     483,
+     "Pianta",
+     "etichetta"
+    ],
+    [
+     560,
+     505,
+     740,
+     533,
+     "POTERE INNATO",
+     "titolo"
+    ],
+    [
+     560,
+     533,
+     985,
+     550,
+     "DISPETTI E SABOTAGGI",
+     "innato"
+    ],
+    [
+     596,
+     556,
+     646,
+     570,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     708,
+     556,
+     762,
+     570,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     806,
+     556,
+     926,
+     570,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     803,
+     578,
+     928,
+     606,
+     "INVASORI",
+     "cella"
+    ],
+    [
+     25,
+     640,
+     540,
+     692,
+     "OCCHI CHE GUARDANO DAGLI ALBERI",
+     "nome"
+    ],
+    [
+     25,
+     706,
+     190,
+     736,
+     "REGOLA SPECIALE",
+     "titolo"
+    ],
+    [
+     564,
+     132,
+     582,
+     152,
+     " ",
+     "etichetta"
+    ]
+   ]
+  },
+  "fathomless_mud_of_the_swamp": {
+   "innati": [
+    {
+     "box": [
+      620,
+      630,
+      1300,
+      660
+     ],
+     "testo": "Sposta 1 tua {pre} dal Luogo Sacro d'origine alla terra bersaglio. (Obbligatorio.)"
+    },
+    {
+     "box": [
+      744,
+      682,
+      1300,
+      712
+     ],
+     "testo": "1 {pau}. 1 Danno. Spingi 1 {dah}."
+    },
+    {
+     "box": [
+      744,
+      734,
+      1300,
+      764
+     ],
+     "testo": "1 {pau}. 1 Danno. Spingi 1 {dah}."
+    },
+    {
+     "box": [
+      818,
+      786,
+      1300,
+      816
+     ],
+     "testo": "2 Danni."
+    },
+    {
+     "box": [
+      562,
+      834,
+      1330,
+      864
+     ],
+     "testo": "(I Poteri Innati eseguono in ordine tutte le soglie raggiunte, nella stessa terra bersaglio.)"
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     742,
+     540,
+     890
+    ],
+    "dim": 18,
+    "testo": [
+     "*NESSUNA FONDAMENTA SOLIDA*",
+     "Nei tuoi Luoghi Sacri le Azioni di Costruzione aggiungono un {esp} invece di {vil}/{cit}."
+    ]
+   },
+   "etichette": [
+    [
+     560,
+     18,
+     760,
+     46,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     560,
+     186,
+     670,
+     214,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     566,
+     132,
+     672,
+     150,
+     "Recupera\ncarte",
+     "etichetta"
+    ],
+    [
+     696,
+     132,
+     792,
+     168,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     828,
+     132,
+     924,
+     168,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     948,
+     132,
+     1044,
+     168,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1080,
+     132,
+     1172,
+     168,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1172,
+     132,
+     1266,
+     168,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1270,
+     132,
+     1362,
+     168,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     566,
+     326,
+     662,
+     344,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     667,
+     326,
+     767,
+     344,
+     "Pianta",
+     "etichetta"
+    ],
+    [
+     985,
+     326,
+     1085,
+     344,
+     "Acqua",
+     "etichetta"
+    ],
+    [
+     566,
+     465,
+     662,
+     483,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     773,
+     465,
+     873,
+     483,
+     "Terra",
+     "etichetta"
+    ],
+    [
+     985,
+     465,
+     1085,
+     483,
+     "Luna",
+     "etichetta"
+    ],
+    [
+     560,
+     505,
+     740,
+     533,
+     "POTERE INNATO",
+     "titolo"
+    ],
+    [
+     560,
+     533,
+     985,
+     550,
+     "PALUDE CHE SI ESPANDE TERRIBILE",
+     "innato"
+    ],
+    [
+     596,
+     556,
+     646,
+     570,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     708,
+     556,
+     762,
+     570,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     806,
+     556,
+     926,
+     570,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     803,
+     578,
+     928,
+     606,
+     "INVASORI",
+     "cella"
+    ],
+    [
+     25,
+     640,
+     530,
+     692,
+     "FANGO SENZA FONDO DELLA PALUDE",
+     "nome"
+    ],
+    [
+     25,
+     706,
+     190,
+     736,
+     "REGOLA SPECIALE",
+     "titolo"
+    ],
+    [
+     564,
+     132,
+     582,
+     152,
+     " ",
+     "etichetta"
+    ]
+   ]
+  },
+  "rising_heat_of_stone_and_sand": {
+   "innati": [
+    {
+     "box": [
+      688,
+      630,
+      1300,
+      660
+     ],
+     "testo": "2 Danni, solo a {esp}."
+    },
+    {
+     "box": [
+      688,
+      682,
+      1300,
+      712
+     ],
+     "testo": "2 Danni."
+    },
+    {
+     "box": [
+      752,
+      734,
+      1300,
+      764
+     ],
+     "testo": "2 Danni."
+    },
+    {
+     "box": [
+      752,
+      786,
+      1300,
+      816
+     ],
+     "testo": "1 Danno a ogni Invasore."
+    },
+    {
+     "box": [
+      562,
+      834,
+      1330,
+      864
+     ],
+     "testo": "(I Poteri Innati eseguono in ordine tutte le soglie raggiunte, nella stessa terra bersaglio.)"
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     742,
+     540,
+     890
+    ],
+    "dim": 18,
+    "testo": [
+     "*CALORE BRUCIANTE*",
+     "Nei tuoi Luoghi Sacri gli Invasori hanno -1 Salute (minimo 1)."
+    ]
+   },
+   "etichette": [
+    [
+     560,
+     18,
+     760,
+     46,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     560,
+     186,
+     670,
+     214,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     580,
+     132,
+     664,
+     168,
+     "Recupera\ncarte",
+     "etichetta"
+    ],
+    [
+     680,
+     132,
+     754,
+     168,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     764,
+     132,
+     852,
+     168,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     858,
+     132,
+     976,
+     186,
+     "Presenza:\nDeserto o\nMontagna",
+     "etichetta"
+    ],
+    [
+     972,
+     132,
+     1090,
+     186,
+     "Presenza:\nDeserto o\nMontagna",
+     "etichetta"
+    ],
+    [
+     1096,
+     132,
+     1188,
+     168,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1186,
+     132,
+     1272,
+     168,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1270,
+     132,
+     1362,
+     150,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     566,
+     326,
+     662,
+     344,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     667,
+     326,
+     767,
+     344,
+     "Terra",
+     "etichetta"
+    ],
+    [
+     985,
+     326,
+     1085,
+     344,
+     "Fuoco",
+     "etichetta"
+    ],
+    [
+     566,
+     465,
+     662,
+     483,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     1091,
+     465,
+     1191,
+     483,
+     "5, Fuoco",
+     "etichetta"
+    ],
+    [
+     560,
+     505,
+     740,
+     533,
+     "POTERE INNATO",
+     "titolo"
+    ],
+    [
+     560,
+     533,
+     985,
+     550,
+     "BRUCIARE CON ONDATE DI CALORE",
+     "innato"
+    ],
+    [
+     596,
+     556,
+     646,
+     570,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     708,
+     556,
+     762,
+     570,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     806,
+     556,
+     926,
+     570,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     803,
+     578,
+     928,
+     606,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     25,
+     640,
+     530,
+     692,
+     "CALORE CRESCENTE DI PIETRA E SABBIA",
+     "nome"
+    ],
+    [
+     25,
+     706,
+     190,
+     736,
+     "REGOLA SPECIALE",
+     "titolo"
+    ],
+    [
+     564,
+     132,
+     582,
+     152,
+     " ",
+     "etichetta"
+    ]
+   ]
+  },
+  "sun_bright_whirlwind": {
+   "innati": [
+    {
+     "box": [
+      684,
+      630,
+      1300,
+      660
+     ],
+     "testo": "Spingi fino a 1 {esp}."
+    },
+    {
+     "box": [
+      690,
+      682,
+      1300,
+      712
+     ],
+     "testo": "1 {pau}. Spingi fino a 2 {esp}/{vil}."
+    },
+    {
+     "box": [
+      690,
+      734,
+      1320,
+      764
+     ],
+     "testo": "Per ogni Invasore Spinto da questo Potere, 1 Danno nella terra dove è stato Spinto."
+    },
+    {
+     "box": [
+      752,
+      786,
+      1300,
+      816
+     ],
+     "testo": "4 Danni (nella terra bersaglio)."
+    },
+    {
+     "box": [
+      562,
+      834,
+      1330,
+      864
+     ],
+     "testo": "(I Poteri Innati eseguono in ordine tutte le soglie raggiunte, nella stessa terra bersaglio salvo diversa indicazione.)"
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     742,
+     540,
+     890
+    ],
+    "dim": 18,
+    "testo": [
+     "*UN VENTO TESO ALLE LORO SPALLE*",
+     "Dopo che aggiungi {pre} durante la Crescita, Spingi fino a 1 {esp}/{dah} da quella terra.",
+     "(Fai sapere agli altri che è la tua regola speciale: sei ancora nella fase degli Spiriti e non stai usando un Potere Veloce.)"
+    ]
+   },
+   "etichette": [
+    [
+     560,
+     18,
+     760,
+     46,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     560,
+     186,
+     670,
+     214,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     580,
+     132,
+     664,
+     168,
+     "Recupera\ncarte",
+     "etichetta"
+    ],
+    [
+     680,
+     132,
+     768,
+     168,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     782,
+     132,
+     872,
+     150,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     912,
+     132,
+     1008,
+     168,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1024,
+     132,
+     1118,
+     150,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     1150,
+     132,
+     1246,
+     168,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1262,
+     132,
+     1360,
+     168,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     566,
+     326,
+     662,
+     344,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     773,
+     326,
+     873,
+     344,
+     "Sole",
+     "etichetta"
+    ],
+    [
+     985,
+     326,
+     1085,
+     344,
+     "4, Aria",
+     "etichetta"
+    ],
+    [
+     566,
+     465,
+     662,
+     483,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     879,
+     465,
+     979,
+     483,
+     "Aria",
+     "etichetta"
+    ],
+    [
+     1091,
+     465,
+     1191,
+     483,
+     "5, Sole",
+     "etichetta"
+    ],
+    [
+     560,
+     505,
+     740,
+     533,
+     "POTERE INNATO",
+     "titolo"
+    ],
+    [
+     560,
+     533,
+     985,
+     550,
+     "TEMPESTE DI VENTO VIOLENTE",
+     "innato"
+    ],
+    [
+     596,
+     556,
+     646,
+     570,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     708,
+     556,
+     762,
+     570,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     806,
+     556,
+     926,
+     570,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     803,
+     578,
+     928,
+     606,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     25,
+     640,
+     530,
+     692,
+     "TURBINE SPLENDENTE COME IL SOLE",
+     "nome"
+    ],
+    [
+     25,
+     706,
+     190,
+     736,
+     "REGOLA SPECIALE",
+     "titolo"
+    ],
+    [
+     564,
+     132,
+     582,
+     152,
+     " ",
+     "etichetta"
+    ]
+   ]
   }
  }
 }

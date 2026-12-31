@@ -8,6 +8,10 @@ func _initialize() -> void:
 	g.sel_je.button_pressed = true
 	g.sel_bc.button_pressed = true
 	g.sel_ff.button_pressed = true
+	g.sel_hz.button_pressed = true
+	g._posti[3]["sid"] = "rising_heat_of_stone_and_sand"
+	g._posti[3]["tipo"].selected = 1
+	g._posto_cambiato(3)
 	g._posti[4]["tipo"].selected = 1
 	g._posto_cambiato(4)
 	await create_timer(0.4).timeout

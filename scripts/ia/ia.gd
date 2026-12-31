@@ -505,6 +505,25 @@ static func economia(st: Stato, sid: String) -> float:
 	var scorta := int(sp["energia"]) + e - spesa
 	if scorta > 3:
 		v -= (scorta - 3) * 0.15
+	# guardare una casella più in là sulle tracce: una casella Elemento non deve fermare la traccia Energia
+	if sp.has("rivelate_energia") and sp.has("rivelate_giocate"):
+		sp["rivelate_energia"] = int(sp["rivelate_energia"]) + 1
+		var e2 := st.energia_per_turno(sid)
+		sp["rivelate_energia"] = int(sp["rivelate_energia"]) - 1
+		sp["rivelate_giocate"] = int(sp["rivelate_giocate"]) + 1
+		var g2 := st.giocate_per_turno(sid)
+		sp["rivelate_giocate"] = int(sp["rivelate_giocate"]) - 1
+		sp["rivelate_energia"] = int(sp["rivelate_energia"]) + 2
+		var e3 := st.energia_per_turno(sid)
+		sp["rivelate_energia"] = int(sp["rivelate_energia"]) - 2
+		sp["rivelate_giocate"] = int(sp["rivelate_giocate"]) + 2
+		var g3 := st.giocate_per_turno(sid)
+		sp["rivelate_giocate"] = int(sp["rivelate_giocate"]) - 2
+		v += 0.35 * maxi(0, e2 - e) * PESO_ENERGIA + 0.35 * maxi(0, g2 - g) * PESO_GIOCATE
+		v += 0.2 * maxi(0, e3 - e2) * PESO_ENERGIA + 0.2 * maxi(0, g3 - g2) * PESO_GIOCATE
+		# senza Energia le carte giocabili in più non servono
+		if e <= 1 and int(sp["energia"]) <= 1:
+			v += 0.3 * maxi(0, e3 - e) * PESO_ENERGIA
 	return v
 
 

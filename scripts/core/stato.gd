@@ -343,6 +343,12 @@ func salute_residua(p: Dictionary) -> int:
 	# Tutto si Indebolisce (carta Flagello): Invasori e Dahan con -1 Salute
 	if turno_indebolimento >= 0 and turno >= turno_indebolimento and (p["tipo"] in INVASORI or p["tipo"] == "dahan"):
 		base = maxi(1, base - 1)
+	# Calore di Pietra, Calore Bruciante: nei suoi Luoghi Sacri gli Invasori hanno -1 Salute (minimo 1)
+	if p["tipo"] in INVASORI:
+		for sid in ordine_spiriti:
+			if _ha_regola(sid, "calore_bruciante") and e_luogo_sacro(sid, p["terra"]):
+				base = maxi(1, base - 1)
+				break
 	# Asburgo 4: le mandrie prosperano nelle terre senza Flagello
 	if p["tipo"] == "villaggio" and avv("asburgo", 4) and conta(p["terra"], "flagello") == 0:
 		base += 2

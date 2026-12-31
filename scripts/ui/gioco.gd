@@ -205,11 +205,13 @@ const COMPLESSITA := {
 }
 const COMPLESSITA_ESP := {"keeper_of_the_forbidden_wilds": "media", "sharp_fangs_behind_the_leaves": "media",
 	"heart_of_the_wildfire": "alta", "serpent_slumbering_beneath_the_island": "alta", "downpour_drenches_the_world": "alta",
-	"finder_of_paths_unseen": "molto alta", "volcano_looming_high": "media", "stone_s_unyielding_defiance": "media", "lure_of_the_deep_wilderness": "media", "grinning_trickster_stirs_up_trouble": "media", "shroud_of_silent_mist": "alta", "vengeance_as_a_burning_plague": "alta", "many_minds_move_as_one": "alta", "fractured_days_split_the_sky": "molto alta", "shifting_memory_of_ages": "alta", "starlight_seeks_its_form": "molto alta"}
+	"finder_of_paths_unseen": "molto alta", "volcano_looming_high": "media", "stone_s_unyielding_defiance": "media", "lure_of_the_deep_wilderness": "media", "grinning_trickster_stirs_up_trouble": "media", "shroud_of_silent_mist": "alta", "vengeance_as_a_burning_plague": "alta", "many_minds_move_as_one": "alta", "fractured_days_split_the_sky": "molto alta", "shifting_memory_of_ages": "alta", "starlight_seeks_its_form": "molto alta",
+	"devouring_teeth_lurk_underfoot": "bassa", "eyes_watch_from_the_trees": "bassa", "fathomless_mud_of_the_swamp": "bassa", "rising_heat_of_stone_and_sand": "bassa", "sun_bright_whirlwind": "bassa"}
 ## Spiriti delle espansioni, per espansione.
 const SPIRITI_ESP := {"bc": ["keeper_of_the_forbidden_wilds", "sharp_fangs_behind_the_leaves"],
 	"ff": ["heart_of_the_wildfire", "serpent_slumbering_beneath_the_island", "downpour_drenches_the_world", "finder_of_paths_unseen"],
-	"je": ["volcano_looming_high", "stone_s_unyielding_defiance", "lure_of_the_deep_wilderness", "grinning_trickster_stirs_up_trouble", "shroud_of_silent_mist", "vengeance_as_a_burning_plague", "many_minds_move_as_one", "fractured_days_split_the_sky", "shifting_memory_of_ages", "starlight_seeks_its_form"]}
+	"je": ["volcano_looming_high", "stone_s_unyielding_defiance", "lure_of_the_deep_wilderness", "grinning_trickster_stirs_up_trouble", "shroud_of_silent_mist", "vengeance_as_a_burning_plague", "many_minds_move_as_one", "fractured_days_split_the_sky", "shifting_memory_of_ages", "starlight_seeks_its_form"],
+	"hz": ["devouring_teeth_lurk_underfoot", "eyes_watch_from_the_trees", "fathomless_mud_of_the_swamp", "rising_heat_of_stone_and_sand", "sun_bright_whirlwind"]}
 
 
 func _ritratto(sid: String) -> Texture2D:
@@ -350,6 +352,13 @@ func _mostra_menu() -> void:
 	sel_je.add_theme_color_override("font_color", COL_TESTO)
 	sel_je.toggled.connect(func(_on): _espansioni_cambiate())
 	re.add_child(sel_je)
+	sel_hz = CheckButton.new()
+	sel_hz.text = "Horizons"
+	sel_hz.tooltip_text = "Horizons of Spirit Island: 5 Spiriti di complessità bassa con le loro carte uniche"
+	sel_hz.add_theme_font_size_override("font_size", 17)
+	sel_hz.add_theme_color_override("font_color", COL_TESTO)
+	sel_hz.toggled.connect(func(_on): _espansioni_cambiate())
+	re.add_child(sel_hz)
 	sel_eventi = CheckButton.new()
 	sel_eventi.text = "Eventi"
 	sel_eventi.button_pressed = true
@@ -414,6 +423,7 @@ func _mostra_menu() -> void:
 var sel_bc: CheckButton
 var sel_ff: CheckButton
 var sel_je: CheckButton
+var sel_hz: CheckButton
 var sel_eventi: CheckButton
 var sel_avv: OptionButton
 var sel_liv: OptionButton
@@ -472,6 +482,8 @@ func _espansioni_scelte() -> Array:
 		r.append("ff")
 	if sel_je and sel_je.button_pressed:
 		r.append("je")
+	if sel_hz and sel_hz.button_pressed:
+		r.append("hz")
 	return r
 
 

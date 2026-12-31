@@ -333,7 +333,13 @@ def rendi(sid, cfg, spirito):
         elif stile == "cella":
             scrivi_adattato(img, testo, C.TITOLO_FONT, cx, y0 + 3, max(46, w + 22), 18, C.INCHIOSTRO, 1, peso=500)
         else:
-            scrivi_adattato(img, testo, TESTO_BI, cx, y0 + 2, max(w + 14, 108), 14, marrone, 3 if len(testo) > 30 else 2)
+            if "\n" in testo:
+                # a capo esplicito: una riga per pezzo, larga quanto il riquadro
+                yy = y0 + 2
+                for pezzo in testo.split("\n"):
+                    yy = scrivi_adattato(img, pezzo, TESTO_BI, cx, yy, w + 14, 14, marrone, 1)
+            else:
+                scrivi_adattato(img, testo, TESTO_BI, cx, y0 + 2, max(w + 14, 108), 14, marrone, 3 if len(testo) > 30 else 2)
 
     for r in cfg.get("innati", []):
         x0, y0, x1, y1 = r["box"]
@@ -356,6 +362,7 @@ def main():
     spiriti.update(json.load(open(os.path.join(RADICE, "dati", "bc.json")))["spiriti"])
     spiriti.update(json.load(open(os.path.join(RADICE, "dati", "ff.json")))["spiriti"])
     spiriti.update(json.load(open(os.path.join(RADICE, "dati", "je.json")))["spiriti"])
+    spiriti.update(json.load(open(os.path.join(RADICE, "dati", "hz.json")))["spiriti"])
     C.prepara_icone()
     scelte = set(a for a in sys.argv[1:] if not a.startswith("-"))
     for sid, c in cfg.items():

@@ -1,0 +1,64 @@
+{
+ "carte": {
+  "ferocious_rampage": {
+   "testo": "1 {pau}.\n3 Danni solo a {vil}/{cit}.\n(+1 Danno a {vil}/{cit} dalla tua regola speciale Aggressività Territoriale.)"
+  },
+  "gift_of_furious_might": {
+   "testo": "Una volta in questo turno, lo Spirito bersaglio può fare +3 Danni usando un Potere che infligge Danni.\n(Sono +3 Danni in tutto, anche per un Potere che danneggia più Invasori o «ogni Invasore».)"
+  },
+  "herd_towards_the_lurking_maw": {
+   "testo": "1 {pau}.\nRaduna fino a 1 {vil}/{cit}."
+  },
+  "mark_territory_with_scars_and_teeth": {
+   "testo": "Difesa 9.\n2 {pau} se ci sono Invasori.\nSpingi 2 {dah}."
+  },
+  "boon_of_watchful_guarding": {
+   "testo": "In una delle terre dello Spirito bersaglio, Difesa 4.\nLo Spirito bersaglio può pagare 1 Energia per fare invece Difesa 8.\n(Questo Potere difende una sola terra: vale la tua regola speciale I Dahan si Fidano.)"
+  },
+  "eerie_noises_and_moving_trees": {
+   "testo": "2 {pau}.\nSpingi fino a 2 {esp}/{vil}."
+  },
+  "mysterious_abductions": {
+   "testo": "1 {pau}.\n1 Danno."
+  },
+  "whispered_guidance_through_the_night": {
+   "testo": "Raduna fino a 3 {dah}.\nSe ci sono Invasori e {dah}, 1 {pau}."
+  },
+  "exaltation_of_tangled_growth": {
+   "testo": "Lo Spirito bersaglio può pagare 1 Energia per guadagnare una carta Potere.\nTu puoi pagare 2 Energia per guadagnare una carta Potere."
+  },
+  "foul_vapors_and_fetid_muck": {
+   "testo": "1 {pau}.\nSpingi fino a 2 {esp}."
+  },
+  "intractable_thickets_and_thorns": {
+   "testo": "1 {pau}.\nDifesa 5."
+  },
+  "open_shifting_waterways": {
+   "testo": "Raduna fino a 2 {dah}.\nSe ci sono {dah} e Invasori, 1 {pau} e 1 Danno."
+  },
+  "call_on_herders_for_aid": {
+   "testo": "Raduna fino a 2 {dah}.\nPer ogni {dah} presente, Spingi fino a 1 {esp}/{vil}/{dah}."
+  },
+  "gift_of_searing_heat": {
+   "testo": "Lo Spirito bersaglio guadagna 2 Energia.\noppure\nLo Spirito bersaglio può pagare 1 Energia per fare 1 Danno in una delle sue terre."
+  },
+  "stinging_sandstorm": {
+   "testo": "Raduna fino a 1 tua {pre}.\n1 {pau} e 1 Danno.\n(Se questo Potere crea un tuo Luogo Sacro, la tua regola speciale vale subito: gli Invasori lì hanno -1 Salute.)"
+  },
+  "sweltering_exhaustion": {
+   "testo": "1 {pau}.\nSalta fino a 1 Azione di Devastazione o di Costruzione."
+  },
+  "gift_of_the_sunlit_air": {
+   "testo": "Lo Spirito bersaglio ha +1 Gittata con tutti i suoi Poteri.\nSe bersagli un altro Spirito, guadagna 1 Energia."
+  },
+  "gift_of_wind_sped_steps": {
+   "testo": "Una volta in questo turno, lo Spirito bersaglio può rendere Veloce uno dei suoi Poteri Lenti che Spinge o Raduna.\nSe bersagli un altro Spirito, guadagna 1 Energia."
+  },
+  "scatter_to_the_winds": {
+   "testo": "Scegli fino a 5 {esp}/{vil}/{dah}.\nSpingili nel maggior numero possibile di terre diverse."
+  },
+  "tempest_of_leaves_and_branches": {
+   "testo": "Scegli fino a 5 Invasori diversi (nella terra bersaglio).\n1 Danno a ciascuno di essi."
+  }
+ }
+}
