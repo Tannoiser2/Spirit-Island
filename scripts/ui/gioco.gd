@@ -1438,6 +1438,7 @@ func _avvia_partita() -> void:
 	partita.m.evento_applicato.connect(tavolo.accoda)
 	# Il Grande Fiume: le plance stanno una sotto l'altra (va deciso prima di costruire il tavolo)
 	Disposizione.modo = "fiume" if (not tutorial and _scen_scelto() == "fiume") else ""
+	Pezzi3D.nazione = "" if tutorial else _avv_scelto()
 	tavolo.prepara(Dati.isole, lettere)
 	var opzioni := {}
 	if not tutorial:

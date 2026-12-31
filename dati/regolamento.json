@@ -718,7 +718,13 @@
   {
    "titolo": "Il menu: Espansioni e sfida",
    "immagine": "res://assets/regolamento/menu_sfida.jpg",
-   "testo": "Nella seconda pagina, **Espansioni e sfida**:\n- **Espansioni**: tocca le tessere per aggiungere Branch & Claw, Feather & Flame, Jagged Earth, Horizons e Nature Incarnate. Ogni espansione porta i suoi Spiriti, carte e pezzi. La tessera **Eventi** accende o spegne il mazzo degli Eventi (serve Branch & Claw, Jagged Earth o Nature Incarnate). La tessera **Isola tematica** fa giocare sul retro delle plance.\n- **Avversario**: tocca una bandiera, poi scegli il **livello** da 0 a 6; tra parentesi c'è la difficoltà.\n- **Scenario**: tocca una tessera; sotto c'è la sua difficoltà.\n- **Leggi le schede di Avversario e Scenario** mostra le schede in italiano.\n\nLa difficoltà complessiva è la somma di Avversario e Scenario.\n\nIn partita il pulsante **Schede** mostra di nuovo le schede dell'Avversario e dello Scenario.",
+   "testo": "Nella seconda pagina, **Espansioni e sfida**:\n- **Espansioni**: tocca le tessere per aggiungere Branch & Claw, Feather & Flame, Jagged Earth, Horizons e Nature Incarnate. Ogni espansione porta i suoi Spiriti, carte e pezzi. La tessera **Eventi** accende o spegne il mazzo degli Eventi (serve Branch & Claw, Jagged Earth o Nature Incarnate). La tessera **Isola tematica** fa giocare sul retro delle plance.\n- **Avversario**: tocca una bandiera, poi scegli il **livello** da 0 a 6; tra parentesi c'è la difficoltà. Sull'isola gli Esploratori vestono secondo la nazione dell'Avversario (senza Avversario sono coloni).\n- **Scenario**: tocca una tessera; sotto c'è la sua difficoltà.\n- **Leggi le schede di Avversario e Scenario** mostra le schede in italiano.\n\nLa difficoltà complessiva è la somma di Avversario e Scenario.\n\nIn partita il pulsante **Schede** mostra di nuovo le schede dell'Avversario e dello Scenario.",
+   "capitolo": "La versione digitale"
+  },
+  {
+   "titolo": "Gli Esploratori delle nazioni",
+   "immagine": "res://assets/regolamento/ill/nazioni.jpg",
+   "testo": "Nella versione digitale gli **Esploratori** cambiano aspetto secondo l'**Avversario** scelto nel menu: soldati in giubba blu per il Brandeburgo-Prussia, alabardieri per l'Inghilterra, uomini in armatura per la Svezia, miliziani per la Francia, avventurieri per la Scozia, nobili in nero e oro per la Monarchia Asburgica, minatori per la Spedizione Mineraria, gentiluomini per la Russia.\n\nSenza Avversario arrivano semplici **coloni**.\n\nLe regole non cambiano: un Esploratore ha sempre Salute 1 e fa 1 Danno, qualunque sia la sua nazione. Cambia solo la miniatura, che cammina e si ferma con le stesse animazioni di tutti gli Invasori.",
    "capitolo": "La versione digitale"
   },
   {

@@ -130,9 +130,18 @@ static func _crea(tipo: String, spirito: String = "") -> Node3D:
 	return _procedurale(tipo, spirito)
 
 
+## Nazione dell'Avversario della partita ("" = nessuno): sceglie la miniatura degli Esploratori.
+static var nazione := ""
+
+
 static func _da_modello(tipo: String, spirito: String) -> Node3D:
 	var info: Array = MODELLI[tipo]
 	var percorso: String = info[0][randi() % info[0].size()] if info[0] is Array else info[0]
+	# gli Esploratori vestono secondo la nazione dell'Avversario (stesso scheletro, stesse animazioni)
+	if tipo == "esploratore":
+		var p_naz := "res://assets/modelli/esploratore_%s.glb" % (nazione if nazione != "" else "base")
+		if ResourceLoader.exists(p_naz):
+			percorso = p_naz
 	if not _scene.has(percorso):
 		_scene[percorso] = load(percorso) if ResourceLoader.exists(percorso) else null
 	var sc: PackedScene = _scene[percorso]
