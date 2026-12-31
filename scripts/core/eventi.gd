@@ -251,6 +251,9 @@ static func risolvi(p: Partita, id: String) -> void:
 	if id == RIVOLTA:
 		await _rivolta_degli_schiavi(p)
 		return
+	if EventiJE.EVENTI.has(id):
+		await EventiJE.risolvi(p, id)
+		return
 	var ev: Dictionary = EVENTI[id]
 	m.fase("evento", {"carta": id})
 	var parte := "a"

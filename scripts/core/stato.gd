@@ -226,6 +226,11 @@ func terre_di_terreno(terreno: String) -> Array:
 		var t: Dictionary = terre[k]
 		if t["terreno"] == "oceano":
 			continue
+		# Cercatori di Fortuna (Evento): la carta Esplorazione vale per tutte le terre senza Villaggi/Città
+		if terreno == "senza_edifici":
+			if conta_tipi(k, ["villaggio", "citta"]) == 0:
+				r.append(k)
+			continue
 		if t["terreno"] == terreno or (terreno == "costiera" and t["costiera"]):
 			r.append(k)
 	r.sort()
@@ -291,6 +296,11 @@ func salute_di(tipo: String) -> int:
 			h += int(mod_turno.get("salute_esploratori", 0))
 		elif tipo == "dahan" and mod_turno.has("salute_meno_tutti"):
 			h = maxi(1, h - 1)
+		# Eventi di Jagged Earth: Salute di Invasori e Dahan per il turno
+		if tipo in INVASORI:
+			h = maxi(1, h + int(mod_turno.get("salute_invasori", 0)))
+		elif tipo == "dahan":
+			h = maxi(1, h + int(mod_turno.get("salute_dahan", 0)))
 	return h
 
 
@@ -304,6 +314,9 @@ func costo_carta(c: String) -> int:
 
 ## Segnalini Discordia su un Invasore (Branch & Claw).
 func discordia_di(p: Dictionary) -> int:
+	# Uniti nelle Avversità (Evento): si ignora 1 Discordia per Invasore
+	if mod_turno.get("ignora_discordia", false):
+		return maxi(0, int(p.get("discordia", 0)) - 1)
 	return int(p.get("discordia", 0))
 
 
@@ -316,6 +329,9 @@ func conta_discordia(terra: String) -> int:
 
 func salute_residua(p: Dictionary) -> int:
 	var base := salute_di(p["tipo"])
+	# Resti del Cuore di uno Spirito (Evento): nelle terre con Dahan gli Invasori hanno +1 Salute
+	if p["tipo"] in INVASORI and int(mod_turno.get("salute_invasori_con_dahan", 0)) > 0 and conta(p["terra"], "dahan") > 0:
+		base += int(mod_turno["salute_invasori_con_dahan"])
 	if salute_meno_discordia and p["tipo"] in INVASORI:
 		base = maxi(1, base - discordia_di(p))
 	if p["tipo"] == "dahan":

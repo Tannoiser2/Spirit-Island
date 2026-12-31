@@ -309,10 +309,17 @@ func distruggi(id: int, causa: String = "") -> void:
 			aggiungi_paura(1)
 			return
 	applica(Evento.new(Evento.Tipo.DISTRUGGI, {"id": id, "tipo": tipo, "terra": terra, "causa": causa}))
-	if tipo == "villaggio":
+	var senza_paura: bool = stato.mod_turno.get("edifici_senza_paura", false)
+	if tipo == "villaggio" and not senza_paura:
 		aggiungi_paura(1)
-	elif tipo == "citta":
+	elif tipo == "citta" and not senza_paura:
 		aggiungi_paura(2)
+	# Popolazione Intraprendente (Evento): dopo un'Azione che distrugge Villaggi/Città, 1 Villaggio accanto
+	if tipo in ["villaggio", "citta"] and stato.mod_turno.get("popolo_intraprendente", false) and not _contesto_extra.has("popolo"):
+		_contesto_extra["popolo"] = true
+		var vic: Array = stato.terre[terra]["adiacenti"].filter(func(a): return not stato.e_oceano(a))
+		if not vic.is_empty():
+			aggiungi("villaggio", vic[0], terra)
 	# Il Sangue Attira i Predatori: dopo la prossima distruzione di Invasori qui arriva una Bestia che attacca
 	if tipo in Stato.INVASORI and "predatori" in stato.salta.get(terra, []):
 		stato.salta[terra].erase("predatori")
@@ -531,7 +538,7 @@ func esplora(terreni: Array) -> Array:
 					if not stato.e_oceano(a) and not stato.isolata(a) and _fonte_esplorazione(a) != "":
 						f = a
 						break
-			if f != "" and stato.conta(terra, "selvaggio") > 0:
+			if f != "" and stato.conta(terra, "selvaggio") > 0 and not stato.mod_turno.get("ignora_selvaggio", false):
 				# le Terre Selvagge fermano l'Esplorazione e se ne va un segnalino
 				effetto("selvaggio_ferma", terra, ["pianta"])
 				rimuovi(stato.pezzi_in(terra, "selvaggio")[0]["id"])
@@ -565,6 +572,11 @@ func esplora(terreni: Array) -> Array:
 			aggiungi("esploratore", terra, fonti[terra])
 		# Ondata di Ricognizione (Evento): un Esploratore in più in ogni terra Esplorata
 		for i in int(stato.mod_turno.get("esplora_extra", 0)):
+			aggiungi("esploratore", terra, fonti[terra])
+		# Eventi di Jagged Earth: la Frontiera Chiama, i Cartografi
+		if stato.mod_turno.get("esplora_frontiera", false) and senza_edifici[terra]:
+			aggiungi("esploratore", terra, fonti[terra])
+		if isola in stato.mod_turno.get("esplora_extra_isole", []):
 			aggiungi("esploratore", terra, fonti[terra])
 		# Poteri Dimenticati, reliquia 3 degli Invasori: dove esplorano una Palude, costruiscono subito
 		if stato.scenario == "dimenticati" and stato.terre[terra]["terreno"] == "palude" and Reliquie.attiva(stato, 3, "invasori"):
@@ -653,6 +665,9 @@ func devasta_terra(terra: String) -> void:
 	var invasori := stato.invasori_in(terra)
 	if invasori.is_empty() or stato.salta_azione(terra, "devasta"):
 		return
+	# Nessun Coraggio senza Numeri (Evento): si Devasta solo con più Invasori del Livello di Terrore
+	if invasori.size() < int(stato.mod_turno.get("devasta_min_invasori", 0)):
+		return
 	# Richiamo al Commercio: la prima Devastazione diventa una Costruzione
 	if "devasta_diventa_costruzione" in stato.salta.get(terra, []):
 		stato.salta[terra].erase("devasta_diventa_costruzione")
@@ -698,6 +713,11 @@ func devasta_terra(terra: String) -> void:
 		if invasori.size() >= 3:
 			danno += int(stato.mod_turno.get("devasta_affollata", 0))
 		danno += stato.conta(terra, "citta") * int(stato.mod_persistenti.get("citta_extra", 0))
+		# Eventi di Jagged Earth: +1 Danno nelle terre con Villaggi/Città (di certe plance, o senza Discordia)
+		var ee: Dictionary = stato.mod_turno.get("devasta_edifici_extra", {})
+		if not ee.is_empty() and stato.conta_tipi(terra, ["villaggio", "citta"]) > 0 and str(stato.terre[terra]["isola"]) in ee.get("isole", []):
+			if not ee.get("senza_discordia", false) or stato.conta_discordia(terra) == 0:
+				danno += 1
 		danno += stato.conta(terra, "villaggio") * int(stato.mod_persistenti.get("villaggi_extra", 0))
 	# Asburgo 6: mandrie lontane, +2 Danni se una terra adiacente ha Villaggi
 	if danno > 0 and stato.avv("asburgo", 6) and stato.terre[terra]["adiacenti"].any(func(a): return stato.conta(a, "villaggio") > 0):
@@ -714,6 +734,14 @@ func devasta_terra(terra: String) -> void:
 	for sid in stato.ordine_spiriti:
 		if stato._ha_regola(sid, "vitalita_della_terra") and stato.e_luogo_sacro(sid, terra):
 			difesa += 3
+	# Eventi di Jagged Earth: difese dei Dahan
+	if stato.conta(terra, "dahan") > 0:
+		difesa += int(stato.mod_turno.get("difesa_se_dahan", 0))
+		difesa += stato.conta(terra, "dahan") * int(stato.mod_persistenti.get("dahan_difesa", 0))
+		if stato.conta(terra, "presenza") > 0:
+			difesa += int(stato.mod_turno.get("difesa_dahan_presenza", 0))
+	difesa = maxi(0, difesa - int(stato.mod_turno.get("difesa_spiriti_meno", 0)))
+	difesa += int(stato.mod_turno.get("difesa_tutte", 0))
 	danno = maxi(0, danno - difesa)
 	# Strumenti della Loro Rovina (soglia): gli Invasori colpiscono quelli delle terre vicine
 	if "rivolta" in stato.salta.get(terra, []):
@@ -733,9 +761,20 @@ func devasta_terra(terra: String) -> void:
 		applica(Evento.new(Evento.Tipo.DANNO, {"terra": terra, "quantita": danno, "causa": "devastazione"}))
 		# Tutto si Indebolisce (carta Flagello): la terra prende Flagello già con 1 Danno
 		var soglia_fl := 1 if stato.turno_indebolimento >= 0 and stato.turno >= stato.turno_indebolimento else 2
+		# Eventi di Jagged Earth: Suolo Impoverito, Generosità della Terra Esaurita
+		if stato.mod_turno.get("flagello_1_edifici", false) and stato.conta_tipi(terra, ["villaggio", "citta"]) > 0:
+			soglia_fl = 1
+		if stato.mod_turno.get("flagello_1_senza_presenza", false) and stato.conta(terra, "presenza") == 0:
+			soglia_fl = 1
 		if danno >= soglia_fl:
 			aggiungi_flagello(terra)
 			stato.mod_turno["flagello_devasta_" + str(stato.terre[terra]["isola"])] = true
+			# Spogliare la Terra (Evento): dopo il Flagello se ne vanno 1 Esploratore e 1 Villaggio
+			if stato.mod_turno.get("spoglia", false):
+				for t2 in ["esploratore", "villaggio"]:
+					var l2 := stato.pezzi_in(terra, t2)
+					if not l2.is_empty():
+						rimuovi(l2[0]["id"])
 			# Asburgo: danno irreparabile, il Flagello di una Devastazione da 8+ Danni si conta
 			if stato.avversario == "asburgo" and danno >= 8:
 				stato.danni_irreparabili += 1
@@ -834,6 +873,10 @@ func aggiungi_flagello(terra: String, a_cascata: bool = true, distrugge_presenza
 		return
 	var gia_flagellata := stato.conta(terra, "flagello") > 0
 	var dalla_scatola := false
+	# Il Sacrificio Compra Tempo (Evento): i prossimi X Flagelli vengono dalla scatola
+	if int(stato.mod_turno.get("flagello_dalla_scatola", 0)) > 0:
+		stato.mod_turno["flagello_dalla_scatola"] = int(stato.mod_turno["flagello_dalla_scatola"]) - 1
+		dalla_scatola = true
 	# Pietra, Baluardo di Volontà: pagando Energia il Flagello nelle sue terre viene dalla scatola
 	for sid in stato.ordine_spiriti:
 		var costo := int(stato.mod_turno.get("baluardo_" + sid, 0))

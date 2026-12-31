@@ -85,8 +85,9 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 			st.flagello_carta = 2 * isole.size()
 			st.flagello_dopo_giro = maxi(0, int(ondata.get("flagello_avanzato", 0)))
 		st.assistenza = ondata.get("assistenza", []).duplicate()
-	if "bc" in st.espansioni:
-		st.mazzo_eventi = Eventi.mazzo()
+	if "bc" in st.espansioni or "je" in st.espansioni:
+		st.mazzo_eventi = (Eventi.mazzo() if "bc" in st.espansioni else []) + (EventiJE.mazzo() if "je" in st.espansioni else [])
+		st.mazzo_eventi.shuffle()
 		if st.avv("francia", 2):
 			Eventi.inserisci_rivolta(st)
 	st.ordine_spiriti = spiriti_scelti.duplicate()
@@ -1409,7 +1410,8 @@ func _fase_invasori() -> void:
 	if _controlla_fine():
 		return
 	# Branch & Claw: fase degli Eventi (dal secondo turno)
-	if "bc" in st.espansioni and st.turno > 1 and not st.mazzo_eventi.is_empty():
+	EventiJE.inizio_fase(self)
+	if ("bc" in st.espansioni or "je" in st.espansioni) and st.turno > 1 and not st.mazzo_eventi.is_empty():
 		var ev: String = st.mazzo_eventi.pop_front()
 		await Eventi.risolvi(self, ev)
 		aggiornata.emit()
@@ -1469,6 +1471,7 @@ func _fase_invasori() -> void:
 					m.effetto("escalation", cand[0])
 					m.aggiungi("esploratore", cand[0])
 					m.aggiungi("villaggio", cand[0])
+	await _dopo_devastazione_eventi()
 	if _controlla_fine():
 		return
 	if st.slot_costruisci != "":
@@ -1490,6 +1493,19 @@ func _fase_invasori() -> void:
 						if not st.e_oceano(a) and not _corrisponde_terreno(a, terreni_c) and st.conta(a, "villaggio") > 0:
 							m.sposta(st.pezzi_in(a, "villaggio")[0]["id"], k)
 							break
+	# Eventi di Jagged Earth: costruzioni in più, Esploratori Impazienti
+	for k in st.mod_turno.get("costruzioni_extra", []):
+		m.costruisci_terra(k)
+	if st.mod_turno.get("dopo_costruzione_impazienti", false) and st.slot_costruisci != "":
+		var terreni_i := terreni_carta(st.slot_costruisci)
+		for lettera in lettere:
+			for k in st.terre_di_gioco():
+				if st.terre[k]["isola"] != lettera or not _corrisponde_terreno(k, terreni_i) or not st.ha_invasori(k):
+					continue
+				var vuote: Array = st.terre[k]["adiacenti"].filter(func(a): return not st.e_oceano(a) and not st.ha_invasori(a))
+				if not vuote.is_empty():
+					m.aggiungi("esploratore", vuote[0], k)
+					break
 	# Russia 5: costruzioni in più con carte Invasore non usate (alla terza e settima carta Paura)
 	for fase_r in st.mod_persistenti.get("russia_costruisci", []):
 		var usate: Array = st.mazzo_invasori + st.scarti_invasori + [st.slot_devasta, st.slot_costruisci, st.slot_esplora]
@@ -1522,7 +1538,12 @@ func _fase_invasori() -> void:
 			_salta_minima(terreni_carta(st.slot_esplora), "esplora")
 		st.mod_turno["esplora_fase"] = _fase_carta_statica(st.slot_esplora)
 		st.mod_turno["esplora_costiera"] = terreni_carta(st.slot_esplora) == ["costiera"]
-		esplorate = m.esplora(terreni_carta(st.slot_esplora))
+		var terreni_e := terreni_carta(st.slot_esplora)
+		# Cercatori di Fortuna (Evento): la carta vale per tutte le terre senza Villaggi/Città
+		if st.mod_persistenti.get("esplora_senza_edifici", false):
+			st.mod_persistenti.erase("esplora_senza_edifici")
+			terreni_e = ["senza_edifici"]
+		esplorate = m.esplora(terreni_e)
 		if st.avv("francia", 6):
 			# esploratori tenaci: dopo l'Esplorazione normale, su ogni plancia 1 Esploratore in una terra che non ne ha
 			for lettera in lettere:
@@ -2015,6 +2036,34 @@ func _escalation_dopo(esplorate: Array) -> void:
 		for k in esplorate:
 			if st.conta(k, "dahan") > 0 and st.invasori_in(k).size() >= st.conta(k, "dahan"):
 				m.sostituisci(st.pezzi_in(k, "dahan")[0]["id"], "villaggio")
+
+
+## Eventi di Jagged Earth che agiscono dopo la Devastazione.
+func _dopo_devastazione_eventi() -> void:
+	var st := s()
+	var mt := st.mod_turno
+	if mt.get("dopo_devasta_saccheggio", false):
+		for lettera in lettere:
+			var c: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and st.conta(k, "citta") > 0)
+			c.sort_custom(func(a, b): return st.conta(a, "citta") > st.conta(b, "citta"))
+			if not c.is_empty():
+				m.devasta_terra(c[0])
+				var cc := st.pezzi_in(c[0], "citta")
+				if not cc.is_empty():
+					m.rimuovi(cc[0]["id"])
+	if mt.get("dopo_devasta_vorace", false):
+		for lettera in lettere:
+			var c: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and st.conta(k, "citta") > 0 and st.conta(k, "flagello") == 0)
+			if not c.is_empty():
+				await Eventi._flagello_evitabile(self, lettera, c[0], 2)
+	if mt.get("dopo_devasta_aristocrazia", false):
+		for lettera in lettere:
+			if mt.get("flagello_devasta_" + lettera, false):
+				continue
+			var c: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and not st.ha_invasori(k))
+			c.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
+			if not c.is_empty():
+				m.aggiungi("villaggio", c[0])
 
 
 ## Asburgo 5: su ogni plancia 1 Città in una terra Costiera senza Città e 1 Villaggio nelle 3 terre Interne con meno Flagello.
