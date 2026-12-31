@@ -1819,6 +1819,9 @@ func chiedi_tra_testi(sid: String, titolo: String, testi: Array) -> int:
 	copertura.get_meta("corpo").add_child(riga)
 	var lungo := testi.any(func(x): return String(x).length() > 90)
 	var w := 380 if lungo else 240
+	# tre scelte lunghe (Eventi di Jagged Earth): più strette, perché stiano nello schermo
+	var vpw := get_viewport().get_visible_rect().size.x
+	w = int(mini(w, int((vpw - 380) / testi.size()) - 12))
 	for i in testi.size():
 		var b := _bottone(testi[i], func(): _rispondi(i), w)
 		b.custom_minimum_size = Vector2(w, 90)
