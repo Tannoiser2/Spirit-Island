@@ -4,10 +4,10 @@ extends RefCounted
 
 const NOMI_PEZZI := {"esploratore": "Esploratore", "villaggio": "Villaggio", "citta": "Città",
 	"dahan": "Dahan", "flagello": "Flagello", "presenza": "Presenza",
-	"bestia": "Bestia", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride", "protezione": "Disegno di Protezione", "fiamma": "Segnale di Fiamma", "reliquia": "Segnalino nascosto"}
+	"bestia": "Bestia", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride", "vitalita": "Vitalità", "protezione": "Disegno di Protezione", "fiamma": "Segnale di Fiamma", "reliquia": "Segnalino nascosto"}
 const NOMI_PEZZI_PL := {"esploratore": "Esploratori", "villaggio": "Villaggi", "citta": "Città",
 	"dahan": "Dahan", "flagello": "Flagello", "presenza": "Presenze",
-	"bestia": "Bestie", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride",
+	"bestia": "Bestie", "malattia": "Malattia", "selvaggio": "Terre Selvagge", "terre_aride": "Terre Aride", "vitalita": "Vitalità",
 	"protezione": "Disegni di Protezione", "fiamma": "Segnali di Fiamma", "reliquia": "Segnalini nascosti"}
 const TERRENI := {"montagna": "Montagna", "giungla": "Giungla", "palude": "Palude", "deserto": "Deserto",
 	"costiera": "Costiere", "oceano": "Oceano"}
@@ -34,6 +34,7 @@ const ESITI := {
 	"fiume": "Troppi Villaggi sono fuggiti oltre il bordo est della mappa: la migrazione degli Invasori ha vinto.",
 	"porto": "Troppe terre Costiere hanno una Città: il commercio della Scozia ha vinto.",
 	"irreparabile": "Le Devastazioni più violente hanno fatto un danno irreparabile: le mandrie degli Asburgo hanno vinto.",
+	"spogliata": "Una terra è stata spogliata fino all'osso: la spedizione mineraria degli Asburgo ha vinto.",
 	"cacciatori": "Sulla scheda della Russia ci sono più Bestie che sull'isola: i cacciatori hanno vinto.",
 	"piantagioni": "Non ci sono più Villaggi da piazzare: le piantagioni della Francia hanno vinto.",
 }

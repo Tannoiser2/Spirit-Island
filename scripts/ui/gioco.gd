@@ -359,6 +359,13 @@ func _mostra_menu() -> void:
 	sel_hz.add_theme_color_override("font_color", COL_TESTO)
 	sel_hz.toggled.connect(func(_on): _espansioni_cambiate())
 	re.add_child(sel_hz)
+	sel_ni = CheckButton.new()
+	sel_ni.text = "Nature Incarnate"
+	sel_ni.tooltip_text = "Nature Incarnate: Vitalità, 12 Poteri Maggiori, carte Paura, Flagello ed Eventi nuovi, l'Asburgo minerario"
+	sel_ni.add_theme_font_size_override("font_size", 17)
+	sel_ni.add_theme_color_override("font_color", COL_TESTO)
+	sel_ni.toggled.connect(func(_on): _espansioni_cambiate())
+	re.add_child(sel_ni)
 	sel_eventi = CheckButton.new()
 	sel_eventi.text = "Eventi"
 	sel_eventi.button_pressed = true
@@ -424,6 +431,7 @@ var sel_bc: CheckButton
 var sel_ff: CheckButton
 var sel_je: CheckButton
 var sel_hz: CheckButton
+var sel_ni: CheckButton
 var sel_eventi: CheckButton
 var sel_avv: OptionButton
 var sel_liv: OptionButton
@@ -484,6 +492,8 @@ func _espansioni_scelte() -> Array:
 		r.append("je")
 	if sel_hz and sel_hz.button_pressed:
 		r.append("hz")
+	if sel_ni and sel_ni.button_pressed:
+		r.append("ni")
 	return r
 
 
@@ -532,7 +542,7 @@ func _espansioni_cambiate() -> void:
 	var ok := _spiriti_disponibili()
 	_ridimensiona_posti()
 	if sel_eventi:
-		sel_eventi.visible = sel_bc.button_pressed or sel_je.button_pressed
+		sel_eventi.visible = sel_bc.button_pressed or sel_je.button_pressed or sel_ni.button_pressed
 	for i in _posti.size():
 		if not _posti[i]["sid"] in ok:
 			for sid in ok:
@@ -829,6 +839,10 @@ const NOMI_FLAGELLO := {
 	"power_corrodes_the_spirit": "Il Potere Corrode lo Spirito", "strong_earth_shatters_slowly": "La Terra Forte si Spezza Piano",
 	"thriving_communities": "Comunità Fiorenti", "unnatural_proliferation": "Proliferazione Innaturale",
 	"untended_land_crumbles": "La Terra Abbandonata si Sgretola",
+	"attenuated_essence": "Essenza Attenuata", "blight_corrodes_the_spirit": "Il Flagello Corrode lo Spirito",
+	"burn_brightest_before_the_end": "Brillare più Forte prima della Fine", "intensifying_exploitation": "Sfruttamento Crescente",
+	"shattered_fragments_of_power": "Frammenti di Potere in Frantumi", "slow_dissolution_of_will": "Lenta Dissoluzione della Volontà",
+	"the_border_of_life_and_death": "Il Confine tra la Vita e la Morte", "thriving_crops": "Raccolti Rigogliosi",
 }
 ## Cosa succede quando l'Isola diventa Flagellata (carta Flagello girata).
 const TESTI_FLAGELLO := {
@@ -847,9 +861,18 @@ const TESTI_FLAGELLO := {
 	"thriving_communities": "Subito, su ogni plancia: in 4 terre un Villaggio diventa Città o un Esploratore diventa Villaggio.",
 	"unnatural_proliferation": "Subito: ogni Spirito aggiunge 1 Presenza; su ogni plancia 1 Dahan e 2 Città.",
 	"untended_land_crumbles": "All'inizio di ogni fase degli Invasori, su ogni plancia, 1 Flagello accanto al Flagello (a meno che uno Spirito paghi 3 Energia).",
+	"attenuated_essence": "A ogni fase degli Invasori ogni Spirito con almeno 5 Presenze sull'isola ne distrugge 1.",
+	"blight_corrodes_the_spirit": "A ogni fase degli Invasori, su ogni plancia, si distrugge 1 Presenza in una terra con Flagello.",
+	"burn_brightest_before_the_end": "Subito: ogni Spirito aggiunge 1 Presenza in una sua terra.",
+	"intensifying_exploitation": "Dal prossimo turno, nelle Devastazioni gli Invasori fanno +2 Danni per terra.",
+	"shattered_fragments_of_power": "Subito: si pescano Poteri Maggiori (uno per Spirito più due); ogni Spirito ne prende uno e guadagna 2 Energia.",
+	"slow_dissolution_of_will": "A ogni fase degli Invasori ogni Spirito sostituisce 1 sua Presenza con un segnalino Terre Selvagge.",
+	"the_border_of_life_and_death": "L'isola è ancora sana, per ora: subito e a ogni fase degli Invasori chi ha almeno 2 Presenze ne distrugge 1 (e può scartare un Potere per 1 Energia). Quando finisce arriva un'altra carta, già girata.",
+	"thriving_crops": "L'isola è ancora sana, per ora: subito, su ogni plancia, si Costruisce in 3 terre. Quando finisce arriva un'altra carta, già girata.",
 }
 const NOMI_AVVERSARI := {"": "Nessuno", "prussia": "Brandeburgo-Prussia", "inghilterra": "Inghilterra", "svezia": "Svezia",
-	"francia": "Francia", "scozia": "Scozia", "asburgo": "Asburgo (allevatori)", "russia": "Russia"}
+	"francia": "Francia", "scozia": "Scozia", "asburgo": "Asburgo (allevatori)", "russia": "Russia",
+	"miniere": "Asburgo (miniere)"}
 const NOMI_SCENARI := {"": "Nessuno", "blitz": "Blitz", "cuore_isola": "Proteggere il cuore dell'isola",
 	"rituali": "Rituali del Terrore", "insurrezione": "Insurrezione dei Dahan", "coste": "Custodire le Coste",
 	"fiamma": "Rituali della Fiamma Distruttrice", "dimenticati": "Poteri Dimenticati", "seconda_ondata": "Seconda Ondata",
@@ -857,7 +880,8 @@ const NOMI_SCENARI := {"": "Nessuno", "blitz": "Blitz", "cuore_isola": "Protegge
 	"diversita": "Una Varietà di Spiriti", "terreni": "Terreni Diversi"}
 ## Difficoltà dei livelli degli Avversari (0 = solo l'Escalation).
 const DIFF_AVV := {"prussia": [1, 2, 4, 6, 7, 9, 10], "inghilterra": [1, 3, 4, 6, 7, 9, 11], "svezia": [1, 2, 3, 5, 6, 7, 8],
-	"francia": [2, 3, 5, 7, 8, 9, 10], "scozia": [1, 3, 4, 6, 7, 8, 10], "asburgo": [2, 3, 5, 6, 8, 9, 10], "russia": [1, 3, 4, 6, 7, 9, 11]}
+	"francia": [2, 3, 5, 7, 8, 9, 10], "scozia": [1, 3, 4, 6, 7, 8, 10], "asburgo": [2, 3, 5, 6, 8, 9, 10], "russia": [1, 3, 4, 6, 7, 9, 11],
+	"miniere": [2, 3, 4, 5, 7, 9, 10]}
 const DIFF_SCEN := {"": 0, "blitz": 0, "cuore_isola": 0, "rituali": 3, "insurrezione": 4, "coste": 2, "fiamma": 3, "dimenticati": 1, "seconda_ondata": 0, "invocazione": 1, "furto": 2, "fiume": 3, "diversita": 0, "terreni": 2}
 
 

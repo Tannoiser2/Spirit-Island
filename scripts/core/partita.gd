@@ -33,6 +33,7 @@ const PAURA_AVV := {
 	"francia": [[3, 3, 3], [3, 3, 3], [3, 4, 3], [4, 4, 3], [4, 4, 4], [4, 5, 4], [4, 5, 5]],
 	"scozia": [[3, 3, 3], [3, 4, 3], [4, 4, 3], [4, 5, 4], [5, 5, 4], [5, 6, 4], [6, 6, 4]],
 	"asburgo": [[3, 3, 3], [3, 4, 3], [4, 5, 2], [4, 5, 3], [4, 5, 3], [4, 6, 3], [5, 6, 3]],
+	"miniere": [[3, 3, 3], [3, 3, 3], [3, 3, 4], [3, 4, 4], [4, 4, 4], [4, 5, 4], [4, 5, 4]],
 	"russia": [[3, 3, 3], [3, 3, 4], [4, 3, 4], [4, 4, 3], [4, 4, 4], [4, 5, 4], [5, 5, 4]],
 }
 ## Mazzo Invasori della Prussia per livello (fasi in ordine, «-» separa solo per leggibilità).
@@ -86,10 +87,10 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 			st.flagello_dopo_giro = maxi(0, int(ondata.get("flagello_avanzato", 0)))
 		st.assistenza = ondata.get("assistenza", []).duplicate()
 	# Senza Eventi (opzione di Jagged Earth): al loro posto si possono Comandare le Bestie in fase II e in fase III
-	if ("bc" in st.espansioni or "je" in st.espansioni) and not opzioni.get("eventi", true):
+	if ("bc" in st.espansioni or "je" in st.espansioni or "ni" in st.espansioni) and not opzioni.get("eventi", true):
 		st.comando_bestie = [2, 3]
-	elif "bc" in st.espansioni or "je" in st.espansioni:
-		st.mazzo_eventi = (Eventi.mazzo() if "bc" in st.espansioni else []) + (EventiJE.mazzo() if "je" in st.espansioni else [])
+	elif "bc" in st.espansioni or "je" in st.espansioni or "ni" in st.espansioni:
+		st.mazzo_eventi = (Eventi.mazzo() if "bc" in st.espansioni else []) + (EventiJE.mazzo() if "je" in st.espansioni else []) + (EventiNI.mazzo() if "ni" in st.espansioni else [])
 		st.mazzo_eventi.shuffle()
 		if st.avv("francia", 2):
 			Eventi.inserisci_rivolta(st)
@@ -217,7 +218,7 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 	m.fase("preparazione")
 	var prima: String = st.mazzo_invasori.pop_front()
 	st.slot_esplora = prima
-	m.esplora(terreni_carta(prima))
+	_impero_ascendente(m.esplora(terreni_carta(prima)))
 	_avanza_carte_invasori()
 	# Blitz: gli Invasori fanno un altro giro di azioni (Costruiscono ed Esplorano)
 	if scenario == "blitz" and not st.mazzo_invasori.is_empty():
@@ -233,7 +234,7 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 func _mazzo_invasori() -> Array:
 	var per_fase := {}
 	for fase_inv in [1, 2, 3]:
-		var carte := Dati.invasori.filter(func(c): return int(c["fase"]) == fase_inv).map(func(c): return c["id"])
+		var carte := Dati.invasori.filter(func(c): return int(c["fase"]) == fase_inv and not c.get("speciale", false)).map(func(c): return c["id"])
 		carte.shuffle()
 		per_fase[fase_inv] = carte
 	var schema := "111-2222-33333"
@@ -247,10 +248,17 @@ func _mazzo_invasori() -> Array:
 		schema = "11-2222-33333"
 	if avversario == "russia" and livello_avv >= 4:
 		schema = "111-2-3-2-3-2-3-2-33"
+	if avversario == "miniere" and livello_avv >= 4:
+		# Depositi di Sale: via la carta «Terre Costiere», il Sale al posto della seconda carta di fase II
+		schema = "111-2S22-33333"
+		per_fase[2].erase("c")
 	var r: Array = []
 	for ch in schema.replace("-", ""):
 		if ch == "C":
 			r.append("c")
+			continue
+		if ch == "S":
+			r.append("sale")
 			continue
 		var f := int(ch)
 		if not per_fase[f].is_empty():
@@ -333,6 +341,18 @@ func _preparazione_avversario() -> void:
 				if k != "" and st.pezzi_in(k).is_empty():
 					m.aggiungi("villaggio", k)
 					break
+		if st.avv("miniere", 2):
+			# minatori da ogni dove: 1 Esploratore in ogni terra senza Dahan; Malattia e Città nella terra più alta con un Villaggio stampato
+			for k in st.terre_di_gioco():
+				if st.terre[k]["isola"] == lettera and not st.e_oceano(k) and st.conta(k, "dahan") == 0:
+					m.aggiungi("esploratore", k)
+			var alta := 0
+			for t in Dati.isole[lettera]["terre"]:
+				if "villaggio" in t["preparazione"]:
+					alta = maxi(alta, int(t["n"]))
+			if alta > 0:
+				m.aggiungi("malattia", _terra_numero(lettera, alta))
+				m.aggiungi("citta", _terra_numero(lettera, alta))
 		if st.avv("russia", 1):
 			# i cacciatori cercano pelli e corna: 1 Bestia e 1 Esploratore nella terra più alta senza Villaggi/Città
 			for n in range(8, 0, -1):
@@ -516,6 +536,8 @@ func turno() -> void:
 		st.spiriti[sid]["ha_recuperato"] = false
 		# Patti di Potere e Protezione: 1 Energia in meno a turno per ogni patto
 		bonus -= int(st.spiriti[sid].get("patti", 0))
+		# Nature Incarnate, Patti: Energia persa a ogni turno
+		bonus -= int(st.spiriti[sid].get("patti_energia", 0))
 		m.energia(sid, maxi(0, st.energia_per_turno(sid) + bonus))
 	# Invocazione Elementale: segnalini Elemento sugli spigoli
 	if scenario == "invocazione":
@@ -533,7 +555,10 @@ func turno() -> void:
 	# 4. Poteri Veloci
 	m.fase("veloci")
 	await _fase_poteri("veloce")
-	if _controlla_fine():
+	st.mod_turno["fine_veloci"] = true
+	var finita := _controlla_fine()
+	st.mod_turno.erase("fine_veloci")
+	if finita:
 		return
 	# 5. Invasori
 	await _fase_invasori()
@@ -1038,6 +1063,10 @@ func guadagna_carta(sid: String, tipo: String) -> void:
 	var libero := tipo == "maggiore_libero"
 	if libero:
 		tipo = "maggiore"
+	# Sacrificio Trasformante: un Potere Minore preso e giocato subito, gratis
+	var gioca := tipo == "minore_gioca"
+	if gioca:
+		tipo = "minore"
 	var mazzo: Array = st.mazzo_minori if tipo == "minore" else st.mazzo_maggiori
 	var scarti: Array = st.scarti_minori if tipo == "minore" else st.scarti_maggiori
 	if mazzo.size() < 4:
@@ -1053,6 +1082,10 @@ func guadagna_carta(sid: String, tipo: String) -> void:
 	for c in pescate:
 		if c != scelta:
 			scarti.append(c)
+	if gioca:
+		st.spiriti[sid]["giocate"].append(scelta)
+		m.messaggio("carta_giocata", {"spirito": sid, "carta": scelta})
+		return
 	st.spiriti[sid]["mano"].append(scelta)
 	m.messaggio("carta_guadagnata", {"spirito": sid, "carta": scelta})
 	# Giorni Spezzati, Giorni Mai Esistiti: una carta non scelta va nel mazzetto
@@ -1338,6 +1371,7 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 		"presenza_giungla": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "giungla")
 		"presenza_montagna": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "montagna")
 		"presenza_deserto": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] == "deserto")
+		"presenza_montagna_giungla": origini = st.terre_con_presenza(sid).filter(func(k): return st.terre[k]["terreno"] in ["montagna", "giungla"])
 		_: origini = st.terre_con_presenza(sid)
 	# Potere Intrecciato: si usano anche le Presenze dello Spirito alleato
 	for alleato in sp.get("presenza_alleata", []):
@@ -1408,6 +1442,8 @@ func _filtro_bersaglio(k: String, b) -> bool:
 		"edifici": return st.conta_tipi(k, ["villaggio", "citta"]) > 0
 		"malattia": return st.conta(k, "malattia") > 0
 		"giungla_o_senza_flagello": return t["terreno"] == "giungla" or st.conta(k, "flagello") == 0
+		"dahan_2": return st.conta(k, "dahan") >= 2
+		"costiera_citta": return t["costiera"] and st.conta(k, "citta") > 0
 	return true
 
 
@@ -1424,7 +1460,7 @@ func _fase_invasori() -> void:
 	# Branch & Claw: fase degli Eventi (dal secondo turno)
 	EventiJE.inizio_fase(self)
 	await _comandare_bestie()
-	if ("bc" in st.espansioni or "je" in st.espansioni) and st.turno > 1 and not st.mazzo_eventi.is_empty():
+	if ("bc" in st.espansioni or "je" in st.espansioni or "ni" in st.espansioni) and st.turno > 1 and not st.mazzo_eventi.is_empty():
 		var ev: String = st.mazzo_eventi.pop_front()
 		await Eventi.risolvi(self, ev)
 		aggiornata.emit()
@@ -1506,6 +1542,17 @@ func _fase_invasori() -> void:
 						if not st.e_oceano(a) and not _corrisponde_terreno(a, terreni_c) and st.conta(a, "villaggio") > 0:
 							m.sposta(st.pezzi_in(a, "villaggio")[0]["id"], k)
 							break
+	# Asburgo minerario 3/5: boom minerario, su ogni plancia un Esploratore migliora (al 5 prima si Costruisce lì)
+	if st.avv("miniere", 3):
+		for lettera in lettere:
+			var cand: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and st.conta(k, "esploratore") > 0)
+			if cand.is_empty():
+				continue
+			cand.sort_custom(func(a, b): return st.conta(a, "presenza") + st.conta(a, "dahan") < st.conta(b, "presenza") + st.conta(b, "dahan"))
+			m.effetto("escalation", cand[0])
+			if st.avv("miniere", 5):
+				m.costruisci_terra(cand[0])
+			m.migliora_in(cand[0], true)
 	# Eventi di Jagged Earth: costruzioni in più, Esploratori Impazienti
 	for k in st.mod_turno.get("costruzioni_extra", []):
 		m.costruisci_terra(k)
@@ -1522,12 +1569,13 @@ func _fase_invasori() -> void:
 	# Russia 5: costruzioni in più con carte Invasore non usate (alla terza e settima carta Paura)
 	for fase_r in st.mod_persistenti.get("russia_costruisci", []):
 		var usate: Array = st.mazzo_invasori + st.scarti_invasori + [st.slot_devasta, st.slot_costruisci, st.slot_esplora]
-		var libere: Array = Dati.invasori.filter(func(c): return int(c["fase"]) == int(fase_r) and not c["id"] in usate and c["id"] != "c")
+		var libere: Array = Dati.invasori.filter(func(c): return int(c["fase"]) == int(fase_r) and not c["id"] in usate and c["id"] != "c" and not c.get("speciale", false))
 		if not libere.is_empty():
 			m.costruisci(terreni_carta(libere[randi() % libere.size()]["id"]))
 	st.mod_persistenti.erase("russia_costruisci")
 	if scenario == "fiume":
 		ScenariFF.fiume_costruisci(self)
+	NatInc.dopo_invasori(self)
 	if _controlla_fine():
 		return
 	if st.mazzo_invasori.is_empty():
@@ -1557,6 +1605,7 @@ func _fase_invasori() -> void:
 			st.mod_persistenti.erase("esplora_senza_edifici")
 			terreni_e = ["senza_edifici"]
 		esplorate = m.esplora(terreni_e)
+		_impero_ascendente(esplorate)
 		if st.avv("francia", 6):
 			# esploratori tenaci: dopo l'Esplorazione normale, su ogni plancia 1 Esploratore in una terra che non ne ha
 			for lettera in lettere:
@@ -1569,6 +1618,8 @@ func _fase_invasori() -> void:
 	if escalation:
 		_escalation_dopo(esplorate)
 	_avanza_carte_invasori()
+	if escalation and st.avversario == "miniere":
+		_gallerie_minerarie()
 	Eventi.dopo_scorrimento(self)
 	aggiornata.emit()
 
@@ -1616,6 +1667,30 @@ func _effetti_isola_flagellata() -> void:
 			var g: Array = st.spiriti[sid]["giocate"]
 			if g.size() >= 3 or g.any(func(c): return int(Dati.poteri[c]["costo"]) >= 4):
 				await _distruggi_presenza_scelta(sid, "Il Potere Corrode lo Spirito: distruggi 1 tua Presenza")
+	elif st.carta_flagello == "attenuated_essence":
+		for sid in st.ordine_spiriti:
+			if st.presenze_sull_isola(sid) >= 5:
+				await _distruggi_presenza_scelta(sid, "Essenza Attenuata: distruggi 1 tua Presenza")
+	elif st.carta_flagello == "blight_corrodes_the_spirit":
+		for lettera in lettere:
+			var cand: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and st.conta(k, "flagello") > 0 and st.conta(k, "presenza") > 0)
+			if cand.is_empty():
+				continue
+			cand.sort_custom(func(a, b): return st.conta(a, "presenza") > st.conta(b, "presenza"))
+			var pr: Array = st.pezzi_in(cand[0], "presenza")
+			m.distruggi(pr[0]["id"], "flagello")
+	elif st.carta_flagello == "slow_dissolution_of_will":
+		for sid in st.ordine_spiriti:
+			var mie: Array = st.terre_con_presenza(sid)
+			if mie.size() == 0 or st.presenze_sull_isola(sid) <= 1:
+				continue
+			mie.sort_custom(func(a, b): return st.presenza_di(sid, a) > st.presenza_di(sid, b))
+			for p in st.pezzi_in(mie[0], "presenza"):
+				if p["spirito"] == sid:
+					m.sostituisci(p["id"], str(st.spiriti[sid].get("dissoluzione", "selvaggio")))
+					break
+	elif st.carta_flagello == "the_border_of_life_and_death":
+		m.confine_vita_morte()
 	elif st.carta_flagello == "untended_land_crumbles":
 		# su ogni plancia 1 Flagello vicino al Flagello, a meno che gli Spiriti paghino 3 Energia
 		for lettera in lettere:
@@ -2051,6 +2126,41 @@ func _escalation_dopo(esplorate: Array) -> void:
 				m.sostituisci(st.pezzi_in(k, "dahan")[0]["id"], "villaggio")
 
 
+## Asburgo minerario 6, l'Impero Ascendente: sulle plance con 3 o meno Flagelli +1 Esploratore
+## in ogni terra esplorata (al massimo 2 terre per plancia).
+func _impero_ascendente(esplorate: Array) -> void:
+	var st := s()
+	if not st.avv("miniere", 6):
+		return
+	var per_plancia := {}
+	for k in esplorate:
+		var lettera: String = st.terre[k]["isola"]
+		var fl := 0
+		for x in st.terre_di_gioco():
+			if st.terre[x]["isola"] == lettera:
+				fl += st.conta(x, "flagello")
+		if fl > 3 or int(per_plancia.get(lettera, 0)) >= 2:
+			continue
+		per_plancia[lettera] = int(per_plancia.get(lettera, 0)) + 1
+		m.aggiungi("esploratore", k)
+
+
+## Escalation dell'Asburgo minerario, Gallerie: su ogni plancia si Esplora in 2 terre che non sono
+## dei terreni delle carte Devastazione e Costruzione (senza bisogno di una fonte).
+func _gallerie_minerarie() -> void:
+	var st := s()
+	m.effetto("escalation", "")
+	var ter: Array = []
+	for slot in [st.slot_devasta, st.slot_costruisci]:
+		if slot != "":
+			ter.append_array(terreni_carta(slot))
+	for lettera in lettere:
+		var cand: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and not st.e_oceano(k) and not _corrisponde_terreno(k, ter))
+		cand.sort_custom(func(a, b): return st.conta(a, "presenza") + st.conta(a, "dahan") < st.conta(b, "presenza") + st.conta(b, "dahan"))
+		for k in cand.slice(0, 2):
+			m.aggiungi("esploratore", k)
+
+
 ## Senza Eventi: una volta dalla fase II e una dalla fase III si possono Comandare le Bestie
 ## (versione semplificata: ogni Bestia fa 1 Danno agli Invasori della sua terra).
 func _comandare_bestie() -> void:
@@ -2092,6 +2202,14 @@ func _comandare_bestie() -> void:
 func _dopo_devastazione_eventi() -> void:
 	var st := s()
 	var mt := st.mod_turno
+	# Visioni Fuori dal Tempo: ai Presagi 2 Paura e gli Invasori Devastano
+	if int(st.mod_persistenti.get("presagi_turno", -1)) == st.turno:
+		for k in st.mod_persistenti.get("presagi", []):
+			m.effetto("presagio", k, ["luna"])
+			m.aggiungi_paura(2)
+			m.devasta_terra(k)
+		st.mod_persistenti.erase("presagi")
+		st.mod_persistenti.erase("presagi_turno")
 	if mt.get("dopo_devasta_saccheggio", false):
 		for lettera in lettere:
 			var c: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and st.conta(k, "citta") > 0)
@@ -2259,6 +2377,8 @@ func _paura_op(op: Dictionary) -> void:
 			for k in _terre_filtro(op["filtro"]):
 				_paura_effetti(st.ordine_spiriti[0], k, op["eff"])
 		# Branch & Claw
+		"ni_paura":
+			await NatInc.paura(self, op["carta"], int(op["l"]))
 		"salute_meno_discordia":
 			st.salute_meno_discordia = true
 		"danno_per_discordia":
@@ -2451,6 +2571,12 @@ func _controlla_avversario_e_scenario() -> void:
 	if st.avversario == "asburgo" and st.danni_irreparabili > st.ordine_spiriti.size():
 		st.sconfitta = "irreparabile"
 		return
+	if st.avversario == "miniere" and st.mod_turno.get("fine_veloci", false):
+		st.mod_turno.erase("fine_veloci")
+		for k in st.terre_di_gioco():
+			if st.invasori_in(k).size() + st.conta(k, "flagello") >= 8:
+				st.sconfitta = "spogliata"
+				return
 	if st.avversario == "russia" and st.bestie_scheda > 0:
 		var sull_isola := 0
 		for k in st.terre_di_gioco():

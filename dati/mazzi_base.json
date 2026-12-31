@@ -874,6 +874,15 @@
     "montagna"
    ],
    "immagine": "res://assets/carte/invasori/sm.jpg"
+  },
+  {
+   "id": "sale",
+   "fase": 2,
+   "terreni": [
+    "sale"
+   ],
+   "speciale": true,
+   "immagine": "res://assets/carte/invasori/sale.jpg"
   }
  ],
  "mazzo_invasori": [

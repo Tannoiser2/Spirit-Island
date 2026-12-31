@@ -10,7 +10,7 @@ static var paura: Array = []
 static var invasori: Array = []
 static var isole: Dictionary = {}
 static var mazzo_invasori: Array = [3, 4, 5]
-const ESPANSIONI := ["bc", "ff", "je", "hz"]
+const ESPANSIONI := ["bc", "ff", "je", "hz", "ni"]
 
 
 static func carica() -> void:

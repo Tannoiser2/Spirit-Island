@@ -1,0 +1,898 @@
+{
+ "nota": "Nature Incarnate: Poteri Maggiori, carte Paura, Spiriti (tools/ni)",
+ "poteri": [
+  {
+   "id": "bargain_of_coursing_paths",
+   "nome_en": "Bargain of Coursing Paths",
+   "tipo": "maggiore",
+   "costo": 2,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "aria",
+    "acqua",
+    "terra"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "dahan_2",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "patto_sentieri"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "aria": 3,
+      "acqua": 2,
+      "terra": 2
+     },
+     "prima": true,
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "patto_dalle_tracce"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/ni/bargain_of_coursing_paths.jpg"
+  },
+  {
+   "id": "bombard_with_boulders_and_stinging_seeds",
+   "nome_en": "Bombard with Boulders and Stinging Seeds",
+   "tipo": "maggiore",
+   "costo": 2,
+   "velocita": "lenta",
+   "elementi": [
+    "aria",
+    "terra",
+    "pianta"
+   ],
+   "gittata": 2,
+   "da": "presenza_montagna_giungla",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "danno",
+     "n": 2
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "terre_aride",
+     "n": 1
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "aria": 2,
+      "terra": 2,
+      "pianta": 3
+     },
+     "eff": [
+      {
+       "op": "paura",
+       "n": 1
+      },
+      {
+       "op": "danno",
+       "n": 2
+      },
+      {
+       "op": "aggiungi",
+       "pezzo": "vitalita",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/ni/bombard_with_boulders_and_stinging_seeds.jpg"
+  },
+  {
+   "id": "exaltation_of_the_incandescent_sky",
+   "nome_en": "Exaltation of the Incandescent Sky",
+   "tipo": "maggiore",
+   "costo": 7,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "aria",
+    "acqua"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "altro_spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "cielo_incandescente"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 3,
+      "fuoco": 3,
+      "aria": 4,
+      "acqua": 2
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "salta_quattro_terre"
+      },
+      {
+       "op": "paura",
+       "n": 5
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/ni/exaltation_of_the_incandescent_sky.jpg"
+  },
+  {
+   "id": "flocking_red_talons",
+   "nome_en": "Flocking Red-Talons",
+   "tipo": "maggiore",
+   "costo": 3,
+   "velocita": "veloce",
+   "elementi": [
+    "aria",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 3,
+   "da": "presenza_palude",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "aggiungi",
+     "pezzo": "bestia",
+     "n": 1
+    },
+    {
+     "op": "raduna",
+     "pezzi": [
+      "bestia"
+     ],
+     "n": 2,
+     "fino": true
+    },
+    {
+     "op": "speciale",
+     "id": "artigli_rossi"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "aria": 2,
+      "pianta": 2,
+      "animale": 3
+     },
+     "eff": [
+      {
+       "op": "ripeti_adiacente"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/ni/flocking_red_talons.jpg"
+  },
+  {
+   "id": "fragments_of_yesteryear",
+   "nome_en": "Fragments of Yesteryear",
+   "tipo": "maggiore",
+   "costo": 7,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "luna"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "frammenti_passato"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 3
+     },
+     "veloce": true,
+     "eff": []
+    },
+    {
+     "el": {
+      "luna": 3
+     },
+     "prima": true,
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "frammenti_risparmia"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/ni/fragments_of_yesteryear.jpg"
+  },
+  {
+   "id": "inspire_the_release_of_stolen_lands",
+   "nome_en": "Inspire the Release of Stolen Lands",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "acqua",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 2,
+   "da": "presenza",
+   "bersaglio": "senza_flagello",
+   "effetti": [
+    {
+     "op": "raduna",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 3,
+     "fino": true
+    },
+    {
+     "op": "speciale",
+     "id": "liberare_terre"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 3,
+      "acqua": 3,
+      "animale": 2
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "liberare_terre_extra"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/ni/inspire_the_release_of_stolen_lands.jpg"
+  },
+  {
+   "id": "plague_ships_sail_to_distant_ports",
+   "nome_en": "Plague Ships Sail to Distant Ports",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "acqua",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "costiera_citta",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "navi_della_peste"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "fuoco": 2,
+      "acqua": 2,
+      "animale": 2
+     },
+     "invece": true,
+     "eff": [
+      {
+       "op": "paura",
+       "n": 1
+      },
+      {
+       "op": "danno",
+       "n": 3
+      },
+      {
+       "op": "aggiungi",
+       "pezzo": "malattia",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/ni/plague_ships_sail_to_distant_ports.jpg"
+  },
+  {
+   "id": "ravaged_undergrowth_slithers_back_to_life",
+   "nome_en": "Ravaged Undergrowth Slithers Back to Life",
+   "tipo": "maggiore",
+   "costo": 3,
+   "velocita": "lenta",
+   "elementi": [
+    "acqua",
+    "pianta",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "flagello",
+   "effetti": [
+    {
+     "op": "sostituisci",
+     "da": [
+      "flagello"
+     ],
+     "a": "vitalita"
+    },
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "danno",
+     "n": 3
+    },
+    {
+     "op": "spingi",
+     "pezzi": [
+      "vitalita"
+     ],
+     "n": 1
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "acqua": 3,
+      "pianta": 2
+     },
+     "eff": [
+      {
+       "op": "aggiungi",
+       "pezzo": "vitalita",
+       "n": 1
+      },
+      {
+       "op": "speciale",
+       "id": "sottobosco_respinge"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/ni/ravaged_undergrowth_slithers_back_to_life.jpg"
+  },
+  {
+   "id": "rumbling_earthquakes",
+   "nome_en": "Rumbling Earthquakes",
+   "tipo": "maggiore",
+   "costo": 6,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 3
+    },
+    {
+     "op": "danno",
+     "n": 6,
+     "pezzi": [
+      "villaggio",
+      "citta"
+     ]
+    },
+    {
+     "op": "speciale",
+     "id": "danno_adiacenti_edifici",
+     "n": 6
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "terra": 4
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "danno_adiacenti_edifici",
+       "n": 6,
+       "anche_qui": true
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/ni/rumbling_earthquakes.jpg"
+  },
+  {
+   "id": "solidify_echoes_of_majesty_past",
+   "nome_en": "Solidify Echoes of Majesty Past",
+   "tipo": "maggiore",
+   "costo": 4,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "aria"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "echi_di_maesta"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 2,
+      "luna": 2,
+      "terra": 2
+     },
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "echi_recupera"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/ni/solidify_echoes_of_majesty_past.jpg"
+  },
+  {
+   "id": "transformative_sacrifice",
+   "nome_en": "Transformative Sacrifice",
+   "tipo": "maggiore",
+   "costo": 3,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "acqua",
+    "pianta"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "sacrificio_trasformante"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "luna": 2,
+      "fuoco": 3,
+      "pianta": 2
+     },
+     "prima": true,
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "sacrificio_dalla_traccia"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/ni/transformative_sacrifice.jpg"
+  },
+  {
+   "id": "unearth_a_beast_of_wrathful_stone",
+   "nome_en": "Unearth a Beast of Wrathful Stone",
+   "tipo": "maggiore",
+   "costo": 5,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "terra",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "invasori",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "bestia_di_pietra"
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "luna": 2,
+      "terra": 3,
+      "animale": 3
+     },
+     "prima": true,
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "bestia_di_pietra_marcata"
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/ni/unearth_a_beast_of_wrathful_stone.jpg"
+  }
+ ],
+ "paura": [
+  {
+   "id": "civil_unrest",
+   "nome_en": "Civil Unrest",
+   "livelli": [
+    [
+     {
+      "op": "ni_paura",
+      "carta": "civil_unrest",
+      "l": 1
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "civil_unrest",
+      "l": 2
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "civil_unrest",
+      "l": 3
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/ni/civil_unrest.jpg"
+  },
+  {
+   "id": "dahan_gain_the_edge",
+   "nome_en": "Dahan Gain the Edge",
+   "livelli": [
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_dahan",
+      "eff": [
+       {
+        "op": "difesa",
+        "n": 2
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_dahan",
+      "eff": [
+       {
+        "op": "danno",
+        "n": 1
+       },
+       {
+        "op": "difesa",
+        "n": 3
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "op": "per_giocatore",
+      "filtro": "con_dahan",
+      "eff": [
+       {
+        "op": "danno",
+        "n": 2
+       },
+       {
+        "op": "difesa",
+        "n": 4
+       }
+      ]
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/ni/dahan_gain_the_edge.jpg"
+  },
+  {
+   "id": "daunted_by_the_dahan",
+   "nome_en": "Daunted by the Dahan",
+   "livelli": [
+    [
+     {
+      "op": "ni_paura",
+      "carta": "daunted_by_the_dahan",
+      "l": 1
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "daunted_by_the_dahan",
+      "l": 2
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "daunted_by_the_dahan",
+      "l": 3
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/ni/daunted_by_the_dahan.jpg"
+  },
+  {
+   "id": "distracted_by_local_troubles",
+   "nome_en": "Distracted by Local Troubles",
+   "livelli": [
+    [
+     {
+      "op": "ni_paura",
+      "carta": "distracted_by_local_troubles",
+      "l": 1
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "distracted_by_local_troubles",
+      "l": 2
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "distracted_by_local_troubles",
+      "l": 3
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/ni/distracted_by_local_troubles.jpg"
+  },
+  {
+   "id": "restlessness",
+   "nome_en": "Restlessness",
+   "livelli": [
+    [
+     {
+      "op": "ni_paura",
+      "carta": "restlessness",
+      "l": 1
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "restlessness",
+      "l": 2
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "restlessness",
+      "l": 3
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/ni/restlessness.jpg"
+  },
+  {
+   "id": "seek_company",
+   "nome_en": "Seek Company",
+   "livelli": [
+    [
+     {
+      "op": "ni_paura",
+      "carta": "seek_company",
+      "l": 1
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "seek_company",
+      "l": 2
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "seek_company",
+      "l": 3
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/ni/seek_company.jpg"
+  },
+  {
+   "id": "struggles_over_farmland",
+   "nome_en": "Struggles over Farmland",
+   "livelli": [
+    [
+     {
+      "op": "ni_paura",
+      "carta": "struggles_over_farmland",
+      "l": 1
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "struggles_over_farmland",
+      "l": 2
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "struggles_over_farmland",
+      "l": 3
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/ni/struggles_over_farmland.jpg"
+  },
+  {
+   "id": "supply_chains_abandoned",
+   "nome_en": "Supply Chains Abandoned",
+   "livelli": [
+    [
+     {
+      "op": "ni_paura",
+      "carta": "supply_chains_abandoned",
+      "l": 1
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "supply_chains_abandoned",
+      "l": 2
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "supply_chains_abandoned",
+      "l": 3
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/ni/supply_chains_abandoned.jpg"
+  },
+  {
+   "id": "unsettled",
+   "nome_en": "Unsettled",
+   "livelli": [
+    [
+     {
+      "op": "ni_paura",
+      "carta": "unsettled",
+      "l": 1
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "unsettled",
+      "l": 2
+     }
+    ],
+    [
+     {
+      "op": "ni_paura",
+      "carta": "unsettled",
+      "l": 3
+     }
+    ]
+   ],
+   "immagine": "res://assets/carte/ni/unsettled.jpg"
+  }
+ ],
+ "italiano": {
+  "bargain_of_coursing_paths": {
+   "titolo": "Patto dei Sentieri che Scorrono"
+  },
+  "bombard_with_boulders_and_stinging_seeds": {
+   "titolo": "Bombardare con Massi e Semi Pungenti"
+  },
+  "exaltation_of_the_incandescent_sky": {
+   "titolo": "Esaltazione del Cielo Incandescente"
+  },
+  "flocking_red_talons": {
+   "titolo": "Stormo di Artigli Rossi"
+  },
+  "fragments_of_yesteryear": {
+   "titolo": "Frammenti di un Tempo Passato"
+  },
+  "inspire_the_release_of_stolen_lands": {
+   "titolo": "Ispirare la Liberazione delle Terre Rubate"
+  },
+  "plague_ships_sail_to_distant_ports": {
+   "titolo": "Le Navi della Peste Salpano verso Porti Lontani"
+  },
+  "ravaged_undergrowth_slithers_back_to_life": {
+   "titolo": "Il Sottobosco Devastato Torna Strisciando alla Vita"
+  },
+  "rumbling_earthquakes": {
+   "titolo": "Terremoti Rombanti"
+  },
+  "solidify_echoes_of_majesty_past": {
+   "titolo": "Solidificare gli Echi di una Maestà Passata"
+  },
+  "transformative_sacrifice": {
+   "titolo": "Sacrificio Trasformante"
+  },
+  "unearth_a_beast_of_wrathful_stone": {
+   "titolo": "Dissotterrare una Bestia di Pietra Furiosa"
+  },
+  "civil_unrest": {
+   "titolo": "Disordini Civili"
+  },
+  "dahan_gain_the_edge": {
+   "titolo": "I Dahan Prendono il Sopravvento"
+  },
+  "daunted_by_the_dahan": {
+   "titolo": "Intimoriti dai Dahan"
+  },
+  "distracted_by_local_troubles": {
+   "titolo": "Distratti dai Problemi Locali"
+  },
+  "restlessness": {
+   "titolo": "Irrequietezza"
+  },
+  "seek_company": {
+   "titolo": "Cercare Compagnia"
+  },
+  "struggles_over_farmland": {
+   "titolo": "Lotte per i Campi"
+  },
+  "supply_chains_abandoned": {
+   "titolo": "Rifornimenti Abbandonati"
+  },
+  "unsettled": {
+   "titolo": "Inquieti"
+  }
+ },
+ "spiriti": {},
+ "regole_speciali": {}
+}

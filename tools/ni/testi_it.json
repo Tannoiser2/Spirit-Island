@@ -1,0 +1,125 @@
+{
+ "carte": {
+  "bargain_of_coursing_paths": {
+   "testo": "Patto: 1 {pre} subito e -1 Energia a ogni turno.\nSubito: segna la terra bersaglio e un'altra terra con 2 o più {dah}.\nPer sempre: dopo che dei pezzi sono aggiunti o spostati nelle terre segnate, scegli una terra qualsiasi e Sposta lì quei pezzi.",
+   "soglia": "Il costo in {pre} viene dalle tue tracce Presenza."
+  },
+  "bombard_with_boulders_and_stinging_seeds": {
+   "testo": "1 {pau}. 2 Danni.\nAggiungi 1 {ari}.",
+   "soglia": "1 {pau}. 2 Danni.\nAggiungi 1 Vitalità."
+  },
+  "exaltation_of_the_incandescent_sky": {
+   "testo": "Lo Spirito bersaglio può giocare 1 carta Potere pagandone il costo, rendere Veloci fino a 2 suoi Poteri in questo turno e fare 3 Danni in una sua terra.\nTu puoi fare lo stesso.",
+   "soglia": "In 4 terre qualsiasi dell'isola salta 1 Azione degli Invasori. 5 {pau} (in tutto)."
+  },
+  "flocking_red_talons": {
+   "testo": "Aggiungi 1 {bes}. Sposta fino a 2 {bes} entro 3 nella terra bersaglio.\nPer ogni {bes} presente scegli un Invasore diverso: 1 Danno a ciascuno. Spingi 1 {esp}/{vil} per {bes}.",
+   "soglia": "Ripeti questo Potere in un'altra terra entro 3 (dalla terra bersaglio)."
+  },
+  "fragments_of_yesteryear": {
+   "testo": "Togli tutti i pezzi, poi aggiungi i pezzi dei simboli di preparazione della terra bersaglio.",
+   "soglia": "Questo Potere può essere Veloce.\nCon 3 Luna: non togliere {dah}, {pre} né segnalini Spirito; non aggiungere Invasori né {fla}.",
+   "cancella": [
+    [
+     286,
+     748,
+     400,
+     800
+    ]
+   ]
+  },
+  "inspire_the_release_of_stolen_lands": {
+   "testo": "Raduna fino a 3 {dah}.\nTogli fino a 3 Salute di Invasori per ogni {dah}.",
+   "soglia": "Si può bersagliare una terra con {fla}. Se ci sono {dah}, togli 1 {fla}, poi togli 1 {esp}, 1 {vil} e 1 {cit} da una terra entro 1."
+  },
+  "plague_ships_sail_to_distant_ports": {
+   "testo": "1 {pau}.\nAggiungi 4 {mal} fra le terre Costiere (di qualsiasi plancia) diverse dalla terra bersaglio.",
+   "soglia": "Invece: 1 {pau}. 3 Danni. Aggiungi 1 {mal}."
+  },
+  "ravaged_undergrowth_slithers_back_to_life": {
+   "testo": "Sostituisci 1 {fla} con 1 Vitalità.\n1 {pau}. 3 Danni.\nSpingi quella Vitalità.",
+   "soglia": "Aggiungi 1 Vitalità. In ogni terra con Vitalità entro 1: Spingi 1 {esp} e 1 {vil} in terre senza Vitalità."
+  },
+  "rumbling_earthquakes": {
+   "testo": "Questo Potere ignora i bonus alla Salute.\n3 {pau}. 6 Danni, solo a {vil}/{cit}.\n6 Danni fra le terre adiacenti, solo a {vil}/{cit}.",
+   "soglia": "6 Danni fra la terra bersaglio e le adiacenti, solo a {vil}/{cit}."
+  },
+  "solidify_echoes_of_majesty_past": {
+   "testo": "Scegli una terra dello Spirito bersaglio: lì e in ogni terra adiacente, Difesa 3. Aggiungi 1 Vitalità in ogni terra adiacente; salta fino a 1 Azione degli Invasori dove l'aggiungi.",
+   "soglia": "Lo Spirito bersaglio Recupera 1 carta Potere e può giocarla pagandone il costo."
+  },
+  "transformative_sacrifice": {
+   "testo": "Lo Spirito bersaglio può togliere fino a 3 {pre} (da qualsiasi punto dell'isola); per ogni {pre} tolta prende un Potere Minore e lo gioca (gratis).",
+   "soglia": "Prima può togliere 1 {pre} dalla sua traccia Presenza per prendere un Potere Minore e giocarlo."
+  },
+  "unearth_a_beast_of_wrathful_stone": {
+   "testo": "Dopo la prossima fase degli Invasori senza Devastazioni né Costruzioni nella terra bersaglio: 3 {pau}. 12 Danni. Aggiungi 1 {bes}; puoi Spingerla. 1 {pau} e 2 Danni nella sua terra.",
+   "soglia": "Segna quella {bes}: non lascia l'isola. A ogni fase degli Invasori puoi Spingerla: 1 {pau} e 2 Danni dove arriva."
+  }
+ },
+ "paura": {
+  "civil_unrest": {
+   "livelli": [
+    "Su ogni plancia: aggiungi 1 Discordia a un {vil}/{cit} in una terra che non è della carta Devastazione.",
+    "Su ogni plancia: aggiungi 1 Discordia a un {vil}/{cit} in una terra che non è della carta Devastazione. Ogni Invasore subisce 1 Danno per ogni Discordia che ha.",
+    "Su ogni plancia: aggiungi 1 Discordia. Ogni Invasore subisce 1 Danno per ogni Discordia che ha."
+   ]
+  },
+  "dahan_gain_the_edge": {
+   "livelli": [
+    "Ogni giocatore sceglie una terra diversa con {dah}. In ognuna: Difesa 2.",
+    "Ogni giocatore sceglie una terra diversa con {dah}. In ognuna: 1 Danno e Difesa 3.",
+    "Ogni giocatore sceglie una terra diversa con {dah}. In ognuna: 2 Danni e Difesa 4."
+   ]
+  },
+  "daunted_by_the_dahan": {
+   "livelli": [
+    "1 {pau} per ogni plancia con Invasori e {dah}. Nelle Devastazioni gli Invasori fanno 6 Danni in meno ai {dah} (per terra).",
+    "1 {pau} per ogni plancia con Invasori e {dah}. Le terre con {dah} hanno Difesa 3. Gli Invasori fanno 6 Danni in meno ai {dah} (per terra) nelle Devastazioni.",
+    "1 {pau} per ogni plancia con Invasori e {dah}. Le terre con {dah} hanno Difesa 3. Gli Invasori fanno 6 Danni in meno ai {dah} (per terra) nelle Devastazioni. Isola tutte le terre con {dah}."
+   ]
+  },
+  "distracted_by_local_troubles": {
+   "livelli": [
+    "Su ogni plancia, in una terra della carta Devastazione: 1 Danno.",
+    "Gli Invasori fanno 1 Danno in meno per ogni Danno subito. Su ogni plancia, in una terra della carta Devastazione: 1 Danno a ciascuno di 2 Invasori.",
+    "Gli Invasori fanno 1 Danno in meno per ogni Danno subito. Su ogni plancia, in due terre della carta Devastazione: 2 Danni (per terra)."
+   ]
+  },
+  "restlessness": {
+   "livelli": [
+    "Ogni giocatore Spinge fino a 1 {esp}/{vil} da una terra che non è della carta Costruzione.",
+    "Ogni giocatore Spinge fino a 3 {esp}/{vil} da una terra che non è della carta Costruzione.",
+    "Ogni giocatore toglie fino a 3 {esp}/{vil} da una terra che non è della carta Costruzione."
+   ]
+  },
+  "seek_company": {
+   "livelli": [
+    "Su ogni plancia: Raduna fino a 1 {esp} in una terra con 2 o più Invasori.",
+    "Su ogni plancia: Raduna fino a 3 {esp}/{vil} da una sola terra in una terra con 2 o più Invasori.",
+    "Su ogni plancia: Raduna fino a 4 {esp}/{vil} (in tutto) in terre con 2 o più Invasori."
+   ]
+  },
+  "struggles_over_farmland": {
+   "livelli": [
+    "Ogni giocatore aggiunge 1 Discordia in una terra con {fla}.",
+    "Ogni giocatore aggiunge 1 Discordia a un {vil} oppure 1 Discordia in una terra con {fla}.",
+    "Ogni giocatore aggiunge 1 Discordia. In ogni terra con {fla}, 1 Invasore con Discordia fa Danno agli altri Invasori."
+   ]
+  },
+  "supply_chains_abandoned": {
+   "livelli": [
+    "Su ogni plancia: Isola una terra.",
+    "Su ogni plancia: Isola una terra. Se ci sono {vil}/{cit}, lì salta ogni Costruzione.",
+    "Su ogni plancia: Isola due terre. In ognuna, se ci sono {vil}/{cit}, salta ogni Costruzione."
+   ]
+  },
+  "unsettled": {
+   "livelli": [
+    "Su ogni plancia: scegli una terra con {bes}/Discordia/{dah}. Peggiora lì 1 {vil}/{cit}.",
+    "Su ogni plancia: scegli una terra con {bes}/Discordia/{dah}. Peggiora lì 1 {vil}/{cit}, oppure salta lì la prossima Costruzione (in questo turno).",
+    "Su ogni plancia: scegli una terra con {bes}/Discordia/{dah}. Togli lì 1 Invasore, oppure salta lì la prossima Costruzione (in questo turno)."
+   ]
+  }
+ }
+}

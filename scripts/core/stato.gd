@@ -6,7 +6,7 @@ const SALUTE := {"esploratore": 1, "villaggio": 2, "citta": 3, "dahan": 2}
 const DANNO_INFLITTO := {"esploratore": 1, "villaggio": 2, "citta": 3}
 const INVASORI := ["esploratore", "villaggio", "citta"]
 ## Segnalini di Branch & Claw (pezzi senza salute: Bestie, Malattia, Terre Selvagge, Terre Aride).
-const SEGNALINI := ["bestia", "malattia", "selvaggio", "terre_aride"]
+const SEGNALINI := ["bestia", "malattia", "selvaggio", "terre_aride", "vitalita"]
 const ELEMENTI := ["sole", "luna", "fuoco", "aria", "acqua", "terra", "pianta", "animale"]
 
 ## chiave "A3" -> {chiave, isola, n, terreno, costiera, adiacenti:Array}
@@ -62,6 +62,15 @@ const CARTE_FLAGELLO := {
 	"thriving_communities": {"n": 4, "esp": "je"},
 	"unnatural_proliferation": {"n": 3, "esp": "je"},
 	"untended_land_crumbles": {"n": 4, "esp": "je"},
+	# Nature Incarnate
+	"attenuated_essence": {"n": 4, "esp": "ni"},
+	"blight_corrodes_the_spirit": {"n": 4, "esp": "ni"},
+	"burn_brightest_before_the_end": {"n": 2, "esp": "ni"},
+	"intensifying_exploitation": {"n": 5, "esp": "ni"},
+	"shattered_fragments_of_power": {"n": 2, "esp": "ni"},
+	"slow_dissolution_of_will": {"n": 3, "esp": "ni"},
+	"the_border_of_life_and_death": {"n": 1, "esp": "ni", "sana": true},
+	"thriving_crops": {"n": 2, "esp": "ni", "sana": true},
 }
 var turno_indebolimento := -1
 # Jagged Earth, Avversari: Asburgo (danno irreparabile), Russia (Bestie sulla scheda)
@@ -218,6 +227,8 @@ func luoghi_sacri(spirito: String) -> Array:
 
 
 func _ha_regola(spirito: String, regola: String) -> bool:
+	if not Dati.spiriti.has(spirito):
+		return false
 	return regola in Dati.spiriti[spirito].get("regole_speciali", [])
 
 
@@ -230,6 +241,11 @@ func terre_di_terreno(terreno: String) -> Array:
 		# Cercatori di Fortuna (Evento): la carta Esplorazione vale per tutte le terre senza Villaggi/Città
 		if terreno == "senza_edifici":
 			if conta_tipi(k, ["villaggio", "citta"]) == 0:
+				r.append(k)
+			continue
+		# Asburgo minerario, Depositi di Sale: in Devastazione le terre Miniera, altrimenti le altre
+		if terreno == "sale":
+			if terra_miniera(k) == (fase == "devasta"):
 				r.append(k)
 			continue
 		if t["terreno"] == terreno or (terreno == "costiera" and t["costiera"]):
@@ -266,6 +282,11 @@ func entro(origini: Array, gittata: int) -> Array:
 				break
 	r.sort()
 	return r
+
+
+## Asburgo minerario: terra Miniera = 3 o più Invasori.
+func terra_miniera(k: String) -> bool:
+	return invasori_in(k).size() >= 3
 
 
 func avv(id: String, livello: int) -> bool:
@@ -370,6 +391,10 @@ func spirito(id: String) -> Dictionary:
 
 ## Aprire le Vie: per Spirito la coppia di terre rese adiacenti.
 var vie_aperte: Dictionary = {}
+# Nature Incarnate: terre segnate dal Patto dei Sentieri; Bestie di Pietra in attesa
+var sentieri: Array = []
+var bestie_pietra: Array = []   # [{terra, turno, marcata}]
+var sfruttamento_turno := -1
 
 
 func apri_vie(sid: String, a: String, b: String) -> void:

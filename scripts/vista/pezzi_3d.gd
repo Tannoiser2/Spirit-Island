@@ -317,6 +317,7 @@ static func _procedurale(tipo: String, spirito: String = "") -> Node3D:
 		"selvaggio": _selvaggio(n)
 		"malattia": _malattia(n)
 		"terre_aride": _terre_aride(n)
+		"vitalita": _vitalita(n)
 		"protezione": _protezione(n)
 		"fiamma": _fiamma(n)
 		"reliquia": _reliquia(n)
@@ -593,6 +594,23 @@ static func _terre_aride(n: Node3D) -> void:
 		var a := float(i) * 2.1 + 0.5
 		var crepa := BoxMesh.new(); crepa.size = Vector3(0.12, 0.004, 0.01)
 		_parte(n, crepa, brace, Vector3(cos(a) * 0.06, 0.022, sin(a) * 0.06), Vector3(0, a, 0))
+
+
+# Vitalità (Nature Incarnate): un germoglio verde brillante su un disco di muschio.
+static func _vitalita(n: Node3D) -> void:
+	var muschio := _mat("muschio_v", Color(0.22, 0.42, 0.18), 0.95)
+	var foglia := _mat("foglia_v", Color(0.42, 0.78, 0.3), 0.7, 0.0, Color(0.06, 0.16, 0.03))
+	var gambo := _mat("gambo_v", Color(0.3, 0.55, 0.2), 0.8)
+	var disco := CylinderMesh.new(); disco.top_radius = 0.13; disco.bottom_radius = 0.15; disco.height = 0.025
+	_parte(n, disco, muschio, Vector3(0, 0.012, 0))
+	var g := CylinderMesh.new(); g.top_radius = 0.008; g.bottom_radius = 0.014; g.height = 0.16
+	_parte(n, g, gambo, Vector3(0, 0.1, 0))
+	for i in 3:
+		var a := float(i) * TAU / 3.0
+		var f := SphereMesh.new(); f.radius = 0.05; f.height = 0.1
+		_parte(n, f, foglia, Vector3(cos(a) * 0.045, 0.14 + 0.025 * i, sin(a) * 0.045), Vector3(0.0, -a, 0.9), Vector3(1.0, 0.25, 0.55))
+	var cima := SphereMesh.new(); cima.radius = 0.025; cima.height = 0.05
+	_parte(n, cima, foglia, Vector3(0, 0.2, 0))
 
 
 # Discordia: un pugno rosso sollevato su un'asta, sopra l'Invasore che ne ha.

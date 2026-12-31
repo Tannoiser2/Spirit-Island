@@ -937,6 +937,16 @@ func _tutte_le_opzioni(lista: Array) -> Array:
 	return r
 
 
+## Nature Incarnate, Patto: paga Presenze (dall'isola, o dalle tracce con la soglia) e Energia a ogni turno.
+func _paga_patto(presenze: int, energia_turno: int) -> void:
+	var dest := spirito
+	if not "patto_traccia" in _flag:
+		for i in presenze:
+			if s.presenze_sull_isola(dest) > 1:
+				m.distruggi_una_presenza(dest)
+	s.spiriti[dest]["patti_energia"] = int(s.spiriti[dest].get("patti_energia", 0)) + energia_turno
+
+
 func _destinatario() -> String:
 	return bersaglio_spirito if bersaglio_spirito != "" else spirito
 
@@ -1037,6 +1047,172 @@ func _speciale(op: Dictionary) -> void:
 				terra = d
 				_danno(1, {})
 			terra = vecchia
+		# ---- Nature Incarnate: Poteri Maggiori
+		"patto_dalle_tracce":
+			_flag.append("patto_traccia")
+		"patto_sentieri":
+			_paga_patto(1, 1)
+			if not terra in s.sentieri:
+				s.sentieri.append(terra)
+			var altre: Array = s.terre_di_gioco().filter(func(k): return k != terra and not k in s.sentieri and s.conta(k, "dahan") >= 2)
+			altre.sort_custom(func(a, b): return s.conta(a, "dahan") > s.conta(b, "dahan"))
+			if not altre.is_empty():
+				s.sentieri.append(altre[0])
+				m.effetto("sentieri", altre[0], ["aria", "acqua"])
+		"cielo_incandescente":
+			# lo Spirito bersaglio (e chi lo usa) gioca 1 carta in più pagandola, 2 Poteri diventano Veloci, 3 Danni in una sua terra
+			for chi in ([_destinatario(), spirito] if _destinatario() != spirito else [spirito]):
+				var sc: Dictionary = s.spiriti[chi]
+				sc["gioca_subito"] = int(sc.get("gioca_subito", 0)) + 1
+				sc["lente_come_veloci"] = int(sc["lente_come_veloci"]) + 2
+				var sue: Array = s.terre_con_presenza(chi).filter(func(k): return s.ha_invasori(k))
+				if not sue.is_empty():
+					sue.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+					var t0 := terra
+					terra = sue[0]
+					m.effetto("fuoco", terra, ["sole", "fuoco"])
+					_danno(3, {})
+					terra = t0
+		"salta_quattro_terre":
+			var piene: Array = s.terre_di_gioco().filter(func(k): return s.ha_invasori(k))
+			piene.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+			for k in piene.slice(0, 4):
+				_salta(k, "devasta" if s.invasori_in(k).size() >= 2 else "costruisci")
+		"artigli_rossi":
+			var b := s.conta(terra, "bestia")
+			var k := b
+			for p in s.invasori_in(terra):
+				if k <= 0:
+					break
+				_danno_pezzo(p, 1)
+				k -= 1
+			spingi(["esploratore", "villaggio"], b, terra, true)
+		"frammenti_risparmia":
+			_flag.append("frammenti_risparmia")
+		"frammenti_passato":
+			var risparmia := "frammenti_risparmia" in _flag
+			m.effetto("tempo", terra, ["sole", "luna"])
+			for p in s.pezzi.values().filter(func(x): return x["terra"] == terra):
+				if risparmia and p["tipo"] in ["dahan", "presenza"] + Stato.SEGNALINI:
+					continue
+				m.rimuovi(p["id"])
+			var lett: String = s.terre[terra]["isola"]
+			var num := int(terra.substr(lett.length()))
+			if Dati.isole.has(lett):
+				for t in Dati.isole[lett]["terre"]:
+					if int(t["n"]) != num:
+						continue
+					for pezzo in t["preparazione"]:
+						if risparmia and (pezzo in Stato.INVASORI or pezzo == "flagello" or pezzo in ["dahan"]):
+							continue
+						m.aggiungi(pezzo, terra, terra)
+		"liberare_terre":
+			# ogni Dahan toglie fino a 3 Salute di Invasori
+			for d in s.conta(terra, "dahan"):
+				var budget := 3
+				for tipo in ["citta", "villaggio", "esploratore", "esploratore", "esploratore"]:
+					var sal: int = {"citta": 3, "villaggio": 2, "esploratore": 1}[tipo]
+					if sal <= budget and s.conta(terra, tipo) > 0:
+						m.rimuovi(s.pezzi_in(terra, tipo)[0]["id"])
+						budget -= sal
+				if not s.ha_invasori(terra):
+					break
+		"liberare_terre_extra":
+			if s.conta(terra, "dahan") > 0:
+				var con_f: Array = s.entro([terra], 1).filter(func(k): return s.conta(k, "flagello") > 0)
+				if not con_f.is_empty():
+					m.rimuovi(s.pezzi_in(con_f[0], "flagello")[0]["id"])
+				var vicine: Array = s.entro([terra], 1).filter(func(k): return s.ha_invasori(k))
+				vicine.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+				if not vicine.is_empty():
+					for tipo in ["esploratore", "villaggio", "citta"]:
+						if s.conta(vicine[0], tipo) > 0:
+							m.rimuovi(s.pezzi_in(vicine[0], tipo)[0]["id"])
+		"navi_della_peste":
+			var coste: Array = s.terre_di_gioco().filter(func(k): return k != terra and s.terre[k]["costiera"] and not s.e_oceano(k))
+			coste.sort_custom(func(a, b): return s.conta_tipi(a, ["villaggio", "citta"]) > s.conta_tipi(b, ["villaggio", "citta"]))
+			for i in mini(4, coste.size()):
+				m.aggiungi("malattia", coste[i], terra)
+		"sottobosco_respinge":
+			for k in s.entro([terra], 1):
+				if s.conta(k, "vitalita") == 0 or s.e_oceano(k):
+					continue
+				var verso: Array = s.terre[k]["adiacenti"].filter(func(a): return not s.e_oceano(a) and s.conta(a, "vitalita") == 0)
+				if verso.is_empty():
+					continue
+				verso.sort_custom(func(a, b): return s.conta(a, "presenza") < s.conta(b, "presenza"))
+				for tipo in ["esploratore", "villaggio"]:
+					if s.conta(k, tipo) > 0:
+						m.sposta(s.pezzi_in(k, tipo)[0]["id"], verso[0])
+		"danno_adiacenti_edifici":
+			var zone: Array = s.terre[terra]["adiacenti"].filter(func(a): return not s.e_oceano(a))
+			if op.get("anche_qui", false):
+				zone.append(terra)
+			var resta := int(op.get("n", 6))
+			var t0 := terra
+			while resta > 0:
+				var migliore := ""
+				var sal_m := 0
+				for k in zone:
+					var sal := 0
+					for p in s.invasori_in(k):
+						if p["tipo"] in ["villaggio", "citta"]:
+							sal += s.salute_residua(p)
+					if sal > sal_m:
+						migliore = k
+						sal_m = sal
+				if migliore == "":
+					break
+				terra = migliore
+				m.effetto("terremoto", terra, ["terra"])
+				_danno(mini(resta, sal_m), {"pezzi": ["villaggio", "citta"]})
+				resta -= mini(resta, sal_m)
+				zone.erase(migliore)
+			terra = t0
+		"echi_di_maesta":
+			var dest := _destinatario()
+			var sue: Array = s.terre_con_presenza(dest).filter(func(k): return not s.e_oceano(k))
+			if sue.is_empty():
+				return
+			var minaccia := func(k: String) -> int:
+				var n := 0
+				for x in s.entro([k], 1):
+					n += s.invasori_in(x).size()
+				return n
+			sue.sort_custom(func(a, b): return minaccia.call(a) > minaccia.call(b))
+			var centro: String = sue[0]
+			m.difendi(centro, 3)
+			for a in s.terre[centro]["adiacenti"]:
+				if s.e_oceano(a):
+					continue
+				m.difendi(a, 3)
+				m.aggiungi("vitalita", a, centro)
+				if s.ha_invasori(a):
+					_salta(a, "devasta" if s.invasori_in(a).size() >= 2 else "costruisci")
+		"echi_recupera":
+			var sd: Dictionary = s.spiriti[_destinatario()]
+			if not sd["scarti"].is_empty():
+				var migliore: String = sd["scarti"][0]
+				for c in sd["scarti"]:
+					if int(Dati.poteri[c]["costo"]) > int(Dati.poteri[migliore]["costo"]):
+						migliore = c
+				sd["scarti"].erase(migliore)
+				sd["mano"].append(migliore)
+				sd["gioca_subito"] = int(sd.get("gioca_subito", 0)) + 1
+		"sacrificio_dalla_traccia":
+			s.spiriti[_destinatario()]["carte_da_guadagnare"].append("minore_gioca")
+		"sacrificio_trasformante":
+			var dest := _destinatario()
+			var sull_isola := s.presenze_sull_isola(dest)
+			var quante := 2 if sull_isola >= 6 else (1 if sull_isola >= 3 else 0)
+			for i in quante:
+				m.distruggi_una_presenza(dest)
+				s.spiriti[dest]["carte_da_guadagnare"].append("minore_gioca")
+		"bestia_di_pietra_marcata":
+			_flag.append("pietra_marcata")
+		"bestia_di_pietra":
+			s.bestie_pietra.append({"terra": terra, "turno": s.turno, "marcata": "pietra_marcata" in _flag, "id": -1})
+			m.effetto("terremoto", terra, ["terra", "animale"])
 		# ---- Jagged Earth: La Luce delle Stelle Cerca la sua Forma
 		"reimmaginare":
 			# lo Spirito bersaglio Dimentica la carta meno costosa (scarti o mano) per guadagnare 2 Poteri Minori

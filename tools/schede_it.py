@@ -118,6 +118,20 @@ AVVERSARI["russia"] = {
     ],
 }
 
+AVVERSARI["miniere"] = {
+    "titolo": "La Spedizione Mineraria Asburgica", "orig": "habsburg_mining", "base": "2", "bandiera": (0.774, 0.047, 0.96, 0.223),
+    "perdita": "**La terra spogliata:** alla fine della fase dei Poteri Veloci vincono gli Invasori se una terra ha almeno 8 fra Invasori e {fla} (in tutto).",
+    "escalation": "**Gallerie minerarie:** dopo lo scorrimento delle carte Invasore, su ogni plancia si Esplora in 2 terre i cui terreni non sono delle carte Devastazione e Costruzione (senza bisogno di una fonte).",
+    "livelli": [
+        ("1", "3", "9 (3/3/3)", "**Avidità premiata:** quando il {fla} di una Devastazione farebbe una cascata, invece Migliora 1 {esp}/{vil} (prima del contrattacco dei {dah}). **Estrazione incessante:** le terre con 3 o più Invasori sono terre Miniera; lì la {mal} ferma le Devastazioni come se fossero Costruzioni, e nella Costruzione le carte fanno Devastare invece di Costruire."),
+        ("2", "4", "10 (3/3/4)", "**Minatori da ogni dove:** nella preparazione aggiungi 1 {esp} in ogni terra senza {dah}. Su ogni plancia aggiungi 1 {mal} e 1 {cit} nella terra col numero più alto con un {vil} stampato."),
+        ("3", "5", "11 (3/4/4)", "**Boom minerario (I):** dopo la Costruzione, su ogni plancia scegli una terra con {esp} e Migliora 1 {esp} lì."),
+        ("4", "7", "12 (4/4/4)", "**Depositi di sale intatti:** via la carta «Terre Costiere» di fase II; la carta «Depositi di Sale» prende il posto della seconda carta di fase II. (Mazzo: 111-2S22-33333; l'Escalation ignora S.)"),
+        ("5", "9", "13 (4/5/4)", "**Boom minerario (II):** invece del Boom (I), dopo la Costruzione su ogni plancia scegli una terra con {esp}: si Costruisce lì (normalmente anche se è una Miniera), poi Migliora 1 {esp}."),
+        ("6", "10", "13 (4/5/4)", "**L'Impero ascendente:** nella preparazione e nell'Esplorazione, sulle plance con 3 o meno {fla}, aggiungi +1 {esp} in ogni terra esplorata (al massimo 2 terre per plancia per carta)."),
+    ],
+}
+
 SCENARI = {
     "blitz": {
         "titolo": "Blitz", "difficolta": "0",
@@ -504,8 +518,13 @@ def reliquie():
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
+    import sys
+    solo = sys.argv[1:]
     for k, v in AVVERSARI.items():
-        avversario(k, v)
+        if not solo or k in solo:
+            avversario(k, v)
+    if solo:
+        sys.exit(0)
     for k, v in SCENARI.items():
         scenario(k, v)
     scenario("dimenticati_reliquie", reliquie())

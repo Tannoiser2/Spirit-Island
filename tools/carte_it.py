@@ -57,6 +57,7 @@ BERSAGLIO_TESTO = {
     "interna": ("INTERNA", 450, 606),
     "costiera_o_palude": ("COSTIERA O", 432, 560),
     "io": ("TE STESSO", 448, 606),
+    "costiera_citta": ("COSTIERA", 448, 549),
 }
 
 # carte con un bersaglio scritto in modo particolare
@@ -437,13 +438,14 @@ def rendi(carta, it, uscita):
 ZONE_PAURA = [(214, 352), (470, 612), (722, 852)]
 
 
-def rendi_paura(carta, it, uscita):
+def rendi_paura(carta, it, uscita, zone=None):
     """Carta Paura: titolo e i tre livelli di Terrore."""
+    zone = zone or ZONE_PAURA
     sorg = os.path.join(RADICE, carta["immagine"].replace("res://", ""))
     bgr = cv2.imread(sorg)
     m = np.zeros(bgr.shape[:2], bool)
     m[38:118, 50:590] = bgr[38:118, 50:590].min(axis=2) > 175
-    for a, b in ZONE_PAURA:
+    for a, b in zone:
         lum = cv2.cvtColor(bgr[a:b, 50:590], cv2.COLOR_BGR2GRAY)
         m[a:b, 30:612] = bgr[a:b, 30:612].mean(axis=2) < 135
     bgr = cancella(bgr, m, 6)
@@ -457,7 +459,7 @@ def rendi_paura(carta, it, uscita):
     for r in righe:
         testo_centrato(img, r, f, 320, y, (255, 252, 244), (60, 36, 20), 2)
         y += il
-    for (a, b), testo in zip(ZONE_PAURA, it["livelli"]):
+    for (a, b), testo in zip(zone, it["livelli"]):
         disegna_blocco(img, testo, 70, 570, a + 4, b - 6, 34)
     os.makedirs(os.path.dirname(uscita), exist_ok=True)
     img.convert("RGB").save(uscita, quality=84, optimize=True)
@@ -544,6 +546,31 @@ def main():
         rendi_paura(c, it, os.path.join(RADICE, "assets", "carte_it", "je", c["id"] + ".jpg"))
         print("ok", c["id"])
     main_hz(scelte)
+    main_ni(scelte)
+
+
+def main_ni(scelte):
+    # Nature Incarnate: Poteri Maggiori e carte Paura, testi in tools/ni
+    ni = json.load(open(os.path.join(RADICE, "dati", "ni.json")))
+    testi_ni = json.load(open(os.path.join(RADICE, "tools", "ni", "testi_it.json")))
+    pb = os.path.join(RADICE, "tools", "ni", "bande_ni.json")
+    bande_ni = json.load(open(pb)) if os.path.exists(pb) else {}
+    for c in ni["poteri"]:
+        if c["id"] not in testi_ni["carte"] or (scelte and c["id"] not in scelte):
+            continue
+        it = dict(testi_ni["carte"][c["id"]])
+        it["titolo"] = ni["italiano"][c["id"]]["titolo"]
+        it["_banda"] = bande_ni.get(c["id"])
+        rendi(c, it, os.path.join(RADICE, "assets", "carte_it", "ni", c["id"] + ".jpg"))
+        print("ok", c["id"])
+    for c in ni["paura"]:
+        if scelte and c["id"] not in scelte:
+            continue
+        it = dict(testi_ni["paura"][c["id"]])
+        it["titolo"] = ni["italiano"][c["id"]]["titolo"]
+        rendi_paura(c, it, os.path.join(RADICE, "assets", "carte_it", "ni", c["id"] + ".jpg"), [(216, 352), (460, 606), (700, 872)])
+        print("ok", c["id"])
+
 
 def main_hz(scelte):
     # Horizons: solo carte uniche, testi in tools/hz
@@ -561,4 +588,8 @@ def main_hz(scelte):
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "--ni":
+        prepara_icone()
+        main_ni(set(sys.argv[2:]))
+    else:
+        main()
