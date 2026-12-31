@@ -11,6 +11,9 @@ static var PESO_QUALITA := 0.2
 static var PESO_PAURA := 6.0
 static var COSTO_GIOCATA := 0.0
 static var DEBUG_CRESCITA := false
+## Crescita: peso dell'economia futura (Energia e giocate per turno) e costo di Recuperare poche carte.
+static var PESO_ECONOMIA := 1.0
+static var COSTO_RECUPERO := 0.0
 
 
 func _init(f: int = 2) -> void:
@@ -422,6 +425,8 @@ func _crescita_simulata(p: Partita, sid: String, opzioni: Array) -> int:
 		for a in sempre + opzioni[i]:
 			match a["op"]:
 				"recupera_carte":
+					# Recuperare quando negli scarti ci sono poche carte spreca un turno di Crescita
+					extra -= COSTO_RECUPERO * maxf(0.0, 4.0 - float(sp2["scarti"].size()))
 					sp2["mano"].append_array(sp2["scarti"])
 					sp2["scarti"].clear()
 				"recupera_una":
@@ -462,7 +467,7 @@ func _crescita_simulata(p: Partita, sid: String, opzioni: Array) -> int:
 		var v := extra + _ultimo_valore_combo + int(sp2["energia"]) * 0.1
 		# a lungo andare contano energia e carte giocabili per turno, ma solo quanto si riesce davvero a spendere
 		var resto: float = clampf(9.0 - float(st2.turno), 2.0, 8.0)
-		v += economia(st2, sid) * resto
+		v += economia(st2, sid) * resto * PESO_ECONOMIA
 		# poche carte fra mano e scarti: una carta nuova vale di più
 		if int(sp2["mano"].size()) + int(sp2["scarti"].size()) < 7:
 			v += extra * 0.5
@@ -1016,6 +1021,8 @@ static func imposta_pesi(d: Dictionary) -> void:
 			"W_FLAGELLO": W_FLAGELLO = float(d[k])
 			"W_POCO_FLAGELLO": W_POCO_FLAGELLO = float(d[k])
 			"ORIZZONTE": ORIZZONTE = int(d[k])
+			"PESO_ECONOMIA": PESO_ECONOMIA = float(d[k])
+			"COSTO_RECUPERO": COSTO_RECUPERO = float(d[k])
 			"PESO_ORIZZONTE": PESO_ORIZZONTE = float(d[k])
 			"RISPOSTA": RISPOSTA = float(d[k])
 			"ROLLOUT": ROLLOUT = int(d[k])
