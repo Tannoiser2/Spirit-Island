@@ -9,7 +9,9 @@ const COL_TESTO := Color(0.97, 0.92, 0.8)
 const COL_ORO := Color(0.86, 0.66, 0.32)
 
 var pagine: Array = []
+var capitoli: Array = []
 var indice := 0
+var _indice_box: Control
 var _titolo: Label
 var _img: TextureRect
 var _testo: RichTextLabel
@@ -27,10 +29,11 @@ func _init(font_titolo: Font) -> void:
 func _ready() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/regolamento.json"))
 	pagine = d["pagine"]
+	capitoli = d.get("capitoli", [])
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var fondo := ColorRect.new()
-	fondo.color = Color(0.03, 0.05, 0.06, 0.82)
+	fondo.color = Color(0.03, 0.05, 0.06, 0.97)
 	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fondo)
 	var m := MarginContainer.new()
@@ -74,10 +77,11 @@ func _ready() -> void:
 	barra.alignment = BoxContainer.ALIGNMENT_CENTER
 	barra.add_theme_constant_override("separation", 18)
 	v.add_child(barra)
+	barra.add_child(_bottone("Indice", _mostra_indice))
 	_indietro = _bottone("Indietro", func(): vai(indice - 1))
 	barra.add_child(_indietro)
 	_num = Label.new()
-	_num.custom_minimum_size = Vector2(170, 0)
+	_num.custom_minimum_size = Vector2(250, 0)
 	_num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_num.add_theme_font_size_override("font_size", 20)
 	barra.add_child(_num)
@@ -86,6 +90,55 @@ func _ready() -> void:
 	barra.add_child(_bottone("Chiudi", func(): chiuso.emit(); queue_free()))
 	get_viewport().size_changed.connect(_impagina)
 	vai(0)
+
+
+## Indice dei capitoli: una griglia di pulsanti sopra la pagina, tocca per saltare al capitolo.
+func _mostra_indice() -> void:
+	if is_instance_valid(_indice_box):
+		_indice_box.queue_free()
+		return
+	# velo scuro su tutta la pagina, con il riquadro dell'indice al centro
+	var velo := ColorRect.new()
+	velo.color = Color(0.02, 0.03, 0.04, 0.88)
+	velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	velo.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(velo)
+	_indice_box = velo
+	var centro := CenterContainer.new()
+	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	velo.add_child(centro)
+	var pan := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.1, 0.08, 0.05)
+	sb.border_color = COL_ORO
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(10)
+	sb.set_content_margin_all(22)
+	pan.add_theme_stylebox_override("panel", sb)
+	centro.add_child(pan)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	pan.add_child(v)
+	var t := Label.new()
+	t.text = "Indice"
+	t.add_theme_font_override("font", _font_titolo)
+	t.add_theme_font_size_override("font_size", 32)
+	t.add_theme_color_override("font_color", Color(1, 0.88, 0.6))
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var g := GridContainer.new()
+	g.columns = 1 if get_viewport_rect().size.x < 760 else 2
+	g.add_theme_constant_override("h_separation", 12)
+	g.add_theme_constant_override("v_separation", 10)
+	v.add_child(g)
+	for c in capitoli:
+		var pag: int = int(c["pagina"])
+		var b := _bottone("%s  (pag. %d)" % [c["titolo"], pag + 1], func(): _indice_box.queue_free(); vai(pag))
+		b.custom_minimum_size = Vector2(330, 54)
+		g.add_child(b)
+	var chiudi := _bottone("Torna alla pagina", func(): _indice_box.queue_free())
+	chiudi.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(chiudi)
 
 
 func _bottone(t: String, f: Callable) -> Button:
@@ -117,7 +170,7 @@ func vai(i: int) -> void:
 	var re := RegEx.new()
 	re.compile("\\*\\*(.+?)\\*\\*")
 	_testo.text = re.sub(t, "[b]$1[/b]", true)
-	_num.text = "Pagina %d di %d" % [indice + 1, pagine.size()]
+	_num.text = "%s · %d di %d" % [pg.get("capitolo", ""), indice + 1, pagine.size()] if pg.has("capitolo") else "Pagina %d di %d" % [indice + 1, pagine.size()]
 	_indietro.disabled = indice == 0
 	_avanti.disabled = indice == pagine.size() - 1
 	_impagina()

@@ -1,0 +1,35 @@
+{
+ "capitolo": "La versione digitale",
+ "pagine": [
+  {
+   "titolo": "Il menu: Spiriti e giocatori",
+   "img": "res://assets/regolamento/menu_posti.jpg",
+   "testo": "Il menu iniziale ha due pagine. Nella prima, **Spiriti e giocatori**, ci sono i posti al tavolo: da 1 a 4 Spiriti, fino a 6 con Jagged Earth.\n\nPer ogni posto:\n- **tocca il ritratto** per scegliere lo Spirito;\n- col pulsante **Aspetto** scegli un Aspetto, se ne ha (con Jagged Earth o Nature Incarnate);\n- tocca il **nome** per cambiarlo;\n- scegli chi lo guida: **Umano**, **IA** oppure **Nessuno** (posto vuoto). Per l'IA scegli anche la forza: **Facile**, **Esperta** o **Maestra**.\n\nSi può fare una partita **con sole IA**: metti IA in tutti i posti e guarda come giocano.\n\nIn basso trovi il riepilogo della partita (Avversario, Scenario, difficoltà, espansioni) e i pulsanti **Inizia la partita**, **Tutorial** e **Regolamento**."
+  },
+  {
+   "titolo": "Il menu: Espansioni e sfida",
+   "img": "res://assets/regolamento/menu_sfida.jpg",
+   "testo": "Nella seconda pagina, **Espansioni e sfida**:\n- **Espansioni**: tocca le tessere per aggiungere Branch & Claw, Feather & Flame, Jagged Earth, Horizons e Nature Incarnate. Ogni espansione porta i suoi Spiriti, carte e pezzi. La tessera **Eventi** accende o spegne il mazzo degli Eventi (serve Branch & Claw, Jagged Earth o Nature Incarnate).\n- **Avversario**: tocca una bandiera, poi scegli il **livello** da 0 a 6; tra parentesi c'è la difficoltà.\n- **Scenario**: tocca una tessera; sotto c'è la sua difficoltà.\n- **Leggi le schede di Avversario e Scenario** mostra le schede in italiano.\n\nLa difficoltà complessiva è la somma di Avversario e Scenario.\n\nIn partita il pulsante **Schede** mostra di nuovo le schede dell'Avversario e dello Scenario."
+  },
+  {
+   "titolo": "Gli Aspetti",
+   "img": "res://assets/aspetti_it/haven.jpg",
+   "testo": "Un **Aspetto** è una carta che mostra un altro lato di uno Spirito: dà una nuova Regola Speciale o un nuovo Potere Innato e, per restare in equilibrio, ne sostituisce uno della plancia o cambia la preparazione (quello che sostituisce è scritto in cima alla carta). Si sceglie nel menu dei posti, col pulsante **Aspetto** sotto il ritratto: si tocca la carta per prenderla. Al massimo un Aspetto per Spirito; con Jagged Earth arrivano i 12 Aspetti degli Spiriti del gioco base, con Nature Incarnate altri 20.\n\nIn partita i pulsanti dei Poteri Innati hanno già i nomi nuovi; toccando la plancia la vedi in grande con accanto la carta dell'Aspetto.\n\nAlcuni Aspetti portano pezzi nuovi: gli **Abissi** (Fame dell'Oceano) segnano le coste che il mare sta divorando, finché la terra affonda e diventa Oceano per sempre; la **Ricrescita** (Dilagare del Verde) conta come Presenza per la Gittata e a ogni Tempo che Passa torna Presenza; **Guerriero**, **Fulcro** e **Tana** mettono sull'isola l'Incarna dello Spirito.\n\n**Semplificazioni**: le scelte degli Aspetti le fa il gioco quando servono (quale Presenza spostare con Amorfo e Smarriti, quali Dahan portare col Viaggio, quando spendere i segnalini dell'Intensità); con Mentore il terzo livello fa giocare subito un'altra carta; il Fulcro non usa le Presenze assorbite dagli altri Spiriti; la Tana resta dove la metti; Vento e Scintille in solitario bersagliano te stesso."
+  },
+  {
+   "titolo": "Comandi",
+   "img": "res://assets/regolamento/interfaccia.jpg",
+   "testo": "**Mappa**: trascina con un dito per spostarla, pizzica con due dita per lo zoom, ruota due dita per girarla e muovile in su o in giù per inclinarla. Col mouse: tasto sinistro per spostare, destro per ruotare, rotella per lo zoom.\n\n**Carte**: tienile premute (o passa sopra col mouse) per vederle in grande.\n\n**Velocità**: il cursore in basso nel pannello regola la velocità delle animazioni.\n\n**Vista 2D**: il pulsante in alto passa alle plance originali viste dall'alto con i gettoni, e torna al 3D.\n\nA fine partita puoi **rivedere tutta la partita** in un replay continuo e **scaricare il LOG**."
+  },
+  {
+   "titolo": "Le scelte automatiche",
+   "img": "res://assets/regolamento/effetti.jpg",
+   "testo": "Per non fermare la partita a ogni passo, alcune decisioni le prende il gioco da solo. Sono sempre scelte a favore degli Spiriti.\n\n- Le scelte degli **Eventi** e delle carte **Paura** che toccano a tutto il Gruppo.\n- Le scelte di alcuni Spiriti di Nature Incarnate: dove va l'Incarna del Colosso, quali carte diventano imminenti con la Danza dei Terremoti, quale Guarigione prendere con le Acque Ferite.\n- Le scelte degli **Aspetti** quando servono: quale Presenza spostare con Amorfo e Smarriti, quali Dahan portare col Viaggio, quando spendere i segnalini dell'Intensità.\n- Quando contare l'**Incarna** come Presenza, e il pagamento dei **Patti**.\n\nAlcune regole sono semplificate, e quando riguardano una carta lo dice la carta stessa: per esempio Intrecciare il Tessuto dei Luoghi, la soglia di Sogno della Terra Incontaminata e il livello 5 della Russia. Senza Eventi, **Comandare le Bestie** fa fare 1 Danno a ogni Bestia nella sua terra. Con Mentore il terzo livello fa giocare subito un'altra carta; il Fulcro non usa le Presenze assorbite dagli altri Spiriti; la Tana resta dove la metti; Vento e Scintille in solitario bersagliano te stesso.\n\nQuello che non è ancora nella versione digitale: le disposizioni alternative dell'isola di Jagged Earth (arcipelaghi, plancia in più) e gli Scenari di Nature Incarnate."
+  },
+  {
+   "titolo": "Fine partita, replay e LOG",
+   "img": "res://assets/regolamento/inondazione.jpg",
+   "testo": "Quando la partita finisce, il gioco mostra la vittoria o la sconfitta con il motivo e i turni giocati.\n\nDa lì puoi:\n- **rivedere tutta la partita** in un replay continuo, dall'inizio alla fine, con tutti i movimenti e gli effetti;\n- **scaricare il LOG** della partita: un file con ogni azione degli Spiriti e degli Invasori, che serve ad addestrare l'IA e renderla più forte;\n- tornare al menu per una nuova partita.\n\nIl **Tutorial**, dal menu iniziale, guida una prima partita passo passo con il Fiume che Scorre nella Luce del Sole."
+  }
+ ]
+}
