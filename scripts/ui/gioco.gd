@@ -958,58 +958,123 @@ func _apri_aspetti(i: int) -> void:
 
 
 ## Galleria degli Spiriti per il posto i: quelli già scelti da altri posti non si possono prendere.
-func _apri_galleria(i: int) -> void:
+var _gal_filtro := ""   # "" = tutti, altrimenti "base" o la sigla di un'espansione
+const NOMI_FILTRO := {"": "Tutti", "base": "Gioco base", "bc": "Branch & Claw", "ff": "Feather & Flame", "je": "Jagged Earth", "hz": "Horizons", "ni": "Nature Incarnate"}
+const COL_COMPLESSITA := {"bassa": Color(0.45, 0.75, 0.4), "media": Color(0.9, 0.75, 0.3), "alta": Color(0.9, 0.45, 0.3), "molto alta": Color(0.8, 0.3, 0.6)}
+
+
+func _espansione_di(sid: String) -> String:
+	for e in SPIRITI_ESP:
+		if sid in SPIRITI_ESP[e]:
+			return e
+	return "base"
+
+
+## Galleria degli Spiriti: schede per espansione e griglia calcolata perché tutti i ritratti
+## stiano nello schermo (niente scorrimento); si tocca il ritratto per scegliere.
+func _apri_galleria(i: int, filtro = null) -> void:
 	if _galleria:
 		_galleria.queue_free()
 	var dim := get_viewport().get_visible_rect().size
+	var tutti: Array = []
+	for x in _spiriti_disponibili():
+		if not x in tutti:
+			tutti.append(x)
+	var gruppi: Array = [""]
+	for e in ["base", "bc", "ff", "je", "hz", "ni"]:
+		if tutti.any(func(x): return _espansione_di(x) == e):
+			gruppi.append(e)
+	if filtro != null:
+		_gal_filtro = filtro
+	if not _gal_filtro in gruppi:
+		_gal_filtro = ""
+	var ids: Array = tutti.filter(func(x): return _gal_filtro == "" or _espansione_di(x) == _gal_filtro)
 	_galleria = Control.new()
 	_galleria.set_anchors_preset(Control.PRESET_FULL_RECT)
 	menu.add_child(_galleria)
 	var velo := ColorRect.new()
-	velo.color = Color(0, 0, 0, 0.7)
+	velo.color = Color(0, 0, 0, 0.78)
 	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	velo.gui_input.connect(func(e):
-		if e is InputEventMouseButton and e.pressed:
-			_galleria.queue_free())
 	_galleria.add_child(velo)
-	var c := CenterContainer.new()
-	c.set_anchors_preset(Control.PRESET_FULL_RECT)
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_galleria.add_child(c)
+	var marg := MarginContainer.new()
+	marg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for lato in ["left", "right", "top", "bottom"]:
+		marg.add_theme_constant_override("margin_" + lato, 14)
+	_galleria.add_child(marg)
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", _cornice(COL_ORO, Color(0.1, 0.08, 0.055, 0.97), 3))
-	c.add_child(p)
+	p.add_theme_stylebox_override("panel", _cornice(COL_ORO, Color(0.1, 0.08, 0.055, 0.98), 3))
+	marg.add_child(p)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", 8)
 	p.add_child(v)
-	var t := _etichetta("Scegli lo Spirito di %s" % _posti[i]["nome"].text, 26, true, Color(1, 0.86, 0.55))
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(t)
-	var ids := _spiriti_disponibili()
-	var colonne := 4 if ids.size() <= 8 else 5
+	# intestazione: titolo e Annulla sulla stessa riga
+	var testa := HBoxContainer.new()
+	v.add_child(testa)
+	var t := _etichetta("Scegli lo Spirito di %s" % _posti[i]["nome"].text, 24, true, Color(1, 0.86, 0.55))
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	testa.add_child(t)
+	testa.add_child(_bottone("Annulla", func(): _galleria.queue_free(), 150))
+	# schede: tutti o una sola espansione
+	var schede := HBoxContainer.new()
+	schede.alignment = BoxContainer.ALIGNMENT_CENTER
+	schede.add_theme_constant_override("separation", 6)
+	v.add_child(schede)
+	var wsch: float = clamp((dim.x - 60) / float(gruppi.size()) - 6, 90, 200)
+	for gr in gruppi:
+		var n_gr: int = tutti.filter(func(x): return gr == "" or _espansione_di(x) == gr).size()
+		var bt := Button.new()
+		bt.text = "%s (%d)" % [NOMI_FILTRO[gr], n_gr]
+		bt.custom_minimum_size = Vector2(wsch, 40)
+		bt.add_theme_font_size_override("font_size", 15 if wsch >= 150 else 12)
+		bt.focus_mode = Control.FOCUS_NONE
+		bt.toggle_mode = true
+		bt.set_pressed_no_signal(gr == _gal_filtro)
+		bt.pressed.connect(_apri_galleria.bind(i, gr))
+		schede.add_child(bt)
+	# griglia: la più grande che fa stare tutti i ritratti
+	var lw: float = dim.x - 70
+	var lh: float = dim.y - 28 - 20 - 50 - 40 - 20
+	var sep := 8.0
+	var best_c := 3
+	var best_w := 0.0
+	for cols in range(3, 13):
+		var cw: float = (lw - (cols - 1) * sep) / cols
+		var righe: int = ceili(ids.size() / float(cols))
+		var ch: float = cw * 0.68 + clampf(cw / 11.0, 11, 16) * 2.6 + 10.0
+		if righe * ch + (righe - 1) * sep <= lh and cw > best_w:
+			best_w = cw
+			best_c = cols
+	if best_w == 0.0:
+		best_c = 12
+		best_w = (lw - 11 * sep) / 12.0
+	best_w = minf(best_w, 230.0)
 	var g := GridContainer.new()
-	g.columns = colonne
-	g.add_theme_constant_override("h_separation", 12)
-	g.add_theme_constant_override("v_separation", 12)
-	v.add_child(g)
-	var cw: float = clamp((dim.x - 140) / float(colonne) - 12, 150, 260)
-	var ch: float = clamp((dim.y - 300) / 2.0 - 78, 100, cw * 0.95)
+	g.columns = best_c
+	g.add_theme_constant_override("h_separation", int(sep))
+	g.add_theme_constant_override("v_separation", int(sep))
+	var gc := CenterContainer.new()
+	gc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gc.add_child(g)
+	v.add_child(gc)
+	var fn: int = int(clamp(best_w / 11.0, 11, 16))
 	for sid in ids:
 		var sp: Dictionary = Dati.spiriti[sid]
 		var chi := _chi_ha(sid, i)
 		var scelto: bool = sid == _posti[i]["sid"]
 		var cella := PanelContainer.new()
 		var bordo := Color(sp["colore"]) if chi < 0 else Color(0.3, 0.28, 0.24)
-		cella.add_theme_stylebox_override("panel", _cornice(COL_ORO if scelto else bordo, Color(0.13, 0.1, 0.07, 1), 4 if scelto else 2))
+		var sb := _cornice(COL_ORO if scelto else bordo, Color(0.13, 0.1, 0.07, 1), 4 if scelto else 2)
+		sb.set_content_margin_all(3)
+		cella.add_theme_stylebox_override("panel", sb)
 		g.add_child(cella)
 		var cv := VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 4)
+		cv.add_theme_constant_override("separation", 2)
 		cella.add_child(cv)
 		var b := TextureButton.new()
 		b.texture_normal = _ritratto(sid)
 		b.ignore_texture_size = true
 		b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_COVERED
-		b.custom_minimum_size = Vector2(cw - 24, ch)
+		b.custom_minimum_size = Vector2(best_w - 10, best_w * 0.68 - 6)
 		if chi >= 0:
 			b.modulate = Color(0.3, 0.3, 0.3)
 			b.disabled = true
@@ -1019,22 +1084,26 @@ func _apri_galleria(i: int) -> void:
 				_scambia_spirito(i, sid)
 				_galleria.queue_free())
 		cv.add_child(b)
-		var n := _etichetta(sp["nome"], 16, true, COL_TESTO if chi < 0 else Color(0.55, 0.52, 0.45))
+		# complessità: striscia colorata con la parola, sul fondo del ritratto
+		var cpx: String = COMPLESSITA.get(sid, COMPLESSITA_ESP.get(sid, "media"))
+		var fascia := ColorRect.new()
+		fascia.color = Color(COL_COMPLESSITA.get(cpx, COL_ORO), 0.9) if chi < 0 else Color(0.25, 0.22, 0.2, 0.9)
+		fascia.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(fascia)
+		fascia.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		fascia.offset_top = -(fn + 8)
+		var lf := _etichetta(("Scelto da " + _posti[chi]["nome"].text) if chi >= 0 else cpx.capitalize(), fn - 1, true, Color(0.08, 0.06, 0.04) if chi < 0 else Color(0.85, 0.6, 0.5))
+		lf.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lf.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		fascia.add_child(lf)
+		lf.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var n := _etichetta(sp["nome"], fn, true, COL_TESTO if chi < 0 else Color(0.55, 0.52, 0.45))
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		n.custom_minimum_size = Vector2(cw - 24, 42)
 		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		n.custom_minimum_size = Vector2(best_w - 10, fn * 2.6)
+		n.max_lines_visible = 2
 		cv.add_child(n)
-		var info: String = ("Già scelto da %s" % _posti[chi]["nome"].text) if chi >= 0 else ("Complessità " + COMPLESSITA.get(sid, COMPLESSITA_ESP.get(sid, "media")))
-		var l := _etichetta(info, 14, false, Color(0.82, 0.76, 0.62) if chi < 0 else Color(0.85, 0.5, 0.4))
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.custom_minimum_size = Vector2(cw - 24, 0)
-		cv.add_child(l)
-	var chiudi := _bottone("Annulla", func(): _galleria.queue_free(), 200)
-	var hc := HBoxContainer.new()
-	hc.alignment = BoxContainer.ALIGNMENT_CENTER
-	hc.add_child(chiudi)
-	v.add_child(hc)
 
 
 # ---------------------------------------------------------------- tutorial
