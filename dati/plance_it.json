@@ -5874,6 +5874,309 @@
      "titolo"
     ]
    ]
+  },
+  "vengeance_as_a_burning_plague": {
+   "innati": [
+    {
+     "box": [
+      561,
+      624,
+      940,
+      670
+     ],
+     "testo": "Il Danno di questo Potere va (separatamente) agli Invasori e ai {dah}."
+    },
+    {
+     "box": [
+      688,
+      682,
+      860,
+      708
+     ],
+     "testo": "1 Danno per ogni {mal}."
+    },
+    {
+     "box": [
+      750,
+      736,
+      920,
+      762
+     ],
+     "testo": "+1 Danno per ogni {mal}."
+    },
+    {
+     "box": [
+      750,
+      784,
+      940,
+      856
+     ],
+     "testo": "+1 Danno per ogni {mal}. 1 {pau} per ogni {mal} (max 5). Rimuovi 1 {mal}."
+    },
+    {
+     "box": [
+      1054,
+      636,
+      1240,
+      662
+     ],
+     "testo": "Questo Potere ha +1 Gittata."
+    },
+    {
+     "box": [
+      1112,
+      690,
+      1220,
+      716
+     ],
+     "testo": "1 Danno."
+    },
+    {
+     "box": [
+      1112,
+      746,
+      1230,
+      772
+     ],
+     "testo": "+2 Danni."
+    },
+    {
+     "box": [
+      1172,
+      804,
+      1290,
+      830
+     ],
+     "testo": "+3 Danni."
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     628,
+     542,
+     904
+    ],
+    "dim": 18,
+    "testo": [
+     "*IL TERRORE DI UNA PESTE CHE SI DIFFONDE LENTA*",
+     "Quando la {mal} impedirebbe una Costruzione su una plancia con la tua {pre}, puoi lasciare che avvenga (senza togliere la {mal}): 1 {pau}. (Qui la {mal} ferma sempre la Costruzione.)",
+     "*PESTILENZA PERSISTENTE*",
+     "Dopo che la tua {pre} viene Distrutta da qualcosa che non è un'azione di uno Spirito, aggiungi 1 {mal} dove era ogni {pre} Distrutta.",
+     "*VENDETTA PER LA CORRUZIONE DELLA TERRA*",
+     "Per le tue azioni il {fla} sull'isola conta anche come {ari}."
+    ]
+   },
+   "etichette": [
+    [
+     560,
+     17,
+     745,
+     45,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     530,
+     132,
+     634,
+     151,
+     " ",
+     "etichetta"
+    ],
+    [
+     534,
+     132,
+     604,
+     166,
+     "Recupera carte",
+     "etichetta"
+    ],
+    [
+     636,
+     132,
+     720,
+     166,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     724,
+     132,
+     812,
+     151,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     826,
+     132,
+     946,
+     181,
+     "Presenza in terra con Villaggio/Città/Flagello",
+     "etichetta"
+    ],
+    [
+     958,
+     132,
+     1080,
+     181,
+     "Presenza in terra con Villaggio/Città/Flagello",
+     "etichetta"
+    ],
+    [
+     1092,
+     132,
+     1178,
+     166,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1180,
+     132,
+     1290,
+     166,
+     "Presenza o Malattia",
+     "etichetta"
+    ],
+    [
+     1292,
+     132,
+     1382,
+     151,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     560,
+     186,
+     656,
+     214,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     572,
+     326,
+     664,
+     345,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     796,
+     326,
+     854,
+     345,
+     "Animale",
+     "etichetta"
+    ],
+    [
+     580,
+     478,
+     656,
+     497,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     808,
+     478,
+     842,
+     497,
+     "Fuoco",
+     "etichetta"
+    ],
+    [
+     560,
+     514,
+     712,
+     542,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     560,
+     544,
+     780,
+     562,
+     "LE EPIDEMIE DILAGANO",
+     "innato"
+    ],
+    [
+     986,
+     544,
+     1140,
+     562,
+     "VENDETTA SELVAGGIA",
+     "innato"
+    ],
+    [
+     594,
+     563,
+     646,
+     579,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     710,
+     563,
+     762,
+     579,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     818,
+     563,
+     912,
+     579,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1020,
+     563,
+     1072,
+     579,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1134,
+     563,
+     1188,
+     579,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1242,
+     563,
+     1342,
+     579,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     25,
+     530,
+     505,
+     568,
+     "VENDETTA COME UNA PESTE ARDENTE",
+     "nome"
+    ],
+    [
+     25,
+     592,
+     168,
+     622,
+     "REGOLE SPECIALI",
+     "titolo"
+    ]
+   ]
   }
  }
 }

@@ -99,6 +99,7 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 		}
 		if Dati.spiriti[sid].has("grafo"):
 			st.spiriti[sid]["grafo_rivelati"] = Dati.spiriti[sid]["grafo"]["inizio"].duplicate()
+		st.spiriti[sid]["presenza_distrutta"] = int(Dati.spiriti[sid].get("presenze_distrutte_iniziali", 0))
 	# mazzi
 	st.mazzo_minori = Dati.carte_di_tipo("minore", st.espansioni)
 	st.mazzo_minori.shuffle()
@@ -383,6 +384,9 @@ func _terra_preparazione(lettera: String, regola: Dictionary) -> String:
 				candidati = candidati.slice(1)
 		"piu_bassa":
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] < st.terre[b]["n"])
+		"con_flagello":
+			candidati = candidati.filter(func(k): return st.conta(k, "flagello") > 0)
+			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
 		"piu_alta_con_dahan":
 			candidati = candidati.filter(func(k): return st.conta(k, "dahan") > 0)
 			candidati.sort_custom(func(a, b): return st.terre[a]["n"] > st.terre[b]["n"])
@@ -585,6 +589,16 @@ func _crescita(sid: String) -> void:
 					if c in sp["mano"]:
 						sp["mano"].erase(c)
 						sp["scarti"].append(c)
+			"presenza_o_malattia":
+				# Vendetta: aggiunge una Presenza oppure una Malattia entro la Gittata
+				var terre2 := terre_per_presenza(sid, a)
+				var con_ed: Array = terre2.filter(func(k): return st.conta_tipi(k, ["villaggio", "citta"]) > 0 and st.conta(k, "malattia") == 0)
+				var origini2 := Effetti.origini_presenza(st, sid)
+				if not con_ed.is_empty() and (origini2.is_empty() or st.presenze_sull_isola(sid) >= 5):
+					m.aggiungi("malattia", con_ed[0], con_ed[0])
+				elif not terre2.is_empty() and not origini2.is_empty():
+					var scelta2: Array = await decisori[sid].scegli_presenza(self, sid, origini2, terre2)
+					Effetti.new(m, sid).aggiungi_presenza_da_traccia(sid, scelta2[1], scelta2[0])
 			"energia_pari_giocate":
 				m.energia(sid, st.giocate_per_turno(sid))
 			"elementi_uno":
@@ -865,6 +879,7 @@ func terre_per_presenza(sid: String, a: Dictionary) -> Array:
 					"selvaggio_o_presenza": if st.conta(k, "selvaggio") == 0 and st.presenza_di(sid, k) == 0: continue
 					"montagna_o_presenza": if t["terreno"] != "montagna" and st.presenza_di(sid, k) == 0: continue
 					"interna": if t["costiera"]: continue
+					"edifici_o_flagello": if st.conta_tipi(k, ["villaggio", "citta", "flagello"]) == 0: continue
 					"senza_flagello": if st.conta(k, "flagello") > 0: continue
 					"giungla_o_bestie": if t["terreno"] != "giungla" and st.conta(k, "bestia") == 0: continue
 		r.append(k)
@@ -1236,6 +1251,7 @@ func _filtro_bersaglio(k: String, b) -> bool:
 		"citta": return st.conta(k, "citta") > 0
 		"flagello_e_invasori": return st.conta(k, "flagello") > 0 and st.ha_invasori(k)
 		"edifici": return st.conta_tipi(k, ["villaggio", "citta"]) > 0
+		"malattia": return st.conta(k, "malattia") > 0
 		"giungla_o_senza_flagello": return t["terreno"] == "giungla" or st.conta(k, "flagello") == 0
 	return true
 

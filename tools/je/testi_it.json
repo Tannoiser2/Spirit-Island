@@ -253,6 +253,18 @@
   },
   "unnerving_pall": {
    "testo": "1 {pau}. Fino a 3 Invasori danneggiati non partecipano alla Devastazione.\noppure\n1 {pau}. Difesa 1 per ogni tua {pre} nella terra bersaglio (quando usi questo Potere)."
+  },
+  "fetid_breath_spreads_infection": {
+   "testo": "1 {pau}.\nAggiungi 1 {mal}."
+  },
+  "fiery_vengeance": {
+   "testo": "Costo d'uso: lo Spirito bersaglio toglie dal gioco 1 sua {pre} Distrutta.\n1 {pau} e 1 Danno in una delle terre dello Spirito bersaglio.\n(È un tuo Potere, quindi il {fla} conta come {ari} anche se il bersaglio è un altro Spirito.)"
+  },
+  "plaguebearers": {
+   "testo": "1 {pau} se ci sono Invasori.\nPer ogni {mal}, Spingi 2 {esp}/{vil}/{dah}.\n1 {mal} può spostarsi con ogni pezzo Spinto."
+  },
+  "strike_low_with_sudden_fevers": {
+   "testo": "1 {pau}.\nGli Invasori saltano le Azioni di Devastazione."
   }
  },
  "paura": {

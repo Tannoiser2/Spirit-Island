@@ -834,6 +834,51 @@ func _elementi_extra(sid: String, n: int) -> void:
 
 func _speciale(op: Dictionary) -> void:
 	match op["id"]:
+		# ---- Jagged Earth: Vendetta come una Peste Ardente
+		"epidemia":
+			var per := 0
+			for lv in [{"fuoco": 1, "animale": 3}, {"fuoco": 2, "acqua": 1, "animale": 4}, {"fuoco": 3, "acqua": 3, "animale": 5}]:
+				if s.soddisfa(spirito, lv):
+					per += 1
+			var mal := s.conta(terra, "malattia")
+			_danno(per * mal, {})
+			m.danneggia_dahan(terra, per * mal, "epidemia")
+			if per >= 3:
+				m.aggiungi_paura(mini(5, mal))
+				var p := _primo(terra, ["malattia"])
+				if not p.is_empty():
+					m.rimuovi(p["id"])
+		"vendetta_selvaggia":
+			var d2 := 1
+			if s.soddisfa(spirito, {"fuoco": 4, "animale": 2}):
+				d2 += 2
+			if s.soddisfa(spirito, {"fuoco": 5, "aria": 2, "animale": 2}):
+				d2 += 3
+			_danno(d2, {})
+		"vendetta_ardente":
+			var dest := _destinatario()
+			if int(s.spiriti[dest]["presenza_distrutta"]) > 0:
+				s.spiriti[dest]["presenza_distrutta"] -= 1
+				var sue: Array = s.terre_con_presenza(dest).filter(func(k): return s.ha_invasori(k))
+				sue.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+				if not sue.is_empty():
+					terra = sue[0]
+					m.aggiungi_paura(1)
+					_danno(1, {})
+		"portatori_peste":
+			var vie: Array = s.terre[terra]["adiacenti"].filter(func(a): return not s.e_oceano(a))
+			vie.sort_custom(func(a, b): return s.conta_tipi(a, ["villaggio", "citta"]) > s.conta_tipi(b, ["villaggio", "citta"]))
+			if not vie.is_empty():
+				for i in 2 * s.conta(terra, "malattia"):
+					var p := _primo(terra, ["villaggio", "esploratore", "dahan"])
+					if p.is_empty():
+						break
+					var dest_t: String = vie[i % vie.size()]
+					m.sposta(p["id"], dest_t)
+					# una Malattia può muoversi con il pezzo Spinto (verso Villaggi e Città)
+					var mal := _primo(terra, ["malattia"])
+					if not mal.is_empty() and p["tipo"] != "dahan" and s.conta(dest_t, "malattia") == 0:
+						m.sposta(mal["id"], dest_t)
 		# ---- Jagged Earth: Coltre di Nebbia Silenziosa
 		"presenza_sfuggente":
 			_salta(terra, "presenza_sfuggente")

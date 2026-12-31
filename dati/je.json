@@ -992,6 +992,177 @@
     }
    ],
    "plancia": "res://assets/spiriti/shroud_of_silent_mist/plancia.webp"
+  },
+  "vengeance_as_a_burning_plague": {
+   "nome_en": "Vengeance as a Burning Plague",
+   "nome": "Vendetta come una Peste Ardente",
+   "nome_breve": "Vendetta",
+   "colore": "#d0402a",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "energia",
+      "n": 1
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 2,
+      "terreni": "edifici_o_flagello"
+     },
+     {
+      "op": "presenza",
+      "g": 2,
+      "terreni": "edifici_o_flagello"
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza_o_malattia",
+      "g": 1
+     },
+     {
+      "op": "energia",
+      "n": 1
+     }
+    ]
+   ],
+   "energia": [
+    1,
+    2,
+    "animale",
+    3,
+    4
+   ],
+   "giocate": [
+    1,
+    2,
+    "fuoco",
+    2,
+    3,
+    3,
+    4
+   ],
+   "regole_speciali": [
+    "terrore_della_peste",
+    "pestilenza_persistente",
+    "vendetta_per_la_corruzione"
+   ],
+   "carte_uniche": [
+    "fetid_breath_spreads_infection",
+    "fiery_vengeance",
+    "plaguebearers",
+    "strike_low_with_sudden_fevers"
+   ],
+   "preparazione": [
+    {
+     "scelta": "con_flagello"
+    },
+    {
+     "terreno": "palude",
+     "scelta": "senza_dahan"
+    }
+   ],
+   "presenze_distrutte_iniziali": 1,
+   "innati": [
+    {
+     "nome_en": "Epidemics Run Rampant",
+     "nome": "Le Epidemie Dilagano",
+     "velocita": "veloce",
+     "gittata": 1,
+     "da": "presenza",
+     "bersaglio": "malattia",
+     "livelli": [
+      {
+       "el": {
+        "fuoco": 1,
+        "animale": 3
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "epidemia"
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 2,
+        "acqua": 1,
+        "animale": 4
+       },
+       "eff": []
+      },
+      {
+       "el": {
+        "fuoco": 3,
+        "acqua": 3,
+        "animale": 5
+       },
+       "eff": []
+      }
+     ]
+    },
+    {
+     "nome_en": "Savage Revenge",
+     "nome": "Vendetta Selvaggia",
+     "velocita": "lenta",
+     "gittata": 0,
+     "da": "presenza",
+     "bersaglio": "edifici",
+     "livelli": [
+      {
+       "el": {
+        "aria": 3
+       },
+       "eff": [
+        {
+         "op": "gittata",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 3,
+        "animale": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "vendetta_selvaggia"
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 4,
+        "animale": 2
+       },
+       "eff": []
+      },
+      {
+       "el": {
+        "fuoco": 5,
+        "aria": 2,
+        "animale": 2
+       },
+       "eff": []
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/vengeance_as_a_burning_plague/plancia.webp"
   }
  },
  "regole_speciali": {
@@ -1006,7 +1177,10 @@
   "pulire_i_pasticci": "Dopo che un tuo Potere Rimuove Flagello, Distruggi 1 tua Presenza. Non vale per Vediamo Cosa Succede.",
   "forza_freddo_buio": "Una volta per turno, quando guadagni una carta Potere senza Fuoco, guadagni 1 Energia.",
   "nebbie_mobili": "Quando bersagli una terra con un Potere puoi Radunare 1 tua Presenza nella terra bersaglio o in una adiacente: può servire per Gittata e bersaglio. (Qui: +1 Gittata a tutti i Poteri.)",
-  "morte_lenta_silenziosa": "Invasori e Dahan nelle tue terre non guariscono i Danni. Quando il tempo passa: 1 Paura (max 5) per ogni tua terra con Invasori danneggiati, e 1 Energia ogni 3 di queste terre."
+  "morte_lenta_silenziosa": "Invasori e Dahan nelle tue terre non guariscono i Danni. Quando il tempo passa: 1 Paura (max 5) per ogni tua terra con Invasori danneggiati, e 1 Energia ogni 3 di queste terre.",
+  "terrore_della_peste": "Quando la Malattia impedirebbe una Costruzione su una plancia con la tua Presenza, puoi lasciare che la Costruzione avvenga (senza togliere la Malattia) e fare 1 Paura. (Qui: la Malattia ferma sempre la Costruzione.)",
+  "pestilenza_persistente": "Dopo che la tua Presenza viene Distrutta da qualcosa che non è un'azione di uno Spirito, aggiungi 1 Malattia dove era ogni Presenza Distrutta.",
+  "vendetta_per_la_corruzione": "Per le tue azioni il Flagello sull'isola conta anche come Terre Aride."
  },
  "poteri": [
   {
@@ -4122,6 +4296,116 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/je/unnerving_pall.jpg"
+  },
+  {
+   "id": "fetid_breath_spreads_infection",
+   "nome_en": "Fetid Breath Spreads Infection",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "lenta",
+   "elementi": [
+    "aria",
+    "acqua",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "invasori",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "malattia",
+     "n": 1
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/fetid_breath_spreads_infection.jpg"
+  },
+  {
+   "id": "fiery_vengeance",
+   "nome_en": "Fiery Vengeance",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "fuoco"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "vendetta_ardente"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/fiery_vengeance.jpg"
+  },
+  {
+   "id": "plaguebearers",
+   "nome_en": "Plaguebearers",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "fuoco",
+    "acqua",
+    "animale"
+   ],
+   "gittata": 2,
+   "da": "presenza",
+   "bersaglio": "malattia",
+   "effetti": [
+    {
+     "op": "se_invasori",
+     "eff": [
+      {
+       "op": "paura",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "op": "speciale",
+     "id": "portatori_peste"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/plaguebearers.jpg"
+  },
+  {
+   "id": "strike_low_with_sudden_fevers",
+   "nome_en": "Strike Low with Sudden Fevers",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "terra",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "malattia",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "salta_azione",
+     "azione": "devasta"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/strike_low_with_sudden_fevers.jpg"
   }
  ],
  "paura": [
@@ -4668,6 +4952,18 @@
   },
   "unnerving_pall": {
    "titolo": "Un Velo Inquietante"
+  },
+  "fetid_breath_spreads_infection": {
+   "titolo": "L'Alito Fetido Diffonde il Contagio"
+  },
+  "fiery_vengeance": {
+   "titolo": "Vendetta Ardente"
+  },
+  "plaguebearers": {
+   "titolo": "Portatori di Peste"
+  },
+  "strike_low_with_sudden_fevers": {
+   "titolo": "Abbattere con Febbri Improvvise"
   }
  }
 }

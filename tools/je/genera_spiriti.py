@@ -194,6 +194,42 @@ REGOLE["forza_freddo_buio"] = "Una volta per turno, quando guadagni una carta Po
 REGOLE["nebbie_mobili"] = "Quando bersagli una terra con un Potere puoi Radunare 1 tua Presenza nella terra bersaglio o in una adiacente: può servire per Gittata e bersaglio. (Qui: +1 Gittata a tutti i Poteri.)"
 REGOLE["morte_lenta_silenziosa"] = "Invasori e Dahan nelle tue terre non guariscono i Danni. Quando il tempo passa: 1 Paura (max 5) per ogni tua terra con Invasori danneggiati, e 1 Energia ogni 3 di queste terre."
 
+# ---------------------------------------------------------------- Vendetta come una Peste Ardente
+unica("fetid_breath_spreads_infection", "Fetid Breath Spreads Infection", 2, "lenta", ["aria", "acqua", "animale"], 1, "invasori",
+      [op("paura", n=1), op("aggiungi", pezzo="malattia", n=1)], it="L'Alito Fetido Diffonde il Contagio")
+unica("fiery_vengeance", "Fiery Vengeance", 0, "veloce", ["sole", "fuoco"], None, "spirito",
+      [sp("vendetta_ardente")], it="Vendetta Ardente")
+unica("plaguebearers", "Plaguebearers", 1, "lenta", ["fuoco", "acqua", "animale"], 2, "malattia",
+      [op("se_invasori", eff=[op("paura", n=1)]), sp("portatori_peste")], it="Portatori di Peste")
+unica("strike_low_with_sudden_fevers", "Strike Low with Sudden Fevers", 2, "veloce", ["fuoco", "aria", "terra", "animale"], 1, "malattia",
+      [op("paura", n=1), op("salta_azione", azione="devasta")], it="Abbattere con Febbri Improvvise")
+SPIRITI["vengeance_as_a_burning_plague"] = {
+    "nome_en": "Vengeance as a Burning Plague", "nome": "Vendetta come una Peste Ardente", "nome_breve": "Vendetta", "colore": "#d0402a",
+    "crescita": [[op("recupera_carte"), op("carta_potere"), op("energia", n=1)],
+                 [op("presenza", g=2, terreni="edifici_o_flagello"), op("presenza", g=2, terreni="edifici_o_flagello")],
+                 [op("carta_potere"), op("presenza_o_malattia", g=1), op("energia", n=1)]],
+    "energia": [1, 2, "animale", 3, 4], "giocate": [1, 2, "fuoco", 2, 3, 3, 4],
+    "regole_speciali": ["terrore_della_peste", "pestilenza_persistente", "vendetta_per_la_corruzione"],
+    "carte_uniche": ["fetid_breath_spreads_infection", "fiery_vengeance", "plaguebearers", "strike_low_with_sudden_fevers"],
+    "preparazione": [{"scelta": "con_flagello"}, {"terreno": "palude", "scelta": "senza_dahan"}],
+    "presenze_distrutte_iniziali": 1,
+    "innati": [
+        {"nome_en": "Epidemics Run Rampant", "nome": "Le Epidemie Dilagano", "velocita": "veloce", "gittata": 1, "da": "presenza", "bersaglio": "malattia",
+         "livelli": [{"el": {"fuoco": 1, "animale": 3}, "eff": [sp("epidemia")]},
+                     {"el": {"fuoco": 2, "acqua": 1, "animale": 4}, "eff": []},
+                     {"el": {"fuoco": 3, "acqua": 3, "animale": 5}, "eff": []}]},
+        {"nome_en": "Savage Revenge", "nome": "Vendetta Selvaggia", "velocita": "lenta", "gittata": 0, "da": "presenza", "bersaglio": "edifici",
+         "livelli": [{"el": {"aria": 3}, "eff": [op("gittata", n=1)]},
+                     {"el": {"fuoco": 3, "animale": 1}, "eff": [sp("vendetta_selvaggia")]},
+                     {"el": {"fuoco": 4, "animale": 2}, "eff": []},
+                     {"el": {"fuoco": 5, "aria": 2, "animale": 2}, "eff": []}]},
+    ],
+    "plancia": "res://assets/spiriti/vengeance_as_a_burning_plague/plancia.webp",
+}
+REGOLE["terrore_della_peste"] = "Quando la Malattia impedirebbe una Costruzione su una plancia con la tua Presenza, puoi lasciare che la Costruzione avvenga (senza togliere la Malattia) e fare 1 Paura. (Qui: la Malattia ferma sempre la Costruzione.)"
+REGOLE["pestilenza_persistente"] = "Dopo che la tua Presenza viene Distrutta da qualcosa che non è un'azione di uno Spirito, aggiungi 1 Malattia dove era ogni Presenza Distrutta."
+REGOLE["vendetta_per_la_corruzione"] = "Per le tue azioni il Flagello sull'isola conta anche come Terre Aride."
+
 # ---------------------------------------------------------------- scrittura
 ids = {u["id"] for u in UNICHE}
 d["poteri"] = [x for x in d["poteri"] if x["id"] not in ids] + UNICHE

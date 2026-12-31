@@ -332,6 +332,9 @@ func distruggi(id: int, causa: String = "") -> void:
 			aggiungi("villaggio" if tipo == "citta" else "esploratore", dove, terra)
 	elif tipo == "presenza":
 		stato.spiriti[p["spirito"]]["presenza_distrutta"] += 1
+		# Vendetta, Pestilenza Persistente: la Presenza distrutta non da uno Spirito lascia una Malattia
+		if stato._ha_regola(p["spirito"], "pestilenza_persistente") and stato.fase != "preparazione" and not (pagante != "" and stato.spiriti.has(pagante)):
+			aggiungi("malattia", terra, terra)
 		# Vulcano, Crollo in un'Esplosione di Lava e Vapore: 1 Danno agli Invasori e ai Dahan della terra
 		if stato._ha_regola(p["spirito"], "crollo_lava") and stato.fase != "preparazione":
 			effetto("eruzione", terra, ["fuoco"])
@@ -391,6 +394,9 @@ func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: 
 		_contesto_extra["fuoco_bonus"] = true
 		quantita += 1
 	quantita += stato.conta(terra, "terre_aride")
+	# Vendetta per la Corruzione della Terra: per le sue azioni il Flagello conta come Terre Aride
+	if pagante != "" and stato.spiriti.has(pagante) and stato._ha_regola(pagante, "vendetta_per_la_corruzione"):
+		quantita += stato.conta(terra, "flagello")
 	# Stabilirsi in Terreni di Caccia: la Presenza conta come Terre Aride
 	for sid in stato.ordine_spiriti:
 		if stato.mod_turno.get("caccia_" + sid, false):
