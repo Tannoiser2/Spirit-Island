@@ -11085,6 +11085,388 @@
      900
     ]
    ]
+  },
+  "dances_up_earthquakes": {
+   "innati": [
+    {
+     "box": [
+      603,
+      662,
+      925,
+      703
+     ],
+     "testo": "Se hai almeno 1 carta imminente, aggiungi 1 Scossa in una tua terra.",
+     "dim": 17
+    },
+    {
+     "box": [
+      654,
+      716,
+      925,
+      760
+     ],
+     "testo": "In una tua terra, Difesa 1 per carta imminente (max 3).",
+     "dim": 17
+    },
+    {
+     "box": [
+      658,
+      778,
+      936,
+      818
+     ],
+     "testo": "Se hai almeno 3 carte imminenti, aggiungi 1 Scossa in una tua terra.",
+     "dim": 17
+    },
+    {
+     "box": [
+      662,
+      834,
+      926,
+      878
+     ],
+     "testo": "In una tua terra, Difesa 1 per carta imminente (max 3).",
+     "dim": 17
+    },
+    {
+     "box": [
+      968,
+      659,
+      1300,
+      683
+     ],
+     "testo": "è il numero delle tue carte Potere in gioco.",
+     "dim": 17
+    },
+    {
+     "box": [
+      1115,
+      697,
+      1386,
+      721
+     ],
+     "testo": "2 Danni per Scossa, solo a {vil}/{cit}.",
+     "dim": 17
+    },
+    {
+     "box": [
+      1118,
+      741,
+      1386,
+      815
+     ],
+     "testo": "1 {pau}. In quante terre vuoi con Scosse: 2 Danni per Scossa, solo a {vil}/{cit}. Togli 1 Scossa.",
+     "dim": 17
+    },
+    {
+     "box": [
+      1118,
+      835,
+      1386,
+      899
+     ],
+     "testo": "2 {pau}. In ogni terra dove hai tolto una Scossa: 1 Danno a ogni Invasore.",
+     "dim": 17
+    }
+   ],
+   "regole": {
+    "box": [
+     24,
+     625,
+     537,
+     916
+    ],
+    "dim": 16,
+    "testo": [
+     "*INIZIARE UNA DANZA DI DECENNI*",
+     "Quando giocheresti una carta Potere, puoi invece pagarci sopra quanta Energia vuoi per renderla una carta imminente, messa da parte per un turno futuro. (Non dà Elementi. Resta una tua carta Potere e si può Dimenticare mentre è imminente.)",
+     "*UN POTERE RITMICO CRESCE FINO A UN CRESCENDO CATACLISMICO*",
+     "Quando guadagni Energia dalla traccia Presenza, guadagna anche l'Energia indicata su ogni carta resa imminente in un turno precedente. Se ora delle carte imminenti hanno Energia almeno pari al loro costo, scarta quell'Energia e giocale. (Non usa carte giocabili.)"
+    ]
+   },
+   "etichette": [
+    [
+     24,
+     579,
+     165,
+     607,
+     "REGOLE SPECIALI",
+     "titolo"
+    ],
+    [
+     22,
+     505,
+     510,
+     555,
+     "DANZA CHE RISVEGLIA I TERREMOTI",
+     "nome"
+    ],
+    [
+     529,
+     141,
+     632,
+     159,
+     "Recupera le carte",
+     "etichetta"
+    ],
+    [
+     546,
+     565,
+     799,
+     587,
+     "LA TERRA SCRICCHIOLA PER LA TENSIONE",
+     "innato"
+    ],
+    [
+     547,
+     534,
+     699,
+     562,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     555,
+     14,
+     742,
+     42,
+     "CRESCITA (SCEGLI)",
+     "titolo"
+    ],
+    [
+     555,
+     180,
+     652,
+     208,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     563,
+     331,
+     654,
+     353,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     578,
+     588,
+     629,
+     608,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     701,
+     589,
+     751,
+     607,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     826,
+     588,
+     881,
+     606,
+     "BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1030,
+     476,
+     1072,
+     494,
+     "Terra",
+     "etichetta"
+    ],
+    [
+     1088,
+     587,
+     1152,
+     606,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1197,
+     587,
+     1300,
+     606,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1236,
+     331,
+     1306,
+     353,
+     "4, Qualsiasi",
+     "etichetta"
+    ],
+    [
+     1286,
+     140,
+     1379,
+     158,
+     "Recuperane una",
+     "etichetta"
+    ],
+    [
+     636,
+     117,
+     782,
+     171,
+     "Aggiungi Presenza O\nPotere Maggiore\nsenza Dimenticare",
+     "etichetta"
+    ],
+    [
+     806,
+     133,
+     894,
+     169,
+     "Guadagna carta\nPotere",
+     "etichetta"
+    ],
+    [
+     894,
+     139,
+     1008,
+     161,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1020,
+     139,
+     1132,
+     161,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1144,
+     117,
+     1276,
+     171,
+     "In questo turno ±1\nEnergia su fino a 2\ncarte imminenti",
+     "etichetta"
+    ],
+    [
+     676,
+     329,
+     759,
+     365,
+     "Sposta una\nPresenza 1",
+     "etichetta"
+    ],
+    [
+     884,
+     329,
+     1004,
+     365,
+     "+1 giocata solo\nper imminenti",
+     "etichetta"
+    ],
+    [
+     1096,
+     329,
+     1224,
+     365,
+     "2 Energia/Turno\nsulle imminenti",
+     "etichetta"
+    ],
+    [
+     570,
+     476,
+     642,
+     496,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     666,
+     475,
+     782,
+     523,
+     "Raduna 1 Dahan\nin una delle\ntue terre",
+     "etichetta"
+    ],
+    [
+     788,
+     477,
+     874,
+     496,
+     "Luna, Fuoco",
+     "etichetta"
+    ],
+    [
+     884,
+     477,
+     1004,
+     511,
+     "+1 giocata solo\nper imminenti",
+     "etichetta"
+    ],
+    [
+     946,
+     565,
+     1250,
+     587,
+     "LA TERRA TREMA, GLI EDIFICI CROLLANO",
+     "innato"
+    ],
+    [
+     996,
+     588,
+     1040,
+     606,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     806,
+     611,
+     892,
+     641,
+     "TE STESSO",
+     "cella"
+    ]
+   ],
+   "nome_max": 470,
+   "pulisci": [
+    [
+     746,
+     655,
+     774,
+     690
+    ],
+    [
+     893,
+     707,
+     920,
+     742
+    ],
+    [
+     806,
+     769,
+     832,
+     804
+    ],
+    [
+     898,
+     827,
+     924,
+     862
+    ],
+    [
+     1126,
+     821,
+     1154,
+     842
+    ]
+   ]
   }
  }
 }

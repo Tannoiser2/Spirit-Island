@@ -240,6 +240,49 @@ SPIRITI["breath_of_darkness_down_your_spine"] = {
 REGOLE["terrore_terra"] = "Hai un'Incarna, che si potenzia quando scopri la sua casella. A ogni fase dei Poteri Veloci puoi Rapire 1 Esploratore/Villaggio dove si trova l'Incarna potenziata. Rapire = Spostare nell'Oscurità Senza Fine; quando i pezzi Fuggono tornano nelle terre con la tua Presenza o Incarna (se non possono, perdete). Quando i tuoi Poteri danneggerebbero o distruggerebbero direttamente l'unico Invasore di una terra, invece lo Rapiscono."
 REGOLE["regno_ombra"] = "I tuoi Poteri che bersagliano una terra possono bersagliare l'Oscurità Senza Fine come se fosse una terra, ignorando la Gittata."
 
+# ---------------------------------------------------------------- Danza che Risveglia i Terremoti
+def se_carte(n, eff): return sp("se_carte_in_gioco", n=n, eff=eff)
+unica("exaltation_of_echoed_steps", "Exaltation of Echoed Steps", 1, "lenta", ["luna", "acqua", "terra"], None, "altro_spirito",
+      [sp("passi_eco")], it="Esaltazione dei Passi che Riecheggiano")
+unica("gift_of_seismic_energy", "Gift of Seismic Energy", 3, "veloce", ["sole", "fuoco", "terra", "pianta"], None, "spirito",
+      [sp("energia_sismica")], it="Dono dell'Energia Sismica")
+unica("inspire_a_winding_dance", "Inspire a Winding Dance", 0, "lenta", ["luna", "acqua", "terra", "animale"], 1, "invasori",
+      [op("spingi", pezzi=["esploratore", "villaggio"], n=1, fino=True), op("raduna", pezzi=["dahan"], n=1, fino=True)], it="Ispirare una Danza Sinuosa")
+unica("radiating_tremors", "Radiating Tremors", 2, "lenta", ["luna", "fuoco", "terra"], 0, "qualsiasi",
+      [op("danno", n=2), sp("spargi_scosse")], it="Scosse che si Irradiano")
+unica("resounding_footfalls_sow_dismay", "Resounding Footfalls Sow Dismay", 3, "veloce", ["fuoco", "aria", "terra"], 0, "qualsiasi",
+      [op("paura", n=1), op("aggiungi", pezzo="scossa", n=1), sp("salta_devasta")], it="Passi Rimbombanti Seminano lo Sgomento")
+unica("rumblings_portend_a_greater_quake", "Rumblings Portend a Greater Quake", 1, "veloce", ["sole", "luna", "aria", "terra"], 1, "qualsiasi",
+      [sp("brontolii"), op("spingi", pezzi=["dahan"], n=3, fino=True)], it="Brontolii Annunciano un Terremoto più Grande")
+SPIRITI["dances_up_earthquakes"] = {
+    "nome_en": "Dances Up Earthquakes", "nome": "Danza che Risveglia i Terremoti", "nome_breve": "Danza dei Terremoti", "colore": "#a0405a",
+    "crescita": [[op("recupera_carte"), op("presenza_o_maggiore", g=2)],
+                 [op("carta_potere"), op("presenza", g=1)],
+                 [op("presenza", g=3), op("energia_imminenti"), op("recupera_una")]],
+    "energia": [1, "muovi_presenza", 2, "imminente_giocata", 3, "imminente_energia", "4+qualsiasi"],
+    "giocate": [2, "raduna_dahan", "luna+fuoco", "imminente_giocata", "terra", 3, 4],
+    "regole_speciali": ["danza_decenni", "crescendo_cataclismico"],
+    "carte_uniche": ["exaltation_of_echoed_steps", "gift_of_seismic_energy", "inspire_a_winding_dance", "radiating_tremors",
+                     "resounding_footfalls_sow_dismay", "rumblings_portend_a_greater_quake"],
+    "preparazione": [{"scelta": "piu_alta_con_dahan", "presenze": 1}],
+    "innati": [
+        {"nome_en": "Land Creaks with Tension", "nome": "La Terra Scricchiola per la Tensione", "velocita": "veloce", "gittata": None,
+         "da": "presenza", "bersaglio": "io",
+         "livelli": [{"el": {"terra": 1}, "eff": [sp("scossa_se_imminenti", n=1)]},
+                     {"el": {"luna": 1, "terra": 1}, "eff": [sp("difesa_imminenti")]},
+                     {"el": {"luna": 1, "terra": 2}, "eff": [sp("scossa_se_imminenti", n=3)]},
+                     {"el": {"luna": 2, "terra": 3}, "eff": [sp("difesa_imminenti")]}]},
+        {"nome_en": "Earth Shudders, Buildings Fall", "nome": "La Terra Trema, gli Edifici Crollano", "velocita": "lenta", "gittata": 0,
+         "da": "presenza", "bersaglio": "scossa",
+         "livelli": [{"el": {"fuoco": 2, "terra": 3}, "eff": [se_carte(3, [sp("danno_per_scossa", n=2)])]},
+                     {"el": {"fuoco": 3, "terra": 4}, "eff": [se_carte(5, [op("paura", n=1), sp("scosse_ovunque")])]},
+                     {"el": {"fuoco": 4, "terra": 5}, "eff": [se_carte(7, [op("paura", n=2), sp("crollo_finale")])]}]},
+    ],
+    "plancia": "res://assets/spiriti/dances_up_earthquakes/plancia.webp",
+}
+REGOLE["danza_decenni"] = "Quando giocheresti una carta Potere puoi invece pagarci sopra quanta Energia vuoi: diventa imminente e si mette da parte per un turno futuro. (Non dà Elementi; resta tua e si può Dimenticare.)"
+REGOLE["crescendo_cataclismico"] = "Quando guadagni Energia dalla traccia Presenza, ogni carta resa imminente in un turno precedente guadagna anche l'Energia indicata. Se una ha Energia almeno pari al suo costo, scarta l'Energia e gioca la carta (senza usare carte giocabili)."
+
 # ----------------------------------------------------------------
 uniche_ids = {c["id"] for c in UNICHE}
 d["poteri"] = [c for c in d.get("poteri", []) if c.get("tipo") != "unica" or c["id"] not in uniche_ids] + UNICHE

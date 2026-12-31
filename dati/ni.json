@@ -1285,6 +1285,181 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/ni/terror_of_the_hunted.jpg"
+  },
+  {
+   "id": "exaltation_of_echoed_steps",
+   "nome_en": "Exaltation of Echoed Steps",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "acqua",
+    "terra"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "altro_spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "passi_eco"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/exaltation_of_echoed_steps.jpg"
+  },
+  {
+   "id": "gift_of_seismic_energy",
+   "nome_en": "Gift of Seismic Energy",
+   "tipo": "unica",
+   "costo": 3,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "terra",
+    "pianta"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "energia_sismica"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/gift_of_seismic_energy.jpg"
+  },
+  {
+   "id": "inspire_a_winding_dance",
+   "nome_en": "Inspire a Winding Dance",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "acqua",
+    "terra",
+    "animale"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "invasori",
+   "effetti": [
+    {
+     "op": "spingi",
+     "pezzi": [
+      "esploratore",
+      "villaggio"
+     ],
+     "n": 1,
+     "fino": true
+    },
+    {
+     "op": "raduna",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 1,
+     "fino": true
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/inspire_a_winding_dance.jpg"
+  },
+  {
+   "id": "radiating_tremors",
+   "nome_en": "Radiating Tremors",
+   "tipo": "unica",
+   "costo": 2,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "fuoco",
+    "terra"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "danno",
+     "n": 2
+    },
+    {
+     "op": "speciale",
+     "id": "spargi_scosse"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/radiating_tremors.jpg"
+  },
+  {
+   "id": "resounding_footfalls_sow_dismay",
+   "nome_en": "Resounding Footfalls Sow Dismay",
+   "tipo": "unica",
+   "costo": 3,
+   "velocita": "veloce",
+   "elementi": [
+    "fuoco",
+    "aria",
+    "terra"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "aggiungi",
+     "pezzo": "scossa",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "salta_devasta"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/resounding_footfalls_sow_dismay.jpg"
+  },
+  {
+   "id": "rumblings_portend_a_greater_quake",
+   "nome_en": "Rumblings Portend a Greater Quake",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "luna",
+    "aria",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "presenza",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "brontolii"
+    },
+    {
+     "op": "spingi",
+     "pezzi": [
+      "dahan"
+     ],
+     "n": 3,
+     "fino": true
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/rumblings_portend_a_greater_quake.jpg"
   }
  ],
  "paura": [
@@ -1699,6 +1874,24 @@
   },
   "terror_of_the_hunted": {
    "titolo": "Il Terrore delle Prede"
+  },
+  "exaltation_of_echoed_steps": {
+   "titolo": "Esaltazione dei Passi che Riecheggiano"
+  },
+  "gift_of_seismic_energy": {
+   "titolo": "Dono dell'Energia Sismica"
+  },
+  "inspire_a_winding_dance": {
+   "titolo": "Ispirare una Danza Sinuosa"
+  },
+  "radiating_tremors": {
+   "titolo": "Scosse che si Irradiano"
+  },
+  "resounding_footfalls_sow_dismay": {
+   "titolo": "Passi Rimbombanti Seminano lo Sgomento"
+  },
+  "rumblings_portend_a_greater_quake": {
+   "titolo": "Brontolii Annunciano un Terremoto più Grande"
   }
  },
  "spiriti": {
@@ -2943,6 +3136,218 @@
     }
    ],
    "plancia": "res://assets/spiriti/breath_of_darkness_down_your_spine/plancia.webp"
+  },
+  "dances_up_earthquakes": {
+   "nome_en": "Dances Up Earthquakes",
+   "nome": "Danza che Risveglia i Terremoti",
+   "nome_breve": "Danza dei Terremoti",
+   "colore": "#a0405a",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "presenza_o_maggiore",
+      "g": 2
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 1
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 3
+     },
+     {
+      "op": "energia_imminenti"
+     },
+     {
+      "op": "recupera_una"
+     }
+    ]
+   ],
+   "energia": [
+    1,
+    "muovi_presenza",
+    2,
+    "imminente_giocata",
+    3,
+    "imminente_energia",
+    "4+qualsiasi"
+   ],
+   "giocate": [
+    2,
+    "raduna_dahan",
+    "luna+fuoco",
+    "imminente_giocata",
+    "terra",
+    3,
+    4
+   ],
+   "regole_speciali": [
+    "danza_decenni",
+    "crescendo_cataclismico"
+   ],
+   "carte_uniche": [
+    "exaltation_of_echoed_steps",
+    "gift_of_seismic_energy",
+    "inspire_a_winding_dance",
+    "radiating_tremors",
+    "resounding_footfalls_sow_dismay",
+    "rumblings_portend_a_greater_quake"
+   ],
+   "preparazione": [
+    {
+     "scelta": "piu_alta_con_dahan",
+     "presenze": 1
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Land Creaks with Tension",
+     "nome": "La Terra Scricchiola per la Tensione",
+     "velocita": "veloce",
+     "gittata": null,
+     "da": "presenza",
+     "bersaglio": "io",
+     "livelli": [
+      {
+       "el": {
+        "terra": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "scossa_se_imminenti",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 1,
+        "terra": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "difesa_imminenti"
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 1,
+        "terra": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "scossa_se_imminenti",
+         "n": 3
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 2,
+        "terra": 3
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "difesa_imminenti"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Earth Shudders, Buildings Fall",
+     "nome": "La Terra Trema, gli Edifici Crollano",
+     "velocita": "lenta",
+     "gittata": 0,
+     "da": "presenza",
+     "bersaglio": "scossa",
+     "livelli": [
+      {
+       "el": {
+        "fuoco": 2,
+        "terra": 3
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "se_carte_in_gioco",
+         "n": 3,
+         "eff": [
+          {
+           "op": "speciale",
+           "id": "danno_per_scossa",
+           "n": 2
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 3,
+        "terra": 4
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "se_carte_in_gioco",
+         "n": 5,
+         "eff": [
+          {
+           "op": "paura",
+           "n": 1
+          },
+          {
+           "op": "speciale",
+           "id": "scosse_ovunque"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "el": {
+        "fuoco": 4,
+        "terra": 5
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "se_carte_in_gioco",
+         "n": 7,
+         "eff": [
+          {
+           "op": "paura",
+           "n": 2
+          },
+          {
+           "op": "speciale",
+           "id": "crollo_finale"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/dances_up_earthquakes/plancia.webp"
   }
  },
  "regole_speciali": {
@@ -2958,6 +3363,8 @@
   "tumulto_delirio": "Quando le tue Azioni aggiungono o spostano l'Incarna in una terra con Invasori, aggiungi lì 1 Discordia. Nelle terre con l'Incarna o adiacenti, se c'è Discordia, i Dahan non partecipano alla Devastazione.",
   "vagare_insensato": "Quando le tue Azioni aggiungono Discordia a un Esploratore o a un Villaggio, puoi Spingerlo.",
   "terrore_terra": "Hai un'Incarna, che si potenzia quando scopri la sua casella. A ogni fase dei Poteri Veloci puoi Rapire 1 Esploratore/Villaggio dove si trova l'Incarna potenziata. Rapire = Spostare nell'Oscurità Senza Fine; quando i pezzi Fuggono tornano nelle terre con la tua Presenza o Incarna (se non possono, perdete). Quando i tuoi Poteri danneggerebbero o distruggerebbero direttamente l'unico Invasore di una terra, invece lo Rapiscono.",
-  "regno_ombra": "I tuoi Poteri che bersagliano una terra possono bersagliare l'Oscurità Senza Fine come se fosse una terra, ignorando la Gittata."
+  "regno_ombra": "I tuoi Poteri che bersagliano una terra possono bersagliare l'Oscurità Senza Fine come se fosse una terra, ignorando la Gittata.",
+  "danza_decenni": "Quando giocheresti una carta Potere puoi invece pagarci sopra quanta Energia vuoi: diventa imminente e si mette da parte per un turno futuro. (Non dà Elementi; resta tua e si può Dimenticare.)",
+  "crescendo_cataclismico": "Quando guadagni Energia dalla traccia Presenza, ogni carta resa imminente in un turno precedente guadagna anche l'Energia indicata. Se una ha Energia almeno pari al suo costo, scarta l'Energia e gioca la carta (senza usare carte giocabili)."
  }
 }

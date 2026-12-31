@@ -146,6 +146,40 @@
      758
     ]
    ]
+  },
+  "exaltation_of_echoed_steps": {
+   "testo": "Lo Spirito bersaglio può Spingere 1 {pre}, Portando con sé fino a 1 {esp}/{vil}/{dah}/{bes}.\nTu puoi fare lo stesso."
+  },
+  "gift_of_seismic_energy": {
+   "testo": "Se bersagli te stesso, guadagni 3 Energia.\nAltrimenti lo Spirito bersaglio guadagna 1 Energia per ogni tua carta Potere in gioco (max 6).\n(Le carte imminenti non contano.)",
+   "cancella": [
+    [
+     418,
+     782,
+     478,
+     838
+    ]
+   ]
+  },
+  "inspire_a_winding_dance": {
+   "testo": "Spingi fino a 1 {esp}/{vil}.\nRaduna fino a 1 {dah}."
+  },
+  "radiating_tremors": {
+   "testo": "2 Danni.\nPuoi Spingere quante Scosse vuoi, dividendole il più possibile fra le terre adiacenti."
+  },
+  "resounding_footfalls_sow_dismay": {
+   "testo": "1 {pau}.\nAggiungi 1 Scossa.\nSalta tutte le Devastazioni."
+  },
+  "rumblings_portend_a_greater_quake": {
+   "testo": "Se hai almeno tante carte imminenti quante carte Potere in gioco, 1 {pau} e aggiungi 1 Scossa.\nSpingi fino a 3 {dah}.",
+   "cancella": [
+    [
+     188,
+     636,
+     252,
+     702
+    ]
+   ]
   }
  },
  "paura": {

@@ -26,6 +26,7 @@ const COLORI_SPIRITO := {
 	"relentless_gaze_of_the_sun": Color(0.98, 0.78, 0.25),
 	"wandering_voice_keens_delirium": Color(0.6, 0.4, 0.78),
 	"breath_of_darkness_down_your_spine": Color(0.32, 0.3, 0.45),
+	"dances_up_earthquakes": Color(0.7, 0.28, 0.38),
 	"keeper_of_the_forbidden_wilds": Color(0.45, 0.62, 0.2),
 	"sharp_fangs_behind_the_leaves": Color(0.78, 0.12, 0.14),
 	"river_surges_in_sunlight": Color(0.25, 0.65, 0.95),
@@ -324,6 +325,7 @@ static func _procedurale(tipo: String, spirito: String = "") -> Node3D:
 		"malattia": _malattia(n)
 		"terre_aride": _terre_aride(n)
 		"vitalita": _vitalita(n)
+		"scossa": _scossa(n)
 		"incarna": _incarna(n, COLORI_SPIRITO.get(spirito, Color(0.8, 0.9, 1.0)))
 		"protezione": _protezione(n)
 		"fiamma": _fiamma(n)
@@ -615,6 +617,18 @@ static func _incarna(n: Node3D, colore: Color) -> void:
 	_parte(n, testa, corpo, Vector3(0, 0.33, 0))
 	var anello := TorusMesh.new(); anello.inner_radius = 0.075; anello.outer_radius = 0.095
 	_parte(n, anello, chiaro, Vector3(0, 0.33, 0), Vector3(PI / 2.4, 0, 0))
+
+
+# Scossa (Nature Incarnate): un disco di roccia spaccata con crepe incandescenti.
+static func _scossa(n: Node3D) -> void:
+	var roccia := _mat("scossa_r", Color(0.4, 0.3, 0.26), 0.95)
+	var brace := _mat("scossa_b", Color(0.85, 0.35, 0.12), 0.6, 0.0, Color(0.6, 0.2, 0.05))
+	for i in 3:
+		var a := float(i) * TAU / 3.0
+		var pezzo := CylinderMesh.new(); pezzo.top_radius = 0.07; pezzo.bottom_radius = 0.08; pezzo.height = 0.05; pezzo.radial_segments = 5
+		_parte(n, pezzo, roccia, Vector3(cos(a) * 0.055, 0.025 + 0.01 * i, sin(a) * 0.055), Vector3(0.15 * i, a, 0.1))
+	var crepa := CylinderMesh.new(); crepa.top_radius = 0.03; crepa.bottom_radius = 0.03; crepa.height = 0.03
+	_parte(n, crepa, brace, Vector3(0, 0.035, 0))
 
 
 # Vitalità (Nature Incarnate): un germoglio verde brillante su un disco di muschio.

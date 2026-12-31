@@ -6,7 +6,7 @@ const SALUTE := {"esploratore": 1, "villaggio": 2, "citta": 3, "dahan": 2}
 const DANNO_INFLITTO := {"esploratore": 1, "villaggio": 2, "citta": 3}
 const INVASORI := ["esploratore", "villaggio", "citta"]
 ## Segnalini di Branch & Claw (pezzi senza salute: Bestie, Malattia, Terre Selvagge, Terre Aride).
-const SEGNALINI := ["bestia", "malattia", "selvaggio", "terre_aride", "vitalita"]
+const SEGNALINI := ["bestia", "malattia", "selvaggio", "terre_aride", "vitalita", "scossa"]
 const ELEMENTI := ["sole", "luna", "fuoco", "aria", "acqua", "terra", "pianta", "animale"]
 
 ## chiave "A3" -> {chiave, isola, n, terreno, costiera, adiacenti:Array}
@@ -303,6 +303,17 @@ func protetta_da_incarna(terra: String) -> bool:
 ## Asburgo minerario: terra Miniera = 3 o più Invasori.
 func terra_miniera(k: String) -> bool:
 	return invasori_in(k).size() >= 3
+
+
+## Danza dei Terremoti: quante caselle con quel testo sono scoperte sulle due tracce.
+func caselle_scoperte(sid: String, testo: String) -> int:
+	var n := 0
+	for tr in ["energia", "giocate"]:
+		var traccia: Array = Dati.spiriti[sid][tr]
+		for i in range(0, mini(int(spiriti[sid]["rivelate_" + tr]) + 1, traccia.size())):
+			if str(traccia[i]) == testo:
+				n += 1
+	return n
 
 
 func avv(id: String, livello: int) -> bool:

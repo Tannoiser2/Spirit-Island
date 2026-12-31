@@ -953,6 +953,12 @@ func _tutte_le_opzioni(lista: Array) -> Array:
 	return r
 
 
+## 1 Danno a ogni Invasore della terra.
+func op_danno_ciascuno(n: int) -> void:
+	for p in s.invasori_in(terra):
+		_danno_pezzo(p, n)
+
+
 ## Spinge l'Incarna verso la terra adiacente con più Invasori (paura: Paura se ci arriva fra gli Invasori).
 func spingi_incarna(paura: int) -> void:
 	var ki := s.incarna_di(spirito)
@@ -1082,6 +1088,66 @@ func _speciale(op: Dictionary) -> void:
 				terra = d
 				_danno(1, {})
 			terra = vecchia
+		# ---- Nature Incarnate: Danza che Risveglia i Terremoti
+		"passi_eco":
+			for chi in [_destinatario(), spirito]:
+				var sue: Array = s.terre_con_presenza(chi).filter(func(k): return s.conta_tipi(k, ["esploratore", "villaggio"]) > 0)
+				if sue.is_empty():
+					continue
+				var t0 := terra
+				terra = sue[0]
+				spingi(["villaggio", "esploratore"], 1, terra, true)
+				terra = t0
+		"energia_sismica":
+			var dest := _destinatario()
+			if dest == spirito:
+				m.energia(spirito, 3)
+			else:
+				m.energia(dest, mini(6, s.spiriti[spirito]["giocate"].size()))
+		"spargi_scosse":
+			var vie: Array = s.terre[terra]["adiacenti"].filter(func(a): return not s.e_oceano(a))
+			vie.sort_custom(func(a, b): return s.conta_tipi(a, ["villaggio", "citta"]) > s.conta_tipi(b, ["villaggio", "citta"]))
+			var i := 0
+			while s.conta(terra, "scossa") > 0 and not vie.is_empty() and s.conta_tipi(vie[i % vie.size()], ["villaggio", "citta"]) > 0:
+				m.sposta(s.pezzi_in(terra, "scossa")[0]["id"], vie[i % vie.size()])
+				i += 1
+		"brontolii":
+			if s.spiriti[spirito].get("imminenti", []).size() >= s.spiriti[spirito]["giocate"].size():
+				m.aggiungi_paura(1)
+				m.aggiungi("scossa", terra, terra)
+		"scossa_se_imminenti":
+			if s.spiriti[spirito].get("imminenti", []).size() >= int(op.get("n", 1)):
+				var mie: Array = s.terre_con_presenza(spirito).filter(func(k): return not s.e_oceano(k))
+				if not mie.is_empty():
+					mie.sort_custom(func(a, b): return s.conta_tipi(a, ["villaggio", "citta"]) > s.conta_tipi(b, ["villaggio", "citta"]))
+					m.aggiungi("scossa", mie[0], mie[0])
+		"difesa_imminenti":
+			var mie: Array = s.terre_con_presenza(spirito).filter(func(k): return s.ha_invasori(k))
+			if not mie.is_empty():
+				mie.sort_custom(func(a, b): return s.invasori_in(a).size() > s.invasori_in(b).size())
+				m.difendi(mie[0], mini(3, s.spiriti[spirito].get("imminenti", []).size()))
+		"se_carte_in_gioco":
+			if s.spiriti[spirito]["giocate"].size() >= int(op.get("n", 1)):
+				esegui(op["eff"])
+		"danno_per_scossa":
+			_danno(int(op.get("n", 2)) * s.conta(terra, "scossa"), {"pezzi": ["villaggio", "citta"]})
+		"scosse_ovunque":
+			var tolte: Array = []
+			var t0 := terra
+			for k in s.terre_di_gioco():
+				if s.conta(k, "scossa") > 0 and s.conta_tipi(k, ["villaggio", "citta"]) > 0:
+					terra = k
+					_danno(2 * s.conta(k, "scossa"), {"pezzi": ["villaggio", "citta"]})
+					m.rimuovi(s.pezzi_in(k, "scossa")[0]["id"])
+					tolte.append(k)
+			terra = t0
+			s.mod_turno["scosse_tolte_" + spirito] = tolte
+		"crollo_finale":
+			var t0 := terra
+			for k in s.mod_turno.get("scosse_tolte_" + spirito, []):
+				terra = k
+				op_danno_ciascuno(1)
+			terra = t0
 		# ---- Nature Incarnate: un Soffio di Tenebra lungo la Schiena
 		"rapisci":
 			var p := _primo(terra, op["pezzi"], ["citta", "villaggio", "esploratore"])

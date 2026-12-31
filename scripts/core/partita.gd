@@ -553,6 +553,12 @@ func turno() -> void:
 		# Nature Incarnate, Patti: Energia persa a ogni turno
 		bonus -= int(st.spiriti[sid].get("patti_energia", 0))
 		m.energia(sid, maxi(0, st.energia_per_turno(sid) + bonus))
+		# Danza dei Terremoti, Crescendo Cataclismico: le carte imminenti guadagnano Energia
+		if st._ha_regola(sid, "crescendo_cataclismico"):
+			var passo := 1 + st.caselle_scoperte(sid, "imminente_energia")
+			for x in st.spiriti[sid].get("imminenti", []):
+				x["e"] = int(x["e"]) + passo
+			_gioca_imminenti(sid)
 	# Invocazione Elementale: segnalini Elemento sugli spigoli
 	if scenario == "invocazione":
 		await ScenariFF.invocazione_spiriti(self)
@@ -561,6 +567,8 @@ func turno() -> void:
 	for sid in st.ordine_spiriti:
 		var scelte: Array = await decisori[sid].scegli_carte_da_giocare(self, sid)
 		gioca_carte(sid, scelte)
+		if st._ha_regola(sid, "danza_decenni"):
+			_rendi_imminenti(sid)
 		# Aiuto dagli Spiriti Minori (carta Flagello): il Potere ricevuto si usa ogni turno senza costo
 		for c in st.spiriti[sid].get("aiuti", []):
 			if not c in st.spiriti[sid]["giocate"]:
@@ -680,6 +688,8 @@ func _crescita(sid: String) -> void:
 								prep[e] = int(prep[e]) - 1
 								break
 					sp["giocate_extra"] = int(sp["giocate_extra"]) + 1
+			elif str(traccia[i]) == "raduna_dahan":
+				azioni.append({"op": "raduna_dahan_crescita"})
 			elif str(traccia[i]) == "potenzia_incarna":
 				sp["incarna_potenziata"] = true
 			elif str(traccia[i]) == "spingi_incarna":
@@ -765,6 +775,22 @@ func _crescita(sid: String) -> void:
 							if pz10["spirito"] == sid and mossi10 < 3 and st.presenza_di(sid, da10) > 0:
 								m.sposta(pz10["id"], dest10[0])
 								mossi10 += 1
+			"presenza_o_maggiore":
+				# Danza dei Terremoti: una Presenza, oppure un Potere Maggiore senza Dimenticare (quando ha già molte Presenze)
+				if st.presenze_sull_isola(sid) >= 7 or Effetti.origini_presenza(st, sid).is_empty():
+					await guadagna_carta(sid, "maggiore_libero")
+				else:
+					var terre15 := terre_per_presenza(sid, a)
+					var origini15 := Effetti.origini_presenza(st, sid)
+					if not terre15.is_empty():
+						var scelta15: Array = await decisori[sid].scegli_presenza(self, sid, origini15, terre15)
+						Effetti.new(m, sid).aggiungi_presenza_da_traccia(sid, scelta15[1], scelta15[0])
+			"energia_imminenti":
+				var imm15: Array = sp.get("imminenti", [])
+				imm15.sort_custom(func(x, y): return int(Dati.poteri[x["c"]]["costo"]) - int(x["e"]) < int(Dati.poteri[y["c"]]["costo"]) - int(y["e"]))
+				for i15 in mini(2, imm15.size()):
+					imm15[i15]["e"] = int(imm15[i15]["e"]) + 1
+				_gioca_imminenti(sid)
 			"muovi_incarna_ovunque":
 				# Soffio di Tenebra: l'Incarna va nella terra con più Invasori dell'isola
 				var tutte13: Array = st.terre_di_gioco().filter(func(x): return not st.e_oceano(x))
@@ -1615,6 +1641,7 @@ func _filtro_bersaglio(k: String, b) -> bool:
 		"giungla_o_senza_flagello": return t["terreno"] == "giungla" or st.conta(k, "flagello") == 0
 		"dahan_2": return st.conta(k, "dahan") >= 2
 		"discordia": return st.conta_discordia(k) > 0
+		"scossa": return st.conta(k, "scossa") > 0
 		"costiera_citta": return t["costiera"] and st.conta(k, "citta") > 0
 	return true
 
@@ -2296,6 +2323,34 @@ func _escalation_dopo(esplorate: Array) -> void:
 		for k in esplorate:
 			if st.conta(k, "dahan") > 0 and st.invasori_in(k).size() >= st.conta(k, "dahan"):
 				m.sostituisci(st.pezzi_in(k, "dahan")[0]["id"], "villaggio")
+
+
+## Danza dei Terremoti: con le giocate «solo per carte imminenti» le carte più care della mano diventano imminenti.
+func _rendi_imminenti(sid: String) -> void:
+	var st := s()
+	var sp: Dictionary = st.spiriti[sid]
+	if not sp.has("imminenti"):
+		sp["imminenti"] = []
+	var extra := st.caselle_scoperte(sid, "imminente_giocata")
+	var mano: Array = sp["mano"].filter(func(c): return int(Dati.poteri[c]["costo"]) >= 2)
+	mano.sort_custom(func(x, y): return int(Dati.poteri[x]["costo"]) > int(Dati.poteri[y]["costo"]))
+	for c in mano.slice(0, extra):
+		var paga := mini(int(sp["energia"]) / 2, int(Dati.poteri[c]["costo"]) - 1)
+		if paga > 0:
+			m.energia(sid, -paga)
+		sp["mano"].erase(c)
+		sp["imminenti"].append({"c": c, "e": paga})
+		m.messaggio("carta_imminente", {"spirito": sid, "carta": c})
+
+
+## Le carte imminenti con abbastanza Energia vanno in gioco (senza usare carte giocabili).
+func _gioca_imminenti(sid: String) -> void:
+	var sp: Dictionary = s().spiriti[sid]
+	for x in sp.get("imminenti", []).duplicate():
+		if int(x["e"]) >= int(Dati.poteri[x["c"]]["costo"]):
+			sp["imminenti"].erase(x)
+			sp["giocate"].append(x["c"])
+			m.messaggio("carta_giocata", {"spirito": sid, "carta": x["c"]})
 
 
 ## L'Incarna va dove ci sono più Invasori: entro la distanza data e, se si può, nei Luoghi Sacri.
