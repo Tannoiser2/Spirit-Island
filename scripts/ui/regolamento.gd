@@ -62,6 +62,12 @@ func _ready() -> void:
 	_img.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_img.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_img.size_flags_stretch_ratio = 1.1
+	# toccando l'illustrazione la si vede a tutto schermo
+	_img.mouse_filter = Control.MOUSE_FILTER_STOP
+	_img.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_img.gui_input.connect(func(ev):
+		if (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) or (ev is InputEventScreenTouch and ev.pressed):
+			_ingrandisci())
 	_corpo.add_child(_img)
 	_testo = RichTextLabel.new()
 	_testo.bbcode_enabled = true
@@ -139,6 +145,37 @@ func _mostra_indice() -> void:
 	var chiudi := _bottone("Torna alla pagina", func(): _indice_box.queue_free())
 	chiudi.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(chiudi)
+
+
+## Illustrazione a tutto schermo; si chiude toccando.
+func _ingrandisci() -> void:
+	var velo := ColorRect.new()
+	velo.color = Color(0.02, 0.02, 0.03, 0.96)
+	velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	velo.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(velo)
+	var tr := TextureRect.new()
+	tr.texture = _img.texture
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tr.offset_left = 12
+	tr.offset_top = 12
+	tr.offset_right = -12
+	tr.offset_bottom = -44
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	velo.add_child(tr)
+	var l := Label.new()
+	l.text = "Tocca per tornare alla pagina"
+	l.add_theme_font_size_override("font_size", 20)
+	l.add_theme_color_override("font_color", COL_ORO)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	l.offset_top = -38
+	velo.add_child(l)
+	velo.gui_input.connect(func(ev):
+		if (ev is InputEventMouseButton and ev.pressed) or (ev is InputEventScreenTouch and ev.pressed):
+			velo.queue_free())
 
 
 func _bottone(t: String, f: Callable) -> Button:
