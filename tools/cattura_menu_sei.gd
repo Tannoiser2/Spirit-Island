@@ -6,6 +6,8 @@ func _initialize() -> void:
 	root.add_child(g)
 	await create_timer(1.0).timeout
 	g.sel_je.button_pressed = true
+	g.sel_bc.button_pressed = true
+	g.sel_ff.button_pressed = true
 	g._posti[4]["tipo"].selected = 1
 	g._posto_cambiato(4)
 	await create_timer(0.4).timeout
