@@ -898,6 +898,164 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/ni/terrifying_rampage.jpg"
+  },
+  {
+   "id": "blinding_glare",
+   "nome_en": "Blinding Glare",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "aria"
+   ],
+   "gittata": 0,
+   "da": "luogo_sacro",
+   "bersaglio": "invasori",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "paura",
+        "n": 2
+       }
+      ],
+      [
+       {
+        "op": "speciale",
+        "id": "salta_devasta"
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "sole": 5
+     },
+     "invece": true,
+     "eff": [
+      {
+       "op": "scelta",
+       "opzioni": [
+        [
+         {
+          "op": "paura",
+          "n": 3
+         }
+        ],
+        [
+         {
+          "op": "salta_azioni_invasori"
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/ni/blinding_glare.jpg"
+  },
+  {
+   "id": "focus_the_sun_s_rays",
+   "nome_en": "Focus the Sun's Rays",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "aria"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "danno",
+     "n": 1
+    },
+    {
+     "op": "danno_dahan",
+     "n": 2
+    },
+    {
+     "op": "speciale",
+     "id": "raggi_concentrati"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/focus_the_sun_s_rays.jpg"
+  },
+  {
+   "id": "unbearable_gaze",
+   "nome_en": "Unbearable Gaze",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "fuoco"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 1
+    },
+    {
+     "op": "spingi",
+     "pezzi": [
+      "esploratore",
+      "villaggio"
+     ],
+     "n": 2
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/unbearable_gaze.jpg"
+  },
+  {
+   "id": "wither_bodies_scar_stones",
+   "nome_en": "Wither Bodies, Scar Stones",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "sole",
+    "fuoco",
+    "terra"
+   ],
+   "gittata": 2,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "danno",
+        "n": 1
+       }
+      ],
+      [
+       {
+        "op": "aggiungi",
+        "pezzo": "terre_aride",
+        "n": 1
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/ni/wither_bodies_scar_stones.jpg"
   }
  ],
  "paura": [
@@ -1276,6 +1434,18 @@
   },
   "terrifying_rampage": {
    "titolo": "Furia Terrificante"
+  },
+  "blinding_glare": {
+   "titolo": "Bagliore Accecante"
+  },
+  "focus_the_sun_s_rays": {
+   "titolo": "Concentrare i Raggi del Sole"
+  },
+  "unbearable_gaze": {
+   "titolo": "Sguardo Insopportabile"
+  },
+  "wither_bodies_scar_stones": {
+   "titolo": "Avvizzire i Corpi, Sfregiare le Pietre"
   }
  },
  "spiriti": {
@@ -1885,6 +2055,219 @@
     }
    ],
    "plancia": "res://assets/spiriti/ember_eyed_behemoth/plancia.webp"
+  },
+  "relentless_gaze_of_the_sun": {
+   "nome_en": "Relentless Gaze of the Sun",
+   "nome": "Lo Sguardo Implacabile del Sole",
+   "nome_breve": "Sguardo del Sole",
+   "colore": "#f0b030",
+   "crescita_sempre": [
+    {
+     "op": "presenza",
+     "g": 2
+    }
+   ],
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "presenze_distrutte_insieme",
+      "g": 1
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     }
+    ],
+    [
+     {
+      "op": "energia_di_nuovo"
+     }
+    ],
+    [
+     {
+      "op": "muovi_presenze_insieme",
+      "g": 3
+     }
+    ]
+   ],
+   "energia": [
+    1,
+    "2+sole",
+    "3+fuoco",
+    "sole",
+    "4+qualsiasi",
+    5
+   ],
+   "giocate": [
+    1,
+    1,
+    2,
+    "sole",
+    3,
+    "recupera_una",
+    4
+   ],
+   "regole_speciali": [
+    "punizione_implacabile"
+   ],
+   "carte_uniche": [
+    "blinding_glare",
+    "focus_the_sun_s_rays",
+    "unbearable_gaze",
+    "wither_bodies_scar_stones"
+   ],
+   "preparazione": [
+    {
+     "terreno": "deserto",
+     "scelta": "piu_bassa",
+     "presenze": 2,
+     "segnalino": "terre_aride"
+    }
+   ],
+   "innati": [
+    {
+     "nome_en": "Scorching Convergence",
+     "nome": "Convergenza Rovente",
+     "velocita": "lenta",
+     "gittata": 1,
+     "da": "luogo_sacro",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "sole": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "convergenza"
+        },
+        {
+         "op": "danno",
+         "n": 1,
+         "pezzi": [
+          "villaggio",
+          "citta"
+         ]
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 3,
+        "fuoco": 1
+       },
+       "eff": [
+        {
+         "op": "danno",
+         "n": 3
+        },
+        {
+         "op": "danno_dahan",
+         "n": 3
+        },
+        {
+         "op": "speciale",
+         "id": "flagello_senza_cascata"
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 4,
+        "fuoco": 2,
+        "aria": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "paura_se_distrutti",
+         "n": 3
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 5,
+        "fuoco": 3,
+        "aria": 2
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "danno_per_mia_presenza"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Consider a Harmonious Nature",
+     "nome": "Considerare una Natura Armoniosa",
+     "velocita": "veloce",
+     "gittata": null,
+     "da": "presenza",
+     "bersaglio": "io",
+     "livelli": [
+      {
+       "el": {
+        "sole": 3,
+        "luna": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "armonia",
+         "tipo": "luna"
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 3,
+        "acqua": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "armonia",
+         "tipo": "acqua"
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 3,
+        "pianta": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "armonia_presenza"
+        }
+       ]
+      },
+      {
+       "el": {
+        "sole": 3,
+        "acqua": 1,
+        "pianta": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "armonia_energia"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/relentless_gaze_of_the_sun/plancia.webp"
   }
  },
  "regole_speciali": {
@@ -1894,6 +2277,7 @@
   "vitalita_duratura": "Alcune tue Azioni aggiungono segnalini Vitalità: ognuno, in una terra senza Flagello, impedisce che vi si aggiunga 1 Flagello, poi si toglie.",
   "albero_cuore": "Hai un'Incarna. I tuoi Poteri hanno +1 Gittata se l'Incarna è nella terra di origine. Invasori, Dahan e Bestie non subiscono Danni né vengono distrutti dove si trova. La prima volta che è in una terra con 3 o più Vitalità si potenzia: lì si salta ogni Costruzione.",
   "behemoth_sorge": "Hai un'Incarna. Una volta per turno, nella fase degli Spiriti o in quella dei Poteri Veloci o Lenti, puoi Spingere l'Incarna oppure aggiungerla o spostarla in un tuo Luogo Sacro.",
-  "passi_implacabili": "Nei turni in cui non usi Poteri Innati puoi usare Il Colosso si Alza una volta in più."
+  "passi_implacabili": "Nei turni in cui non usi Poteri Innati puoi usare Il Colosso si Alza una volta in più.",
+  "punizione_implacabile": "Dopo aver usato una carta Potere, se nella terra di origine avevi almeno 3 Presenze, puoi Ripeterla sulla stessa terra bersaglio quante volte vuoi, pagando ogni volta il suo costo più 1 Energia per ogni uso precedente in questo turno."
  }
 }

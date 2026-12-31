@@ -9939,6 +9939,354 @@
      "etichetta"
     ]
    ]
+  },
+  "relentless_gaze_of_the_sun": {
+   "innati": [
+    {
+     "box": [
+      622,
+      676,
+      952,
+      726
+     ],
+     "testo": "Sposta tutte le tue {pre} dalla terra di origine direttamente alla terra bersaglio. 1 Danno, solo a {vil}/{cit}.",
+     "dim": 17
+    },
+    {
+     "box": [
+      678,
+      738,
+      952,
+      782
+     ],
+     "testo": "3 Danni agli Invasori. 3 Danni ai {dah}. Aggiungi 1 {fla} senza cascata.",
+     "dim": 17
+    },
+    {
+     "box": [
+      740,
+      798,
+      952,
+      848
+     ],
+     "testo": "3 {pau} se questo Potere ha distrutto Invasori.",
+     "dim": 17
+    },
+    {
+     "box": [
+      742,
+      858,
+      952,
+      905
+     ],
+     "testo": "1 Danno per ogni tua {pre} rimasta nella terra bersaglio.",
+     "dim": 17
+    },
+    {
+     "box": [
+      1102,
+      666,
+      1380,
+      732
+     ],
+     "testo": "Quando i tuoi Poteri aggiungerebbero {fla}, puoi invece distruggere 1 {pre} (lì o altrove).",
+     "dim": 17
+    },
+    {
+     "box": [
+      1102,
+      736,
+      1380,
+      782
+     ],
+     "testo": "I tuoi Poteri non danneggiano né distruggono i {dah}.",
+     "dim": 17
+    },
+    {
+     "box": [
+      1102,
+      797,
+      1380,
+      840
+     ],
+     "testo": "Scegli un altro Spirito: aggiunge 1 {pre} distrutta in una tua terra.",
+     "dim": 17
+    },
+    {
+     "box": [
+      1153,
+      858,
+      1380,
+      902
+     ],
+     "testo": "Dai fino a 3 tua Energia allo Spirito scelto.",
+     "dim": 17
+    }
+   ],
+   "regole": {
+    "box": [
+     24,
+     624,
+     522,
+     918
+    ],
+    "dim": 16,
+    "testo": [
+     "*PUNIZIONE IMPLACABILE*",
+     "Dopo aver usato una carta Potere, se nella terra di origine avevi almeno 3 {pre}, puoi Ripeterla quante volte vuoi sulla stessa terra bersaglio (ignorando origine, Gittata e requisiti del bersaglio) pagando ogni volta: il costo in Energia del Potere, e 1 Energia per ogni uso precedente del Potere in questo turno.",
+     "(Puoi Ripetere ogni carta più volte, ma la prima Ripetizione costa 1 in più, la seconda 2 in più, ecc. Controlla le 3 {pre} nella terra di origine quando bersagli la terra la prima volta.)"
+    ]
+   },
+   "etichette": [
+    [
+     20,
+     507,
+     427,
+     552,
+     "LO SGUARDO IMPLACABILE DEL SOLE",
+     "nome"
+    ],
+    [
+     24,
+     582,
+     165,
+     609,
+     "REGOLE SPECIALI",
+     "titolo"
+    ],
+    [
+     555,
+     212,
+     652,
+     238,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     546,
+     43,
+     629,
+     64,
+     "SEMPRE...",
+     "sotto"
+    ],
+    [
+     554,
+     582,
+     797,
+     604,
+     "CONVERGENZA ROVENTE",
+     "innato"
+    ],
+    [
+     555,
+     17,
+     638,
+     44,
+     "CRESCITA",
+     "titolo"
+    ],
+    [
+     555,
+     543,
+     708,
+     571,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     563,
+     361,
+     654,
+     383,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     586,
+     606,
+     632,
+     624,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     687,
+     169,
+     790,
+     188,
+     "Recupera le carte",
+     "etichetta"
+    ],
+    [
+     704,
+     607,
+     753,
+     624,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     809,
+     607,
+     902,
+     624,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     798,
+     362,
+     860,
+     381,
+     "3, Fuoco",
+     "etichetta"
+    ],
+    [
+     836,
+     630,
+     875,
+     655,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     923,
+     362,
+     954,
+     380,
+     "Sole",
+     "etichetta"
+    ],
+    [
+     925,
+     507,
+     957,
+     525,
+     "Sole",
+     "etichetta"
+    ],
+    [
+     954,
+     43,
+     1089,
+     64,
+     "E INOLTRE SCEGLINE UNA:",
+     "sotto"
+    ],
+    [
+     982,
+     581,
+     1288,
+     603,
+     "CONSIDERARE UNA NATURA ARMONIOSA",
+     "innato"
+    ],
+    [
+     980,
+     161,
+     1082,
+     195,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1016,
+     607,
+     1062,
+     624,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1020,
+     362,
+     1092,
+     382,
+     "4, Qualsiasi",
+     "etichetta"
+    ],
+    [
+     1116,
+     506,
+     1209,
+     525,
+     "Recuperane una",
+     "etichetta"
+    ],
+    [
+     1134,
+     607,
+     1184,
+     624,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1259,
+     607,
+     1314,
+     624,
+     "BERSAGLIO",
+     "fascia"
+    ],
+    [
+     532,
+     169,
+     648,
+     190,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     798,
+     151,
+     942,
+     202,
+     "Aggiungi fino a 3\nPresenze distrutte\ninsieme",
+     "etichetta"
+    ],
+    [
+     1116,
+     167,
+     1234,
+     199,
+     "Guadagna Energia\nun'altra volta",
+     "etichetta"
+    ],
+    [
+     1268,
+     149,
+     1366,
+     200,
+     "Sposta fino a 3\nPresenze\ninsieme",
+     "etichetta"
+    ],
+    [
+     688,
+     362,
+     746,
+     381,
+     "2, Sole",
+     "etichetta"
+    ],
+    [
+     564,
+     506,
+     652,
+     528,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     1222,
+     629,
+     1352,
+     661,
+     "TE STESSO",
+     "cella"
+    ]
+   ]
   }
  }
 }

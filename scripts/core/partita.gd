@@ -723,6 +723,32 @@ func _crescita(sid: String) -> void:
 					ef6.esegui([{"op": "danno", "n": int(a.get("n", 2))}])
 			"muovi_presenza":
 				await _muovi_presenza(sid, int(a.get("g", 1)))
+			"presenze_distrutte_insieme":
+				# fino a 3 Presenze distrutte insieme in una terra entro la Gittata (quella con più Invasori)
+				var terre10 := terre_per_presenza(sid, a)
+				if not terre10.is_empty() and int(sp["presenza_distrutta"]) > 0:
+					terre10.sort_custom(func(x, y): return st.invasori_in(x).size() + st.presenza_di(sid, x) > st.invasori_in(y).size() + st.presenza_di(sid, y))
+					var ef10 := Effetti.new(m, sid)
+					m.nuovo_contesto(sid)
+					for i10 in mini(3, int(sp["presenza_distrutta"])):
+						ef10.aggiungi_presenza_da_traccia(sid, terre10[0], "distrutta")
+			"energia_di_nuovo":
+				m.energia(sid, st.energia_per_turno(sid))
+			"muovi_presenze_insieme":
+				# fino a 3 Presenze da una terra a un'altra entro la Gittata: verso la terra minacciata vicina più forte
+				var mie10: Array = st.terre_con_presenza(sid)
+				mie10.sort_custom(func(x, y): return st.presenza_di(sid, x) > st.presenza_di(sid, y))
+				if not mie10.is_empty() and st.presenza_di(sid, mie10[0]) >= 2:
+					var da10: String = mie10[0]
+					var dest10: Array = st.entro([da10], int(a.get("g", 3))).filter(func(x): return x != da10 and not st.e_oceano(x) and st.ha_invasori(x))
+					dest10.sort_custom(func(x, y): return st.invasori_in(x).size() + st.presenza_di(sid, x) * 2 > st.invasori_in(y).size() + st.presenza_di(sid, y) * 2)
+					if not dest10.is_empty() and st.invasori_in(dest10[0]).size() > st.invasori_in(da10).size():
+						m.nuovo_contesto(sid)
+						var mossi10 := 0
+						for pz10 in st.pezzi_in(da10, "presenza"):
+							if pz10["spirito"] == sid and mossi10 < 3 and st.presenza_di(sid, da10) > 0:
+								m.sposta(pz10["id"], dest10[0])
+								mossi10 += 1
 			"scarta_carta_fuoco":
 				var fuoco9: Array = sp["mano"].filter(func(c): return "fuoco" in Dati.poteri[c]["elementi"])
 				if not fuoco9.is_empty():
@@ -1343,6 +1369,24 @@ func usa_potere(sid: String, voce: Dictionary) -> void:
 		ef.esegui_carta(pot)
 	else:
 		ef.esegui_innato(pot)
+	# Sguardo del Sole, Punizione Implacabile: con 3+ Presenze nella terra di origine la carta si può Ripetere pagando
+	if voce["tipo"] == "carta" and not voce.get("assistenza", false) and st._ha_regola(sid, "punizione_implacabile") and pot.get("gittata") != null:
+		var forti: Array = st.terre_con_presenza(sid).filter(func(k): return st.presenza_di(sid, k) >= 3 and b in st.entro([k], int(pot["gittata"])))
+		var volte := 1
+		while not forti.is_empty() and st.ha_invasori(b) and int(sp["energia"]) >= st.costo_carta(voce["id"]) + volte:
+			var si := true
+			if decisori[sid].has_method("scegli_tra_testi") and not decisori[sid].has_method("pianifica"):
+				si = await decisori[sid].scegli_tra_testi(self, sid, "Punizione Implacabile", ["Ripeti %s pagando %d Energia" % [pot.get("nome", voce["id"]), st.costo_carta(voce["id"]) + volte], "Non ripetere"]) == 0
+			elif volte > 2 or int(sp["energia"]) - st.costo_carta(voce["id"]) - volte < 1:
+				si = false
+			if not si:
+				break
+			m.energia(sid, -(st.costo_carta(voce["id"]) + volte))
+			var ef2 := crea_effetti(sid, pot, b)
+			ef2.scelte = scelte
+			m.messaggio("carta_ripetuta", {"spirito": sid, "carta": voce["id"]})
+			ef2.esegui_carta(pot)
+			volte += 1
 	for x in ef.non_automatizzati:
 		m.messaggio("effetto_non_automatizzato", {"potere": voce["id"], "parte": x})
 	_responsabilita(sid)

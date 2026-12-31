@@ -92,6 +92,19 @@
   },
   "terrifying_rampage": {
    "testo": "1 {pau}. 2 Invasori non partecipano alla Devastazione.\n(Scegli gli Invasori quando Devastano: non fanno Danno e non subiscono il contrattacco.)\nSpingi 3 {dah}."
+  },
+  "blinding_glare": {
+   "testo": "2 {pau}.\noppure\nSalta fino a una Devastazione.",
+   "soglia": "Invece, a scelta: 3 {pau}; oppure salta fino a un'Azione degli Invasori."
+  },
+  "focus_the_sun_s_rays": {
+   "testo": "1 Danno. 2 Danni ai {dah}.\nSposta fino a 3 {pre} direttamente nella terra bersaglio (da qualsiasi punto dell'isola). Puoi Portare con quelle {pre} 1 {ari} (in tutto)."
+  },
+  "unbearable_gaze": {
+   "testo": "1 {pau}.\nSpingi 2 {esp}/{vil} dalla terra di origine e da quella bersaglio."
+  },
+  "wither_bodies_scar_stones": {
+   "testo": "1 Danno.\noppure\nAggiungi 1 {ari}."
   }
  },
  "paura": {

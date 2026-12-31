@@ -534,6 +534,9 @@ func danneggia_invasori(terra: String, quantita: int, causa: String = "", tipi: 
 func danneggia_dahan(terra: String, quantita: int, causa: String, esclusi: int = 0) -> int:
 	if stato.protetta_da_incarna(terra):
 		return 0
+	# Sguardo del Sole, Natura Armoniosa: i suoi Poteri non danneggiano i Dahan
+	if pagante != "" and stato.mod_turno.get("armonia_acqua_" + pagante, false) and causa == "potere":
+		return 0
 	if causa in ["evento", "flagello"]:
 		for sid in stato.ordine_spiriti:
 			if stato._ha_regola(sid, "fortificare_focolare") and stato.presenza_di(sid, terra) > 0:

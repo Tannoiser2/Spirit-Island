@@ -242,7 +242,9 @@ func _op(op: Dictionary) -> void:
 					m.distruggi_una_presenza(spirito)
 		"aggiungi":
 			for i in _n(op):
-				if op["pezzo"] == "flagello":
+				if op["pezzo"] == "flagello" and s.mod_turno.get("armonia_luna_" + spirito, false) and s.presenze_sull_isola(spirito) > 3:
+					m.distruggi_una_presenza(spirito)
+				elif op["pezzo"] == "flagello":
 					m.aggiungi_flagello(terra, true)
 				else:
 					m.aggiungi(op["pezzo"], terra, terra)
@@ -1057,6 +1059,64 @@ func _speciale(op: Dictionary) -> void:
 				terra = d
 				_danno(1, {})
 			terra = vecchia
+		# ---- Nature Incarnate: lo Sguardo Implacabile del Sole
+		"salta_devasta":
+			_salta(terra, "devasta")
+		"raggi_concentrati":
+			var resta := 3
+			var fonti: Array = s.terre_con_presenza(spirito).filter(func(k): return k != terra)
+			fonti.sort_custom(func(a, b): return s.presenza_di(spirito, a) > s.presenza_di(spirito, b))
+			var aride := false
+			for k in fonti:
+				if resta <= 0:
+					break
+				for pz in s.pezzi_in(k, "presenza"):
+					if pz["spirito"] == spirito and resta > 0 and s.presenza_di(spirito, k) > 1:
+						m.sposta(pz["id"], terra)
+						resta -= 1
+				if not aride and s.conta(k, "terre_aride") > 0 and resta < 3:
+					m.sposta(s.pezzi_in(k, "terre_aride")[0]["id"], terra)
+					aride = true
+		"convergenza":
+			var origini: Array = s.entro([terra], 1).filter(func(k): return k != terra and s.e_luogo_sacro(spirito, k))
+			origini.sort_custom(func(a, b): return s.presenza_di(spirito, a) > s.presenza_di(spirito, b))
+			if not origini.is_empty():
+				for pz in s.pezzi_in(origini[0], "presenza"):
+					if pz["spirito"] == spirito:
+						m.sposta(pz["id"], terra)
+		"flagello_senza_cascata":
+			if s.mod_turno.get("armonia_luna_" + spirito, false) and s.presenze_sull_isola(spirito) > 3:
+				m.distruggi_una_presenza(spirito)
+			else:
+				m.aggiungi_flagello(terra, false)
+		"paura_se_distrutti":
+			var tot := 0
+			for t in distrutti:
+				if t in Stato.INVASORI:
+					tot += int(distrutti[t])
+			if tot > 0:
+				m.aggiungi_paura(int(op.get("n", 3)))
+		"danno_per_mia_presenza":
+			_danno(s.presenza_di(spirito, terra), {})
+		"armonia":
+			s.mod_turno["armonia_%s_%s" % [op["tipo"], spirito]] = true
+		"armonia_presenza", "armonia_energia":
+			var altri: Array = s.ordine_spiriti.filter(func(x): return x != spirito)
+			if altri.is_empty():
+				return
+			altri.sort_custom(func(a, b): return int(s.spiriti[a]["presenza_distrutta"]) > int(s.spiriti[b]["presenza_distrutta"]))
+			var chi: String = s.mod_turno.get("armonia_scelto_" + spirito, altri[0])
+			s.mod_turno["armonia_scelto_" + spirito] = chi
+			if op["id"] == "armonia_presenza":
+				if int(s.spiriti[chi]["presenza_distrutta"]) > 0:
+					var mie: Array = s.terre_con_presenza(spirito).filter(func(k): return not s.e_oceano(k))
+					if not mie.is_empty():
+						aggiungi_presenza_da_traccia(chi, mie[0], "distrutta")
+			else:
+				var dono := mini(3, int(s.spiriti[spirito]["energia"]) - 2)
+				if dono > 0:
+					m.energia(spirito, -dono)
+					m.energia(chi, dono)
 		# ---- Nature Incarnate: il Colosso dagli Occhi di Brace
 		"intimidazione":
 			var ki := s.incarna_di(spirito)

@@ -23,6 +23,7 @@ const COLORI_SPIRITO := {
 	"hearth_vigil": Color(0.78, 0.45, 0.8),
 	"towering_roots_of_the_jungle": Color(0.45, 0.36, 0.7),
 	"ember_eyed_behemoth": Color(0.85, 0.48, 0.2),
+	"relentless_gaze_of_the_sun": Color(0.98, 0.78, 0.25),
 	"keeper_of_the_forbidden_wilds": Color(0.45, 0.62, 0.2),
 	"sharp_fangs_behind_the_leaves": Color(0.78, 0.12, 0.14),
 	"river_surges_in_sunlight": Color(0.25, 0.65, 0.95),

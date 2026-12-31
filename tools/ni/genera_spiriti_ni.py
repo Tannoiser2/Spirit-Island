@@ -126,6 +126,45 @@ SPIRITI["ember_eyed_behemoth"] = {
 REGOLE["behemoth_sorge"] = "Hai un'Incarna. Una volta per turno, nella fase degli Spiriti o in quella dei Poteri Veloci o Lenti, puoi Spingere l'Incarna oppure aggiungerla o spostarla in un tuo Luogo Sacro."
 REGOLE["passi_implacabili"] = "Nei turni in cui non usi Poteri Innati puoi usare Il Colosso si Alza una volta in più."
 
+# ---------------------------------------------------------------- Lo Sguardo Implacabile del Sole
+def scelta(*o): return {"op": "scelta", "opzioni": list(o)}
+unica("blinding_glare", "Blinding Glare", 0, "veloce", ["sole", "aria"], 0, "invasori",
+      [scelta([op("paura", n=2)], [sp("salta_devasta")])],
+      [{"el": {"sole": 5}, "invece": True, "eff": [scelta([op("paura", n=3)], [op("salta_azioni_invasori")])]}],
+      da="luogo_sacro", it="Bagliore Accecante")
+unica("focus_the_sun_s_rays", "Focus the Sun's Rays", 0, "lenta", ["sole", "fuoco", "aria"], 2, "qualsiasi",
+      [op("danno", n=1), op("danno_dahan", n=2), sp("raggi_concentrati")], da="luogo_sacro", it="Concentrare i Raggi del Sole")
+unica("unbearable_gaze", "Unbearable Gaze", 1, "lenta", ["sole", "fuoco"], 1, "qualsiasi",
+      [op("paura", n=1), op("spingi", pezzi=["esploratore", "villaggio"], n=2)], da="luogo_sacro", it="Sguardo Insopportabile")
+unica("wither_bodies_scar_stones", "Wither Bodies, Scar Stones", 1, "lenta", ["sole", "fuoco", "terra"], 2, "qualsiasi",
+      [scelta([op("danno", n=1)], [op("aggiungi", pezzo="terre_aride", n=1)])], da="luogo_sacro", it="Avvizzire i Corpi, Sfregiare le Pietre")
+SPIRITI["relentless_gaze_of_the_sun"] = {
+    "nome_en": "Relentless Gaze of the Sun", "nome": "Lo Sguardo Implacabile del Sole", "nome_breve": "Sguardo del Sole", "colore": "#f0b030",
+    "crescita_sempre": [op("presenza", g=2)],
+    "crescita": [[op("recupera_carte"), op("presenze_distrutte_insieme", g=1)], [op("carta_potere")],
+                 [op("energia_di_nuovo")], [op("muovi_presenze_insieme", g=3)]],
+    "energia": [1, "2+sole", "3+fuoco", "sole", "4+qualsiasi", 5], "giocate": [1, 1, 2, "sole", 3, "recupera_una", 4],
+    "regole_speciali": ["punizione_implacabile"],
+    "carte_uniche": ["blinding_glare", "focus_the_sun_s_rays", "unbearable_gaze", "wither_bodies_scar_stones"],
+    "preparazione": [{"terreno": "deserto", "scelta": "piu_bassa", "presenze": 2, "segnalino": "terre_aride"}],
+    "innati": [
+        {"nome_en": "Scorching Convergence", "nome": "Convergenza Rovente", "velocita": "lenta", "gittata": 1,
+         "da": "luogo_sacro", "bersaglio": "qualsiasi",
+         "livelli": [{"el": {"sole": 2}, "eff": [sp("convergenza"), op("danno", n=1, pezzi=["villaggio", "citta"])]},
+                     {"el": {"sole": 3, "fuoco": 1}, "eff": [op("danno", n=3), op("danno_dahan", n=3), sp("flagello_senza_cascata")]},
+                     {"el": {"sole": 4, "fuoco": 2, "aria": 1}, "eff": [sp("paura_se_distrutti", n=3)]},
+                     {"el": {"sole": 5, "fuoco": 3, "aria": 2}, "eff": [sp("danno_per_mia_presenza")]}]},
+        {"nome_en": "Consider a Harmonious Nature", "nome": "Considerare una Natura Armoniosa", "velocita": "veloce", "gittata": None,
+         "da": "presenza", "bersaglio": "io",
+         "livelli": [{"el": {"sole": 3, "luna": 1}, "eff": [sp("armonia", tipo="luna")]},
+                     {"el": {"sole": 3, "acqua": 1}, "eff": [sp("armonia", tipo="acqua")]},
+                     {"el": {"sole": 3, "pianta": 1}, "eff": [sp("armonia_presenza")]},
+                     {"el": {"sole": 3, "acqua": 1, "pianta": 1}, "eff": [sp("armonia_energia")]}]},
+    ],
+    "plancia": "res://assets/spiriti/relentless_gaze_of_the_sun/plancia.webp",
+}
+REGOLE["punizione_implacabile"] = "Dopo aver usato una carta Potere, se nella terra di origine avevi almeno 3 Presenze, puoi Ripeterla sulla stessa terra bersaglio quante volte vuoi, pagando ogni volta il suo costo più 1 Energia per ogni uso precedente in questo turno."
+
 # ----------------------------------------------------------------
 uniche_ids = {c["id"] for c in UNICHE}
 d["poteri"] = [c for c in d.get("poteri", []) if c.get("tipo") != "unica" or c["id"] not in uniche_ids] + UNICHE
