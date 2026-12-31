@@ -268,6 +268,36 @@ SCENARI = {
              ("p", "Un {vil} che non può andare più all'interno: se è sul bordo est della plancia fugge sulla scheda; altrimenti va in una terra adiacente altrettanto interna.")],
         ],
     },
+    "diversita": {
+        "titolo": "Una Varietà di Spiriti", "difficolta": "0",
+        "colonne": [
+            [("h", "Difficoltà a comunicare"),
+             ("p", "Per **pianificare** e **discutere la strategia** gli Spiriti non possono usare una lingua comune, né guardare le carte Potere degli altri durante la fase degli Spiriti (dalla fase dei Poteri Veloci si vedono le carte giocate)."),
+             ("p", "Si può parlare normalmente per eseguire le regole («2 Paura, per favore»), per dire cosa si fa e per le domande sulle regole. Il limite vale solo per coordinarsi."),
+             ("p", "In questa versione digitale le IA non si coordinano comunque: il limite riguarda solo i giocatori umani seduti allo stesso tavolo.")],
+            [("h", "Cosa va bene?"),
+             ("p", "Gesti, suoni evocativi, linguaggio del corpo; indicare terre, giocatori o la scelta preferita in un Evento a scelta."),
+             ("h", "Cosa rende la comunicazione troppo facile?"),
+             ("p", "Indicare testi, numeri precisi (con le dita) o effetti precisi coi pezzi."),
+             ("h", "La forza nella varietà"),
+             ("p", "Dopo la Crescita, se hai aggiunto {pre} in terre con {pre} di altri Spiriti, guadagna 1 Energia o Recupera 1 carta Potere non Maggiore.")],
+        ],
+    },
+    "terreni": {
+        "titolo": "Terreni Diversi", "difficolta": "2",
+        "colonne": [
+            [("h", "Cambi alle regole"),
+             ("p", "Ogni terreno ha un effetto suo."),
+             ("h", "Le Montagne possono nascondere l'oro"),
+             ("p", "Quando gli Invasori Esplorano una Montagna, aggiungi +1 {esp} (anche nella preparazione)."),
+             ("h", "Giungle disboscate per la terra"),
+             ("p", "Dopo che gli Invasori Costruiscono 1 o più {cit} in una Giungla, aggiungi 1 {fla} lì.")],
+            [("h", "Sabbie fragili"),
+             ("p", "Durante la partita il {fla} aggiunto a un Deserto si propaga sempre, come se lì ci fosse già {fla}."),
+             ("h", "Paludi fertili"),
+             ("p", "Dopo che gli Invasori Costruiscono con successo in una Palude, Costruiscono lì una seconda volta.")],
+        ],
+    },
     "insurrezione": {
         "titolo": "Insurrezione dei Dahan", "difficolta": "4",
         "colonne": [

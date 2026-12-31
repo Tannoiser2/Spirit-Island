@@ -565,6 +565,9 @@ func esplora(terreni: Array) -> Array:
 			aggiungi("villaggio", terra, fonti[terra])
 		else:
 			aggiungi("esploratore", terra, fonti[terra])
+		# Terreni Diversi: le Montagne possono nascondere l'oro
+		if stato.scenario == "terreni" and stato.terre[terra]["terreno"] == "montagna":
+			aggiungi("esploratore", terra, fonti[terra])
 		# Furto Spregevole: nelle terre 6+ arriva anche un Ladro
 		ScenariFF.furto_arrivo(self, terra)
 		# Francia 1, esploratori di frontiera: 1 Esploratore in più dove non c'erano Villaggi né Città
@@ -625,6 +628,16 @@ func costruisci_terra(terra: String) -> void:
 		effetto("malattia_ferma", terra, ["animale"])
 		rimuovi(stato.pezzi_in(terra, "malattia")[0]["id"])
 		return
+	# Terreni Diversi: le Paludi fertili costruiscono due volte, le Giungle con una Città nuova prendono Flagello
+	if stato.scenario == "terreni" and not _contesto_extra.has("palude_" + terra):
+		if stato.terre[terra]["terreno"] == "palude":
+			_contesto_extra["palude_" + terra] = true
+			_costruisci_semplice(terra, citta)
+			citta = stato.conta(terra, "villaggio") > stato.conta(terra, "citta")
+		elif stato.terre[terra]["terreno"] == "giungla" and citta:
+			aggiungi("citta", terra)
+			aggiungi_flagello(terra)
+			return
 	# Asburgo 2: nelle terre Interne invece di 1 Città si costruiscono 2 Villaggi
 	if citta and stato.avv("asburgo", 2) and not stato.terre[terra]["costiera"]:
 		aggiungi("villaggio", terra)
@@ -644,6 +657,10 @@ func costruisci_terra(terra: String) -> void:
 				dest = a
 		if dest != "":
 			aggiungi("villaggio", dest, terra)
+
+
+func _costruisci_semplice(terra: String, citta: bool) -> void:
+	aggiungi("citta" if citta else "villaggio", terra)
 
 
 func devasta(terreni: Array) -> void:
@@ -872,6 +889,9 @@ func aggiungi_flagello(terra: String, a_cascata: bool = true, distrugge_presenza
 	if "blocca_flagello" in stato.salta.get(terra, []):
 		return
 	var gia_flagellata := stato.conta(terra, "flagello") > 0
+	# Terreni Diversi, sabbie fragili: nei Deserti il Flagello si propaga sempre
+	if stato.scenario == "terreni" and stato.fase != "preparazione" and stato.terre[terra]["terreno"] == "deserto":
+		gia_flagellata = true
 	var dalla_scatola := false
 	# Il Sacrificio Compra Tempo (Evento): i prossimi X Flagelli vengono dalla scatola
 	if int(stato.mod_turno.get("flagello_dalla_scatola", 0)) > 0:

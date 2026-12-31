@@ -693,6 +693,9 @@ func aggiungi_presenza_da_traccia(sid: String, k: String, origine: String = "") 
 			sp["preparati"][e] = int(sp["preparati"].get(e, 0)) + 1
 	if origine == "":
 		origine = Effetti.origine_consigliata(s, sid)
+	# Una Varietà di Spiriti: si segna se la Presenza arriva dove ci sono altri Spiriti
+	if s.scenario == "diversita" and s.fase == "crescita" and s.ordine_spiriti.any(func(x): return x != sid and s.presenza_di(x, k) > 0):
+		sp["diversita"] = true
 	# Luce delle Stelle: le 4 tracce di Crescita (c0..c3)
 	if origine.begins_with("c") and origine.length() == 2:
 		var idx := int(origine.substr(1))

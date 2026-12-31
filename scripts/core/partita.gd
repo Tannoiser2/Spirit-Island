@@ -773,6 +773,15 @@ func _crescita(sid: String) -> void:
 									m.sposta(p["id"], costa[0])
 								break
 	await _richiamo_predatori(sid)
+	# Una Varietà di Spiriti, la forza nella varietà: 1 Energia o Recupera 1 carta non Maggiore
+	if sp.get("diversita", false):
+		sp.erase("diversita")
+		var minori: Array = sp["scarti"].filter(func(c): return Dati.poteri[c].get("tipo", "") != "maggiore")
+		if not minori.is_empty() and sp["mano"].size() <= 2:
+			minori.sort_custom(func(a, b): return int(Dati.poteri[a]["costo"]) > int(Dati.poteri[b]["costo"]))
+			_recupera(sid, minori[0])
+		else:
+			m.energia(sid, 1)
 	aggiornata.emit()
 
 
