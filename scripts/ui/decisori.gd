@@ -27,6 +27,15 @@ class Umano:
 		await g.attendi_animazioni()
 		return await g.chiedi_carta(sid, carte, "Scegli il Potere da tenere")
 
+	## Il Destino si Compie: scelta dei Poteri del Destino e guadagno dal Destino.
+	func scegli_per_destino(_p, sid, carte, gia):
+		await g.attendi_animazioni()
+		return await g.chiedi_carta(sid, carte, "Il tuo Destino: tieni un Potere (%d di 10 scelti)" % (gia.size() + 1))
+
+	func scegli_dal_destino(_p, sid, carte):
+		await g.attendi_animazioni()
+		return await g.chiedi_carta(sid, carte, "Prendi un Potere dal tuo Destino")
+
 	func scegli_carta_da_dimenticare(p, sid):
 		await g.attendi_animazioni()
 		var sp: Dictionary = p.s().spiriti[sid]

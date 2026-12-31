@@ -297,6 +297,23 @@ SCENARI = {
              ("p", "Dopo la Crescita, se hai aggiunto {pre} in terre con {pre} di altri Spiriti, guadagna 1 Energia o Recupera 1 carta Potere non Maggiore.")],
         ],
     },
+    "destino": {
+        "titolo": "Il Destino si Compie", "difficolta": "-1*",
+        "colonne": [
+            [("h", "Preparazione"),
+             ("p", "Prima della prima Crescita ogni Spirito sceglie i Poteri del suo **Destino**, in due giri."),
+             ("p", "1. Ogni Spirito riceve 6 carte Potere: 4 Minori e 2 Maggiori nel primo giro, 5 Minori e 1 Maggiore nel secondo."),
+             ("p", "2. Ognuno ne tiene 1 per il suo Destino e passa le altre al vicino: a sinistra nel primo giro, a destra nel secondo."),
+             ("p", "3. Si continua finché ognuno ne ha scelte 5. Le carte avanzate vanno negli scarti."),
+             ("p", "Durante un giro non si comunica; prima di ogni giro si può discutere.")],
+            [("h", "I Destini del Potere"),
+             ("p", "Quando uno Spirito guadagnerebbe una carta Potere da un mazzo, prende invece una carta a scelta del suo Destino, rispettando il tipo richiesto (Minore o Maggiore)."),
+             ("p", "Se non è possibile, pesca dal mazzo come al solito."),
+             ("h", "Note"),
+             ("p", "La difficoltà varia, di solito tra 0 e -2. Lo Scenario è più difficile per gli Spiriti che vogliono le stesse carte (per esempio perché usano gli stessi Elementi)."),
+             ("p", "In questa versione digitale anche in due si gioca con la scelta normale, passando le carte; da soli si tengono 5 delle 6 carte di ogni giro.")],
+        ],
+    },
     "terreni": {
         "titolo": "Terreni Diversi", "difficolta": "2",
         "colonne": [

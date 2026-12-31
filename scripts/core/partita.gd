@@ -572,6 +572,9 @@ func turno() -> void:
 			Reliquie.controlla(m, k)
 		if _controlla_fine():
 			return
+	# Il Destino si Compie: prima della prima Crescita ogni Spirito sceglie i Poteri del suo Destino
+	if scenario == "destino" and not st.destino_fatto:
+		await _draft_destino()
 	# 1. Crescita
 	m.fase("crescita", {"turno": st.turno})
 	for sid in st.ordine_spiriti:
@@ -1289,6 +1292,9 @@ func terre_per_presenza(sid: String, a: Dictionary) -> Array:
 
 func guadagna_carta(sid: String, tipo: String) -> void:
 	var st := s()
+	# Il Destino si Compie: si prende un Potere del proprio Destino (del tipo richiesto, se c'è)
+	if scenario == "destino" and await _guadagna_dal_destino(sid, tipo):
+		return
 	if tipo == "":
 		tipo = await decisori[sid].scegli_tipo_carta(self, sid)
 	var libero := tipo == "maggiore_libero"
@@ -1343,6 +1349,94 @@ func guadagna_carta(sid: String, tipo: String) -> void:
 	# Nutrimento, Fiorire con la Forza della Natura: dopo un Maggiore, un Minore
 	if tipo == "maggiore" and st._ha_regola(sid, "nutrimento"):
 		await guadagna_carta(sid, "minore")
+
+
+## Il Destino si Compie: invece di pescare dal mazzo, lo Spirito sceglie un Potere del suo Destino,
+## rispettando il tipo richiesto (Minore o Maggiore). Se non ne ha, pesca normalmente (restituisce false).
+func _guadagna_dal_destino(sid: String, tipo: String) -> bool:
+	var st := s()
+	var dest: Array = st.spiriti[sid].get("destino", [])
+	var libero := tipo == "maggiore_libero"
+	var gioca := tipo == "minore_gioca"
+	var richiesto := "maggiore" if libero else ("minore" if gioca else tipo)
+	var cand: Array = dest.filter(func(c): return richiesto == "" or Dati.poteri[c]["tipo"] == richiesto)
+	if cand.is_empty():
+		return false
+	var scelta: String = cand[0]
+	if cand.size() > 1:
+		if decisori[sid].has_method("scegli_dal_destino"):
+			scelta = await decisori[sid].scegli_dal_destino(self, sid, cand)
+		else:
+			scelta = await decisori[sid].scegli_tra_carte(self, sid, cand)
+	dest.erase(scelta)
+	if gioca:
+		st.spiriti[sid]["giocate"].append(scelta)
+		m.messaggio("carta_giocata", {"spirito": sid, "carta": scelta})
+		return true
+	st.spiriti[sid]["mano"].append(scelta)
+	m.messaggio("carta_guadagnata", {"spirito": sid, "carta": scelta})
+	var maggiore: bool = Dati.poteri[scelta]["tipo"] == "maggiore"
+	if maggiore and not libero and not (scenario == "dimenticati" and Reliquie.attiva(st, 5, "spiriti")):
+		var dim: String = await decisori[sid].scegli_carta_da_dimenticare(self, sid)
+		dimentica(sid, dim)
+	if maggiore and st._ha_regola(sid, "nutrimento"):
+		await guadagna_carta(sid, "minore")
+	return true
+
+
+## Il Destino si Compie, preparazione: due giri di scelta. In ogni giro ogni Spirito riceve 6 Poteri
+## (4 Minori e 2 Maggiori, poi 5 e 1), ne tiene 1 e passa gli altri al vicino (a sinistra nel primo
+## giro, a destra nel secondo), finché ne ha scelti 5. Gli avanzi vanno negli scarti.
+func _draft_destino() -> void:
+	var st := s()
+	st.destino_fatto = true
+	var ordine: Array = st.ordine_spiriti
+	var n: int = ordine.size()
+	for sid in ordine:
+		st.spiriti[sid]["destino"] = []
+	for giro in [[4, 2, 1], [5, 1, -1]]:
+		var mani: Array = []
+		for i in n:
+			var mano: Array = []
+			for t in [["minore", giro[0]], ["maggiore", giro[1]]]:
+				var mazzo: Array = st.mazzo_minori if t[0] == "minore" else st.mazzo_maggiori
+				var scarti: Array = st.scarti_minori if t[0] == "minore" else st.scarti_maggiori
+				if mazzo.size() < int(t[1]):
+					scarti.shuffle()
+					mazzo.append_array(scarti)
+					scarti.clear()
+				for j in int(t[1]):
+					if not mazzo.is_empty():
+						mano.append(mazzo.pop_front())
+			mani.append(mano)
+		for passo in 5:
+			for i in n:
+				var sid: String = ordine[i]
+				var mano: Array = mani[i]
+				if mano.is_empty():
+					continue
+				var scelta: String = mano[0]
+				if mano.size() > 1:
+					if decisori[sid].has_method("scegli_per_destino"):
+						scelta = await decisori[sid].scegli_per_destino(self, sid, mano, st.spiriti[sid]["destino"])
+					else:
+						scelta = await decisori[sid].scegli_tra_carte(self, sid, mano)
+				mano.erase(scelta)
+				st.spiriti[sid]["destino"].append(scelta)
+			# le mani passano al vicino (da soli si tiene la propria)
+			if n > 1:
+				var nuove: Array = []
+				for i in n:
+					nuove.append(mani[(i - int(giro[2]) + n) % n])
+				mani = nuove
+		for mano in mani:
+			for c in mano:
+				(st.scarti_minori if Dati.poteri[c]["tipo"] == "minore" else st.scarti_maggiori).append(c)
+		# a fine giro i Destini si rivelano
+		for sid in ordine:
+			var dest: Array = st.spiriti[sid]["destino"]
+			for c in dest.slice(dest.size() - 5):
+				m.messaggio("carta_destino", {"spirito": sid, "carta": c})
 
 
 func dimentica(sid: String, c: String) -> void:

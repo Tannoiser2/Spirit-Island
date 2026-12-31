@@ -427,6 +427,8 @@ func spirito(id: String) -> Dictionary:
 
 ## Aprire le Vie: per Spirito la coppia di terre rese adiacenti.
 var vie_aperte: Dictionary = {}
+# Il Destino si Compie: scelta dei Poteri del Destino già fatta
+var destino_fatto := false
 # Nature Incarnate: terre segnate dal Patto dei Sentieri; Bestie di Pietra in attesa
 var sentieri: Array = []
 var bestie_pietra: Array = []   # [{terra, turno, marcata}]

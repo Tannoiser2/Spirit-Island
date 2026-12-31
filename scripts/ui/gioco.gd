@@ -1232,12 +1232,12 @@ const NOMI_SCENARI := {"": "Nessuno", "blitz": "Blitz", "cuore_isola": "Protegge
 	"rituali": "Rituali del Terrore", "insurrezione": "Insurrezione dei Dahan", "coste": "Custodire le Coste",
 	"fiamma": "Rituali della Fiamma Distruttrice", "dimenticati": "Poteri Dimenticati", "seconda_ondata": "Seconda Ondata",
 	"invocazione": "Invocazione Elementale", "furto": "Furto Spregevole", "fiume": "Il Grande Fiume",
-	"diversita": "Una Varietà di Spiriti", "terreni": "Terreni Diversi"}
+	"diversita": "Una Varietà di Spiriti", "terreni": "Terreni Diversi", "destino": "Il Destino si Compie"}
 ## Difficoltà dei livelli degli Avversari (0 = solo l'Escalation).
 const DIFF_AVV := {"prussia": [1, 2, 4, 6, 7, 9, 10], "inghilterra": [1, 3, 4, 6, 7, 9, 11], "svezia": [1, 2, 3, 5, 6, 7, 8],
 	"francia": [2, 3, 5, 7, 8, 9, 10], "scozia": [1, 3, 4, 6, 7, 8, 10], "asburgo": [2, 3, 5, 6, 8, 9, 10], "russia": [1, 3, 4, 6, 7, 9, 11],
 	"miniere": [2, 3, 4, 5, 7, 9, 10]}
-const DIFF_SCEN := {"": 0, "blitz": 0, "cuore_isola": 0, "rituali": 3, "insurrezione": 4, "coste": 2, "fiamma": 3, "dimenticati": 1, "seconda_ondata": 0, "invocazione": 1, "furto": 2, "fiume": 3, "diversita": 0, "terreni": 2}
+const DIFF_SCEN := {"": 0, "blitz": 0, "cuore_isola": 0, "rituali": 3, "insurrezione": 4, "coste": 2, "fiamma": 3, "dimenticati": 1, "seconda_ondata": 0, "invocazione": 1, "furto": 2, "fiume": 3, "diversita": 0, "terreni": 2, "destino": -1}
 
 
 ## Schede in italiano di Avversario e Scenario, grandi a tutto schermo.
@@ -1969,6 +1969,7 @@ func _su_evento(e: Evento) -> void:
 		"carta_giocata": testo = "Giocata: %s" % Dati.poteri[d["carta"]]["nome"]
 		"carta_imminente": testo = "Resa imminente: %s" % Dati.poteri[d["carta"]]["nome"]
 		"carta_guadagnata": testo = "Nuovo Potere: %s" % Dati.poteri[d["carta"]]["nome"]
+		"carta_destino": testo = "Destino: %s" % Dati.poteri[d["carta"]]["nome"]
 		"carta_dimenticata": testo = "Potere dimenticato: %s" % Dati.poteri[d["carta"]]["nome"]
 		"isola_flagellata":
 			testo = "L'Isola è Flagellata: %s" % NOMI_FLAGELLO.get(d["carta"], "")
