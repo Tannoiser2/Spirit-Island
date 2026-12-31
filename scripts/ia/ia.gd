@@ -867,7 +867,11 @@ func _scegli_carte_base(p: Partita, sid: String) -> Array:
 					best_r = vr
 					migliore = vc[1]
 					scelte_migliori = vc[2]
-		if COORDINA:
+		# i compagni vedono un solo piano per Spirito, quello vero: niente piani ipotetici delle
+		# prove di Crescita né doppioni del primo giro (prima si accumulavano e i compagni credevano
+		# già risolte minacce che nessuno avrebbe colpito)
+		if COORDINA and not _in_crescita:
+			_piani = _piani.filter(func(pi): return pi[0] != sid)
 			for sc in scelte_migliori:
 				_piani.append([sid, sc[0], sc[1], sc[2]])
 	_ultimo_valore_combo = maxf(0.0, best)
