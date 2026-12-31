@@ -834,6 +834,32 @@ func _elementi_extra(sid: String, n: int) -> void:
 
 func _speciale(op: Dictionary) -> void:
 	match op["id"]:
+		# ---- Jagged Earth: Coltre di Nebbia Silenziosa
+		"presenza_sfuggente":
+			_salta(terra, "presenza_sfuggente")
+		"raccogli_altra_presenza":
+			for a in s.terre[terra]["adiacenti"]:
+				var fatto := false
+				for p in s.pezzi_in(a, "presenza"):
+					if p["spirito"] != spirito and s.presenza_di(p["spirito"], a) > 1:
+						m.sposta(p["id"], terra)
+						fatto = true
+						break
+				if fatto:
+					break
+		"danno_distinti_vicini":
+			var n := 0
+			for a in s.terre[terra]["adiacenti"]:
+				if s.presenza_di(spirito, a) > 0:
+					n += 1
+			var colpiti := 0
+			for p in s.invasori_in(terra):
+				if colpiti >= n:
+					break
+				_danno_pezzo(p, 1)
+				colpiti += 1
+		"danneggiati_inerti":
+			s.salta[terra + "#inerti"] = int(op.get("n", 3))
 		# ---- Jagged Earth: Briccone Ghignante che Semina Guai
 		"aizza_folla":
 			var p := {}

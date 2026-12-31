@@ -205,11 +205,11 @@ const COMPLESSITA := {
 }
 const COMPLESSITA_ESP := {"keeper_of_the_forbidden_wilds": "media", "sharp_fangs_behind_the_leaves": "media",
 	"heart_of_the_wildfire": "alta", "serpent_slumbering_beneath_the_island": "alta", "downpour_drenches_the_world": "alta",
-	"finder_of_paths_unseen": "molto alta", "volcano_looming_high": "media", "stone_s_unyielding_defiance": "media", "lure_of_the_deep_wilderness": "media", "grinning_trickster_stirs_up_trouble": "media"}
+	"finder_of_paths_unseen": "molto alta", "volcano_looming_high": "media", "stone_s_unyielding_defiance": "media", "lure_of_the_deep_wilderness": "media", "grinning_trickster_stirs_up_trouble": "media", "shroud_of_silent_mist": "alta"}
 ## Spiriti delle espansioni, per espansione.
 const SPIRITI_ESP := {"bc": ["keeper_of_the_forbidden_wilds", "sharp_fangs_behind_the_leaves"],
 	"ff": ["heart_of_the_wildfire", "serpent_slumbering_beneath_the_island", "downpour_drenches_the_world", "finder_of_paths_unseen"],
-	"je": ["volcano_looming_high", "stone_s_unyielding_defiance", "lure_of_the_deep_wilderness", "grinning_trickster_stirs_up_trouble"]}
+	"je": ["volcano_looming_high", "stone_s_unyielding_defiance", "lure_of_the_deep_wilderness", "grinning_trickster_stirs_up_trouble", "shroud_of_silent_mist"]}
 
 
 func _ritratto(sid: String) -> Texture2D:

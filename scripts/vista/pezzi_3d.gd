@@ -9,6 +9,7 @@ const COLORI_SPIRITO := {
 	"stone_s_unyielding_defiance": Color(0.62, 0.6, 0.56),
 	"lure_of_the_deep_wilderness": Color(0.55, 0.72, 0.2),
 	"grinning_trickster_stirs_up_trouble": Color(0.82, 0.62, 0.3),
+	"shroud_of_silent_mist": Color(0.7, 0.86, 0.88),
 	"keeper_of_the_forbidden_wilds": Color(0.45, 0.62, 0.2),
 	"sharp_fangs_behind_the_leaves": Color(0.78, 0.12, 0.14),
 	"river_surges_in_sunlight": Color(0.25, 0.65, 0.95),

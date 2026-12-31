@@ -293,6 +293,13 @@ func distruggi(id: int, causa: String = "") -> void:
 	# Cercatore: si segna che una sua azione ha distrutto Dahan o Invasori
 	if (tipo in Stato.INVASORI or tipo == "dahan") and pagante != "" and stato.spiriti.has(pagante) and stato._ha_regola(pagante, "responsabilita_verso_i_morti"):
 		stato.spiriti[pagante]["morti_azione"] = true
+	# Forme Fluide e Silenziose: la Presenza che verrebbe distrutta qui viene invece Spinta
+	if tipo == "presenza" and "presenza_sfuggente" in stato.salta.get(terra, []):
+		var vie: Array = stato.terre[terra]["adiacenti"].filter(func(a): return not stato.e_oceano(a))
+		if not vie.is_empty():
+			sposta(id, vie[0])
+			if stato.pezzi.has(id) and stato.pezzi[id]["terra"] != terra:
+				return
 	applica(Evento.new(Evento.Tipo.DISTRUGGI, {"id": id, "tipo": tipo, "terra": terra, "causa": causa}))
 	if tipo == "villaggio":
 		aggiungi_paura(1)
@@ -629,7 +636,12 @@ func devasta_terra(terra: String) -> void:
 	for sid in stato.ordine_spiriti:
 		if stato._ha_regola(sid, "incanta_esploratori"):
 			incantati += 2 * stato.presenza_di(sid, terra)
+	var inerti := int(stato.salta.get(terra + "#inerti", 0))
 	for p in invasori:
+		# Un Velo Inquietante: fino a 3 Invasori danneggiati non devastano
+		if inerti > 0 and int(p.get("danno", 0)) > 0:
+			inerti -= 1
+			continue
 		if p["tipo"] == "esploratore" and incantati > 0:
 			incantati -= 1
 			continue
@@ -756,7 +768,15 @@ func fine_turno() -> void:
 	stato.difese.clear()
 	stato.salta.clear()
 	stato.salute_extra_dahan.clear()
+	# Coltre di Nebbia: nelle sue terre Invasori e Dahan non guariscono
+	var senza_guarigione := {}
+	for sid in stato.ordine_spiriti:
+		if stato._ha_regola(sid, "morte_lenta_silenziosa"):
+			for k in stato.terre_con_presenza(sid):
+				senza_guarigione[k] = true
 	for p in stato.pezzi.values():
+		if senza_guarigione.has(p["terra"]) and (p["tipo"] in Stato.INVASORI or p["tipo"] == "dahan"):
+			continue
 		if guariscono or not p["tipo"] in Stato.INVASORI:
 			p["danno"] = 0
 	stato.turno += 1

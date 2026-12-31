@@ -5563,6 +5563,317 @@
      "cella"
     ]
    ]
+  },
+  "shroud_of_silent_mist": {
+   "innati": [
+    {
+     "box": [
+      750,
+      648,
+      850,
+      674
+     ],
+     "testo": "1 Danno."
+    },
+    {
+     "box": [
+      752,
+      690,
+      975,
+      758
+     ],
+     "testo": "Per ogni terra adiacente con la tua {pre}, 1 Danno a un Invasore diverso."
+    },
+    {
+     "box": [
+      750,
+      778,
+      850,
+      804
+     ],
+     "testo": "1 Danno."
+    },
+    {
+     "box": [
+      750,
+      830,
+      980,
+      858
+     ],
+     "testo": "1 Danno a ogni Invasore."
+    },
+    {
+     "box": [
+      1112,
+      648,
+      1250,
+      674
+     ],
+     "testo": "Spingi fino a 1 {dah}."
+    },
+    {
+     "box": [
+      1112,
+      700,
+      1290,
+      726
+     ],
+     "testo": "Spingi fino a 2 {esp}/{dah}."
+    },
+    {
+     "box": [
+      1112,
+      758,
+      1290,
+      784
+     ],
+     "testo": "Spingi fino a 2 {esp}/{dah}."
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     604,
+     542,
+     908
+    ],
+    "dim": 18,
+    "testo": [
+     "*FORZA DAL FREDDO E DAL BUIO*",
+     "Una volta per turno, quando guadagni una carta Potere senza Fuoco, guadagni 1 Energia.",
+     "*LE NEBBIE SI SPOSTANO E SCORRONO*",
+     "Quando bersagli una terra con un Potere, puoi Radunare 1 tua {pre} nella terra bersaglio o in una adiacente: può servire per Gittata e bersaglio.",
+     "*MORTE LENTA E SILENZIOSA*",
+     "Invasori e {dah} nelle tue terre non guariscono i Danni.",
+     "Quando il tempo passa: 1 {pau} (max 5) per ogni tua terra con Invasori danneggiati. 1 Energia ogni 3 di queste terre."
+    ]
+   },
+   "etichette": [
+    [
+     560,
+     14,
+     745,
+     47,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     576,
+     132,
+     682,
+     151,
+     "Recupera carte",
+     "etichetta"
+    ],
+    [
+     704,
+     132,
+     792,
+     166,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     836,
+     132,
+     950,
+     151,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     980,
+     132,
+     1094,
+     151,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1136,
+     132,
+     1226,
+     166,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     1246,
+     132,
+     1362,
+     181,
+     "Presenza in Montagna o Palude",
+     "etichetta"
+    ],
+    [
+     560,
+     186,
+     656,
+     214,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     544,
+     326,
+     634,
+     345,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     774,
+     326,
+     822,
+     345,
+     "Acqua",
+     "etichetta"
+    ],
+    [
+     996,
+     326,
+     1022,
+     345,
+     "Aria",
+     "etichetta"
+    ],
+    [
+     552,
+     478,
+     628,
+     497,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     764,
+     478,
+     836,
+     511,
+     "Sposta Presenza 1",
+     "etichetta"
+    ],
+    [
+     880,
+     478,
+     926,
+     497,
+     "Luna",
+     "etichetta"
+    ],
+    [
+     1176,
+     478,
+     1270,
+     497,
+     "Recupera una",
+     "etichetta"
+    ],
+    [
+     560,
+     522,
+     712,
+     550,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     560,
+     553,
+     760,
+     571,
+     "COLTRE SOFFOCANTE",
+     "innato"
+    ],
+    [
+     986,
+     553,
+     1300,
+     571,
+     "PERDUTI NELLA FOSCHIA VORTICOSA",
+     "innato"
+    ],
+    [
+     594,
+     571,
+     646,
+     587,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     710,
+     571,
+     762,
+     587,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     818,
+     571,
+     912,
+     587,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1020,
+     571,
+     1072,
+     587,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1134,
+     571,
+     1188,
+     587,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1242,
+     571,
+     1342,
+     587,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     844,
+     597,
+     882,
+     621,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     1268,
+     597,
+     1306,
+     621,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     25,
+     505,
+     360,
+     545,
+     "COLTRE DI NEBBIA SILENZIOSA",
+     "nome"
+    ],
+    [
+     25,
+     568,
+     168,
+     598,
+     "REGOLE SPECIALI",
+     "titolo"
+    ]
+   ]
   }
  }
 }

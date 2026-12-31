@@ -896,6 +896,10 @@ func guadagna_carta(sid: String, tipo: String) -> void:
 			scarti.append(c)
 	st.spiriti[sid]["mano"].append(scelta)
 	m.messaggio("carta_guadagnata", {"spirito": sid, "carta": scelta})
+	# Coltre di Nebbia, Forza dal Freddo e dal Buio: una carta senza Fuoco dà 1 Energia (una volta per turno)
+	if st._ha_regola(sid, "forza_freddo_buio") and not "fuoco" in Dati.poteri[scelta]["elementi"] and st.spiriti[sid].get("freddo_turno", -1) != st.turno:
+		st.spiriti[sid]["freddo_turno"] = st.turno
+		m.energia(sid, 1)
 	if tipo == "maggiore" and not libero and not (scenario == "dimenticati" and Reliquie.attiva(st, 5, "spiriti")):
 		var dim: String = await decisori[sid].scegli_carta_da_dimenticare(self, sid)
 		dimentica(sid, dim)
@@ -1172,6 +1176,8 @@ func bersagli_validi(sid: String, pot: Dictionary) -> Array:
 				if not k in origini:
 					origini.append(k)
 	var g := int(pot["gittata"]) + int(sp["gittata_extra"]) + st.gittata_grafo(sid)
+	if st._ha_regola(sid, "nebbie_mobili"):
+		g += 1
 	if sp.get("ignora_gittata", false):
 		g = 99
 	if st.scenario == "dimenticati":
@@ -2047,6 +2053,16 @@ func _tempo_passa() -> void:
 		sp["furia"] = 0
 		sp["piogge"] = 0
 		sp["ignora_gittata"] = false
+	# Coltre di Nebbia, Morte Lenta e Silenziosa: Paura ed Energia per le terre con Invasori danneggiati
+	for sid in st.ordine_spiriti:
+		if st._ha_regola(sid, "morte_lenta_silenziosa"):
+			var feriti := 0
+			for k in st.terre_con_presenza(sid):
+				if st.invasori_in(k).any(func(p): return int(p.get("danno", 0)) > 0):
+					feriti += 1
+			m.aggiungi_paura(mini(5, feriti))
+			if feriti >= 3:
+				m.energia(sid, feriti / 3)
 	m.fine_turno()
 
 

@@ -241,6 +241,18 @@
   },
   "unexpected_tigers": {
    "testo": "1 {pau} se ci sono Invasori.\nSe puoi Radunare 1 {bes}, fallo, poi Spingi 1 {esp}.\nAltrimenti aggiungi 1 {bes}."
+  },
+  "dissolving_vapors": {
+   "testo": "1 {pau}.\n1 Danno a ogni Invasore.\n1 Danno a ogni {dah}."
+  },
+  "flowing_and_silent_forms_dart_by": {
+   "testo": "2 {pau} se ci sono Invasori.\nQuando una {pre} nella terra bersaglio verrebbe Distrutta, il suo proprietario può invece Spingerla, se possibile.\nPuoi Radunare 1 {pre} di un altro Spirito (col suo permesso)."
+  },
+  "the_fog_closes_in": {
+   "testo": "Per ogni terra adiacente con la tua {pre}, 1 Danno a un Invasore diverso.\nSpingi 2 {dah}."
+  },
+  "unnerving_pall": {
+   "testo": "1 {pau}. Fino a 3 Invasori danneggiati non partecipano alla Devastazione.\noppure\n1 {pau}. Difesa 1 per ogni tua {pre} nella terra bersaglio (quando usi questo Potere)."
   }
  },
  "paura": {

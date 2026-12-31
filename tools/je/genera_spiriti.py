@@ -160,6 +160,40 @@ SPIRITI["grinning_trickster_stirs_up_trouble"] = {
 REGOLE["talento_per_la_discordia"] = "Dopo che un tuo Potere aggiunge Discordia in una terra, puoi pagare 1 Energia per aggiungere 1 Discordia entro Gittata 1 da quella terra."
 REGOLE["pulire_i_pasticci"] = "Dopo che un tuo Potere Rimuove Flagello, Distruggi 1 tua Presenza. Non vale per Vediamo Cosa Succede."
 
+# ---------------------------------------------------------------- Coltre di Nebbia Silenziosa
+unica("dissolving_vapors", "Dissolving Vapors", 2, "lenta", ["aria", "acqua"], 0, "qualsiasi",
+      [op("paura", n=1), op("danno_ciascuno", pezzi=["citta", "villaggio", "esploratore"], n=1), op("danno_dahan_ciascuno", n=1)], it="Vapori Dissolventi")
+unica("flowing_and_silent_forms_dart_by", "Flowing and Silent Forms Dart By", 0, "veloce", ["luna", "aria", "acqua"], 0, "qualsiasi",
+      [op("se_invasori", eff=[op("paura", n=2)]), sp("presenza_sfuggente"), sp("raccogli_altra_presenza")], it="Forme Fluide e Silenziose Guizzano Via")
+unica("the_fog_closes_in", "The Fog Closes In", 1, "lenta", ["luna", "aria", "acqua"], 0, "qualsiasi",
+      [sp("danno_distinti_vicini"), op("spingi", pezzi=["dahan"], n=2)], it="La Nebbia si Chiude")
+unica("unnerving_pall", "Unnerving Pall", 1, "veloce", ["luna", "aria", "animale"], 0, "invasori",
+      [scelta([op("paura", n=1), sp("danneggiati_inerti", n=3)], [op("paura", n=1), op("difesa", per="presenza", n=1)])], it="Un Velo Inquietante")
+SPIRITI["shroud_of_silent_mist"] = {
+    "nome_en": "Shroud of Silent Mist", "nome": "Coltre di Nebbia Silenziosa", "nome_breve": "Coltre di Nebbia", "colore": "#9fc6c8",
+    "crescita": [[op("recupera_carte"), op("carta_potere")], [op("presenza", g=0), op("presenza", g=0)],
+                 [op("carta_potere"), op("presenza", g=3, terreni=["montagna", "palude"])]],
+    "energia": [0, 1, "acqua", 2, "aria"], "giocate": [1, 2, "muovi_presenza", "luna", 3, 4, "recupera_una", 5],
+    "regole_speciali": ["forza_freddo_buio", "nebbie_mobili", "morte_lenta_silenziosa"],
+    "carte_uniche": ["dissolving_vapors", "flowing_and_silent_forms_dart_by", "the_fog_closes_in", "unnerving_pall"],
+    "preparazione": [{"terreno": "palude"}, {"terreno": "montagna"}],
+    "innati": [
+        {"nome_en": "Suffocating Shroud", "nome": "Coltre Soffocante", "velocita": "lenta", "gittata": 0, "da": "presenza", "bersaglio": "qualsiasi",
+         "livelli": [{"el": {"luna": 1, "aria": 2, "acqua": 1}, "eff": [op("danno", n=1)]},
+                     {"el": {"luna": 2, "aria": 3, "acqua": 2}, "eff": [sp("danno_distinti_vicini")]},
+                     {"el": {"luna": 4, "aria": 4, "acqua": 3}, "eff": [op("danno", n=1)]},
+                     {"el": {"luna": 5, "aria": 6, "acqua": 4}, "eff": [op("danno_ciascuno", pezzi=["citta", "villaggio", "esploratore"], n=1)]}]},
+        {"nome_en": "Lost in the Swirling Haze", "nome": "Perduti nella Foschia Vorticosa", "velocita": "lenta", "gittata": 0, "da": "presenza", "bersaglio": "qualsiasi",
+         "livelli": [{"el": {"aria": 1, "acqua": 2}, "eff": [op("spingi", pezzi=["dahan"], n=1, fino=True)]},
+                     {"el": {"aria": 2, "acqua": 3}, "invece": True, "eff": [op("spingi", pezzi=["esploratore", "dahan"], n=2, fino=True)]},
+                     {"el": {"aria": 3, "acqua": 4}, "eff": [op("spingi", pezzi=["esploratore", "dahan"], n=2, fino=True)]}]},
+    ],
+    "plancia": "res://assets/spiriti/shroud_of_silent_mist/plancia.webp",
+}
+REGOLE["forza_freddo_buio"] = "Una volta per turno, quando guadagni una carta Potere senza Fuoco, guadagni 1 Energia."
+REGOLE["nebbie_mobili"] = "Quando bersagli una terra con un Potere puoi Radunare 1 tua Presenza nella terra bersaglio o in una adiacente: può servire per Gittata e bersaglio. (Qui: +1 Gittata a tutti i Poteri.)"
+REGOLE["morte_lenta_silenziosa"] = "Invasori e Dahan nelle tue terre non guariscono i Danni. Quando il tempo passa: 1 Paura (max 5) per ogni tua terra con Invasori danneggiati, e 1 Energia ogni 3 di queste terre."
+
 # ---------------------------------------------------------------- scrittura
 ids = {u["id"] for u in UNICHE}
 d["poteri"] = [x for x in d["poteri"] if x["id"] not in ids] + UNICHE
