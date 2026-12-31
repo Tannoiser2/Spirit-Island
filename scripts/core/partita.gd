@@ -100,6 +100,7 @@ func prepara(spiriti_scelti: Array, isole: Array, seme: int = -1, opzioni: Dicti
 		if Dati.spiriti[sid].has("grafo"):
 			st.spiriti[sid]["grafo_rivelati"] = Dati.spiriti[sid]["grafo"]["inizio"].duplicate()
 		st.spiriti[sid]["presenza_distrutta"] = int(Dati.spiriti[sid].get("presenze_distrutte_iniziali", 0))
+		st.spiriti[sid]["preparati"] = Dati.spiriti[sid].get("preparati_iniziali", {}).duplicate()
 	# mazzi
 	st.mazzo_minori = Dati.carte_di_tipo("minore", st.espansioni)
 	st.mazzo_minori.shuffle()
@@ -373,7 +374,10 @@ func _terra_preparazione(lettera: String, regola: Dictionary) -> String:
 			continue
 		if terreno == "costiera" and not t["costiera"]:
 			continue
-		if terreno != "" and terreno != "costiera" and t["terreno"] != terreno:
+		if terreno == "deserto_o_montagna":
+			if not t["terreno"] in ["deserto", "montagna"]:
+				continue
+		elif terreno != "" and terreno != "costiera" and t["terreno"] != terreno:
 			continue
 		candidati.append(k)
 	if regola.get("scelta", "") == "con_bestie_ovunque":
@@ -567,6 +571,19 @@ func _crescita(sid: String) -> void:
 		for i in range(0, mini(int(sp["rivelate_" + tr]) + 1, traccia.size())):
 			if str(traccia[i]) == "muovi_presenza":
 				await _muovi_presenza(sid, 1)
+			elif str(traccia[i]) == "scarta_due" and st._ha_regola(sid, "intuizioni_del_mondo"):
+				# Memoria Mutevole: con molti segnalini se ne scartano 2 per +1 carta giocabile
+				var prep: Dictionary = sp.get("preparati", {})
+				var tot := 0
+				for e in prep:
+					tot += int(prep[e])
+				if tot >= 4:
+					for j in 2:
+						for e in prep:
+							if int(prep[e]) > 0:
+								prep[e] = int(prep[e]) - 1
+								break
+					sp["giocate_extra"] = int(sp["giocate_extra"]) + 1
 			elif str(traccia[i]) == "spingi_dahan":
 				_spingi_dahan_traccia(sid)
 			elif str(traccia[i]) == "carta_pagando" and int(sp["energia"]) >= 4:
@@ -937,6 +954,7 @@ func terre_per_presenza(sid: String, a: Dictionary) -> Array:
 					"selvaggio_o_presenza": if st.conta(k, "selvaggio") == 0 and st.presenza_di(sid, k) == 0: continue
 					"montagna_o_presenza": if t["terreno"] != "montagna" and st.presenza_di(sid, k) == 0: continue
 					"interna": if t["costiera"]: continue
+					"deserto_o_montagna": if not t["terreno"] in ["deserto", "montagna"]: continue
 					"edifici_o_flagello": if st.conta_tipi(k, ["villaggio", "citta", "flagello"]) == 0: continue
 					"senza_flagello": if st.conta(k, "flagello") > 0: continue
 					"giungla_o_bestie": if t["terreno"] != "giungla" and st.conta(k, "bestia") == 0: continue
@@ -986,6 +1004,11 @@ func guadagna_carta(sid: String, tipo: String) -> void:
 
 func dimentica(sid: String, c: String) -> void:
 	var sp: Dictionary = s().spiriti[sid]
+	# Memoria Mutevole, Lunghe Ere: la carta da Dimenticare dalla mano viene invece scartata
+	if s()._ha_regola(sid, "lunghe_ere") and c in sp["mano"]:
+		sp["mano"].erase(c)
+		sp["scarti"].append(c)
+		return
 	for l in ["mano", "giocate", "scarti"]:
 		if c in sp[l]:
 			sp[l].erase(c)

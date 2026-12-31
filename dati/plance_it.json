@@ -6831,6 +6831,315 @@
      "titolo"
     ]
    ]
+  },
+  "shifting_memory_of_ages": {
+   "innati": [
+    {
+     "box": [
+      625,
+      646,
+      960,
+      672
+     ],
+     "testo": "Difesa 2."
+    },
+    {
+     "box": [
+      684,
+      698,
+      960,
+      728
+     ],
+     "testo": "Invece, Difesa 3."
+    },
+    {
+     "box": [
+      756,
+      740,
+      970,
+      792
+     ],
+     "testo": "Invece, Difesa 2 per ogni carta nella pila degli scarti Invasori."
+    },
+    {
+     "box": [
+      1048,
+      644,
+      1380,
+      672
+     ],
+     "testo": "Prepara 1 segnalino Elemento."
+    },
+    {
+     "box": [
+      1110,
+      686,
+      1382,
+      734
+     ],
+     "testo": "Invece, dopo ognuna delle prossime tre Azioni che cambiano"
+    },
+    {
+     "box": [
+      988,
+      734,
+      1382,
+      780
+     ],
+     "testo": "i pezzi nella terra bersaglio, Prepara 1 segnalino Elemento."
+    },
+    {
+     "box": [
+      988,
+      786,
+      1382,
+      900
+     ],
+     "testo": "(Puoi impilare qui o sulla terra bersaglio i segnalini che pensi di prendere, così non devi decidere a metà turno. Qualsiasi Azione può far Preparare un segnalino, non solo le tue.)"
+    }
+   ],
+   "regole": {
+    "box": [
+     22,
+     630,
+     546,
+     890
+    ],
+    "dim": 18,
+    "testo": [
+     "*LUNGHE ERE DI SAPERE E DI OBLIO*",
+     "Quando dovresti Dimenticare una carta Potere dalla tua mano, puoi invece scartarla. (Al massimo una volta per Azione.)",
+     "*INTUIZIONI SULLA NATURA DEL MONDO*",
+     "Alcune tue Azioni ti fanno Preparare segnalini Elemento, che restano qui finché non li usi. Scegli liberamente gli Elementi (non sei limitato a quelli che hai in quel momento).",
+     "Ogni segnalino Elemento speso ti dà 1 di quell'Elemento per una sola Azione (per esempio, un uso di un Potere)."
+    ]
+   },
+   "etichette": [
+    [
+     560,
+     17,
+     745,
+     45,
+     "CRESCITA (SCEGLINE UNA)",
+     "titolo"
+    ],
+    [
+     566,
+     132,
+     670,
+     150,
+     "Recupera carte",
+     "etichetta"
+    ],
+    [
+     696,
+     132,
+     778,
+     166,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     816,
+     132,
+     904,
+     166,
+     "Guadagna carta Potere",
+     "etichetta"
+    ],
+    [
+     924,
+     132,
+     1004,
+     166,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1052,
+     132,
+     1138,
+     166,
+     "Aggiungi Presenza",
+     "etichetta"
+    ],
+    [
+     1164,
+     132,
+     1256,
+     150,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     1272,
+     132,
+     1368,
+     150,
+     "Guadagna Energia",
+     "etichetta"
+    ],
+    [
+     560,
+     185,
+     656,
+     213,
+     "PRESENZA",
+     "titolo"
+    ],
+    [
+     546,
+     320,
+     636,
+     338,
+     "Energia/Turno",
+     "etichetta"
+    ],
+    [
+     852,
+     320,
+     958,
+     368,
+     "3, Prepara 1 segnalino Elemento",
+     "etichetta"
+    ],
+    [
+     1068,
+     320,
+     1164,
+     338,
+     "Recupera una",
+     "etichetta"
+    ],
+    [
+     1278,
+     320,
+     1380,
+     368,
+     "6, Prepara 1 segnalino Elemento",
+     "etichetta"
+    ],
+    [
+     550,
+     472,
+     632,
+     490,
+     "Carte giocabili",
+     "etichetta"
+    ],
+    [
+     840,
+     472,
+     980,
+     520,
+     "Scarta 2 segnalini Elemento per +1 carta giocabile",
+     "etichetta"
+    ],
+    [
+     560,
+     522,
+     712,
+     548,
+     "POTERI INNATI",
+     "titolo"
+    ],
+    [
+     560,
+     552,
+     900,
+     570,
+     "IMPARARE LE TATTICHE DEGLI INVASORI",
+     "innato"
+    ],
+    [
+     986,
+     552,
+     1360,
+     570,
+     "OSSERVARE IL MONDO CHE SEMPRE CAMBIA",
+     "innato"
+    ],
+    [
+     596,
+     571,
+     652,
+     587,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     708,
+     571,
+     764,
+     587,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     816,
+     571,
+     912,
+     587,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     1018,
+     571,
+     1076,
+     587,
+     "VELOCITÀ",
+     "fascia"
+    ],
+    [
+     1132,
+     571,
+     1190,
+     587,
+     "GITTATA",
+     "fascia"
+    ],
+    [
+     1240,
+     571,
+     1344,
+     587,
+     "TERRA BERSAGLIO",
+     "fascia"
+    ],
+    [
+     818,
+     598,
+     906,
+     622,
+     "INVASORI",
+     "cella"
+    ],
+    [
+     1250,
+     598,
+     1330,
+     622,
+     "QUALSIASI",
+     "cella"
+    ],
+    [
+     25,
+     528,
+     470,
+     568,
+     "MEMORIA MUTEVOLE DELLE ERE",
+     "nome"
+    ],
+    [
+     25,
+     592,
+     168,
+     622,
+     "REGOLE SPECIALI",
+     "titolo"
+    ]
+   ]
   }
  }
 }

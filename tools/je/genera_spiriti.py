@@ -298,6 +298,40 @@ SPIRITI["fractured_days_split_the_sky"] = {
 REGOLE["frammenti_di_tempo"] = "Ogni Presenza su questa abilità vale 1 Tempo; molti tuoi Poteri costano Tempo, da spendere quando li risolvi. Quando guadagni 1 Tempo prendi una Presenza dalla tua traccia (scoprendo la casella); quando spendi 1 Tempo la rimetti su una traccia, o la Distruggi se non ci sono caselle libere."
 REGOLE["giorni_mai_esistiti"] = "La tua terza opzione di Crescita ti fa guadagnare una carta Potere a scelta da un mazzetto speciale creato nella preparazione. Quando guadagni una carta Potere in altro modo, puoi aggiungere al mazzetto una carta non scelta."
 
+# ---------------------------------------------------------------- Memoria Mutevole delle Ere
+unica("boon_of_ancient_memories", "Boon of Ancient Memories", 1, "lenta", ["luna", "acqua", "terra", "pianta"], None, "spirito",
+      [op("se_me_stesso", eff=[op("carta_potere", tipo="minore")], altrimenti=[op("carta_potere", tipo="")])], it="Dono di Ricordi Antichi")
+unica("elemental_teachings", "Elemental Teachings", 0, "veloce", ["luna", "aria", "terra"], None, "spirito",
+      [sp("prepara_elemento", n=1), sp("insegnamenti_elementali")], it="Insegnamenti Elementali")
+unica("share_secrets_of_survival", "Share Secrets of Survival", 0, "veloce", ["sole", "aria", "terra"], 1, "qualsiasi",
+      [scelta([sp("dahan_salute_piu2")], [op("raduna", pezzi=["dahan"], n=2, fino=True)])],
+      [{"el": {"aria": 3}, "invece": True, "eff": [sp("dahan_salute_piu2"), op("raduna", pezzi=["dahan"], n=2, fino=True)]}], da="luogo_sacro",
+      it="Condividere i Segreti della Sopravvivenza")
+unica("study_the_invaders_fears", "Study the Invaders' Fears", 0, "veloce", ["luna", "aria", "animale"], 0, "edifici",
+      [op("paura", n=2), sp("rivela_paura")], it="Studiare le Paure degli Invasori")
+SPIRITI["shifting_memory_of_ages"] = {
+    "nome_en": "Shifting Memory of Ages", "nome": "Memoria Mutevole delle Ere", "nome_breve": "Memoria delle Ere", "colore": "#a07850",
+    "crescita": [[op("recupera_carte"), op("presenza", g=0)], [op("carta_potere"), op("presenza", g=2)],
+                 [op("presenza", g=1), op("energia", n=2)], [op("energia", n=9)]],
+    "energia": [0, 1, 2, "3+prepara", 4, "recupera_una", 5, "6+prepara"], "giocate": [1, 2, 2, "scarta_due", 3],
+    "regole_speciali": ["lunghe_ere", "intuizioni_del_mondo"],
+    "carte_uniche": ["boon_of_ancient_memories", "elemental_teachings", "share_secrets_of_survival", "study_the_invaders_fears"],
+    "preparazione": [{"terreno": "deserto_o_montagna", "presenze": 2}],
+    "preparati_iniziali": {"luna": 1, "aria": 1, "terra": 1},
+    "innati": [
+        {"nome_en": "Learn the Invaders' Tactics", "nome": "Imparare le Tattiche degli Invasori", "velocita": "veloce", "gittata": 1, "da": "presenza", "bersaglio": "invasori",
+         "livelli": [{"el": {"terra": 2}, "eff": [op("difesa", n=2)]},
+                     {"el": {"aria": 1, "terra": 2}, "invece": True, "eff": [op("difesa", n=3)]},
+                     {"el": {"luna": 2, "aria": 3, "terra": 4}, "invece": True, "eff": [sp("difesa_scarti_invasori")]}]},
+        {"nome_en": "Observe the Ever-Changing World", "nome": "Osservare il Mondo che Sempre Cambia", "velocita": "veloce", "gittata": 1, "da": "presenza", "bersaglio": "qualsiasi",
+         "livelli": [{"el": {"luna": 1}, "eff": [sp("prepara_elemento", n=1)]},
+                     {"el": {"luna": 2, "aria": 1}, "invece": True, "eff": [sp("prepara_elemento", n=2)]}]},
+    ],
+    "plancia": "res://assets/spiriti/shifting_memory_of_ages/plancia.webp",
+}
+REGOLE["lunghe_ere"] = "Quando dovresti Dimenticare una carta Potere dalla mano, puoi invece scartarla (al massimo una volta per azione)."
+REGOLE["intuizioni_del_mondo"] = "Alcune tue azioni ti fanno Preparare segnalini Elemento, tenuti qui finché non li usi; scegli liberamente gli Elementi. Ogni segnalino speso ti dà 1 di quell'Elemento per una sola azione."
+
 # ---------------------------------------------------------------- scrittura
 ids = {u["id"] for u in UNICHE}
 d["poteri"] = [x for x in d["poteri"] if x["id"] not in ids] + UNICHE

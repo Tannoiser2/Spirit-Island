@@ -1531,6 +1531,173 @@
     }
    ],
    "plancia": "res://assets/spiriti/fractured_days_split_the_sky/plancia.webp"
+  },
+  "shifting_memory_of_ages": {
+   "nome_en": "Shifting Memory of Ages",
+   "nome": "Memoria Mutevole delle Ere",
+   "nome_breve": "Memoria delle Ere",
+   "colore": "#a07850",
+   "crescita": [
+    [
+     {
+      "op": "recupera_carte"
+     },
+     {
+      "op": "presenza",
+      "g": 0
+     }
+    ],
+    [
+     {
+      "op": "carta_potere"
+     },
+     {
+      "op": "presenza",
+      "g": 2
+     }
+    ],
+    [
+     {
+      "op": "presenza",
+      "g": 1
+     },
+     {
+      "op": "energia",
+      "n": 2
+     }
+    ],
+    [
+     {
+      "op": "energia",
+      "n": 9
+     }
+    ]
+   ],
+   "energia": [
+    0,
+    1,
+    2,
+    "3+prepara",
+    4,
+    "recupera_una",
+    5,
+    "6+prepara"
+   ],
+   "giocate": [
+    1,
+    2,
+    2,
+    "scarta_due",
+    3
+   ],
+   "regole_speciali": [
+    "lunghe_ere",
+    "intuizioni_del_mondo"
+   ],
+   "carte_uniche": [
+    "boon_of_ancient_memories",
+    "elemental_teachings",
+    "share_secrets_of_survival",
+    "study_the_invaders_fears"
+   ],
+   "preparazione": [
+    {
+     "terreno": "deserto_o_montagna",
+     "presenze": 2
+    }
+   ],
+   "preparati_iniziali": {
+    "luna": 1,
+    "aria": 1,
+    "terra": 1
+   },
+   "innati": [
+    {
+     "nome_en": "Learn the Invaders' Tactics",
+     "nome": "Imparare le Tattiche degli Invasori",
+     "velocita": "veloce",
+     "gittata": 1,
+     "da": "presenza",
+     "bersaglio": "invasori",
+     "livelli": [
+      {
+       "el": {
+        "terra": 2
+       },
+       "eff": [
+        {
+         "op": "difesa",
+         "n": 2
+        }
+       ]
+      },
+      {
+       "el": {
+        "aria": 1,
+        "terra": 2
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "difesa",
+         "n": 3
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 2,
+        "aria": 3,
+        "terra": 4
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "difesa_scarti_invasori"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "nome_en": "Observe the Ever-Changing World",
+     "nome": "Osservare il Mondo che Sempre Cambia",
+     "velocita": "veloce",
+     "gittata": 1,
+     "da": "presenza",
+     "bersaglio": "qualsiasi",
+     "livelli": [
+      {
+       "el": {
+        "luna": 1
+       },
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "prepara_elemento",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "el": {
+        "luna": 2,
+        "aria": 1
+       },
+       "invece": true,
+       "eff": [
+        {
+         "op": "speciale",
+         "id": "prepara_elemento",
+         "n": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "plancia": "res://assets/spiriti/shifting_memory_of_ages/plancia.webp"
   }
  },
  "regole_speciali": {
@@ -1552,7 +1719,9 @@
   "veloci_come_il_pensiero": "Quando Raduni o Spingi Bestie, possono arrivare da (o andare in) terre fino a 2 di distanza. (Qui vale per la Crescita e per l'Orda Brulicante.)",
   "unione_di_sciami": "I tuoi Luoghi Sacri possono contare anche come Bestie (mai più di 1 per terra).",
   "frammenti_di_tempo": "Ogni Presenza su questa abilità vale 1 Tempo; molti tuoi Poteri costano Tempo, da spendere quando li risolvi. Quando guadagni 1 Tempo prendi una Presenza dalla tua traccia (scoprendo la casella); quando spendi 1 Tempo la rimetti su una traccia, o la Distruggi se non ci sono caselle libere.",
-  "giorni_mai_esistiti": "La tua terza opzione di Crescita ti fa guadagnare una carta Potere a scelta da un mazzetto speciale creato nella preparazione. Quando guadagni una carta Potere in altro modo, puoi aggiungere al mazzetto una carta non scelta."
+  "giorni_mai_esistiti": "La tua terza opzione di Crescita ti fa guadagnare una carta Potere a scelta da un mazzetto speciale creato nella preparazione. Quando guadagni una carta Potere in altro modo, puoi aggiungere al mazzetto una carta non scelta.",
+  "lunghe_ere": "Quando dovresti Dimenticare una carta Potere dalla mano, puoi invece scartarla (al massimo una volta per azione).",
+  "intuizioni_del_mondo": "Alcune tue azioni ti fanno Preparare segnalini Elemento, tenuti qui finché non li usi; scegli liberamente gli Elementi. Ogni segnalino speso ti dà 1 di quell'Elemento per una sola azione."
  },
  "poteri": [
   {
@@ -5019,6 +5188,157 @@
    ],
    "soglie": [],
    "immagine": "res://assets/carte/je/the_past_returns_again.jpg"
+  },
+  {
+   "id": "boon_of_ancient_memories",
+   "nome_en": "Boon of Ancient Memories",
+   "tipo": "unica",
+   "costo": 1,
+   "velocita": "lenta",
+   "elementi": [
+    "luna",
+    "acqua",
+    "terra",
+    "pianta"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "se_me_stesso",
+     "eff": [
+      {
+       "op": "carta_potere",
+       "tipo": "minore"
+      }
+     ],
+     "altrimenti": [
+      {
+       "op": "carta_potere",
+       "tipo": ""
+      }
+     ]
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/boon_of_ancient_memories.jpg"
+  },
+  {
+   "id": "elemental_teachings",
+   "nome_en": "Elemental Teachings",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "aria",
+    "terra"
+   ],
+   "gittata": null,
+   "da": "presenza",
+   "bersaglio": "spirito",
+   "effetti": [
+    {
+     "op": "speciale",
+     "id": "prepara_elemento",
+     "n": 1
+    },
+    {
+     "op": "speciale",
+     "id": "insegnamenti_elementali"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/elemental_teachings.jpg"
+  },
+  {
+   "id": "share_secrets_of_survival",
+   "nome_en": "Share Secrets of Survival",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "sole",
+    "aria",
+    "terra"
+   ],
+   "gittata": 1,
+   "da": "luogo_sacro",
+   "bersaglio": "qualsiasi",
+   "effetti": [
+    {
+     "op": "scelta",
+     "opzioni": [
+      [
+       {
+        "op": "speciale",
+        "id": "dahan_salute_piu2"
+       }
+      ],
+      [
+       {
+        "op": "raduna",
+        "pezzi": [
+         "dahan"
+        ],
+        "n": 2,
+        "fino": true
+       }
+      ]
+     ]
+    }
+   ],
+   "soglie": [
+    {
+     "el": {
+      "aria": 3
+     },
+     "invece": true,
+     "eff": [
+      {
+       "op": "speciale",
+       "id": "dahan_salute_piu2"
+      },
+      {
+       "op": "raduna",
+       "pezzi": [
+        "dahan"
+       ],
+       "n": 2,
+       "fino": true
+      }
+     ]
+    }
+   ],
+   "immagine": "res://assets/carte/je/share_secrets_of_survival.jpg"
+  },
+  {
+   "id": "study_the_invaders_fears",
+   "nome_en": "Study the Invaders' Fears",
+   "tipo": "unica",
+   "costo": 0,
+   "velocita": "veloce",
+   "elementi": [
+    "luna",
+    "aria",
+    "animale"
+   ],
+   "gittata": 0,
+   "da": "presenza",
+   "bersaglio": "edifici",
+   "effetti": [
+    {
+     "op": "paura",
+     "n": 2
+    },
+    {
+     "op": "speciale",
+     "id": "rivela_paura"
+    }
+   ],
+   "soglie": [],
+   "immagine": "res://assets/carte/je/study_the_invaders_fears.jpg"
   }
  ],
  "paura": [
@@ -5604,6 +5924,18 @@
   },
   "the_past_returns_again": {
    "titolo": "Il Passato Ritorna Ancora"
+  },
+  "boon_of_ancient_memories": {
+   "titolo": "Dono di Ricordi Antichi"
+  },
+  "elemental_teachings": {
+   "titolo": "Insegnamenti Elementali"
+  },
+  "share_secrets_of_survival": {
+   "titolo": "Condividere i Segreti della Sopravvivenza"
+  },
+  "study_the_invaders_fears": {
+   "titolo": "Studiare le Paure degli Invasori"
   }
  }
 }

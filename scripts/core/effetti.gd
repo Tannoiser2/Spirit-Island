@@ -30,8 +30,42 @@ func esegui_carta(carta: Dictionary) -> void:
 	m.nuovo_contesto(spirito, carta.get("elementi", []))
 	# Invocazione Elementale: gli Elementi sugli spigoli della terra bersaglio aiutano le soglie
 	s.terra_elementi = terra
+	_usa_preparati(carta.get("soglie", []).map(func(x): return x["el"]))
 	_esegui_carta(carta)
+	_fine_preparati()
 	s.terra_elementi = ""
+
+
+## Memoria Mutevole: spende i segnalini Elemento preparati che servono a raggiungere le soglie di questa azione.
+func _usa_preparati(soglie: Array) -> void:
+	if not s.spiriti.has(spirito) or not s._ha_regola(spirito, "intuizioni_del_mondo"):
+		return
+	var sp: Dictionary = s.spiriti[spirito]
+	var prep: Dictionary = sp.get("preparati", {})
+	sp["elementi_temp"] = {}
+	for so in soglie:
+		if s.soddisfa(spirito, so):
+			continue
+		var el := s.elementi(spirito)
+		var serve := {}
+		var ok := true
+		for e in so:
+			var manca: int = int(so[e]) - int(el.get(e, 0))
+			if manca > 0:
+				if int(prep.get(e, 0)) >= manca:
+					serve[e] = manca
+				else:
+					ok = false
+		if not ok:
+			break
+		for e in serve:
+			prep[e] = int(prep[e]) - int(serve[e])
+			sp["elementi_temp"][e] = int(sp["elementi_temp"].get(e, 0)) + int(serve[e])
+
+
+func _fine_preparati() -> void:
+	if s.spiriti.has(spirito):
+		s.spiriti[spirito].erase("elementi_temp")
 
 
 func _esegui_carta(carta: Dictionary) -> void:
@@ -78,7 +112,9 @@ func _esegui_carta(carta: Dictionary) -> void:
 
 func esegui_innato(innato: Dictionary) -> void:
 	s.terra_elementi = terra
+	_usa_preparati(innato["livelli"].map(func(x): return x["el"]))
 	_esegui_innato(innato)
+	_fine_preparati()
 	s.terra_elementi = ""
 
 
@@ -647,6 +683,14 @@ func aggiungi_presenza_da_traccia(sid: String, k: String, origine: String = "") 
 		var prossima := int(sp["rivelate_energia"]) + 1
 		if o2 == "energia" and prossima < te.size() and str(te[prossima]) == "giocata":
 			sp["carte_da_guadagnare"].append("minore")
+	# Memoria Mutevole: le caselle «Prepara 1 segnalino Elemento»
+	if s._ha_regola(sid, "intuizioni_del_mondo"):
+		var o3 := origine if origine != "" else Effetti.origine_consigliata(s, sid)
+		var te3: Array = Dati.spiriti[sid]["energia"]
+		var pr3 := int(sp["rivelate_energia"]) + 1
+		if o3 == "energia" and pr3 < te3.size() and "prepara" in str(te3[pr3]).split("+"):
+			var e := s.elemento_da_preparare(sid)
+			sp["preparati"][e] = int(sp["preparati"].get(e, 0)) + 1
 	if origine == "":
 		origine = Effetti.origine_consigliata(s, sid)
 	# Cercatore: traccia a rete
@@ -842,6 +886,31 @@ func _elementi_extra(sid: String, n: int) -> void:
 
 func _speciale(op: Dictionary) -> void:
 	match op["id"]:
+		# ---- Jagged Earth: Memoria Mutevole delle Ere
+		"prepara_elemento":
+			var sp2: Dictionary = s.spiriti[spirito]
+			if not sp2.has("preparati"):
+				sp2["preparati"] = {}
+			for i in int(op.get("n", 1)):
+				var e := s.elemento_da_preparare(spirito)
+				sp2["preparati"][e] = int(sp2["preparati"].get(e, 0)) + 1
+		"insegnamenti_elementali":
+			# fino a 3 segnalini preparati diventano Elementi dello Spirito bersaglio (quelli che gli servono di più)
+			var prep: Dictionary = s.spiriti[spirito].get("preparati", {})
+			var dest := _destinatario()
+			for i in 3:
+				var e := s.elemento_da_preparare(dest)
+				if int(prep.get(e, 0)) <= 0:
+					var altri: Array = prep.keys().filter(func(k): return int(prep[k]) > 0)
+					if altri.is_empty():
+						break
+					e = altri[0]
+				if dest == spirito and i >= 1:
+					break
+				prep[e] = int(prep[e]) - 1
+				s.spiriti[dest]["elementi_extra"][e] = int(s.spiriti[dest]["elementi_extra"].get(e, 0)) + 1
+		"difesa_scarti_invasori":
+			m.difendi(terra, 2 * s.scarti_invasori.size())
 		# ---- Jagged Earth: Giorni Spezzati Squarciano il Cielo
 		"paga_tempo":
 			# il Tempo si spende quando si risolve il Potere; senza Tempo il Potere non fa nulla

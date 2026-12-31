@@ -292,6 +292,19 @@
   },
   "the_past_returns_again": {
    "testo": "Costo d'uso: N Tempo, e gli Spiriti pagano insieme N Energia (N = numero di giocatori).\nScambia la prima carta del mazzo Invasori con una carta scartata che sia entro 1 fase."
+  },
+  "boon_of_ancient_memories": {
+   "testo": "Se bersagli te stesso, guadagna un Potere Minore.\nAltrimenti: lo Spirito bersaglio guadagna una carta Potere. Se è un Potere Maggiore, può pagare 2 Energia invece di Dimenticare una carta Potere."
+  },
+  "elemental_teachings": {
+   "testo": "Prepara 1 segnalino Elemento.\nScarta fino a 3 segnalini Elemento. Lo Spirito bersaglio guadagna quegli Elementi.\n(Possono essere qualsiasi combinazione di Elementi, uguali o diversi.)"
+  },
+  "share_secrets_of_survival": {
+   "testo": "Ogni volta che {dah} verrebbero Distrutti nella terra bersaglio, Distruggine 2 in meno.\noppure\nRaduna fino a 2 {dah}.",
+   "soglia": "Puoi fare entrambe le cose."
+  },
+  "study_the_invaders_fears": {
+   "testo": "2 {pau}.\nGira a faccia in su la prima carta del mazzo Paura."
   }
  },
  "paura": {

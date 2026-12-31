@@ -546,7 +546,40 @@ func elementi(id: String) -> Dictionary:
 			e[el] += 1
 	for el in s.get("elementi_extra", {}).keys():
 		e[el] += int(s["elementi_extra"][el])
+	# Memoria Mutevole: segnalini Elemento spesi per l'azione in corso
+	for el in s.get("elementi_temp", {}).keys():
+		e[el] += int(s["elementi_temp"][el])
 	return e
+
+
+## Memoria Mutevole: elemento da Preparare (quello che manca di poco alle soglie dei suoi innati e carte in mano).
+func elemento_da_preparare(id: String) -> String:
+	var el := elementi(id)
+	var prep: Dictionary = spiriti[id].get("preparati", {})
+	var peso := {}
+	for e in ELEMENTI:
+		peso[e] = 0.0
+	var soglie: Array = []
+	for inn in Dati.spiriti[id]["innati"]:
+		for lv in inn["livelli"]:
+			soglie.append(lv["el"])
+	for c in spiriti[id]["mano"]:
+		for so in Dati.poteri[c].get("soglie", []):
+			soglie.append(so["el"])
+	for so in soglie:
+		var manca := 0
+		for e in so:
+			manca += maxi(0, int(so[e]) - int(el.get(e, 0)) - int(prep.get(e, 0)))
+		if manca == 0:
+			continue
+		for e in so:
+			if int(so[e]) > int(el.get(e, 0)) + int(prep.get(e, 0)):
+				peso[e] += 1.0 / manca
+	var migliore := "luna"
+	for e in peso:
+		if float(peso[e]) > float(peso[migliore]):
+			migliore = e
+	return migliore
 
 
 ## Elementi visibili sulle tracce Presenza (le caselle scoperte); "fuoco+pianta" vale per entrambi.
