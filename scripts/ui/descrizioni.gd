@@ -33,6 +33,8 @@ const ESITI := {
 	"coste": "Ogni terra costiera è custodita da un Disegno di Protezione: gli Invasori non possono più sbarcare.",
 	"fiume": "Troppi Villaggi sono fuggiti oltre il bordo est della mappa: la migrazione degli Invasori ha vinto.",
 	"porto": "Troppe terre Costiere hanno una Città: il commercio della Scozia ha vinto.",
+	"irreparabile": "Le Devastazioni più violente hanno fatto un danno irreparabile: le mandrie degli Asburgo hanno vinto.",
+	"cacciatori": "Sulla scheda della Russia ci sono più Bestie che sull'isola: i cacciatori hanno vinto.",
 	"piantagioni": "Non ci sono più Villaggi da piazzare: le piantagioni della Francia hanno vinto.",
 }
 

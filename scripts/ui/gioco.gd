@@ -790,14 +790,14 @@ const TESTI_FLAGELLO := {
 	"untended_land_crumbles": "All'inizio di ogni fase degli Invasori, su ogni plancia, 1 Flagello accanto al Flagello (a meno che uno Spirito paghi 3 Energia).",
 }
 const NOMI_AVVERSARI := {"": "Nessuno", "prussia": "Brandeburgo-Prussia", "inghilterra": "Inghilterra", "svezia": "Svezia",
-	"francia": "Francia", "scozia": "Scozia"}
+	"francia": "Francia", "scozia": "Scozia", "asburgo": "Asburgo (allevatori)", "russia": "Russia"}
 const NOMI_SCENARI := {"": "Nessuno", "blitz": "Blitz", "cuore_isola": "Proteggere il cuore dell'isola",
 	"rituali": "Rituali del Terrore", "insurrezione": "Insurrezione dei Dahan", "coste": "Custodire le Coste",
 	"fiamma": "Rituali della Fiamma Distruttrice", "dimenticati": "Poteri Dimenticati", "seconda_ondata": "Seconda Ondata",
 	"invocazione": "Invocazione Elementale", "furto": "Furto Spregevole", "fiume": "Il Grande Fiume"}
 ## Difficoltà dei livelli degli Avversari (0 = solo l'Escalation).
 const DIFF_AVV := {"prussia": [1, 2, 4, 6, 7, 9, 10], "inghilterra": [1, 3, 4, 6, 7, 9, 11], "svezia": [1, 2, 3, 5, 6, 7, 8],
-	"francia": [2, 3, 5, 7, 8, 9, 10], "scozia": [1, 3, 4, 6, 7, 8, 10]}
+	"francia": [2, 3, 5, 7, 8, 9, 10], "scozia": [1, 3, 4, 6, 7, 8, 10], "asburgo": [2, 3, 5, 6, 8, 9, 10], "russia": [1, 3, 4, 6, 7, 9, 11]}
 const DIFF_SCEN := {"": 0, "blitz": 0, "cuore_isola": 0, "rituali": 3, "insurrezione": 4, "coste": 2, "fiamma": 3, "dimenticati": 1, "seconda_ondata": 0, "invocazione": 1, "furto": 2, "fiume": 3}
 
 

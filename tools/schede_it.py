@@ -90,6 +90,34 @@ AVVERSARI["scozia"] = {
     ],
 }
 
+AVVERSARI["asburgo"] = {
+    "titolo": "Monarchia Asburgica (colonia di allevatori)", "orig": "habsburg_livestock", "base": "2", "bandiera": (0.775, 0.04, 0.96, 0.22),
+    "perdita": "**Danno irreparabile:** conta quanti {fla} lasciano la carta Flagello durante Devastazioni che fanno 8 o più Danni alla terra. Se diventano più dei giocatori, vincono gli Invasori.",
+    "escalation": "**In cerca dei pascoli migliori:** dopo l'Esplorazione, su ogni plancia con 4 o meno {fla} aggiungi 1 {vil} in una terra senza {vil}/{fla}. Sulle plance con 2 o meno {fla}, fallo di nuovo.",
+    "livelli": [
+        ("1", "3", "10 (3/4/3)", "**Pastori migranti:** dopo la normale Costruzione, in ogni terra della carta Costruzione Raduna 1 {vil} da una terra che non è della carta Costruzione."),
+        ("2", "5", "11 (4/5/2)", "**Più rurale che urbana:** nella preparazione, su ogni plancia aggiungi 1 {vil} nella terra 2 e 1 {vil} nella terra col numero più alto senza pezzi iniziali. Durante la partita, quando gli Invasori Costruirebbero 1 {cit} in una terra Interna, Costruiscono invece 2 {vil}."),
+        ("3", "6", "12 (4/5/3)", "**Diffusione rapida:** togli un'altra carta di fase I dal mazzo Invasori. (Mazzo: 11-2222-33333)"),
+        ("4", "8", "12 (4/5/3)", "**Le mandrie prosperano nelle terre verdi:** i {vil} nelle terre senza {fla} hanno +2 Salute."),
+        ("5", "9", "13 (4/6/3)", "**Ondata di immigrazione:** quando esce la quinta carta Invasore, su ogni plancia aggiungi 1 {cit} in una terra Costiera senza {cit} e 1 {vil} nelle 3 terre Interne con meno {fla}."),
+        ("6", "10", "14 (5/6/3)", "**Mandrie lontane:** le Devastazioni fanno 2 Danni in più (in tutto) se una terra adiacente ha {vil}. (Non fa Devastare le terre senza Invasori.)"),
+    ],
+}
+
+AVVERSARI["russia"] = {
+    "titolo": "Lo Zarato di Russia", "orig": "russia", "base": "1", "bandiera": (0.765, 0.04, 0.95, 0.22),
+    "perdita": "**I cacciatori invadono l'isola:** metti su questa scheda le {bes} Distrutte dalle regole dell'Avversario. Se qui ci sono più {bes} che sull'isola, vincono gli Invasori.",
+    "escalation": "**Braccare i predatori:** dopo l'Esplorazione, su ogni plancia aggiungi 2 {esp} (in tutto) fra le terre con {bes}. Se non puoi, aggiungili fra le terre con {bes} di un'altra plancia.",
+    "livelli": [
+        ("1", "3", "10 (3/3/4)", "**I cacciatori cercano pelli e corna:** nella preparazione, su ogni plancia aggiungi 1 {bes} e 1 {esp} nella terra col numero più alto senza {vil}/{cit}. Durante la partita gli {esp} fanno +1 Danno. Quando una Devastazione aggiunge {fla} a una terra, Distruggi 1 {bes} lì."),
+        ("2", "4", "11 (4/3/4)", "**Il fiuto per il disastro imminente:** la prima volta che un'Azione Distruggerebbe {esp}, se possibile 1 di essi viene invece Spinto; 1 {pau} quando succede."),
+        ("3", "6", "11 (4/4/3)", "**Rivalità fra cacciatori:** le carte Devastazione valgono anche per le terre con 3 o più {esp} (che comunque Devastano una volta sola)."),
+        ("4", "7", "12 (4/4/4)", "**Sfruttamento accelerato:** nel mazzo Invasori metti 1 carta di fase III dopo ogni carta di fase II. (Mazzo: 111-2-3-2-3-2-3-2-33)"),
+        ("5", "9", "13 (4/5/4)", "**Trincerarsi davanti alla paura:** quando ottieni la terza e la settima carta Paura, gli Invasori Costruiscono subito anche con una carta di fase II (alla terza) o di fase III (alla settima) non usata."),
+        ("6", "11", "14 (5/5/4)", "**Pressione per un profitto veloce:** dopo la Devastazione, dal turno 2, su ogni plancia in cui non ha aggiunto {fla}: nella terra con più {esp} (almeno 1) aggiungi 1 {esp} e 1 {vil}."),
+    ],
+}
+
 SCENARI = {
     "blitz": {
         "titolo": "Blitz", "difficolta": "0",
@@ -377,7 +405,12 @@ def avversario(aid, a):
     y += 72
     # altezza di ogni riga secondo il suo testo, lo spazio che avanza diviso fra tutte
     prova = ImageDraw.Draw(Image.new("RGB", (10, 10)))
-    alte = [max(70, scrivi(prova, Image.new("RGB", (W, H)), 0, 0, W - 520, t[3], 26) + 14) for t in a["livelli"]]
+    dim_l = 26
+    while True:
+        alte = [max(64, scrivi(prova, Image.new("RGB", (W, H)), 0, 0, W - 520, t[3], dim_l) + 14) for t in a["livelli"]]
+        if dim_l <= 20 or y + sum(alte) <= H - 60:
+            break
+        dim_l -= 1
     extra = max(0, (H - 60 - y - sum(alte)) / len(alte))
     for (lv, diff, paura, testo), alta in zip(a["livelli"], alte):
         spazio = alta + extra
@@ -385,7 +418,7 @@ def avversario(aid, a):
         d.text((80, y - 4), lv, font=font(FONT_T, 52), fill=INCHIOSTRO)
         d.text((118, y + 26), "(%s)" % diff, font=font(FONT_T, 24), fill=INCHIOSTRO)
         d.text((230, y + 6), paura, font=font(FONT_R, 27), fill=INCHIOSTRO)
-        scrivi(d, img, 440, y + 4, W - 520, testo, 26)
+        scrivi(d, img, 440, y + 4, W - 520, testo, dim_l)
         y += spazio
     cornice(img)
     img.save(os.path.join(OUT, aid + ".jpg"), quality=90)

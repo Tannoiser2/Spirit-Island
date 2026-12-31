@@ -32,6 +32,8 @@ const PAURA_AVV := {
 	"svezia": [[3, 3, 3], [3, 3, 3], [3, 4, 3], [3, 4, 3], [3, 4, 4], [4, 4, 4], [4, 4, 5]],
 	"francia": [[3, 3, 3], [3, 3, 3], [3, 4, 3], [4, 4, 3], [4, 4, 4], [4, 5, 4], [4, 5, 5]],
 	"scozia": [[3, 3, 3], [3, 4, 3], [4, 4, 3], [4, 5, 4], [5, 5, 4], [5, 6, 4], [6, 6, 4]],
+	"asburgo": [[3, 3, 3], [3, 4, 3], [4, 5, 2], [4, 5, 3], [4, 5, 3], [4, 6, 3], [5, 6, 3]],
+	"russia": [[3, 3, 3], [3, 3, 4], [4, 3, 4], [4, 4, 3], [4, 4, 4], [4, 5, 4], [5, 5, 4]],
 }
 ## Mazzo Invasori della Prussia per livello (fasi in ordine, «-» separa solo per leggibilità).
 const MAZZO_PRUSSIA := ["111-2222-33333", "111-2222-33333", "111-3-2222-3333", "11-3-2222-3333",
@@ -237,6 +239,10 @@ func _mazzo_invasori() -> Array:
 		# Scozia: la carta «Terre Costiere» è la terza della fase II (C); dal livello 4 l'ultima della fase I diventa una III
 		schema = "11-22-1-C2-33333" if livello_avv < 4 else "11-22-3-C2-3333"
 		per_fase[2].erase("c")
+	if avversario == "asburgo" and livello_avv >= 3:
+		schema = "11-2222-33333"
+	if avversario == "russia" and livello_avv >= 4:
+		schema = "111-2-3-2-3-2-3-2-33"
 	var r: Array = []
 	for ch in schema.replace("-", ""):
 		if ch == "C":
@@ -315,6 +321,22 @@ func _preparazione_avversario() -> void:
 			m.aggiungi("flagello", t8)
 		if st.avv("scozia", 2):
 			m.aggiungi("citta", _terra_numero(lettera, 2))
+		if st.avv("asburgo", 2):
+			# più rurale che urbana: 1 Villaggio nella terra 2 e 1 nella terra più alta senza pezzi iniziali
+			m.aggiungi("villaggio", _terra_numero(lettera, 2))
+			for n in range(8, 0, -1):
+				var k := _terra_numero(lettera, n)
+				if k != "" and st.pezzi_in(k).is_empty():
+					m.aggiungi("villaggio", k)
+					break
+		if st.avv("russia", 1):
+			# i cacciatori cercano pelli e corna: 1 Bestia e 1 Esploratore nella terra più alta senza Villaggi/Città
+			for n in range(8, 0, -1):
+				var k := _terra_numero(lettera, n)
+				if k != "" and st.conta_tipi(k, ["villaggio", "citta"]) == 0:
+					m.aggiungi("bestia", k)
+					m.aggiungi("esploratore", k)
+					break
 		if st.avv("francia", 3):
 			# piantagioni precoci: 1 Villaggio nella terra col numero più alto senza Villaggi, 1 nella terra 1
 			for n in range(8, 0, -1):
@@ -1436,6 +1458,17 @@ func _fase_invasori() -> void:
 							m.aggiungi("villaggio", k)
 			st.mod_persistenti.erase("citta_extra")
 			st.mod_persistenti.erase("villaggi_extra")
+		# Russia 6: pressione per un profitto veloce, sulle plance dove la Devastazione non ha aggiunto Flagello
+		if st.avv("russia", 6) and st.turno >= 2 and st.sconfitta == "":
+			for lettera in lettere:
+				if st.mod_turno.get("flagello_devasta_" + lettera, false):
+					continue
+				var cand: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and st.conta(k, "esploratore") > 0)
+				cand.sort_custom(func(a, b): return st.conta(a, "esploratore") > st.conta(b, "esploratore"))
+				if not cand.is_empty():
+					m.effetto("escalation", cand[0])
+					m.aggiungi("esploratore", cand[0])
+					m.aggiungi("villaggio", cand[0])
 	if _controlla_fine():
 		return
 	if st.slot_costruisci != "":
@@ -1447,6 +1480,23 @@ func _fase_invasori() -> void:
 				st.salta_prossima.erase("costruisci_minima")
 				_salta_minima(terreni_carta(st.slot_costruisci), "costruisci")
 			m.costruisci(terreni_carta(st.slot_costruisci))
+			# Asburgo 1: pastori migranti, nelle terre della carta Costruzione si Raduna 1 Villaggio da fuori
+			if st.avv("asburgo", 1):
+				var terreni_c := terreni_carta(st.slot_costruisci)
+				for k in st.terre_di_gioco():
+					if not _corrisponde_terreno(k, terreni_c):
+						continue
+					for a in st.terre[k]["adiacenti"]:
+						if not st.e_oceano(a) and not _corrisponde_terreno(a, terreni_c) and st.conta(a, "villaggio") > 0:
+							m.sposta(st.pezzi_in(a, "villaggio")[0]["id"], k)
+							break
+	# Russia 5: costruzioni in più con carte Invasore non usate (alla terza e settima carta Paura)
+	for fase_r in st.mod_persistenti.get("russia_costruisci", []):
+		var usate: Array = st.mazzo_invasori + st.scarti_invasori + [st.slot_devasta, st.slot_costruisci, st.slot_esplora]
+		var libere: Array = Dati.invasori.filter(func(c): return int(c["fase"]) == int(fase_r) and not c["id"] in usate and c["id"] != "c")
+		if not libere.is_empty():
+			m.costruisci(terreni_carta(libere[randi() % libere.size()]["id"]))
+	st.mod_persistenti.erase("russia_costruisci")
 	if scenario == "fiume":
 		ScenariFF.fiume_costruisci(self)
 	if _controlla_fine():
@@ -1455,6 +1505,10 @@ func _fase_invasori() -> void:
 		st.sconfitta = "tempo"
 		return
 	st.slot_esplora = st.mazzo_invasori.pop_front()
+	# Asburgo 5: ondata di immigrazione, dopo le prime 5 carte Invasore
+	st.carte_invasori_rivelate += 1
+	if st.avv("asburgo", 5) and st.carte_invasori_rivelate == 5:
+		_ondata_asburgo()
 	var escalation := st.slot_esplora.length() == 2 and st.slot_esplora.ends_with("e")
 	if escalation:
 		_escalation_prima()
@@ -1933,11 +1987,49 @@ func _escalation_dopo(esplorate: Array) -> void:
 				m.aggiungi("villaggio", libere[0])
 			else:
 				m.aggiungi_flagello(terre[0])
+	elif st.avversario == "asburgo":
+		# in cerca dei pascoli migliori: su ogni plancia con 4 o meno Flagelli 1 Villaggio (2 con 2 o meno)
+		m.effetto("escalation", "")
+		for lettera in lettere:
+			var terre: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera)
+			var fl := 0
+			for k in terre:
+				fl += st.conta(k, "flagello")
+			var volte := (1 if fl <= 4 else 0) + (1 if fl <= 2 else 0)
+			for i in volte:
+				var libere: Array = terre.filter(func(k): return st.conta(k, "villaggio") == 0 and st.conta(k, "flagello") == 0)
+				if not libere.is_empty():
+					m.aggiungi("villaggio", libere[0])
+	elif st.avversario == "russia":
+		# braccare i predatori: 2 Esploratori per plancia fra le terre con Bestie (o di un'altra plancia)
+		m.effetto("escalation", "")
+		for lettera in lettere:
+			var con_b: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera and st.conta(k, "bestia") > 0)
+			if con_b.is_empty():
+				con_b = st.terre_di_gioco().filter(func(k): return st.conta(k, "bestia") > 0)
+			for i in 2:
+				if not con_b.is_empty():
+					m.aggiungi("esploratore", con_b[i % con_b.size()])
 	elif st.avversario == "svezia":
 		m.effetto("escalation", "")
 		for k in esplorate:
 			if st.conta(k, "dahan") > 0 and st.invasori_in(k).size() >= st.conta(k, "dahan"):
 				m.sostituisci(st.pezzi_in(k, "dahan")[0]["id"], "villaggio")
+
+
+## Asburgo 5: su ogni plancia 1 Città in una terra Costiera senza Città e 1 Villaggio nelle 3 terre Interne con meno Flagello.
+func _ondata_asburgo() -> void:
+	var st := s()
+	m.effetto("escalation", "")
+	for lettera in lettere:
+		var terre: Array = st.terre_di_gioco().filter(func(k): return st.terre[k]["isola"] == lettera)
+		var coste: Array = terre.filter(func(k): return st.terre[k]["costiera"] and st.conta(k, "citta") == 0)
+		if not coste.is_empty():
+			m.aggiungi("citta", coste[0])
+		var interne: Array = terre.filter(func(k): return not st.terre[k]["costiera"])
+		interne.sort_custom(func(a, b): return st.conta(a, "flagello") < st.conta(b, "flagello"))
+		for k in interne.slice(0, 3):
+			m.aggiungi("villaggio", k)
 
 
 func _corrisponde_terreno(k: String, terreni: Array) -> bool:
@@ -2255,6 +2347,16 @@ func _controlla_avversario_e_scenario() -> void:
 		var n := st.terre_di_gioco().filter(func(k): return st.terre[k]["costiera"] and st.conta(k, "citta") > 0).size()
 		if n > 2 * lettere.size():
 			st.sconfitta = "porto"
+			return
+	if st.avversario == "asburgo" and st.danni_irreparabili > st.ordine_spiriti.size():
+		st.sconfitta = "irreparabile"
+		return
+	if st.avversario == "russia" and st.bestie_scheda > 0:
+		var sull_isola := 0
+		for k in st.terre_di_gioco():
+			sull_isola += st.conta(k, "bestia")
+		if st.bestie_scheda > sull_isola:
+			st.sconfitta = "cacciatori"
 			return
 	if st.avversario == "francia":
 		# piantagioni estese: ci sono solo 7 Villaggi per giocatore

@@ -63,6 +63,11 @@ const CARTE_FLAGELLO := {
 	"untended_land_crumbles": {"n": 4, "esp": "je"},
 }
 var turno_indebolimento := -1
+# Jagged Earth, Avversari: Asburgo (danno irreparabile), Russia (Bestie sulla scheda)
+var danni_irreparabili := 0
+var bestie_scheda := 0
+var carte_invasori_rivelate := 0
+var carte_paura_totali := 0
 var scarti_invasori: Array = []         # carte Invasore uscite dalla Devastazione (Il Passato Ritorna Ancora)           # Tutto si Indebolisce: turno da cui vale
 var difese: Dictionary = {}
 var salta: Dictionary = {}              # terra -> Array di azioni saltate ("devasta", "costruisci", "esplora", "tutte")
@@ -321,6 +326,9 @@ func salute_residua(p: Dictionary) -> int:
 	# Tutto si Indebolisce (carta Flagello): Invasori e Dahan con -1 Salute
 	if turno_indebolimento >= 0 and turno >= turno_indebolimento and (p["tipo"] in INVASORI or p["tipo"] == "dahan"):
 		base = maxi(1, base - 1)
+	# Asburgo 4: le mandrie prosperano nelle terre senza Flagello
+	if p["tipo"] == "villaggio" and avv("asburgo", 4) and conta(p["terra"], "flagello") == 0:
+		base += 2
 	return base - int(p.get("danno", 0))
 
 

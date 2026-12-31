@@ -300,6 +300,14 @@ func distruggi(id: int, causa: String = "") -> void:
 			sposta(id, vie[0])
 			if stato.pezzi.has(id) and stato.pezzi[id]["terra"] != terra:
 				return
+	# Russia 2: la prima volta in ogni Azione un Esploratore che verrebbe distrutto viene invece Spinto (1 Paura)
+	if tipo == "esploratore" and stato.avv("russia", 2) and not _contesto_extra.has("russia_spinto") and stato.fase != "preparazione":
+		_contesto_extra["russia_spinto"] = true
+		var vie2: Array = stato.terre[terra]["adiacenti"].filter(func(a): return not stato.e_oceano(a))
+		if not vie2.is_empty():
+			sposta(id, vie2[0])
+			aggiungi_paura(1)
+			return
 	applica(Evento.new(Evento.Tipo.DISTRUGGI, {"id": id, "tipo": tipo, "terra": terra, "causa": causa}))
 	if tipo == "villaggio":
 		aggiungi_paura(1)
@@ -361,6 +369,10 @@ func aggiungi_paura(n: int) -> void:
 				stato.mazzo_paura.shuffle()
 				stato.paura_usate.clear()
 			stato.carte_paura_guadagnate = stato.paura_da_risolvere.size()
+			# Russia 5: alla terza e alla settima carta Paura gli Invasori costruiscono con una carta in più
+			stato.carte_paura_totali += 1
+			if stato.avv("russia", 5) and stato.carte_paura_totali in [3, 7]:
+				stato.mod_persistenti["russia_costruisci"] = stato.mod_persistenti.get("russia_costruisci", []) + [2 if stato.carte_paura_totali == 3 else 3]
 			if not simula:
 				messaggio("carta_paura_guadagnata")
 		elif stato.scenario != "rituali" and stato.scenario != "coste":
@@ -601,6 +613,11 @@ func costruisci_terra(terra: String) -> void:
 		effetto("malattia_ferma", terra, ["animale"])
 		rimuovi(stato.pezzi_in(terra, "malattia")[0]["id"])
 		return
+	# Asburgo 2: nelle terre Interne invece di 1 Città si costruiscono 2 Villaggi
+	if citta and stato.avv("asburgo", 2) and not stato.terre[terra]["costiera"]:
+		aggiungi("villaggio", terra)
+		aggiungi("villaggio", terra)
+		return
 	aggiungi("citta" if citta else "villaggio", terra)
 	# Francia 2, lavoro degli schiavi: dove ci sono 2 o più Esploratori, tutti tranne 1 diventano Villaggi
 	if stato.avv("francia", 2) and stato.conta(terra, "esploratore") >= 2:
@@ -619,9 +636,16 @@ func costruisci_terra(terra: String) -> void:
 
 func devasta(terreni: Array) -> void:
 	fase("devasta", {"terreni": terreni})
+	var fatte := {}
 	for terreno in terreni:
 		for terra in stato.terre_di_terreno(terreno):
+			fatte[terra] = true
 			devasta_terra(terra)
+	# Russia 3: rivalità fra cacciatori, devastano anche le terre con 3 o più Esploratori
+	if stato.avv("russia", 3):
+		for terra in stato.terre_di_gioco():
+			if not fatte.has(terra) and stato.conta(terra, "esploratore") >= 3:
+				devasta_terra(terra)
 
 
 func devasta_terra(terra: String) -> void:
@@ -656,6 +680,9 @@ func devasta_terra(terra: String) -> void:
 			applica(Evento.new(Evento.Tipo.EFFETTO, {"nome": "discordia_usata", "terra": terra, "id": p["id"]}))
 			continue
 		var d_p := stato.danno_di(p["tipo"])
+		# Russia 1: i cacciatori fanno +1 Danno
+		if p["tipo"] == "esploratore" and stato.avv("russia", 1):
+			d_p += 1
 		# Comunità allo Sbando (Paura): Città e Villaggi fanno meno Danno
 		if p["tipo"] == "citta":
 			d_p = maxi(0, d_p - int(stato.mod_turno.get("meno_danno_citta", 0)))
@@ -672,6 +699,9 @@ func devasta_terra(terra: String) -> void:
 			danno += int(stato.mod_turno.get("devasta_affollata", 0))
 		danno += stato.conta(terra, "citta") * int(stato.mod_persistenti.get("citta_extra", 0))
 		danno += stato.conta(terra, "villaggio") * int(stato.mod_persistenti.get("villaggi_extra", 0))
+	# Asburgo 6: mandrie lontane, +2 Danni se una terra adiacente ha Villaggi
+	if danno > 0 and stato.avv("asburgo", 6) and stato.terre[terra]["adiacenti"].any(func(a): return stato.conta(a, "villaggio") > 0):
+		danno += 2
 	# reliquia 4 degli Spiriti: nella prossima Devastazione normale 3 Danni in meno per terra
 	if stato.mod_turno.get("devasta_meno3", false):
 		danno = maxi(0, danno - 3)
@@ -705,6 +735,14 @@ func devasta_terra(terra: String) -> void:
 		var soglia_fl := 1 if stato.turno_indebolimento >= 0 and stato.turno >= stato.turno_indebolimento else 2
 		if danno >= soglia_fl:
 			aggiungi_flagello(terra)
+			stato.mod_turno["flagello_devasta_" + str(stato.terre[terra]["isola"])] = true
+			# Asburgo: danno irreparabile, il Flagello di una Devastazione da 8+ Danni si conta
+			if stato.avversario == "asburgo" and danno >= 8:
+				stato.danni_irreparabili += 1
+			# Russia 1: dove la Devastazione aggiunge Flagello, i cacciatori distruggono 1 Bestia
+			if stato.avv("russia", 1) and stato.conta(terra, "bestia") > 0:
+				distruggi(stato.pezzi_in(terra, "bestia")[0]["id"], "russia")
+				stato.bestie_scheda += 1
 			# Scozia 5: scarichi in mare, 1 Flagello anche nell'Oceano della plancia
 			if stato.avv("scozia", 5) and stato.terre[terra]["costiera"] and stato.sconfitta == "":
 				var oceano := "%s0" % stato.terre[terra]["isola"]
